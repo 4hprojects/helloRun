@@ -48,7 +48,7 @@ test('number panel enforces readable contrast, including grayscale-equivalent co
 });
 
 test('all structured templates render deterministic 1800x1080 output across number lengths', async () => {
-  for (const layoutKey of ['photo_split_v1', 'festival_header_v1', 'classic_race_v1']) {
+  for (const layoutKey of ['photo_split_v1', 'festival_header_v1', 'classic_race_v1', 'festival_header_v2', 'classic_race_v2']) {
     for (const bibNumber of ['7', '2027', '999999', '123456789012']) {
       const input = { design: { ...design, layoutKey, style: { ...design.style, typographyPreset: 'athletic' } }, data: { ...data, bibNumber } };
       // eslint-disable-next-line no-await-in-loop
@@ -63,8 +63,17 @@ test('all structured templates render deterministic 1800x1080 output across numb
   }
 });
 
+test('v2 templates blend artwork into the panel and panel into the footer', async () => {
+  const festival = (await buildRaceBibSvg({ design: { ...design, layoutKey: 'festival_header_v2' }, data })).toString();
+  const classic = (await buildRaceBibSvg({ design: { ...design, layoutKey: 'classic_race_v2' }, data })).toString();
+  assert.match(festival, /festivalV2TopBlend/);
+  assert.match(festival, /festivalV2FooterBlend/);
+  assert.match(classic, /classicV2TopBlend/);
+  assert.match(classic, /classicV2FooterBlend/);
+});
+
 test('social output is square and embeds the supplied printable bib without changing print rendering', async () => {
-  const socialDesign = { ...design, layoutKey: 'festival_header_v1', social: { enabled: true, ctaText: 'Join the challenge', ctaUrl: 'hellorun.online' } };
+  const socialDesign = { ...design, layoutKey: 'festival_header_v2', social: { enabled: true, ctaText: 'Join the challenge', ctaUrl: 'hellorun.online' } };
   const print = await renderRaceBibPng({ design: socialDesign, data });
   const social = await renderRaceBibSocialPng({ design: socialDesign, data, pngBuffer: print });
   const metadata = await sharp(social).metadata();
@@ -81,7 +90,7 @@ test('measured fitting and design diagnostics catch difficult content and unsafe
   assert.ok(fitted.size >= 20 && fitted.size <= 60);
   const warnings = analyzeRaceBibDesign({
     ...design,
-    layoutKey: 'festival_header_v1',
+    layoutKey: 'festival_header_v2',
     style: { ...design.style, numberPanelColor: '#777777', numberTextColor: '#777777' },
     artwork: { source: 'custom' },
     branding: { partnerLogos: [{ key: '1' }, { key: '2' }, { key: '3' }, { key: '4' }] }

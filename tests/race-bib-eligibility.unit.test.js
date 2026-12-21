@@ -46,9 +46,9 @@ test('draft input clamps crop, colors, and print settings', () => {
 });
 
 test('draft input normalizes template fields, typography, and optional social framing', () => {
-  const draft = { layoutKey: 'festival_header_v1', crop: {}, content: {}, display: {}, style: {}, social: {}, print: {}, artwork: {} };
+  const draft = { layoutKey: 'festival_header_v2', crop: {}, content: {}, display: {}, style: {}, social: {}, print: {}, artwork: {} };
   const normalized = normalizeDesignInput(draft, {
-    layoutKey: 'classic_race_v1',
+    layoutKey: 'classic_race_v2',
     location: 'La Trinidad',
     tagline: 'Stride together',
     entryBadge: 'FREE ENTRY',
@@ -59,7 +59,7 @@ test('draft input normalizes template fields, typography, and optional social fr
     socialCtaText: 'Join us',
     socialCtaUrl: 'hellorun.online'
   });
-  assert.equal(normalized.layoutKey, 'classic_race_v1');
+  assert.equal(normalized.layoutKey, 'classic_race_v2');
   assert.equal(normalized.content.location, 'La Trinidad');
   assert.equal(normalized.style.typographyPreset, 'friendly');
   assert.equal(normalized.style.overlayStrength, 0.9);

@@ -20,7 +20,7 @@ const DATES = Object.freeze({
   submissionDeadlineAt: new Date('2028-01-14T23:59:59+08:00')
 });
 
-const TAGLINE = 'Cover 2,027 km in 2027. Free virtual challenge. Join from anywhere.';
+const TAGLINE = 'Every Kilometer Tells a Story';
 
 const EVENT_DESCRIPTION = 'Cover 2,027 km in 2027 with HelloRun’s free virtual distance challenge. Join from anywhere and build your total through approved runs, walks, hikes, and verified treadmill workouts. Complete the goal to earn your free digital finisher certificate and badge.';
 
@@ -142,7 +142,7 @@ function build2027kChallengeEventPayload({
     slug: SLUG,
     referenceCode,
     title: TITLE,
-    shortTitle: '2027k Challenge',
+    shortTitle: '',
     tagline: TAGLINE,
     faqItems: FAQ_ITEMS.map((item) => ({ ...item })),
     organiserName: 'HelloRun',

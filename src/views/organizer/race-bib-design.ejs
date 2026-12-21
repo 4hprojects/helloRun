@@ -25,23 +25,31 @@
             <div class="bib-workspace__heading"><p class="bib-workspace__eyebrow">Template</p><h2 id="templateHeading">Choose the bib anatomy</h2><p>Templates protect number hierarchy and print-safe spacing.</p></div>
             <fieldset class="bib-template-grid">
               <legend class="sr-only">Bib template</legend>
-              <% const selectedLayout = draft.layoutKey || 'festival_header_v1'; %>
+              <% const selectedLayout = draft.layoutKey || 'festival_header_v2'; %>
               <label class="bib-template-card">
                 <input type="radio" name="layoutKey" value="photo_split_v1" <%= ['landscape_v1','photo_split_v1'].includes(selectedLayout) ? 'checked' : '' %>>
                 <span class="bib-template-card__preview bib-template-card__preview--split" aria-hidden="true"><i></i><b>2027</b></span>
                 <span><strong>Photo split</strong><small>Artwork-led challenge bib</small></span>
               </label>
               <label class="bib-template-card">
-                <input type="radio" name="layoutKey" value="festival_header_v1" <%= selectedLayout === 'festival_header_v1' ? 'checked' : '' %>>
+                <input type="radio" name="layoutKey" value="festival_header_v2" <%= selectedLayout === 'festival_header_v2' ? 'checked' : '' %>>
                 <span class="bib-template-card__preview bib-template-card__preview--festival" aria-hidden="true"><i></i><b>2027</b><em></em></span>
                 <span><strong>Festival header</strong><small>Theme art, identity, footer band</small></span>
               </label>
               <label class="bib-template-card">
-                <input type="radio" name="layoutKey" value="classic_race_v1" <%= selectedLayout === 'classic_race_v1' ? 'checked' : '' %>>
+                <input type="radio" name="layoutKey" value="classic_race_v2" <%= selectedLayout === 'classic_race_v2' ? 'checked' : '' %>>
                 <span class="bib-template-card__preview bib-template-card__preview--classic" aria-hidden="true"><i></i><b>5000</b><em></em></span>
                 <span><strong>Classic race</strong><small>Logo strip and dominant number</small></span>
               </label>
             </fieldset>
+            <details class="bib-legacy-templates" <%= ['festival_header_v1','classic_race_v1'].includes(selectedLayout) ? 'open' : '' %>>
+              <summary>Previous template versions</summary>
+              <p>Keep an existing v1 design unchanged, or select a current template above.</p>
+              <div>
+                <label><input type="radio" name="layoutKey" value="festival_header_v1" <%= selectedLayout === 'festival_header_v1' ? 'checked' : '' %>> Festival header v1</label>
+                <label><input type="radio" name="layoutKey" value="classic_race_v1" <%= selectedLayout === 'classic_race_v1' ? 'checked' : '' %>> Classic race v1</label>
+              </div>
+            </details>
 
             <div class="bib-subsection">
               <div><h3>Artwork and crop</h3><p>Use event-managed art or a solid fallback.</p></div>

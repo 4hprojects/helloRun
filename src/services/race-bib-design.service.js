@@ -31,7 +31,7 @@ function defaultPayload(event) {
     eventId: event._id,
     organizerId: event.organizerId,
     status: 'draft',
-    layoutKey: 'festival_header_v1',
+    layoutKey: 'festival_header_v2',
     artwork: {
       source: event.bannerImageUrl ? 'banner' : event.posterImageUrl ? 'poster' : 'solid',
       url: event.bannerImageUrl || event.posterImageUrl || '',
@@ -67,9 +67,9 @@ function normalizeDesignInput(draft, input = {}) {
     ? String(input.artworkSource)
     : draft.artwork?.source || 'solid';
   return {
-    layoutKey: ['landscape_v1', 'photo_split_v1', 'festival_header_v1', 'classic_race_v1'].includes(String(input.layoutKey || ''))
+    layoutKey: ['landscape_v1', 'photo_split_v1', 'festival_header_v1', 'classic_race_v1', 'festival_header_v2', 'classic_race_v2'].includes(String(input.layoutKey || ''))
       ? String(input.layoutKey)
-      : draft.layoutKey || 'festival_header_v1',
+      : draft.layoutKey || 'festival_header_v2',
     artworkSource: source,
     crop: {
       focalX: numberValue(input.focalX, draft.crop?.focalX ?? 50, 0, 100),

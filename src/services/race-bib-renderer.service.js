@@ -308,6 +308,80 @@ function classicSvg({ design, data, artworkData, primaryLogo, partnerLogos, diag
     ${display.showCategory !== false && data.category ? `<text x="1736" y="1022" text-anchor="end" fill="${readableTextColor(colors.text, colors.footer)}" font-family="${type.display.family}" font-size="58">${escapeXml(data.category)}</text>` : ''}`;
 }
 
+function festivalV2Svg({ design, data, artworkData, primaryLogo, partnerLogos, diagnostics }) {
+  const colors = palette(design);
+  const display = design.display || {};
+  const type = typographyFor(design);
+  const title = fitTextBlock(data.eventTitle, { maxWidth: partnerLogos.length ? 900 : 1280, maxLines: 2, maxSize: 64, minSize: 34, fontKey: type.display.key });
+  const number = fitTextBlock(data.bibNumber, { maxWidth: 1640, maxLines: 1, maxSize: 400, minSize: 150, fontKey: type.display.key, letterSpacing: -5 });
+  const name = fitTextBlock(data.runnerName, { maxWidth: 1320, maxLines: 1, maxSize: 50, minSize: 28, fontKey: type.label.key });
+  if (title.tooSmall) diagnostics.push('event_title_overflow');
+  if (number.tooSmall) diagnostics.push('bib_number_overflow');
+  if (name.tooSmall && display.showRunnerName) diagnostics.push('runner_name_overflow');
+  const overlay = Math.min(.9, Math.max(0, Number(design.style?.overlayStrength ?? .45)));
+  const titleX = primaryLogo ? 264 : 64;
+  const footerText = readableTextColor(colors.text, colors.footer);
+  return `<rect width="1800" height="1080" fill="${colors.background}"/>
+    ${artworkData ? `<image href="${artworkData}" x="0" y="0" width="1800" height="360" preserveAspectRatio="none"/>` : ''}
+    <defs>
+      <linearGradient id="festivalV2Shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${colors.background}" stop-opacity="${Math.min(.96, overlay + .28)}"/><stop offset=".62" stop-color="${colors.background}" stop-opacity="${overlay}"/><stop offset="1" stop-color="${colors.background}" stop-opacity="${Math.min(.86, overlay + .12)}"/></linearGradient>
+      <linearGradient id="festivalV2TopBlend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colors.panel}" stop-opacity="0"/><stop offset="1" stop-color="${colors.panel}"/></linearGradient>
+      <linearGradient id="festivalV2FooterBlend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colors.panel}"/><stop offset="1" stop-color="${colors.footer}"/></linearGradient>
+    </defs>
+    <rect width="1800" height="360" fill="url(#festivalV2Shade)"/>
+    ${primaryLogo ? assetImage(primaryLogo, 64, 52, 144, 144) : ''}${logoStrip('', partnerLogos, { y: 44, dark: true })}
+    ${svgTextLines({ lines: title.lines, x: titleX, y: 142, size: title.size, lineHeight: 1.06, fill: colors.text, family: type.display.family })}
+    ${data.tagline && display.showTagline ? `<text x="${titleX + 2}" y="260" fill="${colors.text}" font-family="${type.body.family}" font-size="28">${escapeXml(data.tagline)}</text>` : ''}
+    ${data.eventDate && display.showEventDate ? `<text x="${titleX + 2}" y="296" fill="${colors.text}" font-family="${type.label.family}" font-size="24" letter-spacing="2">${escapeXml(data.eventDate.toUpperCase())}</text>` : ''}
+    <rect y="360" width="1800" height="570" fill="${colors.panel}"/>
+    <rect y="304" width="1800" height="56" fill="url(#festivalV2TopBlend)"/>
+    ${data.location && display.showLocation ? `<text x="900" y="414" text-anchor="middle" fill="${colors.number}" font-family="${type.label.family}" font-size="26" font-weight="700" letter-spacing="3">${escapeXml(data.location.toUpperCase())}</text>` : ''}
+    ${data.participationLabel ? `<text x="900" y="462" text-anchor="middle" fill="${colors.accent}" font-family="${type.label.family}" font-size="32" font-weight="700" letter-spacing="4">${escapeXml(data.participationLabel.toUpperCase())}</text>` : ''}
+    ${svgTextLines({ lines: number.lines, x: 900, y: 794, size: number.size, anchor: 'middle', fill: colors.number, family: type.display.family, letterSpacing: -5 })}
+    ${display.showRunnerName && data.runnerName ? svgTextLines({ lines: name.lines, x: 900, y: 868, size: name.size, anchor: 'middle', fill: colors.number, family: type.label.family }) : ''}
+    <rect y="950" width="1800" height="130" fill="${colors.footer}"/>
+    <rect y="894" width="1800" height="56" fill="url(#festivalV2FooterBlend)"/>
+    ${data.entryBadge && display.showEntryBadge ? `<rect x="56" y="978" width="${Math.min(370, Math.max(200, measureText(data.entryBadge, type.label.key, 27) + 56))}" height="58" rx="10" fill="${colors.panel}"/><text x="84" y="1017" fill="${colors.number}" font-family="${type.label.family}" font-size="27" font-weight="700">${escapeXml(data.entryBadge.toUpperCase())}</text>` : ''}
+    ${data.footerNote && display.showFooterNote ? `<text x="900" y="1022" text-anchor="middle" fill="${footerText}" font-family="${type.label.family}" font-size="30" font-weight="700" letter-spacing="1">${escapeXml(data.footerNote)}</text>` : ''}
+    ${display.showCategory !== false && data.category ? `<text x="1744" y="1030" text-anchor="end" fill="${footerText}" font-family="${type.label.family}" font-size="50" font-weight="800">${escapeXml(data.category)}</text>` : ''}`;
+}
+
+function classicV2Svg({ design, data, artworkData, primaryLogo, partnerLogos, diagnostics }) {
+  const colors = palette(design);
+  const display = design.display || {};
+  const type = typographyFor(design);
+  const headerLogos = [primaryLogo, ...partnerLogos].filter(Boolean);
+  const title = fitTextBlock(data.eventTitle, { maxWidth: 1380, maxLines: 2, maxSize: 68, minSize: 34, fontKey: type.display.key });
+  const number = fitTextBlock(data.bibNumber, { maxWidth: 1660, maxLines: 1, maxSize: 420, minSize: 160, fontKey: type.display.key, letterSpacing: -6 });
+  const name = fitTextBlock(data.runnerName, { maxWidth: 1320, maxLines: 1, maxSize: 50, minSize: 28, fontKey: type.label.key });
+  if (title.tooSmall) diagnostics.push('event_title_overflow');
+  if (number.tooSmall) diagnostics.push('bib_number_overflow');
+  if (name.tooSmall && display.showRunnerName) diagnostics.push('runner_name_overflow');
+  const overlay = Math.min(.9, Math.max(0, Number(design.style?.overlayStrength ?? .5)));
+  const footerText = readableTextColor(colors.text, colors.footer);
+  return `<rect width="1800" height="1080" fill="${colors.background}"/>
+    ${artworkData ? `<image href="${artworkData}" x="0" y="0" width="1800" height="360" preserveAspectRatio="none"/>` : ''}
+    <defs>
+      <linearGradient id="classicV2TopBlend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colors.panel}" stop-opacity="0"/><stop offset="1" stop-color="${colors.panel}"/></linearGradient>
+      <linearGradient id="classicV2FooterBlend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colors.panel}"/><stop offset="1" stop-color="${colors.footer}"/></linearGradient>
+    </defs>
+    <rect width="1800" height="360" fill="${colors.background}" opacity="${overlay}"/>
+    ${headerLogos.length ? logoStrip(primaryLogo, partnerLogos, { y: 24, align: 'center', dark: true }) : ''}
+    ${svgTextLines({ lines: title.lines, x: 900, y: headerLogos.length ? 258 : 164, size: title.size, lineHeight: 1.02, anchor: 'middle', fill: colors.text, family: type.display.family })}
+    ${data.eventDate && display.showEventDate ? `<text x="900" y="296" text-anchor="middle" fill="${colors.text}" font-family="${type.label.family}" font-size="24" letter-spacing="3">${escapeXml(data.eventDate.toUpperCase())}</text>` : ''}
+    <rect y="360" width="1800" height="570" fill="${colors.panel}"/>
+    <rect y="304" width="1800" height="56" fill="url(#classicV2TopBlend)"/>
+    ${data.tagline && display.showTagline ? `<text x="900" y="420" text-anchor="middle" fill="${colors.number}" font-family="${type.label.family}" font-size="30" font-weight="700">${escapeXml(data.tagline)}</text>` : ''}
+    ${data.participationLabel ? `<text x="900" y="468" text-anchor="middle" fill="${colors.accent}" font-family="${type.label.family}" font-size="32" font-weight="700" letter-spacing="4">${escapeXml(data.participationLabel.toUpperCase())}</text>` : ''}
+    ${svgTextLines({ lines: number.lines, x: 900, y: 808, size: number.size, anchor: 'middle', fill: colors.number, family: type.display.family, letterSpacing: -6 })}
+    ${display.showRunnerName && data.runnerName ? svgTextLines({ lines: name.lines, x: 900, y: 870, size: name.size, anchor: 'middle', fill: colors.number, family: type.label.family }) : ''}
+    <rect y="950" width="1800" height="130" fill="${colors.footer}"/>
+    <rect y="894" width="1800" height="56" fill="url(#classicV2FooterBlend)"/>
+    ${data.location && display.showLocation ? `<text x="56" y="1022" fill="${footerText}" font-family="${type.label.family}" font-size="30" font-weight="700">${escapeXml(data.location)}</text>` : ''}
+    ${data.footerNote && display.showFooterNote ? `<text x="900" y="1022" text-anchor="middle" fill="${footerText}" font-family="${type.label.family}" font-size="30" font-weight="700" letter-spacing="1">${escapeXml(data.footerNote)}</text>` : ''}
+    ${display.showCategory !== false && data.category ? `<text x="1744" y="1030" text-anchor="end" fill="${footerText}" font-family="${type.label.family}" font-size="50" font-weight="800">${escapeXml(data.category)}</text>` : ''}`;
+}
+
 function configuredLogoCount(design = {}) {
   return Array.isArray(design.branding?.partnerLogos) ? design.branding.partnerLogos.filter((logo) => logo?.key || logo?.url || logo?.localPath).length : 0;
 }
@@ -333,7 +407,7 @@ async function buildRaceBibSvg(input = {}) {
   const layout = design.layoutKey || 'landscape_v1';
   const artworkTarget = ['landscape_v1', 'photo_split_v1'].includes(layout)
     ? [LEGACY_ARTWORK_WIDTH, HEIGHT]
-    : layout === 'festival_header_v1' ? [WIDTH, 400] : [WIDTH, 320];
+    : layout === 'festival_header_v1' ? [WIDTH, 400] : ['festival_header_v2', 'classic_race_v2'].includes(layout) ? [WIDTH, 360] : [WIDTH, 320];
   const cropped = await cropArtwork(artworkBuffer, artworkTarget[0], artworkTarget[1], design.crop || {});
   const artworkData = cropped ? `data:image/png;base64,${cropped.toString('base64')}` : '';
   if (!artworkData && design.artwork?.source !== 'solid') diagnostics.push('artwork_missing');
@@ -343,6 +417,8 @@ async function buildRaceBibSvg(input = {}) {
   let body;
   if (['landscape_v1', 'photo_split_v1'].includes(layout)) body = legacySvg({ design, data, artworkData, primaryLogo });
   else if (layout === 'classic_race_v1') body = classicSvg({ design, data, artworkData, primaryLogo, partnerLogos, diagnostics });
+  else if (layout === 'classic_race_v2') body = classicV2Svg({ design, data, artworkData, primaryLogo, partnerLogos, diagnostics });
+  else if (layout === 'festival_header_v2') body = festivalV2Svg({ design, data, artworkData, primaryLogo, partnerLogos, diagnostics });
   else body = festivalSvg({ design, data, artworkData, primaryLogo, partnerLogos, diagnostics });
   const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}"><style>${fontCss()}</style>${body}${input.editorGuides ? guideOverlay() : ''}</svg>`);
   svg.diagnostics = [...new Set(diagnostics)];
@@ -356,15 +432,18 @@ function analyzeRaceBibDesign(design = {}, dataInput = {}) {
   if (contrastRatio(requestedNumber, colors.panel) < 4.5) warnings.push('number_contrast');
   if (design.artwork?.source !== 'solid' && !(design.artwork?.key || design.artwork?.url || design.artwork?.localPath)) warnings.push('artwork_missing');
   if (configuredLogoCount(design) > MAX_PARTNER_LOGOS) warnings.push('partner_logo_limit');
-  if (!['landscape_v1', 'photo_split_v1', 'festival_header_v1', 'classic_race_v1'].includes(design.layoutKey || 'landscape_v1')) warnings.push('layout_unknown');
+  if (!['landscape_v1', 'photo_split_v1', 'festival_header_v1', 'classic_race_v1', 'festival_header_v2', 'classic_race_v2'].includes(design.layoutKey || 'landscape_v1')) warnings.push('layout_unknown');
   const layout = design.layoutKey || 'landscape_v1';
   if (!['landscape_v1', 'photo_split_v1'].includes(layout)) {
     const type = typographyFor(design);
     const data = normalizedData(design, dataInput);
-    const titleWidth = layout === 'festival_header_v1' && configuredLogoCount(design) ? 820 : layout === 'classic_race_v1' ? 1220 : 1050;
-    if (fitTextBlock(data.eventTitle, { maxWidth: titleWidth, maxLines: 2, maxSize: 76, minSize: 38, fontKey: type.display.key }).tooSmall) warnings.push('event_title_overflow');
-    if (fitTextBlock(data.bibNumber, { maxWidth: layout === 'classic_race_v1' ? 1600 : 1500, maxLines: 1, maxSize: 330, minSize: 150, fontKey: type.display.key }).tooSmall) warnings.push('bib_number_overflow');
-    if (design.display?.showRunnerName && fitTextBlock(data.runnerName, { maxWidth: 1200, maxLines: 1, maxSize: 54, minSize: 28, fontKey: type.label.key }).tooSmall) warnings.push('runner_name_overflow');
+    const isV2 = ['festival_header_v2', 'classic_race_v2'].includes(layout);
+    const titleWidth = layout === 'festival_header_v1' && configuredLogoCount(design) ? 820
+      : layout === 'classic_race_v1' ? 1220
+        : layout === 'festival_header_v2' && configuredLogoCount(design) ? 900 : isV2 ? 1380 : 1050;
+    if (fitTextBlock(data.eventTitle, { maxWidth: titleWidth, maxLines: 2, maxSize: isV2 ? 68 : 76, minSize: 34, fontKey: type.display.key }).tooSmall) warnings.push('event_title_overflow');
+    if (fitTextBlock(data.bibNumber, { maxWidth: isV2 ? 1640 : layout === 'classic_race_v1' ? 1600 : 1500, maxLines: 1, maxSize: isV2 ? 420 : 330, minSize: 150, fontKey: type.display.key }).tooSmall) warnings.push('bib_number_overflow');
+    if (design.display?.showRunnerName && fitTextBlock(data.runnerName, { maxWidth: isV2 ? 1320 : 1200, maxLines: 1, maxSize: isV2 ? 50 : 54, minSize: 28, fontKey: type.label.key }).tooSmall) warnings.push('runner_name_overflow');
   }
   return warnings;
 }

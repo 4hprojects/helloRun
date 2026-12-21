@@ -49,6 +49,9 @@ test('bib creator exposes structured templates, live proof controls, and bounded
   const organizer = read('src/views/organizer/race-bib-design.ejs');
   const client = read('src/public/js/race-bib-design.js');
   assert.match(organizer, /photo_split_v1/);
+  assert.match(organizer, /festival_header_v2/);
+  assert.match(organizer, /classic_race_v2/);
+  assert.match(organizer, /Previous template versions/);
   assert.match(organizer, /festival_header_v1/);
   assert.match(organizer, /classic_race_v1/);
   assert.match(organizer, /Print bib/);

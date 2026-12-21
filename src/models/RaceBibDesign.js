@@ -35,8 +35,8 @@ const raceBibDesignSchema = new mongoose.Schema({
   version: { type: Number, min: 1, default: null },
   layoutKey: {
     type: String,
-    enum: ['landscape_v1', 'photo_split_v1', 'festival_header_v1', 'classic_race_v1'],
-    default: 'festival_header_v1'
+    enum: ['landscape_v1', 'photo_split_v1', 'festival_header_v1', 'classic_race_v1', 'festival_header_v2', 'classic_race_v2'],
+    default: 'festival_header_v2'
   },
   artwork: { type: assetSchema, default: () => ({}) },
   branding: {

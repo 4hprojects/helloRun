@@ -6,6 +6,7 @@ const Event = require('../src/models/Event');
 const {
   DATES,
   FAQ_ITEMS,
+  TAGLINE,
   build2027kChallengeEventPayload
 } = require('../src/content/events/2027k-hellorun-challenge');
 const { buildPublicEventView } = require('../src/utils/event-public-view');
@@ -79,6 +80,8 @@ test('2027k is free, account-only, worldwide and has one 2027 km category', () =
 test('2027k public page offers free registration now, before the activity period', () => {
   const now = new Date('2026-11-23T09:00:00+08:00');
   const view = buildPublicEventView(buildEvent(), { now });
+  assert.equal(view.heroSubtitle, 'Cover 2,027 km in 2027');
+  assert.equal(view.heroTagline, TAGLINE);
   assert.equal(view.registrationState.canRegisterNow, true);
   assert.deepEqual(view.primaryCta, { label: 'Register for free', href: '/events/2027k-hellorun-challenge/register', disabled: false });
   assert.equal(view.packageOptions.length, 0);
