@@ -584,6 +584,12 @@ function buildPaymentProofReviewPath(eventId, filters = {}, overrides = {}) {
   return `/organizer/events/${String(eventId)}/payment-proofs/review${query ? `?${query}` : ''}`;
 }
 
+// Private receipts are saved as an in-app path. A spreadsheet needs the full address.
+function toReceiptExportUrl(url) {
+  const value = String(url || '');
+  return value.startsWith('/') ? `${String(process.env.APP_URL || '').replace(/\/+$/, '')}${value}` : value;
+}
+
 function buildPaymentProofReviewRow(registration, event) {
   const participant = registration.participant || {};
   const reviewer = registration.paymentReviewedBy || null;
@@ -1102,7 +1108,7 @@ function getRegistrantExportData(registrations = [], event = null) {
       registration.pricingSnapshot?.optionDescription || '',
       registration.pricingSnapshot?.packageName || '',
       registration.pricingSnapshot?.pricingPeriodLabel || '',
-      registration.paymentProof?.url || '',
+      toReceiptExportUrl(registration.paymentProof?.url),
       registration.paymentProof?.uploadedAt ? new Date(registration.paymentProof.uploadedAt).toISOString() : '',
       registration.paymentReviewedAt ? new Date(registration.paymentReviewedAt).toISOString() : '',
       registration.paymentRejectionReason || '',

@@ -278,7 +278,7 @@ async function createGuestRegistration({
       kitSize: form.kitSize || '',
       customAnswers: form.customAnswers || [],
       status: 'confirmed',
-      paymentStatus: getInitialRegistrationPaymentStatus(event),
+      paymentStatus: getInitialRegistrationPaymentStatus(event, resolvedPrice),
       paymentAmountDue: resolvedPrice?.amount ?? 0,
       paymentCurrency: resolvedPrice?.currency || 'PHP',
       pricingSnapshot: {

@@ -260,7 +260,21 @@ test('registration submit persists selected add-ons snapshot', async () => {
   assert.equal(shopPayments[0].status, 'pending_review');
   assert.equal(Number(shopPayments[0].amount_paid), 760);
   assert.equal(shopPayments[0].payment_method, 'manual_receipt');
-  assert.match(String(shopPayments[0].proof_image_url || ''), /https?:\/\//i);
+
+  const receiptUrl = String(shopPayments[0].proof_image_url || '');
+  assert.match(receiptUrl, /^\/payment-receipts\//);
+  const own = await fetch(`${BASE_URL}${receiptUrl}`, { headers: { Cookie: cookie }, redirect: 'manual' });
+  assert.equal(own.status, 200);
+  assert.equal(own.headers.get('content-type'), 'image/webp');
+  assert.match(String(own.headers.get('cache-control')), /no-store/);
+
+  const signedOut = await fetch(`${BASE_URL}${receiptUrl}`, { redirect: 'manual' });
+  assert.equal(signedOut.status, 302);
+  assert.equal(signedOut.headers.get('location'), '/login');
+
+  const otherCookie = await login(seed.distanceRunner.email, seed.password);
+  const other = await fetch(`${BASE_URL}${receiptUrl}`, { headers: { Cookie: otherCookie }, redirect: 'manual' });
+  assert.equal(other.status, 404);
 });
 
 test('registration submit persists distance-based price snapshot', async () => {

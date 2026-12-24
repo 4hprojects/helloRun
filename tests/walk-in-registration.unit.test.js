@@ -95,7 +95,7 @@ test('a guest shadows with a NULL user, not an empty string', () => {
 
 test('the guest service uses the shared initial-payment helper', () => {
   // It previously inlined the same feeMode check, so the two could drift apart.
-  assert.match(guest, /paymentStatus: getInitialRegistrationPaymentStatus\(event\)/);
+  assert.match(guest, /paymentStatus: getInitialRegistrationPaymentStatus\(event, resolvedPrice\)/);
   assert.doesNotMatch(guest, /feeMode \|\| ''\)\.toLowerCase\(\) === 'paid' \? 'unpaid'/);
 });
 

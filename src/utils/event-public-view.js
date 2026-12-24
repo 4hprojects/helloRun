@@ -2,6 +2,7 @@ const { markdownToHtml } = require('./markdown');
 const { sanitizeHtml, htmlToPlainText } = require('./sanitize');
 const { getCountryName } = require('./country');
 const { formatPlatformDate } = require('./platform-date');
+const { getActivePricingPeriod } = require('./pricing-period');
 const {
   isAccumulatedChallenge: isAccumulatedChallengeEvent,
   resolveChallengeConfig
@@ -1416,27 +1417,6 @@ function parseDate(value) {
   if (!value) return null;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function getActivePricingPeriod(periods = [], now = new Date()) {
-  const nowTime = now instanceof Date ? now.getTime() : Number.NaN;
-  if (!Number.isFinite(nowTime)) return null;
-
-  return (Array.isArray(periods) ? periods : [])
-    .map((period) => {
-      const startAt = parseDate(period?.startAt);
-      const endAt = parseDate(period?.endAt);
-      if (!startAt || !endAt) return null;
-      return {
-        code: String(period?.code || '').trim(),
-        label: String(period?.label || '').trim(),
-        amount: firstFiniteNumber(period?.amount),
-        startAt,
-        endAt
-      };
-    })
-    .filter(Boolean)
-    .find((period) => period.startAt.getTime() <= nowTime && nowTime <= period.endAt.getTime()) || null;
 }
 
 function getDistancePeriodAmount(distancePrice = {}, code = '') {

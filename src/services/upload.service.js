@@ -1,4 +1,5 @@
-﻿const multer = require('multer');
+﻿const crypto = require('node:crypto');
+const multer = require('multer');
 const logger = require('../utils/logger');
 const {
   S3Client,
@@ -9,6 +10,12 @@ const {
 } = require('@aws-sdk/client-s3');
 const sharp = require('sharp');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
+const {
+  PRIVATE_RECEIPT_CATEGORY,
+  buildPrivateReceiptUrl,
+  extractPrivateReceiptKey,
+  isPrivateReceiptKey
+} = require('../utils/payment-receipt-key');
 
 const DEFAULT_ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 const DEFAULT_RESULT_ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -719,7 +726,55 @@ exports.uploadPaymentProofToR2 = async ({ userId, paymentProofFile }) => {
   return uploadFileToR2({
     userId,
     file: paymentProofFile,
-    category: 'payments/proofs'
+    category: PRIVATE_RECEIPT_CATEGORY,
+    // The original file name can hold a name or an account number.
+    label: 'receipt',
+    isPrivate: true
+  });
+};
+
+/**
+ * Bucket for payment receipts. Without PAYMENT_RECEIPT_R2_BUCKET they stay in the main
+ * bucket: no page shows their public address, but only a bucket with no public domain
+ * makes them truly private.
+ */
+function getReceiptBucketName() {
+  return String(process.env.PAYMENT_RECEIPT_R2_BUCKET || r2Config.bucket || '').trim();
+}
+
+function isMissingObjectError(error) {
+  return ['NoSuchKey', 'NotFound'].includes(error?.code) || ['NoSuchKey', 'NotFound'].includes(error?.name);
+}
+exports.isMissingObjectError = isMissingObjectError;
+
+/** Read a private receipt. Also finds receipts stored before a separate bucket was set. */
+exports.readPaymentReceipt = async (key) => {
+  if (!isPrivateReceiptKey(key)) throw new Error('A private receipt key is required.');
+  const bucket = getReceiptBucketName();
+  try {
+    return await exports.getObjectBufferFromR2(key, { bucket });
+  } catch (error) {
+    if (bucket === r2Config.bucket || !isMissingObjectError(error)) throw error;
+    return exports.getObjectBufferFromR2(key);
+  }
+};
+
+/** True only when receipts have their own bucket, separate from public files. */
+exports.hasPrivateReceiptBucket = () => {
+  const bucket = getReceiptBucketName();
+  return Boolean(bucket) && bucket !== r2Config.bucket;
+};
+
+/** Copy an old public receipt into private storage. The original is left in place. */
+exports.copyReceiptToPrivateStorage = async ({ key, ownerId }) => {
+  const buffer = await exports.getObjectBufferFromR2(key);
+  return uploadFileToR2({
+    userId: ownerId,
+    file: { buffer, originalname: key },
+    category: PRIVATE_RECEIPT_CATEGORY,
+    label: 'receipt',
+    convertImagesToWebp: false,
+    isPrivate: true
   });
 };
 
@@ -782,13 +837,14 @@ exports.deleteObjects = async (keys = []) => {
 
   await Promise.all(
     validKeys.map(async (key) => {
+      const buckets = isPrivateReceiptKey(key)
+        ? new Set([getReceiptBucketName(), r2Config.bucket])
+        : new Set([r2Config.bucket]);
       try {
-        await r2Client.send(
-          new DeleteObjectCommand({
-            Bucket: r2Config.bucket,
-            Key: key
-          })
-        );
+        for (const bucket of buckets) {
+          // eslint-disable-next-line no-await-in-loop
+          await r2Client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+        }
       } catch (error) {
         logger.error(`[R2] Failed to delete object ${key}:`, error.message);
       }
@@ -808,33 +864,38 @@ exports.listObjectKeysByPrefix = async (prefix) => {
   const safePrefix = String(prefix || '').trim().replace(/^\/+/, '');
   if (!safePrefix) return [];
 
-  const keys = [];
-  let continuationToken;
+  const keys = new Set();
+  for (const bucket of new Set([r2Config.bucket, getReceiptBucketName()])) {
+    let continuationToken;
+    do {
+      // eslint-disable-next-line no-await-in-loop
+      const response = await r2Client.send(
+        new ListObjectsV2Command({
+          Bucket: bucket,
+          Prefix: safePrefix,
+          ContinuationToken: continuationToken
+        })
+      );
 
-  do {
-    const response = await r2Client.send(
-      new ListObjectsV2Command({
-        Bucket: r2Config.bucket,
-        Prefix: safePrefix,
-        ContinuationToken: continuationToken
-      })
-    );
+      const objects = Array.isArray(response.Contents) ? response.Contents : [];
+      for (const object of objects) {
+        const key = String(object?.Key || '').trim();
+        if (key) keys.add(key);
+      }
 
-    const objects = Array.isArray(response.Contents) ? response.Contents : [];
-    for (const object of objects) {
-      const key = String(object?.Key || '').trim();
-      if (key) keys.push(key);
-    }
+      continuationToken = response.IsTruncated ? response.NextContinuationToken : undefined;
+    } while (continuationToken);
+  }
 
-    continuationToken = response.IsTruncated ? response.NextContinuationToken : undefined;
-  } while (continuationToken);
-
-  return keys;
+  return [...keys];
 };
 
 exports.extractObjectKeyFromPublicUrl = (urlValue) => {
   const fullUrl = String(urlValue || '').trim();
   if (!fullUrl) return '';
+
+  const receiptKey = extractPrivateReceiptKey(fullUrl);
+  if (receiptKey) return receiptKey;
 
   if (usesTestObjectStore() && fullUrl.startsWith(`${TEST_UPLOAD_BASE_URL}/`)) {
     return decodeURIComponent(fullUrl.slice(TEST_UPLOAD_BASE_URL.length + 1));
@@ -989,7 +1050,7 @@ function handleMulterError(err, req, res, next) {
   next();
 }
 
-async function uploadFileToR2({ userId, file, category, label, convertImagesToWebp = true }) {
+async function uploadFileToR2({ userId, file, category, label, convertImagesToWebp = true, isPrivate = false }) {
   if (!file || !file.buffer || !file.originalname) {
     throw new Error('Invalid file payload.');
   }
@@ -1003,18 +1064,18 @@ async function uploadFileToR2({ userId, file, category, label, convertImagesToWe
     const originalBase = String(file.originalname).replace(/\.[^.]+$/, '');
     sanitizedBase = originalBase.replace(/[^a-z0-9_-]/gi, '_').toLowerCase().slice(0, 80) || 'file';
   }
-  const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+  const uniqueSuffix = isPrivate ? crypto.randomUUID() : `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
   const scopedCategory = scopeCategoryForSmokeTests(String(category || 'misc/files'));
   const key = `${scopedCategory}/${String(userId || 'unknown')}/${uniqueSuffix}-${sanitizedBase}${extension}`;
 
   if (usesTestObjectStore()) {
     testObjectStore.set(key, Buffer.from(normalizedFile.buffer));
-    return { key, url: buildPublicUrl(key) };
+    return { key, url: isPrivate ? buildPrivateReceiptUrl(key) : buildPublicUrl(key) };
   }
 
   await r2Client.send(
     new PutObjectCommand({
-      Bucket: r2Config.bucket,
+      Bucket: isPrivate ? getReceiptBucketName() : r2Config.bucket,
       Key: key,
       Body: normalizedFile.buffer,
       ContentType: normalizedFile.contentType
@@ -1023,7 +1084,7 @@ async function uploadFileToR2({ userId, file, category, label, convertImagesToWe
 
   return {
     key,
-    url: buildPublicUrl(key)
+    url: isPrivate ? buildPrivateReceiptUrl(key) : buildPublicUrl(key)
   };
 }
 
