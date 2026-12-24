@@ -124,6 +124,16 @@
       </section>
     <% } %>
 
+    <% if (!isPreviewMode && locals.merchStatus && merchStatus.href) { %>
+      <section class="event-preview-notice" aria-label="Optional merch">
+        <div>
+          <strong><%= merchStatus.state === 'open' ? 'Your merch order needs payment' : 'Merch is available for this event' %></strong>
+          <span><%= merchStatus.state === 'open' ? 'Pay and upload your receipt to complete it.' : 'It is optional. Your registration is already complete.' %></span>
+        </div>
+        <a href="<%= merchStatus.href %>" class="btn btn-outline"><%= merchStatus.label %></a>
+      </section>
+    <% } %>
+
     <% if (isPreviewMode) { %>
       <section class="event-preview-notice" role="status" aria-label="Event preview status">
         <div>

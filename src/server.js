@@ -301,6 +301,7 @@ const { populateCookiePreferenceLocals } = require('./middleware/cookie-preferen
 const authRoutes = require('./routes/authRoutes');
 const paymentReceiptRoutes = require('./routes/payment-receipt.routes');
 const registrationPaymentRoutes = require('./routes/registration-payment.routes');
+const registrationMerchRoutes = require('./routes/registration-merch.routes');
 const pageRoutes = require('./routes/pageRoutes');
 const guestRoutes = require('./routes/guest.routes');
 const waitlistRoutes = require('./routes/waitlist.routes');
@@ -328,6 +329,7 @@ app.use(populatePublicPageLocals);
 app.use('/', authRoutes);
 app.use('/', paymentReceiptRoutes);
 app.use('/', registrationPaymentRoutes);
+app.use('/', registrationMerchRoutes);
 app.use('/', shopRoutes);
 // pageRoutes mounts before blogRoutes — pageController owns GET /blog and GET /blog/:slug
 app.use('/', guestRoutes);
@@ -440,6 +442,7 @@ const { startAccumulatedCertificateWorker } = require('./workers/accumulated-cer
 const { startPolicyNoticeWorker } = require('./workers/policy-notice-worker');
 const { startEventPromotionWorker } = require('./workers/event-promotion-worker');
 const { startWaitlistOfferWorker } = require('./workers/waitlist-offer-worker');
+const { startMerchOfferWorker } = require('./workers/merch-offer-worker');
 const { startUnpaidOrderWorker } = require('./workers/unpaid-order-worker');
 const { startEventActivationReminderWorker } = require('./workers/event-activation-reminder-worker');
 const { startStravaLifecycleWorker } = require('./workers/strava-lifecycle-worker');
@@ -458,6 +461,7 @@ async function startServer() {
   startEventPromotionWorker();
   startWaitlistOfferWorker();
   startUnpaidOrderWorker();
+  startMerchOfferWorker();
   startEventActivationReminderWorker();
   startStravaLifecycleWorker();
   // Server OCR loads whichever model is active in the registry (base English until one is activated).

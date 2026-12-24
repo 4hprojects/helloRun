@@ -474,6 +474,19 @@ const COMMUNICATION_EVENTS = Object.freeze([
     displayOrder: 600
   },
   {
+    eventKey: 'event.merch_offer',
+    name: 'Merch Offer',
+    description: 'Tells a registered runner once about optional merch for the event.',
+    category: 'event',
+    priority: 'low',
+    required: false,
+    emailEnabled: true,
+    inAppEnabled: false,
+    locked: false,
+    recipientRoles: ['runner'],
+    displayOrder: 215
+  },
+  {
     eventKey: 'event.promotion',
     name: 'Event Promotion',
     description: 'Promotional email sent by an organiser or admin to invite runners to an upcoming event.',

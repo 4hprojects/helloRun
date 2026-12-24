@@ -5,7 +5,7 @@ const eventReminderDeliverySchema = new mongoose.Schema({
   registrationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Registration', required: true, index: true },
   eventId: { type: mongoose.Schema.Types.ObjectId, ref: 'Event', required: true, index: true },
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-  reminderType: { type: String, enum: ['event_started', 'submission_due'], required: true, index: true },
+  reminderType: { type: String, enum: ['event_started', 'submission_due', 'merch_offer'], required: true, index: true },
   scheduledFor: { type: Date, required: true, index: true },
   deadlineAt: { type: Date, default: null },
   status: { type: String, enum: ['pending', 'processing', 'completed', 'suppressed', 'failed'], default: 'pending', index: true },

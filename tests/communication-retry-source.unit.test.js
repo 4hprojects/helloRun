@@ -53,7 +53,8 @@ test('high-impact organizer workflow notifications use retry-backed delivery', (
   assert.match(paymentDecisions, /notify: notifyWithRetry,/);
   assert.match(paymentDecisions, /await notifyRunner\('payment\.approved'/);
   assert.match(paymentDecisions, /await notifyRunner\('payment\.rejected'/);
-  assert.match(organizerRoutes, /paymentDecisionService\.approve/);
+  assert.match(organizerRoutes, /registrants\/:registrationId', paymentDecisionService\]/);
+  assert.match(organizerRoutes, /await service\.approve/);
   assert.match(organizerShopController, /paymentDecisionService\.approve/);
   assert.match(submissionService, /notifyWithRetry\('result\.approved'/);
   assert.match(submissionService, /await notifyWithRetry\('result\.rejected'/);

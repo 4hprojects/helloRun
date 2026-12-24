@@ -97,6 +97,13 @@
             <% } %>
           </div>
 
+          <% if (locals.merchStatus && merchStatus.href) { %>
+            <section class="registration-merch-callout" aria-label="Optional merch">
+              <div><strong><%= merchStatus.state === 'open' ? 'Your merch order needs payment' : 'Want merch for this event?' %></strong>
+                <p><%= merchStatus.state === 'open' ? 'Pay and upload your receipt to complete it.' : 'It is optional. Your registration is already complete.' %></p></div>
+              <a href="<%= merchStatus.href %>" class="btn btn-outline"><%= merchStatus.label %></a>
+            </section>
+          <% } %>
           <div class="registration-success-layout">
             <section class="registration-next-steps" aria-labelledby="registrationNextStepsTitle">
               <h2 id="registrationNextStepsTitle">What happens next</h2>

@@ -8,6 +8,7 @@
  */
 
 const { notify } = require('./communication.service');
+const { buildMerchOffer } = require('./merch-offer.service');
 const { notifyWithRetry } = require('./reliable-communication.service');
 const { describeOrder, PAYABLE_STATUSES } = require('../utils/registration-order');
 const { BUSINESS_TIME_ZONE, formatCriticalTime, normalizeTimeZone } = require('../utils/timezone');
@@ -22,7 +23,10 @@ function isPaymentDue(registration) {
 }
 
 function buildBase({ registration, event, user }) {
-  const metadata = { registrationId: String(registration._id), eventId: String(event._id) };
+  // A merch order is passed as the registration. It carries the id of its registration.
+  const metadata = registration.registrationId
+    ? { registrationId: String(registration.registrationId), upgradeId: String(registration._id), eventId: String(event._id) }
+    : { registrationId: String(registration._id), eventId: String(event._id) };
   return {
     metadata,
     notification: {
@@ -47,14 +51,16 @@ function buildPaymentMessage(kind, { registration, event, user, renderedWaiver =
   const deadlineText = registration.paymentDeadlineAt
     ? formatCriticalTime(registration.paymentDeadlineAt, timeZone || BUSINESS_TIME_ZONE)
     : '';
-  const paymentPath = `/my-registrations/${registration._id}/payment`;
+  const isMerch = Boolean(registration.registrationId);
+  const merchPath = `/my-registrations/${registration.registrationId}/merch`;
+  const paymentPath = isMerch ? `${merchPath}/${registration._id}/payment` : `/my-registrations/${registration._id}/payment`;
   const byDeadline = deadlineText ? ` by ${deadlineText}` : '';
   const text = {
     instructions: {
       eventKey: 'payment.instructions',
       type: 'payment_instructions',
-      title: 'Pay to complete your registration',
-      message: `Your spot for ${base.email.eventTitle} is saved. Pay ${order.amountText}${byDeadline} and upload your receipt.`
+      title: isMerch ? 'Pay for your merch' : 'Pay to complete your registration',
+      message: `Your ${isMerch ? 'merch order' : 'spot'} for ${base.email.eventTitle} is saved. Pay ${order.amountText}${byDeadline} and upload your receipt.`
     },
     reminder: {
       eventKey: 'payment.reminder',
@@ -65,7 +71,7 @@ function buildPaymentMessage(kind, { registration, event, user, renderedWaiver =
     closed: {
       eventKey: 'payment.order_closed',
       type: 'payment_order_closed',
-      title: 'Your unpaid order was closed',
+      title: isMerch ? 'Your unpaid merch order was closed' : 'Your unpaid order was closed',
       message: `We did not receive a payment receipt for ${base.email.eventTitle}. Already paid? Upload your receipt and do not pay again.`
     }
   }[kind];
@@ -82,7 +88,8 @@ function buildPaymentMessage(kind, { registration, event, user, renderedWaiver =
         ...order,
         deadlineText,
         paymentUrl: `${getAppUrl()}${paymentPath}`,
-        registerUrl: `${getAppUrl()}/events/${event.slug}/register`,
+        isMerch,
+        registerUrl: `${getAppUrl()}${isMerch ? merchPath : `/events/${event.slug}/register`}`,
         waiverVersion: Number(registration.waiver?.version || event.waiverVersion || 1),
         renderedWaiver
       }
@@ -114,7 +121,8 @@ function buildRegistrationMessage({ registration, event, user, renderedWaiver = 
         renderedWaiver,
         recipientTimeZone: user?.timezone,
         recipientTimeZoneConfirmedAt: user?.timezoneConfirmedAt,
-        actionUrl: `${getAppUrl()}/my-registrations`
+        actionUrl: `${getAppUrl()}/my-registrations`,
+        offer: buildMerchOffer({ event, registration, user })
       }
     }
   };
@@ -127,7 +135,7 @@ function buildRegistrationMessage({ registration, event, user, renderedWaiver = 
 async function send({ eventKey, payload }, source) {
   const { metadata, confirmationCode, deadlineText = '' } = payload.email;
   // A new code or deadline is a new message. The same one is sent once.
-  const messageKey = `${eventKey}:${metadata.registrationId}:${confirmationCode}:${deadlineText}`.slice(0, 180);
+  const messageKey = `${eventKey}:${metadata.upgradeId || metadata.registrationId}:${confirmationCode}:${deadlineText}`.slice(0, 180);
   const logFailure = (error) => logger.error('Registration message failed:', {
     eventKey, registrationId: metadata.registrationId, error: error.message
   });

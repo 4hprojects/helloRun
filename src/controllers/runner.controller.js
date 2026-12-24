@@ -514,6 +514,7 @@ const NOTIFICATION_OPTOUT_ALLOWED_KEYS = new Set([
   'badge.earned',
   'organiser.payment_reminder',
   'event.promotion',
+  'event.merch_offer',
   'event.started_reminder',
   'result.submission_reminder'
 ]);

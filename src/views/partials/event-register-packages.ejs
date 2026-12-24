@@ -14,12 +14,13 @@
   ];
 %>
 <fieldset class="registration-choice-group <%= errors.registrationPackageId ? 'has-error' : '' %>" id="registrationPackageGroup">
-  <legend>Registration package <span aria-hidden="true">*</span></legend>
+  <legend><%= locals.packageLegend || 'Registration package' %> <span aria-hidden="true">*</span></legend>
   <div class="registration-choice-cards">
     <% packages.forEach((packageOption, index) => { %>
       <label class="registration-choice-card <%= packageOption.isAvailableNow ? '' : 'is-unavailable' %>" for="registrationPackage-<%= index %>">
-        <input type="radio" id="registrationPackage-<%= index %>" name="registrationPackageId" value="<%= packageOption.id %>" <%= formData.registrationPackageId === packageOption.id ? 'checked' : '' %> <%= isClosed || !packageOption.isAvailableNow ? 'disabled' : '' %> required>
+        <input type="radio" id="registrationPackage-<%= index %>" name="registrationPackageId" value="<%= packageOption.id %>" data-sizes="<%= (packageOption.shirtSizes || []).join(',') %>" <%= formData.registrationPackageId === packageOption.id ? 'checked' : '' %> <%= isClosed || !packageOption.isAvailableNow ? 'disabled' : '' %> required>
         <span>
+          <% if (packageOption.imageUrl) { %><img class="registration-choice-image" src="<%= packageOption.imageUrl %>" alt="" loading="lazy"><% } %>
           <strong><%= packageOption.name %></strong>
           <% if (packageOption.currentAmountLabel) { %><small class="registration-choice-price"><%= packageOption.currentAmountLabel %><%= packageOption.currentPricingPeriodLabel ? ` · ${packageOption.currentPricingPeriodLabel}` : '' %></small><% } %>
           <small><%= (packageOption.includedItems || []).length ? packageOption.includedItems.join(', ') : 'Package registration' %></small>

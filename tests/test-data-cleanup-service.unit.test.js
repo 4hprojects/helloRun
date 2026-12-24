@@ -11,6 +11,7 @@ const Registration = require('../src/models/Registration');
 const Submission = require('../src/models/Submission');
 const AccumulatedActivitySubmission = require('../src/models/AccumulatedActivitySubmission');
 const ReviewDecision = require('../src/models/ReviewDecision');
+const PackageUpgrade = require('../src/models/PackageUpgrade');
 const PaymentRecord = require('../src/models/PaymentRecord');
 const EventPromotion = require('../src/models/EventPromotion');
 const EventReminderDelivery = require('../src/models/EventReminderDelivery');
@@ -194,6 +195,7 @@ test('purgeTestData deletes Postgres first, then every Mongo collection, then au
     mockDeleteMany(Submission, 'Submission', 3),
     mockDeleteMany(AccumulatedActivitySubmission, 'AccumulatedActivitySubmission', 2),
     mockDeleteMany(ReviewDecision, 'ReviewDecision', 7),
+    mockDeleteMany(PackageUpgrade, 'PackageUpgrade', 2),
     mockDeleteMany(PaymentRecord, 'PaymentRecord', 2),
     mockDeleteMany(EventPromotion, 'EventPromotion', 1),
     mockDeleteMany(EventReminderDelivery, 'EventReminderDelivery', 6),
@@ -230,7 +232,7 @@ test('purgeTestData deletes Postgres first, then every Mongo collection, then au
 
     const deletedModelNames = deleteManyCalls.map((c) => c.name);
     assert.ok(deletedModelNames.includes('Event'), 'Event.deleteMany should run');
-    for (const name of ['EventReminderDelivery', 'GuestRegistrationToken', 'WaitlistEntry', 'RegistrationTransfer', 'BibQrToken', 'EventCoOrganizer', 'ReviewDecision', 'PaymentRecord']) {
+    for (const name of ['EventReminderDelivery', 'GuestRegistrationToken', 'WaitlistEntry', 'RegistrationTransfer', 'BibQrToken', 'EventCoOrganizer', 'ReviewDecision', 'PackageUpgrade', 'PaymentRecord']) {
       assert.ok(deletedModelNames.includes(name), `${name}.deleteMany should run — it is event-scoped`);
     }
     const eventDeleteIndex = deletedModelNames.indexOf('Event');

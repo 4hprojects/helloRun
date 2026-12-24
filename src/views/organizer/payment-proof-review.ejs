@@ -52,6 +52,14 @@
             <%= closesUnpaidOrders ? 'Runners get a reminder after 24 hours. An order with a receipt is never closed.' : 'Turn on closing to remind runners after 24 hours and close new unpaid orders after 72 hours.' %></p>
           <button type="submit" class="nav-login-btn"><%= closesUnpaidOrders ? 'Keep unpaid orders open' : 'Close unpaid orders' %></button>
         </form>
+        <form method="POST" action="/organizer/events/<%= event._id %>/merch-offers" class="payment-approval-mode">
+          <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+          <%- include('../partials/payment-return-fields') %>
+          <input type="hidden" name="mode" value="<%= sellsMerch ? 'off' : 'on' %>">
+          <p><strong><%= sellsMerch ? 'Registered runners can add merch.' : 'Registered runners cannot add merch.' %></strong>
+            <%= sellsMerch ? 'New runners see it in their confirmation email and get one follow-up after 3 days.' : 'Turn this on to sell packages with physical items to registered runners and tell new ones by email.' %></p>
+          <button type="submit" class="nav-login-btn"><%= sellsMerch ? 'Stop merch sales' : 'Start merch sales' %></button>
+        </form>
       <% } %>
 
       <form method="GET" action="/organizer/events/<%= event._id %>/payment-proofs/review" class="filter-bar payment-proof-filter-bar">
@@ -92,8 +100,8 @@
                     <dd><code><%= item.confirmationCode %></code></dd>
                   </div>
                   <div>
-                    <dt>Distance / Mode</dt>
-                    <dd><%= item.raceDistance %> / <%= item.participationMode %></dd>
+                    <dt><%= item.isMerch ? 'Payment for' : 'Distance / Mode' %></dt>
+                    <dd><%= item.isMerch ? 'Merch added after registering' : `${item.raceDistance} / ${item.participationMode}` %></dd>
                   </div>
                   <div>
                     <dt>Expected Payment</dt>
@@ -181,7 +189,7 @@
                   <% } %>
 
                   <% if (canConfirm) { %>
-                    <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/approve" class="payment-action-form">
+                    <form method="POST" action="<%= item.actionBase %>/approve" class="payment-action-form">
                       <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
                       <%- include('../partials/payment-return-fields') %>
                       <h3>Confirm the money</h3>
@@ -206,7 +214,7 @@
                       <button type="submit" class="nav-signup-btn table-action-btn">Approve Payment</button>
                     </form>
                   <% } else { %>
-                    <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/prepare" class="payment-action-form">
+                    <form method="POST" action="<%= item.actionBase %>/prepare" class="payment-action-form">
                       <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
                       <%- include('../partials/payment-return-fields') %>
                       <h3>Check the receipt</h3>
@@ -220,7 +228,7 @@
 
                   <details class="payment-more">
                     <summary>Ask the runner to fix it</summary>
-                    <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/reject" class="payment-action-form">
+                    <form method="POST" action="<%= item.actionBase %>/reject" class="payment-action-form">
                       <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
                       <%- include('../partials/payment-return-fields') %>
                       <label for="reject-code-<%= item.id %>">What is wrong</label>
@@ -239,7 +247,7 @@
                   <% if (canConfirm) { %>
                     <details class="payment-more">
                       <summary>Money not found, or another problem</summary>
-                      <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/prepare" class="payment-action-form">
+                      <form method="POST" action="<%= item.actionBase %>/prepare" class="payment-action-form">
                         <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
                         <%- include('../partials/payment-return-fields') %>
                         <input type="hidden" name="result" value="problem">
@@ -278,11 +286,11 @@
                     <% } else { %>
                       <details class="payment-more">
                         <summary>Reverse this approval</summary>
-                        <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/reverse" class="payment-action-form"
+                        <form method="POST" action="<%= item.actionBase %>/reverse" class="payment-action-form"
                           data-high-risk-confirm
                           data-confirm-title="Reverse payment approval"
                           data-confirm-target="Payment for <%= item.confirmationCode %>"
-                          data-confirm-impact="Puts the receipt back in the waiting queue and pauses activity submission until it is approved again."
+                          data-confirm-impact="<%= item.isMerch ? 'Puts the receipt back in the waiting queue and removes the merch from the registration. The runner stays registered.' : 'Puts the receipt back in the waiting queue and pauses activity submission until it is approved again.' %>"
                           data-confirm-reversibility="You can approve the same receipt again. The runner is notified in the app."
                           data-confirm-privilege="Payment approver"
                           data-confirm-button="Reverse approval">

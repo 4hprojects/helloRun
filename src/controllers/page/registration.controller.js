@@ -79,6 +79,7 @@ const {
   renderEventNotFound
 } = require('./_shared');
 const { canRegisterAgain, reopenCancelledRegistration } = require('../../utils/re-registration');
+const { attachMerchStatuses, getRunnerMerchStatus } = require('../../services/package-upgrade.service');
 const { getPaymentDeadline } = require('../../utils/registration-order');
 const { isPaymentDue, sendRegistrationMessage } = require('../../services/registration-email.service');
 const { cancelRegistrationOrder } = require('../../services/shop/payment-review.service');
@@ -221,6 +222,7 @@ exports.getEventRegistrationForm = async (req, res) => {
       customizedRegistrationOptions,
       registrationPackageOptions,
       registrationPresentation,
+      merchStatus: existing ? await getRunnerMerchStatus({ event, userId: user._id }) : null,
       justRegistered: req.query.registered === '1'
     });
   } catch (error) {
@@ -243,7 +245,7 @@ exports.postEventRegistration = async (req, res) => {
     const [event, user] = await Promise.all([
       getPublishedEventBySlug(req.params.slug),
       User.findById(req.session.userId).select(
-        'firstName lastName email mobile country timezone dateOfBirth gender emergencyContactName emergencyContactNumber runningGroup runningGroups role organizerStatus emailVerified accountStatus'
+        'firstName lastName email mobile country timezone dateOfBirth gender emergencyContactName emergencyContactNumber runningGroup runningGroups role organizerStatus emailVerified accountStatus timezoneConfirmedAt notificationPreferences'
       )
     ]);
 
@@ -656,6 +658,7 @@ exports.getMyRegistrations = async (req, res) => {
       getRunnerRegistrations(user._id),
       getRunnerSubmissions(user._id, { limit: 300 })
     ]);
+    await attachMerchStatuses(registrations);
     const accumulatedRegistrationIds = registrations
       .filter((registration) => isAccumulatedChallenge(registration.eventId))
       .map((registration) => registration._id);

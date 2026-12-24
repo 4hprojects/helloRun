@@ -39,7 +39,6 @@ payment.
 | No reference in the account | Open **No reference, or a different amount** and write why |
 | Money not found | **Money not found, or another problem**. Never approve from the picture |
 | Approved by mistake | **Approved**, then **Reverse this approval**. The receipt returns to the queue. Blocked once the package has shipped |
-
 | Receipt for a closed order | It arrives in **Problems**. If the money arrived, approve it and the registration reopens. If its category is full, add a slot first or return the money |
 
 ## Unpaid orders
@@ -48,6 +47,23 @@ payment.
 by default. When it is on, new registrations that owe a payment get a reminder after 24
 hours and close after 72 hours. Orders with a receipt waiting, or with any confirmed payment,
 stay open. Turning it off clears the deadlines of orders that are still open.
+
+## Merch for registered runners
+
+**Start merch sales** in the same place lets registered runners add a shipped package. It
+needs at least one package with physical items and the payment details. It is off by default.
+
+- Merch orders are in the same queue, marked **Merch added after registering**. Check and
+  approve them the same way. The amount due is the package price less the entry fee paid.
+- Approving puts the package on the registration. Reversing takes it off; the runner stays
+  registered. If the runner's registration also needs reversing, reverse the merch first.
+- New runners see the merch in their confirmation email and get one follow-up after three
+  days. Nobody who registered earlier is emailed automatically.
+- To tell earlier runners, run `node src/scripts/send-merch-offer.js --event <slug>`, check
+  the counts, then repeat it with `--apply`. Nobody gets the offer twice.
+- Stopping sales hides the offer. Orders that are already open can still be paid.
+
+## Reversals and refunds
 
 Reversing keeps a bib number or participant badge that was already issued. HelloRun records
 a refund owed after an overpayment, but sending and recording refunds is not built yet.

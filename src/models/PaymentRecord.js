@@ -44,7 +44,9 @@ const paymentRecordSchema = new mongoose.Schema({
   eventId: { type: mongoose.Schema.Types.ObjectId, ref: 'Event', required: true },
   registrationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Registration', required: true },
   runnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  purpose: { type: String, enum: ['registration'], default: 'registration' },
+  // Set when the receipt pays for merch added after registering.
+  upgradeId: { type: mongoose.Schema.Types.ObjectId, ref: 'PackageUpgrade', default: null },
+  purpose: { type: String, enum: ['registration', 'upgrade'], default: 'registration' },
   state: { type: String, enum: PAYMENT_RECORD_STATES, default: 'submitted' },
   amountDue: { type: Number, default: 0 },
   currency: { type: String, trim: true, default: 'PHP', maxlength: 10 },
@@ -64,6 +66,7 @@ paymentRecordSchema.index(
   { unique: true, partialFilterExpression: { 'confirmed.uniqueKey': { $type: 'string' } } }
 );
 paymentRecordSchema.index({ eventId: 1, state: 1 });
+paymentRecordSchema.index({ upgradeId: 1 }, { partialFilterExpression: { upgradeId: { $type: 'objectId' } } });
 paymentRecordSchema.index({ receiptHash: 1 });
 paymentRecordSchema.index({ 'stated.referenceKey': 1 });
 paymentRecordSchema.index({ 'confirmed.referenceKey': 1 });

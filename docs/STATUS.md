@@ -244,6 +244,10 @@ production services.
   Events can remind runners after 24 hours and close unpaid orders after 72 hours; this is
   off by default. The saved live settings keep the confirmation and payment-approved emails
   off until an administrator turns them on. No real email was sent in testing.
+- **Merch after registering and merch offers (`PRICE-01`, Phase 3c) are repository-complete
+  and not deployed.** A registered runner can add a shipped package and pay the difference.
+  The offer appears in the confirmation email, with one follow-up after three days. It is off
+  for every event. Real email delivery is not tested.
 - **Payment verification (`PRICE-01`, Phase 3a) is repository-complete and not deployed.**
   Approving any registration payment now requires the amount and reference seen in the
   receiving account. One transfer reference cannot confirm two payments, bulk approval is

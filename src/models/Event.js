@@ -499,6 +499,10 @@ const eventSchema = new mongoose.Schema(
     },
     // Remind runners about unpaid orders after 24 hours and close them after 72 hours.
     closeUnpaidOrders: { type: Boolean, default: false },
+    // Registered runners can buy packages with physical items, and are told about them by email.
+    merchOffersEnabled: { type: Boolean, default: false },
+    // Runners who registered before this are offered merch by send-merch-offer.js only.
+    merchOffersEnabledAt: { type: Date, default: null },
     submissionReviewMode: {
       type: String,
       enum: ['system', 'manual'],

@@ -1065,6 +1065,10 @@ exports.sendEventRegistrationConfirmationEmail = (email, payload = {}) => sendRu
   email, `You're in: ${payload.eventTitle}`, buildEventRegistrationConfirmationEmailHtml(payload)
 );
 
+exports.sendMerchOfferEmail = (email, payload = {}) => sendRunnerEmail(
+  email, `Merch for ${payload.eventTitle}`, buildMerchOfferEmailHtml(payload)
+);
+
 exports.sendPaymentOrderEmail = (email, payload = {}) => sendRunnerEmail(
   email, getPaymentOrderSubject(payload), buildPaymentOrderEmailHtml(payload)
 );
@@ -2198,6 +2202,34 @@ function buildRunnerEmailHtml({ heading, firstName, body }) {
 </html>`;
 }
 
+function buildMerchOfferSection({ items = [], merchUrl, unsubscribeUrl }) {
+  const cards = items.map((item) => {
+    const imageUrl = normalizeHttpUrl(item.imageUrl);
+    return `<div style="border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin:0 0 12px;">
+          ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.name)}" width="240" style="display:block;width:100%;max-width:240px;height:auto;margin:0 0 10px;border-radius:6px;" />` : ''}
+          <p style="margin:0 0 4px;"><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.amountText)}</p>
+          ${item.includedText ? `<p style="margin:0 0 4px;color:#475569;font-size:14px;">Includes: ${escapeHtml(item.includedText)}</p>` : ''}
+          <p style="margin:0;color:#475569;font-size:14px;">${escapeHtml(item.shippingLabel)}.</p>
+        </div>`;
+  }).join('');
+  return `<div style="margin:24px 0;padding-top:16px;border-top:1px solid #e2e8f0;">
+        <h2 style="margin:0 0 8px;color:#0f172a;font-size:18px;">Optional merch</h2>
+        <p style="margin:0 0 14px;">Your registration is complete without it. Prices include shipping within the Philippines.</p>
+        ${cards}
+        ${buildEmailButton('Add merch', merchUrl)}
+        <p style="margin:0;color:#64748b;font-size:12px;"><a href="${escapeHtml(normalizeHttpUrl(unsubscribeUrl))}" style="color:#64748b;">Stop merch emails</a></p>
+      </div>`;
+}
+
+function buildMerchOfferEmailHtml({ firstName, eventTitle, offer = {} } = {}) {
+  return buildRunnerEmailHtml({
+    heading: `Merch for ${eventTitle}`,
+    firstName,
+    body: `<p>You are registered for <strong>${escapeHtml(eventTitle)}</strong>. If you would like something to go with it, you can add merch to your registration.</p>
+      ${buildMerchOfferSection(offer)}`
+  });
+}
+
 function buildEventRegistrationConfirmationEmailHtml({
   firstName,
   eventTitle,
@@ -2209,7 +2241,8 @@ function buildEventRegistrationConfirmationEmailHtml({
   renderedWaiver,
   recipientTimeZone,
   recipientTimeZoneConfirmedAt,
-  actionUrl
+  actionUrl,
+  offer
 } = {}) {
   const confirmedTimeZone = recipientTimeZoneConfirmedAt ? normalizeTimeZone(recipientTimeZone) : '';
   return buildRunnerEmailHtml({
@@ -2223,18 +2256,21 @@ function buildEventRegistrationConfirmationEmailHtml({
         ['Event Start', formatCriticalTime(eventStartAt, confirmedTimeZone || BUSINESS_TIME_ZONE) || 'TBA']
       ])}
       ${buildEmailButton('View my registration', actionUrl)}
+      ${offer ? buildMerchOfferSection(offer) : ''}
       ${buildWaiverSection({ renderedWaiver, waiverVersion })}`
   });
 }
 
-function getPaymentOrderSubject({ kind, eventTitle = 'your event', amountText = '', deadlineText = '' } = {}) {
+function getPaymentOrderSubject({ kind, eventTitle = 'your event', amountText = '', deadlineText = '', isMerch = false } = {}) {
+  if (isMerch && kind === 'closed') return `Your unpaid merch order was closed: ${eventTitle}`;
+  if (isMerch && kind === 'instructions') return `Your merch order is saved. Pay ${amountText} to complete it: ${eventTitle}`;
   if (kind === 'reminder') return `Reminder: pay ${deadlineText ? `by ${deadlineText}` : 'to keep your order'} - ${eventTitle}`;
   if (kind === 'closed') return `Your unpaid order was closed: ${eventTitle}`;
   return `Your spot is saved. Pay ${amountText} to complete it: ${eventTitle}`;
 }
 
 function buildPaymentOrderEmailHtml(payload = {}) {
-  const { kind, firstName, eventTitle, confirmationCode, deadlineText, paymentUrl, registerUrl } = payload;
+  const { kind, firstName, eventTitle, confirmationCode, deadlineText, paymentUrl, registerUrl, isMerch } = payload;
   const title = `<strong>${escapeHtml(eventTitle)}</strong>`;
   const isClosed = kind === 'closed';
   const rows = buildEmailRows([
@@ -2245,6 +2281,17 @@ function buildPaymentOrderEmailHtml(payload = {}) {
     ['Shipping', isClosed ? '' : payload.shippingText],
     ['Confirmation Code', confirmationCode]
   ]);
+
+  if (isClosed && isMerch) {
+    return buildRunnerEmailHtml({
+      heading: 'Your unpaid merch order was closed',
+      firstName,
+      body: `<p>We did not receive a payment receipt for your ${title} merch in time, so that order was closed. <strong>Your registration did not change.</strong></p>
+      ${rows}
+      <p><strong>Already paid?</strong> Do not pay again. <a href="${escapeHtml(normalizeHttpUrl(paymentUrl))}" style="color:#c2410c;">Upload your receipt</a> and the organizer will check it.</p>
+      ${buildEmailButton('Choose merch again', registerUrl)}`
+    });
+  }
 
   if (isClosed) {
     return buildRunnerEmailHtml({
@@ -2260,17 +2307,19 @@ function buildPaymentOrderEmailHtml(payload = {}) {
 
   const isReminder = kind === 'reminder';
   const intro = isReminder
-    ? `Your order for ${title} is not paid yet.${deadlineText ? ' It closes if we do not get your receipt in time.' : ''}`
-    : `Your spot for ${title} is saved. Pay and upload your receipt to complete your registration.`;
+    ? `Your ${isMerch ? 'merch ' : ''}order for ${title} is not paid yet.${deadlineText ? ' It closes if we do not get your receipt in time.' : ''}`
+    : isMerch
+      ? `Your merch order for ${title} is saved. Pay and upload your receipt to complete it. Your registration is already complete.`
+      : `Your spot for ${title} is saved. Pay and upload your receipt to complete your registration.`;
   return buildRunnerEmailHtml({
-    heading: isReminder ? 'Payment reminder' : 'Your spot is saved',
+    heading: isReminder ? 'Payment reminder' : isMerch ? 'Your merch order is saved' : 'Your spot is saved',
     firstName,
     body: `<p>${intro}</p>
       ${rows}
       ${buildEmailButton('See how to pay', paymentUrl)}
       <p>Sign in to see the payment details and upload your receipt. The organizer then checks that the money arrived.</p>
       <p><strong>Pay only through your HelloRun payment page.</strong> We never send account numbers or QR codes by email.</p>
-      ${isReminder ? '<p>Already uploaded a receipt? You do not need to do anything.</p>' : buildWaiverSection(payload)}`
+      ${isReminder ? '<p>Already uploaded a receipt? You do not need to do anything.</p>' : isMerch ? '' : buildWaiverSection(payload)}`
   });
 }
 
@@ -2279,7 +2328,7 @@ function buildPaymentApprovedEmailHtml(payload = {}) {
   return buildRunnerEmailHtml({
     heading: 'Payment confirmed',
     firstName: payload.firstName,
-    body: `<p>We received your payment for <strong>${escapeHtml(payload.eventTitle)}</strong>. Your registration is complete.</p>
+    body: `<p>We received your payment for <strong>${escapeHtml(payload.eventTitle)}</strong>. Your ${payload.isMerch ? 'merch order' : 'registration'} is complete.</p>
       ${buildEmailRows([
         ['Order', payload.itemLabel],
         ['Shirt size', payload.shirtSize],
@@ -2291,6 +2340,7 @@ function buildPaymentApprovedEmailHtml(payload = {}) {
   });
 }
 
+exports.buildMerchOfferEmailHtml = buildMerchOfferEmailHtml;
 exports.getPaymentOrderSubject = getPaymentOrderSubject;
 exports.buildPaymentOrderEmailHtml = buildPaymentOrderEmailHtml;
 exports.buildPaymentApprovedEmailHtml = buildPaymentApprovedEmailHtml;

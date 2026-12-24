@@ -10,7 +10,10 @@ const {
   resolveRejectionReason
 } = require('../../utils/rejection-reasons');
 const paymentDecisionService = require('../../services/payment-decision.service');
+const PackageUpgrade = require('../../models/PackageUpgrade');
 const PaymentRecord = require('../../models/PaymentRecord');
+const { merchPayments } = require('../../services/package-upgrade.service');
+const { isShippedPackage } = require('../../utils/package-shipping');
 const { PAYMENT_METHODS, PAYMENT_REVERSAL_REASONS } = require('../../utils/payment-record');
 const { redirectWithFlash } = require('../../utils/session-flash');
 const { normalizeSubmissionHubFilters } = require('../../services/submission-hub.service');
@@ -963,40 +966,53 @@ router.get('/events/:eventId/payment-proofs/review', protectEventReviewRead, asy
 
     // Check results live on the payment record of the receipt now waiting for a decision.
     const checked = await PaymentRecord.find({ eventId: event._id, state: 'submitted', prepared: { $ne: null } })
-      .select('registrationId prepared.result')
+      .select('registrationId upgradeId prepared.result')
       .lean();
-    const idsByResult = (result) => checked.filter((item) => item.prepared?.result === result).map((item) => item.registrationId);
-    const queueIds = {
-      prepare: { $nin: checked.map((item) => item.registrationId) },
-      ready: { $in: idsByResult('ready') },
-      problems: { $in: idsByResult('problem') }
+    // Merch orders are reviewed here too. They have the same payment fields.
+    const buildQueue = (Order, records, idField) => {
+      const idsByResult = (result) => records.filter((item) => item.prepared?.result === result).map((item) => item[idField]);
+      const queueIds = {
+        prepare: { $nin: records.map((item) => item[idField]) },
+        ready: { $in: idsByResult('ready') },
+        problems: { $in: idsByResult('problem') }
+      };
+      const count = (paymentStatus, queue) => Order.countDocuments({
+        eventId: event._id, paymentStatus, ...(queue ? { _id: queueIds[queue] } : {})
+      });
+      return {
+        query: queueIds[filters.status] ? { ...query, _id: queueIds[filters.status] } : query,
+        counts: () => Promise.all([
+          count('proof_submitted', 'prepare'), count('proof_submitted', 'ready'), count('proof_submitted', 'problems'),
+          count('proof_submitted'), count('paid'), count('proof_rejected')
+        ])
+      };
     };
-    if (queueIds[filters.status]) query._id = queueIds[filters.status];
-    const countWaiting = (queue) => Registration.countDocuments({
-      eventId: event._id, paymentStatus: 'proof_submitted', _id: queueIds[queue]
-    });
-
-    const [totalItems, prepareCount, readyCount, problemCount, pendingCount, paidCount, rejectedCount] = await Promise.all([
-      Registration.countDocuments(query),
-      countWaiting('prepare'),
-      countWaiting('ready'),
-      countWaiting('problems'),
-      Registration.countDocuments({ eventId: event._id, paymentStatus: 'proof_submitted' }),
-      Registration.countDocuments({ eventId: event._id, paymentStatus: 'paid' }),
-      Registration.countDocuments({ eventId: event._id, paymentStatus: 'proof_rejected' })
+    const registrationQueue = buildQueue(Registration, checked.filter((item) => !item.upgradeId), 'registrationId');
+    const merchQueue = buildQueue(PackageUpgrade, checked.filter((item) => item.upgradeId), 'upgradeId');
+    const [totalItems, registrationCounts, merchCounts] = await Promise.all([
+      Registration.countDocuments(registrationQueue.query),
+      registrationQueue.counts(),
+      merchQueue.counts()
     ]);
+    const [prepareCount, readyCount, problemCount, pendingCount, paidCount, rejectedCount] =
+      registrationCounts.map((value, index) => value + merchCounts[index]);
 
     const totalPages = Math.max(1, Math.ceil(totalItems / PAYMENT_PROOF_REVIEW_PAGE_SIZE));
     const page = Math.min(filters.page, totalPages);
     const pageStart = (page - 1) * PAYMENT_PROOF_REVIEW_PAGE_SIZE;
     filters.page = page;
 
+    // The runner who has waited longest is first; decided receipts show the latest first.
+    const reviewOrder = statusQuery === 'proof_submitted'
+      ? { 'paymentProof.uploadedAt': 1, _id: 1 }
+      : { paymentReviewedAt: -1, 'paymentProof.uploadedAt': -1, _id: -1 };
+    const merchOrders = page === 1
+      ? await PackageUpgrade.find(merchQueue.query).sort(reviewOrder).limit(MERCH_REVIEW_LIMIT)
+        .populate('paymentReviewedBy', 'firstName lastName email').lean()
+      : [];
     const registrationsRaw = totalItems > 0
-      ? await Registration.find(query)
-        // The runner who has waited longest is first; decided receipts show the latest first.
-        .sort(statusQuery === 'proof_submitted'
-          ? { 'paymentProof.uploadedAt': 1, _id: 1 }
-          : { paymentReviewedAt: -1, 'paymentProof.uploadedAt': -1, _id: -1 })
+      ? await Registration.find(registrationQueue.query)
+        .sort(reviewOrder)
         .skip(pageStart)
         .limit(PAYMENT_PROOF_REVIEW_PAGE_SIZE)
         .populate('paymentReviewedBy', 'firstName lastName email')
@@ -1004,10 +1020,14 @@ router.get('/events/:eventId/payment-proofs/review', protectEventReviewRead, asy
       : [];
 
     const records = await PaymentRecord.find({
-      registrationId: { $in: registrationsRaw.map((registration) => registration._id) }
+      $or: [
+        { registrationId: { $in: registrationsRaw.map((registration) => registration._id) }, upgradeId: null },
+        { upgradeId: { $in: merchOrders.map((order) => order._id) } }
+      ]
     }).populate('prepared.by', 'firstName lastName').lean();
+    const belongsTo = (record, order) => String(record.upgradeId || record.registrationId) === String(order._id);
     const findRecord = (registration) => records.find((record) =>
-      String(record.registrationId) === String(registration._id) && record.receiptUrl === registration.paymentProof?.url) || null;
+      belongsTo(record, registration) && record.receiptUrl === registration.paymentProof?.url) || null;
     const hashes = records.map((record) => record.receiptHash).filter(Boolean);
     const references = records.map((record) => record.stated?.referenceKey).filter(Boolean);
     const relatedRecords = hashes.length || references.length
@@ -1017,15 +1037,15 @@ router.get('/events/:eventId/payment-proofs/review', protectEventReviewRead, asy
           { 'stated.referenceKey': { $in: references } },
           { 'confirmed.referenceKey': { $in: references } }
         ]
-      }).select('registrationId receiptHash stated.referenceKey confirmed.referenceKey').limit(1000).lean()
+      }).select('registrationId upgradeId receiptHash stated.referenceKey confirmed.referenceKey').limit(1000).lean()
       : [];
 
-    const reviewItems = registrationsRaw.map((registration) => ({
+    const reviewItems = [...merchOrders, ...registrationsRaw].map((registration) => ({
       ...buildPaymentProofReviewRow(registration, event, findRecord(registration), relatedRecords),
       // Money already confirmed from earlier receipts, when a runner pays in parts.
       receivedEarlier: records
         .filter((record) => record.state === 'confirmed'
-          && String(record.registrationId) === String(registration._id)
+          && belongsTo(record, registration)
           && record.receiptUrl !== registration.paymentProof?.url)
         .reduce((total, record) => total + Number(record.confirmed?.amount || 0), 0)
     }));
@@ -1042,6 +1062,7 @@ router.get('/events/:eventId/payment-proofs/review', protectEventReviewRead, asy
       message: getPageMessage(req.query),
       isTwoStep: event.paymentApprovalMode === 'two_step',
       closesUnpaidOrders: event.closeUnpaidOrders === true,
+      sellsMerch: event.merchOffersEnabled === true,
       canConfirm: paymentDecisionService.canConfirmPayments(event, accessLevel),
       canChangeApprovalMode: accessLevel === 'owner' || accessLevel === 'admin',
       paymentMethodOptions: PAYMENT_METHODS,
@@ -1329,44 +1350,51 @@ function paymentDecisionRoute(run) {
   };
 }
 
+const MERCH_REVIEW_LIMIT = 100;
 const paymentDecisionGuards = [protectEventReviewMutation, paymentReviewActionLimiter];
 
-router.post('/events/:id/registrants/:registrationId/payment/prepare', paymentDecisionGuards, paymentDecisionRoute(
-  async (target, body) => {
-    const result = String(body.result || '');
-    await paymentDecisionService.prepare({ ...target, result, note: body.note });
-    return result === 'ready' ? 'Receipt marked as ready for approval.' : 'Problem saved for the event owner.';
-  }
-));
-
-router.post('/events/:id/registrants/:registrationId/payment/approve', paymentDecisionGuards, paymentDecisionRoute(
-  async (target, body) => {
-    const { outcome } = await paymentDecisionService.approve({ ...target, input: body, reviewNotes: body.reviewNotes });
-    return outcome === 'partial'
-      ? 'Partial payment recorded. The runner was asked to pay the difference.'
-      : 'Payment marked as approved.';
-  }
-));
-
-router.post('/events/:id/registrants/:registrationId/payment/reject', paymentDecisionGuards, paymentDecisionRoute(
-  async (target, body) => {
-    let rejection;
-    try {
-      rejection = resolveRejectionReason('payment', body.rejectionCode, body.rejectionReason, { allowLegacyDetail: true });
-    } catch (error) {
-      throw new paymentDecisionService.PaymentDecisionError('invalid', error.message);
+// Registrations and merch orders get the same decisions, each on its own record.
+for (const [path, service] of [
+  ['/events/:id/registrants/:registrationId', paymentDecisionService],
+  ['/events/:id/merch-orders/:registrationId', merchPayments]
+]) {
+  router.post(`${path}/payment/prepare`, paymentDecisionGuards, paymentDecisionRoute(
+    async (target, body) => {
+      const result = String(body.result || '');
+      await service.prepare({ ...target, result, note: body.note });
+      return result === 'ready' ? 'Receipt marked as ready for approval.' : 'Problem saved for the event owner.';
     }
-    await paymentDecisionService.reject({ ...target, rejection, reviewNotes: body.reviewNotes });
-    return 'Payment receipt rejected. The runner was asked to send a new one.';
-  }
-));
+  ));
 
-router.post('/events/:id/registrants/:registrationId/payment/reverse', paymentDecisionGuards, paymentDecisionRoute(
-  async (target, body) => {
-    await paymentDecisionService.reverse({ ...target, reasonCode: body.reasonCode, note: body.note });
-    return 'Approval reversed. The receipt is waiting for review again.';
-  }
-));
+  router.post(`${path}/payment/approve`, paymentDecisionGuards, paymentDecisionRoute(
+    async (target, body) => {
+      const { outcome } = await service.approve({ ...target, input: body, reviewNotes: body.reviewNotes });
+      return outcome === 'partial'
+        ? 'Partial payment recorded. The runner was asked to pay the difference.'
+        : 'Payment marked as approved.';
+    }
+  ));
+
+  router.post(`${path}/payment/reject`, paymentDecisionGuards, paymentDecisionRoute(
+    async (target, body) => {
+      let rejection;
+      try {
+        rejection = resolveRejectionReason('payment', body.rejectionCode, body.rejectionReason, { allowLegacyDetail: true });
+      } catch (error) {
+        throw new paymentDecisionService.PaymentDecisionError('invalid', error.message);
+      }
+      await service.reject({ ...target, rejection, reviewNotes: body.reviewNotes });
+      return 'Payment receipt rejected. The runner was asked to send a new one.';
+    }
+  ));
+
+  router.post(`${path}/payment/reverse`, paymentDecisionGuards, paymentDecisionRoute(
+    async (target, body) => {
+      await service.reverse({ ...target, reasonCode: body.reasonCode, note: body.note });
+      return 'Approval reversed. The receipt is waiting for review again.';
+    }
+  ));
+}
 
 router.post('/events/:id/payment-approval-mode', paymentDecisionGuards, paymentDecisionRoute(
   async ({ event, actor, accessLevel, context }, body) => {
@@ -1404,6 +1432,10 @@ router.post('/events/:id/unpaid-orders', paymentDecisionGuards, paymentDecisionR
         { eventId: event._id, paymentDeadlineAt: { $ne: null } },
         { $set: { paymentDeadlineAt: null, paymentReminderAt: null } }
       );
+      await PackageUpgrade.updateMany(
+        { eventId: event._id, paymentDeadlineAt: { $ne: null } },
+        { $set: { paymentDeadlineAt: null, paymentReminderAt: null } }
+      );
     }
     recordCriticalAuditEventInBackground({
       actorMongoUserId: actor._id,
@@ -1419,6 +1451,39 @@ router.post('/events/:id/unpaid-orders', paymentDecisionGuards, paymentDecisionR
     return isOn
       ? 'Saved. New unpaid orders get a reminder after 24 hours and close after 72 hours.'
       : 'Saved. Unpaid orders stay open.';
+  }
+));
+
+router.post('/events/:id/merch-offers', paymentDecisionGuards, paymentDecisionRoute(
+  async ({ event, actor, accessLevel, context }, body) => {
+    const refuse = (message, status = 400) => { throw new paymentDecisionService.PaymentDecisionError('invalid', message, status); };
+    if (!['owner', 'admin'].includes(accessLevel)) refuse('Only the event owner can start or stop merch sales.', 403);
+    const isOn = body.mode === 'on';
+    if (isOn) {
+      const { paymentMethods } = await Event.findById(event._id).select('+paymentMethods').lean();
+      if (event.feeMode !== 'paid' || event.pricingMode !== 'package_period'
+        || !event.registrationPackages.some((item) => item.isEnabled !== false && isShippedPackage(item))) {
+        refuse('Add at least one package with physical items first.');
+      }
+      if (!(paymentMethods || []).some((method) => method.isEnabled !== false) && !event.paymentQrImageUrl) {
+        refuse('Add the payment details first, so runners can pay.');
+      }
+    }
+    await Event.updateOne({ _id: event._id }, {
+      $set: { merchOffersEnabled: isOn, ...(isOn && !event.merchOffersEnabledAt ? { merchOffersEnabledAt: new Date() } : {}) }
+    });
+    recordCriticalAuditEventInBackground({
+      actorMongoUserId: actor._id,
+      action: 'merch.sales_changed',
+      targetType: 'event',
+      targetId: String(event._id),
+      statusFrom: event.merchOffersEnabled ? 'on' : 'off',
+      statusTo: isOn ? 'on' : 'off',
+      notes: isOn ? 'Registered runners can add merch and are told about it by email.' : 'Merch sales to registered runners stopped. Open orders can still be paid.',
+      ...context,
+      occurredAt: new Date()
+    });
+    return isOn ? 'Merch sales started. Runners who registered earlier were not emailed.' : 'Merch sales stopped. Open orders can still be paid.';
   }
 ));
 
