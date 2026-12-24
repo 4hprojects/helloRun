@@ -17,16 +17,17 @@ function renderNotFound(res) {
 function createPaymentHandlers({
   getPage = paymentService.getRegistrationPaymentPage,
   getQrKey = paymentService.getPaymentQrKey,
-  readQr = uploadService.readPaymentMethodQr
+  readQr = uploadService.readPaymentMethodQr,
+  idParam = 'registrationId'
 } = {}) {
   return {
     async page(req, res, next) {
       try {
         res.set('Cache-Control', 'private, no-store');
-        const { registrationId } = req.params;
+        const registrationId = req.params[idParam];
         const payment = await getPage({ registrationId, userId: req.session.userId });
         if (!payment) return renderNotFound(res);
-        if (!payment.isDue) return res.redirect(`/my-registrations#registration-${payment.registration._id}`);
+        if (!payment.isDue) return res.redirect(`/my-registrations#registration-${payment.registration.registrationId || payment.registration._id}`);
         return res.render('pages/registration-payment', {
           title: `Pay for ${payment.event.title} - HelloRun`,
           payment,
@@ -40,7 +41,8 @@ function createPaymentHandlers({
     async qr(req, res, next) {
       try {
         res.set('Cache-Control', 'private, no-store');
-        const { registrationId, code } = req.params;
+        const { code } = req.params;
+        const registrationId = req.params[idParam];
         const key = await getQrKey({ registrationId, userId: req.session.userId, code });
         if (!key) return renderNotFound(res);
         const image = await readQr(key);

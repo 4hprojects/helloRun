@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('../layouts/head', { title: title }) %>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/css/event-register.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
+  <link rel="stylesheet" href="/css/registration-payment.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
+</head>
+<body>
+  <%- include('../layouts/nav') %>
+  <% const credit = options[0]?.credit || 0; %>
+  <main class="reg-pay reg-merch" id="main-content">
+    <header class="reg-pay-header">
+      <h1>Add merch for <%= event.title %></h1>
+      <p>Optional. Your registration <strong><%= registration.confirmationCode %></strong> stays complete with or without it.</p>
+      <% if (credit > 0) { %><p>Prices below already subtract the PHP <%= credit.toFixed(2) %> you paid to register.</p><% } %>
+    </header>
+    <% if (Object.keys(errors).length) { %>
+      <div class="reg-pay-alert" role="alert"><strong>Please fix the highlighted fields.</strong></div>
+    <% } %>
+    <form method="POST" action="/my-registrations/<%= registration._id %>/merch" class="reg-pay-card" data-merch-form novalidate>
+      <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+      <%- include('../partials/event-register-packages', {
+        packageLegend: 'Choose one',
+        packages: options.map((option) => ({ ...option, isShipped: true, isAvailableNow: true, currentAmountLabel: option.amountText })),
+        formData, errors, isClosed: false
+      }) %>
+      <button type="submit" class="btn btn-primary">Continue to payment</button>
+      <p><a href="/my-registrations">Not now</a></p>
+    </form>
+  </main>
+  <%- include('../layouts/footer') %>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/registration-merch.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script>
+</body>
+</html>

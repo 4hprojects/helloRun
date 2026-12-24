@@ -112,7 +112,7 @@ function getExpectedAmount(registration = {}, event = {}) {
 
 /**
  * Things a reviewer should look at. A flag never approves or rejects anything.
- * `others` are records of other registrations that share this file or reference.
+ * `others` are records of any registration or merch order that share this file or reference.
  */
 function getReceiptFlags(record, others = []) {
   const stated = record?.stated || {};
@@ -124,13 +124,14 @@ function getReceiptFlags(record, others = []) {
     && toCentavos(stated.amount) !== toCentavos(record.amountDue)) {
     flags.push(`The runner says they paid ${Number(stated.amount).toFixed(2)}, but ${Number(record.amountDue).toFixed(2)} is due.`);
   }
-  const different = others.filter((other) => String(other.registrationId) !== String(record?.registrationId));
+  const orderKey = (item) => `${item?.registrationId}:${item?.upgradeId || ''}`;
+  const different = others.filter((other) => orderKey(other) !== orderKey(record));
   if (record?.receiptHash && different.some((other) => other.receiptHash === record.receiptHash)) {
-    flags.push('The same receipt file was sent for another registration.');
+    flags.push('The same receipt file was sent for another registration or order.');
   }
   if (stated.referenceKey && different.some((other) =>
     other.stated?.referenceKey === stated.referenceKey || other.confirmed?.referenceKey === stated.referenceKey)) {
-    flags.push('The same reference number was used for another registration.');
+    flags.push('The same reference number was used for another registration or order.');
   }
   return flags;
 }

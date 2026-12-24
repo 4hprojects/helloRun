@@ -70,7 +70,9 @@
         <div><dt>Payment</dt><dd class="my-reg-payment-<%= item.paymentStatus %>"><%= item.paymentStatusLabel %></dd></div>
         <div><dt>Activity</dt><dd><%= item.activityStatusLabel %></dd></div>
         <% if (item.packageShippingLabel) { %><div><dt>Package</dt><dd><%= item.packageShippingLabel %></dd></div><% } %>
+        <% if (registration.merchStatus?.state === 'open') { %><div><dt>Merch</dt><dd><%= registration.merchStatus.href ? 'Payment needed' : 'Payment being checked' %></dd></div><% } %>
       </dl>
+      <% if (registration.merchStatus?.href) { %><a href="<%= registration.merchStatus.href %>" class="btn btn-secondary"><%= registration.merchStatus.label %></a><% } %>
       <% if (action.type === 'submit' || action.type === 'resubmit') { %>
         <button type="button" class="btn btn-primary" data-open-run-proof-modal data-registration-id="<%= item.registrationId %>"><%= action.label %></button>
       <% } else if (action.type === 'details_disclosure') { %>

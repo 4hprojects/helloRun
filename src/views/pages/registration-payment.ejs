@@ -16,13 +16,13 @@
   %>
   <main class="reg-pay" id="main-content">
     <header class="reg-pay-header">
-      <% if (justRegistered) { %><p class="reg-pay-saved" role="status">Your registration is saved. Pay to complete it.</p><% } %>
-      <h1>Pay for <%= payment.event.title %></h1>
+      <% if (justRegistered) { %><p class="reg-pay-saved" role="status"><%= payment.isMerch ? 'Your merch order is saved. Pay to complete it. Your registration is already complete.' : 'Your registration is saved. Pay to complete it.' %></p><% } %>
+      <h1>Pay for <%= payment.isMerch ? 'merch: ' : '' %><%= payment.event.title %></h1>
       <p>Confirmation code <strong><%= registration.confirmationCode %></strong></p>
     </header>
 
     <% if (payment.isClosed) { %>
-      <div class="reg-pay-alert" role="alert"><strong>This order was closed because it was not paid in time.</strong> Already paid? Upload your receipt below and do not pay again. Not paid yet? <a href="/events/<%= payment.event.slug %>/register">Register again</a> instead.</div>
+      <div class="reg-pay-alert" role="alert"><strong><%= payment.isMerch ? 'This merch order was closed. Your registration did not change.' : 'This order was closed because it was not paid in time.' %></strong> Already paid? Upload your receipt below and do not pay again. Not paid yet? <% if (payment.isMerch) { %><a href="/my-registrations/<%= registration.registrationId %>/merch">Choose merch again</a><% } else { %><a href="/events/<%= payment.event.slug %>/register">Register again</a><% } %> instead.</div>
     <% } else if (registration.paymentDeadlineAt) { %>
       <p class="reg-pay-note"><strong>Pay and upload your receipt by <%= deadlineText %>.</strong> After that, this order closes.</p>
     <% } %>
@@ -78,7 +78,7 @@
     <section class="reg-pay-card" aria-labelledby="payReceiptTitle">
       <h2 id="payReceiptTitle"><%= payment.isClosed ? 2 : 3 %>. Upload your receipt</h2>
       <p><%= payment.isClosed ? 'Upload' : 'Pay once, then upload' %> the screenshot or PDF. It should show the amount, date, payee, and reference number. The organizer confirms the payment before your package is final.</p>
-      <form method="POST" action="/my-registrations/<%= registration._id %>/payment-proof" enctype="multipart/form-data" data-payment-form>
+      <form method="POST" action="<%= payment.basePath || `/my-registrations/${registration._id}` %>/payment-proof" enctype="multipart/form-data" data-payment-form>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <label for="paymentProofFile">Payment receipt <span>JPG, PNG, or PDF up to 5 MB</span></label>
         <input type="file" id="paymentProofFile" name="paymentProofFile" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required>
@@ -86,6 +86,13 @@
         <button type="submit" class="btn btn-primary">Submit receipt</button>
       </form>
       <p><a href="/my-registrations"><%= payment.isClosed ? 'Back to' : 'Pay later from' %> My Registrations</a></p>
+      <% if (payment.isMerch && !payment.isClosed && registration.paymentStatus === 'unpaid') { %>
+        <form method="POST" action="<%= payment.basePath %>/cancel" class="reg-pay-cancel">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn btn-outline">Cancel this merch order</button>
+          <p>Do not cancel if you already sent the money.</p>
+        </form>
+      <% } %>
     </section>
     <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
   </main>

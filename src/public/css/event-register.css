@@ -1929,3 +1929,6 @@
 .registration-dialog-summary > [hidden] {
   display: none;
 }
+
+.registration-merch-callout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0; padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff7ed; }
+.registration-merch-callout p { margin: 4px 0 0; }

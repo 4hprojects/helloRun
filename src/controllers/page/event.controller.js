@@ -82,6 +82,7 @@ const {
   startContactCooldown,
   acquireContactSendLock
 } = require('../../services/event-contact-protection.service');
+const { getRunnerMerchStatus } = require('../../services/package-upgrade.service');
 const { listPublicCoOrganizers } = require('../../services/event-co-organizer.service');
 
 /**
@@ -211,6 +212,7 @@ exports.getEventDetails = async (req, res) => {
 
     return res.render('pages/event-details', {
       title: `${event.title} - HelloRun`,
+      merchStatus: runnerAccessNotice ? null : await getRunnerMerchStatus({ event, userId: req.session?.userId }),
       seo: buildPublicEventSeo(event, baseUrl),
       share: {
         url: `${baseUrl}/events/${event.slug}`,

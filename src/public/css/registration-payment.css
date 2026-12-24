@@ -47,7 +47,7 @@
 .reg-pay label { font-weight: 600; }
 .reg-pay label span { display: block; color: #56635b; font-size: 0.9rem; font-weight: 400; }
 .reg-pay input[type="file"] { width: 100%; min-height: 44px; }
-.reg-pay input:not([type="file"]):not([type="hidden"]), .reg-pay select { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 12px; border: 1px solid #b8c7be; border-radius: 8px; background: #fff; font: inherit; font-weight: 400; }
+.reg-pay input:not([type="file"]):not([type="hidden"]):not([type="radio"]), .reg-pay select { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 12px; border: 1px solid #b8c7be; border-radius: 8px; background: #fff; font: inherit; font-weight: 400; }
 .reg-pay .btn { min-height: 44px; }
 
 @media (max-width: 480px) {
@@ -57,3 +57,11 @@
 
 .reg-pay .btn { max-width: none; margin: 0; }
 .reg-pay .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.reg-merch form.reg-pay-card { display: grid; gap: 18px; }
+.reg-merch .registration-choice-image { display: block; width: 100%; max-height: 220px; margin-bottom: 8px; border-radius: 8px; object-fit: contain; }
+.reg-pay-cancel { margin-top: 12px; }
+.reg-merch .registration-choice-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.reg-merch .form-group > label { display: block; font-weight: 600; }
+.reg-merch .form-group > label span { display: inline; }
+.reg-merch .registration-choice-card > span { display: grid; }

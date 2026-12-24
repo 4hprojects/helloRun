@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const DEFAULT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const ALLOWED_KEYS = new Set([
   'event.promotion',
+  'event.merch_offer',
   'event.started_reminder',
   'result.submission_reminder'
 ]);

@@ -174,6 +174,8 @@ const registrationSchema = new mongoose.Schema(
       country: { type: String, trim: true, default: '', maxlength: 2 },
       shippedAt: { type: Date, default: null }
     },
+    // The paid merch order added after registering, if any. See package-upgrade.service.js.
+    packageUpgradeId: { type: mongoose.Schema.Types.ObjectId, ref: 'PackageUpgrade', default: null },
     paymentAmountDue: {
       type: Number,
       default: 0,

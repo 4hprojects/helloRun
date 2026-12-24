@@ -11,6 +11,7 @@
 
 const mongoose = require('mongoose');
 const Registration = require('../models/Registration');
+const PackageUpgrade = require('../models/PackageUpgrade');
 const Event = require('../models/Event');
 const User = require('../models/User');
 const { getPostgresClient } = require('../db/postgres');
@@ -56,6 +57,18 @@ async function releaseOnsiteArtefacts(registrationId) {
   } catch (error) {
     logger.error(`[Cancellation] Could not release onsite artefacts for ${registrationId}: ${error.message}`);
     return { released: false, reason: error.message };
+  }
+}
+
+/** An unpaid merch order has nothing to go with any more. One with a receipt stays for the owner. */
+async function closeUnpaidMerch(registration) {
+  try {
+    await PackageUpgrade.updateMany(
+      { registrationId: registration._id, status: 'confirmed', paymentStatus: 'unpaid' },
+      { $set: { status: 'cancelled', cancelledAt: registration.cancelledAt, cancellationReason: 'The registration was cancelled.', paymentDeadlineAt: null } }
+    );
+  } catch (error) {
+    logger.error(`[Cancellation] Could not close unpaid merch for ${registration._id}: ${error.message}`);
   }
 }
 
@@ -133,6 +146,7 @@ async function cancelRegistration({
   // frees up as a consequence of this write.
   await registration.save();
 
+  await closeUnpaidMerch(registration);
   const onsite = await releaseOnsiteArtefacts(registration._id);
   await revokeTokensForRegistration(registration._id, 'Registration cancelled');
   await revokeGuestRegistrationTokens(registration._id);

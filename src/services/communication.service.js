@@ -759,6 +759,9 @@ async function sendEventEmail(eventKey, payload = {}) {
   if (eventKey === 'payment.approved') {
     return emailService.sendPaymentApprovedEmailToRunner(email.to, email);
   }
+  if (eventKey === 'event.merch_offer') {
+    return emailService.sendMerchOfferEmail(email.to, email);
+  }
   if (eventKey === 'payment.instructions' || eventKey === 'payment.reminder' || eventKey === 'payment.order_closed') {
     return emailService.sendPaymentOrderEmail(email.to, email);
   }
@@ -861,6 +864,7 @@ function getSubjectForEvent(eventKey, payload = {}) {
     'organiser.runner_contact': `Message about ${eventTitle}`,
     'organiser.direct_message': `Message about ${eventTitle}`,
     'payment.receipt_submitted': `Payment Receipt Submitted: ${eventTitle}`,
+    'event.merch_offer': `Merch for ${eventTitle}`,
     'payment.instructions': emailService.getPaymentOrderSubject(email),
     'payment.reminder': emailService.getPaymentOrderSubject(email),
     'payment.order_closed': emailService.getPaymentOrderSubject(email),

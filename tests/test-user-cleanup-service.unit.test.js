@@ -11,6 +11,7 @@ const Registration = require('../src/models/Registration');
 const Submission = require('../src/models/Submission');
 const AccumulatedActivitySubmission = require('../src/models/AccumulatedActivitySubmission');
 const ReviewDecision = require('../src/models/ReviewDecision');
+const PackageUpgrade = require('../src/models/PackageUpgrade');
 const PaymentRecord = require('../src/models/PaymentRecord');
 const SubmissionIdempotencyKey = require('../src/models/SubmissionIdempotencyKey');
 const OrganiserApplication = require('../src/models/OrganiserApplication');
@@ -241,6 +242,7 @@ test('purgeTestUsers sums direct ownership deletes with organizer-owned-event ca
     mockDeleteMany(Submission, 1),
     mockDeleteMany(AccumulatedActivitySubmission, 1),
     mockDeleteMany(ReviewDecision, 1),
+    mockDeleteMany(PackageUpgrade, 1),
     mockDeleteMany(PaymentRecord, 1),
     mockDeleteMany(SubmissionIdempotencyKey, 1),
     mockDeleteMany(OrganiserApplication, 1),

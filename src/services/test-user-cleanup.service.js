@@ -6,6 +6,7 @@ const Registration = require('../models/Registration');
 const Submission = require('../models/Submission');
 const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
 const ReviewDecision = require('../models/ReviewDecision');
+const PackageUpgrade = require('../models/PackageUpgrade');
 const PaymentRecord = require('../models/PaymentRecord');
 const SubmissionIdempotencyKey = require('../models/SubmissionIdempotencyKey');
 const OrganiserApplication = require('../models/OrganiserApplication');
@@ -217,6 +218,7 @@ async function cascadeDeleteOwnedMongoData(userIds) {
 
   // Decision history for the deleted entries; not counted in the summary.
   await ReviewDecision.deleteMany({ runnerId: { $in: userIds } });
+  await PackageUpgrade.deleteMany({ userId: { $in: userIds } });
   await PaymentRecord.deleteMany({ runnerId: { $in: userIds } });
   const blogsResult = await Blog.deleteMany({ authorId: { $in: userIds } });
   const runningGroupsResult = await RunningGroup.deleteMany({ createdBy: { $in: userIds } });

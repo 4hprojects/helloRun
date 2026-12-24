@@ -2,6 +2,7 @@
 
 const logger = require('../utils/logger');
 const { processUnpaidOrders } = require('../services/unpaid-order.service');
+const { processUnpaidUpgrades } = require('../services/package-upgrade.service');
 
 function startUnpaidOrderWorker({ intervalMs = 5 * 60 * 1000 } = {}) {
   let isRunning = false;
@@ -9,9 +10,12 @@ function startUnpaidOrderWorker({ intervalMs = 5 * 60 * 1000 } = {}) {
     if (isRunning) return;
     isRunning = true;
     try {
-      const { reminded, closed, failed } = await processUnpaidOrders();
-      if (reminded || closed || failed) {
-        logger.info(`[unpaid-order-worker] Reminded ${reminded}, closed ${closed}, failed ${failed}`);
+      for (const [label, process] of [['registrations', processUnpaidOrders], ['merch orders', processUnpaidUpgrades]]) {
+        // eslint-disable-next-line no-await-in-loop
+        const { reminded, closed, failed } = await process();
+        if (reminded || closed || failed) {
+          logger.info(`[unpaid-order-worker] ${label}: reminded ${reminded}, closed ${closed}, failed ${failed}`);
+        }
       }
     } catch (error) {
       logger.error('[unpaid-order-worker] Batch failed:', error.message);

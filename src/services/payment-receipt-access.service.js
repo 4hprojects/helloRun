@@ -7,6 +7,7 @@
  */
 
 const mongoose = require('mongoose');
+const PackageUpgrade = require('../models/PackageUpgrade');
 const Registration = require('../models/Registration');
 const ReviewDecision = require('../models/ReviewDecision');
 const User = require('../models/User');
@@ -31,10 +32,15 @@ async function findShopReceiptEvents(ownerId, key) {
   return rows.map((row) => String(row.mongo_event_id || ''));
 }
 
+async function findReceiptOwner(filter) {
+  return await Registration.findOne(filter).select('eventId').lean()
+    || PackageUpgrade.findOne(filter).select('eventId').lean();
+}
+
 const defaults = {
   findViewer: (id) => User.findById(id).select('role adminTier organizerStatus accountStatus').lean(),
   findRegistration: (ownerId, key) => (mongoose.Types.ObjectId.isValid(ownerId)
-    ? Registration.findOne({ userId: ownerId, 'paymentProof.key': key }).select('eventId').lean()
+    ? findReceiptOwner({ userId: ownerId, 'paymentProof.key': key })
     : null),
   findDecision: (key) => ReviewDecision.findOne({ 'evidence.paymentProof.key': key }).select('eventId').lean(),
   findShopReceiptEvents,

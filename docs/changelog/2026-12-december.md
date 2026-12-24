@@ -1,5 +1,20 @@
 # December 2026 Changelog
 
+## December 24 — Merch after registering, and merch offers
+
+Fifth phase of the paid 2027k packages (`PRICE-01`).
+
+- A registered runner can add one shipped package from the email, My Registrations, or the
+  event page. They pay the package price less the entry fee already paid.
+- The order has its own payment page, receipt, and place in Payment Proof Review. The
+  registration changes only when the payment is approved, and changes back if the approval is
+  reversed. An unpaid order that closes never affects the registration.
+- "You're in" shows the merch below the registration details. One follow-up email goes out
+  after three days if the runner has not bought. Both have a link to stop merch emails.
+- `src/scripts/send-merch-offer.js` offers merch once to runners who registered earlier. It
+  is a dry run that shows counts only, unless `--apply` is given.
+- Merch sales are a setting of each event, off by default.
+
 ## December 24 — Registration emails and unpaid orders
 
 Fourth phase of the paid 2027k packages (`PRICE-01`).

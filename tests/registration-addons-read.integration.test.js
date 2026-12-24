@@ -9,7 +9,11 @@ require('dotenv').config();
 const User = require('../src/models/User');
 const Event = require('../src/models/Event');
 const Registration = require('../src/models/Registration');
+const PackageUpgrade = require('../src/models/PackageUpgrade');
+const EventReminderDelivery = require('../src/models/EventReminderDelivery');
 const PaymentRecord = require('../src/models/PaymentRecord');
+const { merchPayments, processUnpaidUpgrades } = require('../src/services/package-upgrade.service');
+const { sendMerchOffers } = require('../src/services/merch-offer.service');
 const CommunicationLog = require('../src/models/CommunicationLog');
 const paymentDecisionService = require('../src/services/payment-decision.service');
 const { processUnpaidOrders } = require('../src/services/unpaid-order.service');
@@ -679,6 +683,135 @@ test('an unpaid order is emailed, reminded, closed, registered again, and reopen
     await CommunicationLog.deleteMany({ recipientUserId: runner._id });
     await Event.updateOne({ _id: seed.packageEvent._id }, {
       $set: { closeUnpaidOrders: false, 'registrationPackages.0.pricingPeriods.$[].amount': 899 }
+    });
+  }
+});
+
+test('a registered runner adds merch, and the registration changes only while the payment is approved', async () => {
+  const runner = seed.distanceRunner;
+  const cookie = await login(runner.email, seed.password);
+  const eventId = seed.packageEvent._id;
+  const startedAt = new Date();
+  const registration = await Registration.create({
+    eventId, userId: runner._id,
+    participant: { firstName: 'Test', lastName: 'Runner', email: runner.email, mobile: '09171234567', country: 'PH', emergencyContactName: 'E', emergencyContactNumber: '09170000000' },
+    participationMode: 'virtual', raceDistance: '5K',
+    status: 'confirmed', paymentStatus: 'paid', paymentAmountDue: 250, paymentCurrency: 'PHP',
+    pricingSnapshot: { amount: 250, packageName: 'Participation' },
+    waiver: { accepted: true, version: 1, signature: 'Test Runner', acceptedAt: startedAt, templateSnapshot: 'x', renderedSnapshot: 'x' },
+    confirmationCode: `HR-M${String(Date.now()).slice(-5)}`,
+    registeredAt: new Date(startedAt.getTime() - 60000)
+  });
+  await Event.updateOne({ _id: eventId }, { $set: {
+    'registrationPackages.0.shirtSizes': ['S', 'M'],
+    'registrationPackages.0.shippingRule': 'after_finish_or_deadline',
+    paymentMethods: [{ code: 'gcash', label: 'Test Bank', payeeName: 'Test Payee', accountNumber: '00009876543' }],
+    closeUnpaidOrders: true,
+    merchOffersEnabled: true,
+    merchOffersEnabledAt: startedAt
+  } });
+  const load = () => Registration.findById(registration._id).lean();
+  const loadOrder = (id) => PackageUpgrade.findById(id).lean();
+  const merchPath = `/my-registrations/${registration._id}/merch`;
+  const post = (path, body) => fetch(`${BASE_URL}${path}`, {
+    method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body), redirect: 'manual'
+  });
+  const order = {
+    registrationPackageId: 'pkg-medal-shirt', packageShirtSize: 'M', shippingName: 'Test Runner', shippingMobile: '09171234567',
+    shippingStreet: '1 Sample St', shippingBarangay: 'Poblacion', shippingCity: 'Baguio', shippingProvince: 'Benguet', shippingPostalCode: '2600'
+  };
+  const countEmails = (eventKey) => CommunicationLog.countDocuments({ eventKey, channel: 'email', recipientUserId: runner._id, createdAt: { $gte: startedAt } });
+  const event = await Event.findById(eventId);
+  const decision = { event, actor: { _id: seed.organizer._id, role: 'organiser' }, accessLevel: 'owner' };
+  try {
+    // Runners from before merch opened are counted first, and only then emailed, once.
+    const lean = await Event.findById(eventId).lean();
+    const early = (dryRun) => sendMerchOffers({ event: lean, audience: 'early', dryRun }, {
+      findRegistrations: (filter) => Registration.find({ ...filter, _id: registration._id }).lean()
+    });
+    assert.equal((await early(true)).ready, 1);
+    assert.equal(await countEmails('event.merch_offer'), 0);
+    assert.equal((await early(false)).sent, 1);
+    assert.equal((await early(false)).alreadyOffered, 1);
+    assert.equal(await countEmails('event.merch_offer'), 1);
+
+    const { csrfToken: _csrf, html } = await getCsrfFromAuthedPage(merchPath, cookie);
+    assert.match(html, /PHP 649\.00/);
+    assert.equal((await post(merchPath, { ...order, _csrf, packageShirtSize: 'XL' })).status, 400);
+    assert.equal(await PackageUpgrade.countDocuments({ registrationId: registration._id }), 0);
+
+    // Two clicks open one order, with one email.
+    const placed = await Promise.all([post(merchPath, { ...order, _csrf }), post(merchPath, { ...order, _csrf })]);
+    const [first] = await PackageUpgrade.find({ registrationId: registration._id }).lean();
+    assert.equal(await PackageUpgrade.countDocuments({ registrationId: registration._id }), 1);
+    placed.forEach((response) => assert.equal(response.status, 302));
+    assert.equal(first.paymentAmountDue, 649);
+    assert.equal(await countEmails('payment.instructions'), 1);
+
+    const payPath = `${merchPath}/${first._id}/payment`;
+    const payPage = await (await fetch(`${BASE_URL}${payPath}`, { headers: { Cookie: cookie } })).text();
+    assert.match(payPage, /PHP 649\.00/);
+    assert.ok(payPage.includes('00009876543'));
+    const otherCookie = await login(seed.runner.email, seed.password);
+    for (const path of [merchPath, payPath]) {
+      assert.equal((await fetch(`${BASE_URL}${path}`, { headers: { Cookie: otherCookie }, redirect: 'manual' })).status, 404);
+    }
+    assert.deepEqual([(await load()).paymentStatus, (await load()).paymentAmountDue], ['paid', 250]);
+
+    // An order that closes as unpaid leaves the registration alone.
+    const sweep = (hours) => processUnpaidUpgrades({ now: new Date(Date.now() + hours * 60 * 60 * 1000) });
+    assert.equal((await sweep(25)).reminded, 1);
+    assert.equal((await sweep(73)).closed, 1);
+    assert.equal((await loadOrder(first._id)).status, 'cancelled');
+    assert.deepEqual([(await load()).status, (await load()).paymentStatus], ['confirmed', 'paid']);
+    assert.equal(await countEmails('payment.order_closed'), 1);
+
+    await post(merchPath, { ...order, _csrf });
+    const second = await PackageUpgrade.findOne({ registrationId: registration._id, status: 'confirmed' }).lean();
+    assert.match(String((await post(`${merchPath}/${second._id}/cancel`, { _csrf })).headers.get('location')), /Merch\+order\+cancelled/);
+
+    // The receipt for the first, closed order arrives late while a third order is open.
+    await post(merchPath, { ...order, _csrf });
+    const third = await PackageUpgrade.findOne({ registrationId: registration._id, status: 'confirmed' }).lean();
+    await PackageUpgrade.updateOne({ _id: first._id }, { $set: {
+      paymentStatus: 'proof_submitted', 'paymentProof.url': '/payment-receipts/merch-test', 'paymentProof.uploadedAt': new Date()
+    } });
+    await merchPayments.recordReceipt({ registration: await loadOrder(first._id), event, receiptHash: 'merch', stated: {} });
+    const approve = (reference) => merchPayments.approve({
+      ...decision, registrationId: first._id,
+      input: { receivedMethod: 'gcash', receivedAmount: '649', receivedReference: reference, moneySeen: '1' }
+    });
+    await approve(`MERCH${Date.now()}`);
+    const withMerch = await load();
+    assert.equal(String(withMerch.packageUpgradeId), String(first._id));
+    assert.deepEqual([withMerch.status, withMerch.paymentStatus, withMerch.paymentAmountDue], ['confirmed', 'paid', 899]);
+    assert.deepEqual([withMerch.packageShipping.shirtSize, withMerch.packageShipping.city], ['M', 'Baguio']);
+    assert.deepEqual([(await loadOrder(first._id)).status, (await loadOrder(first._id)).paymentStatus], ['confirmed', 'paid']);
+    assert.equal((await loadOrder(third._id)).status, 'cancelled');
+    assert.equal(await countEmails('payment.approved'), 1);
+    const record = await PaymentRecord.findOne({ upgradeId: first._id }).lean();
+    assert.deepEqual([record.purpose, record.state, record.confirmed.amount], ['upgrade', 'confirmed', 649]);
+    assert.equal((await fetch(`${BASE_URL}${merchPath}`, { headers: { Cookie: cookie }, redirect: 'manual' })).status, 302);
+
+    // Reversing takes the merch off and keeps the runner registered.
+    const reverse = () => merchPayments.reverse({ ...decision, registrationId: first._id, reasonCode: 'money_not_received', note: 'Wrong transfer matched.' });
+    await reverse();
+    const without = await load();
+    assert.deepEqual([without.packageUpgradeId, without.paymentStatus, without.paymentAmountDue, without.packageShipping.rule], [null, 'paid', 250, '']);
+    assert.equal(without.pricingSnapshot.packageName, 'Participation');
+    await approve(`MERCHB${Date.now()}`);
+    await Registration.updateOne({ _id: registration._id }, { $set: { 'packageShipping.shippedAt': new Date() } });
+    await assert.rejects(reverse(), /has shipped/);
+    assert.equal((await loadOrder(first._id)).paymentStatus, 'paid');
+  } finally {
+    await PaymentRecord.deleteMany({ registrationId: registration._id });
+    await PackageUpgrade.deleteMany({ registrationId: registration._id });
+    await EventReminderDelivery.deleteMany({ registrationId: registration._id });
+    await Registration.deleteOne({ _id: registration._id });
+    await CommunicationLog.deleteMany({ recipientUserId: runner._id });
+    await Event.updateOne({ _id: eventId }, {
+      $set: { 'registrationPackages.0.shirtSizes': [], 'registrationPackages.0.shippingRule': '', closeUnpaidOrders: false, merchOffersEnabled: false, merchOffersEnabledAt: null },
+      $unset: { paymentMethods: 1 }
     });
   }
 });

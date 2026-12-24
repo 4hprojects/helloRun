@@ -18,7 +18,8 @@ const defaults = {
   findEvent: (id) => Event.findById(id)
     .select('title slug feeMode feeCurrency paymentQrImageUrl paymentAccountName paymentInstructions +paymentMethods')
     .lean(),
-  findReceivedTotal: getReceivedTotal
+  findReceivedTotal: getReceivedTotal,
+  getBasePath: (registration) => `/my-registrations/${registration._id}`
 };
 
 function getAmountDue(registration = {}) {
@@ -48,6 +49,7 @@ async function loadPayableRegistration({ registrationId, userId }, overrides = {
     : 0;
   const amount = Math.max(0, Math.round((total - received) * 100)) / 100;
   return {
+    basePath: deps.getBasePath(registration),
     registration, event, total, received, amount,
     isClosed: canSubmitLateReceipt(registration),
     isDue: amount > 0 && canRunnerSubmitPaymentProof(registration)
@@ -59,8 +61,7 @@ async function getRegistrationPaymentPage(input, overrides) {
   if (!loaded?.isDue) return loaded;
   // A closed order takes a late receipt, but nobody should send new money to it.
   if (loaded.isClosed) return { ...loaded, methods: [], instructions: '' };
-  const { registration, event } = loaded;
-  const basePath = `/my-registrations/${registration._id}`;
+  const { event, basePath } = loaded;
   const methods = getEnabledMethods(event).map((method) => ({
     code: method.code,
     label: method.label,

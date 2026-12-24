@@ -43,8 +43,16 @@ class PaymentDecisionError extends Error {
 }
 
 const defaults = {
+  // Merch orders pass their own model here. Its payment fields have the same names.
   Registration,
+  RegistrationLookup: Registration,
   PaymentRecord,
+  // Which payment records belong to an order, and what a new record is linked to.
+  recordFilter: (orderId) => ({ registrationId: orderId, upgradeId: null }),
+  recordLinks: () => ({ purpose: 'registration' }),
+  registrationIdOf: (order) => order._id,
+  auditLabel: '',
+  emailDetails: {},
   findRunner: (id) => User.findById(id).select('email firstName').lean(),
   audit: recordCriticalAuditEventInBackground,
   recordDecision: recordReviewDecisionInBackground,
@@ -52,6 +60,25 @@ const defaults = {
   issueBib: issueVirtualBib,
   reserveSlot: reserveCategorySlot,
   releaseSlot: releaseCategorySlot,
+  /**
+   * Runs after the money is claimed and before the order becomes paid.
+   * @returns {Promise<{values: Object, undo: Function}>} fields to save with the approval
+   */
+  async settle(registration, event, deps) {
+    if (!isClosedOrder(registration)) return { values: {}, undo: async () => {} };
+    const reservedCategoryId = await reserveSlotAgain(registration, event, deps);
+    return {
+      values: REOPENED_ORDER,
+      undo: async () => { if (reservedCategoryId) await deps.releaseSlot(event._id, reservedCategoryId); }
+    };
+  },
+  /** Runs before an approval is reversed. Returns a function that puts everything back. */
+  async unsettle(registration) {
+    if (registration.packageUpgradeId) {
+      throw new PaymentDecisionError('has_merch', 'This runner also paid for merch. Reverse the merch order first.', 409);
+    }
+    return async () => {};
+  },
   notify: notifyWithRetry,
   updateOrder: updateRegistrationOrderPayment,
   syncShadow(registration) {
@@ -69,6 +96,20 @@ const STALE_CLAIM_MS = 2 * 60 * 1000;
 const CLOSED_ORDER_NOTE = 'This order was closed as unpaid before the receipt arrived. Approving it reopens the registration.';
 const isClosedOrder = (registration) => registration.status === 'cancelled' && Boolean(registration.unpaidClosedAt);
 
+const REOPENED_ORDER = Object.freeze({
+  status: 'confirmed', unpaidClosedAt: null, cancelledAt: null, cancelledBy: null, cancellationReason: ''
+});
+
+/** A closed order gave its place away. Returns the category id when a place was taken again. */
+async function reserveSlotAgain(registration, event, deps) {
+  const categoryId = registration.pricingSnapshot?.raceCategoryId;
+  if (!categoryId) return '';
+  const slot = await deps.reserveSlot(event._id, categoryId);
+  if (slot.reserved) return categoryId;
+  if (!slot.limited) return '';
+  throw new PaymentDecisionError('category_full', 'This order was closed and its category is now full. Add a slot first, or return the money.', 409);
+}
+
 /** With two-step approval on, a co-organizer checks receipts but never confirms money. */
 function canConfirmPayments(event, accessLevel) {
   if (accessLevel === 'owner' || accessLevel === 'admin') return true;
@@ -77,15 +118,16 @@ function canConfirmPayments(event, accessLevel) {
 
 function createPaymentDecisionService(overrides = {}) {
   const deps = { ...defaults, ...overrides };
+  if (overrides.Registration && !overrides.RegistrationLookup) deps.RegistrationLookup = overrides.Registration;
   const activeReceipt = (registration) => ({
     _id: registration._id,
     paymentStatus: 'proof_submitted',
     'paymentProof.url': registration.paymentProof.url
   });
 
-  async function getReceivedTotal(registrationId, exceptRecordId = null) {
+  async function getReceivedTotal(orderId, exceptRecordId = null) {
     const records = await deps.PaymentRecord
-      .find({ registrationId, state: 'confirmed', _id: { $ne: exceptRecordId } })
+      .find({ ...deps.recordFilter(orderId), state: 'confirmed', _id: { $ne: exceptRecordId } })
       .select('confirmed.amount')
       .lean();
     return records.reduce((total, record) => total + toCentavos(record.confirmed?.amount), 0) / 100;
@@ -94,13 +136,14 @@ function createPaymentDecisionService(overrides = {}) {
   /** The record of the receipt now on the registration, created if the receipt predates records. */
   async function ensureRecord(registration, event, details = {}) {
     const proof = registration.paymentProof || {};
-    const key = { registrationId: registration._id, receiptUrl: proof.url };
+    const key = { ...deps.recordFilter(registration._id), receiptUrl: proof.url };
     const existing = await deps.PaymentRecord.findOne(key);
     if (existing) return existing;
     const received = await getReceivedTotal(registration._id);
     try {
       return await deps.PaymentRecord.create({
         ...key,
+        ...deps.recordLinks(registration),
         eventId: event._id,
         runnerId: registration.userId,
         amountDue: Math.max(0, toCentavos(getExpectedAmount(registration, event)) - toCentavos(received)) / 100,
@@ -134,7 +177,7 @@ function createPaymentDecisionService(overrides = {}) {
   async function recordReceipt({ registration, event, receiptHash, stated }) {
     const record = await ensureRecord(registration, event, { receiptHash, stated });
     await deps.PaymentRecord.updateMany(
-      { registrationId: registration._id, state: 'submitted', _id: { $ne: record._id } },
+      { ...deps.recordFilter(registration._id), state: 'submitted', _id: { $ne: record._id } },
       { $set: { state: 'superseded' } }
     );
     if (isClosedOrder(registration)) {
@@ -151,10 +194,10 @@ function createPaymentDecisionService(overrides = {}) {
       actorMongoUserId: actor._id,
       action,
       targetType: 'registration',
-      targetId: String(registration._id),
+      targetId: String(deps.registrationIdOf(registration)),
       statusFrom,
       statusTo,
-      notes,
+      notes: `${deps.auditLabel}${notes}`,
       ipAddress: context.ipAddress || '',
       userAgent: context.userAgent || '',
       occurredAt: new Date()
@@ -174,14 +217,15 @@ function createPaymentDecisionService(overrides = {}) {
   async function notifyRunner(eventKey, { registration, event, type, title, message, email, source }) {
     try {
       const runner = email ? await deps.findRunner(registration.userId) : null;
-      const metadata = { registrationId: String(registration._id), eventId: String(event._id) };
+      const registrationId = String(deps.registrationIdOf(registration));
+      const metadata = { registrationId, eventId: String(event._id) };
       await deps.notify(eventKey, {
         notification: {
           userId: registration.userId,
           type,
           title,
           message,
-          href: `/my-registrations#registration-${String(registration._id)}`,
+          href: `/my-registrations#registration-${registrationId}`,
           metadata: { ...metadata, eventTitle: event.title || '' }
         },
         email: runner?.email ? {
@@ -191,6 +235,7 @@ function createPaymentDecisionService(overrides = {}) {
           confirmationCode: registration.confirmationCode || '',
           recipientUserId: registration.userId,
           metadata,
+          ...deps.emailDetails,
           ...email
         } : null
       }, { source });
@@ -320,23 +365,13 @@ function createPaymentDecisionService(overrides = {}) {
     } catch (error) {
       if (error?.code !== 11000) throw error;
       const used = await deps.PaymentRecord.findOne({ 'confirmed.uniqueKey': confirmed.uniqueKey }).select('registrationId').lean();
-      const other = used ? await deps.Registration.findById(used.registrationId).select('confirmationCode').lean() : null;
+      const other = used ? await deps.RegistrationLookup.findById(used.registrationId).select('confirmationCode').lean() : null;
       throw new PaymentDecisionError(
         'duplicate_reference',
         `This reference number already confirmed another payment${other?.confirmationCode ? ` (${other.confirmationCode})` : ''}. Each transfer can be used once.`,
         409
       );
     }
-  }
-
-  /** A closed order gave its place away. Returns the category id when a place was taken again. */
-  async function reserveSlotAgain(registration, event) {
-    const categoryId = registration.pricingSnapshot?.raceCategoryId;
-    if (!categoryId) return '';
-    const slot = await deps.reserveSlot(event._id, categoryId);
-    if (slot.reserved) return categoryId;
-    if (!slot.limited) return '';
-    throw new PaymentDecisionError('category_full', 'This order was closed and its category is now full. Add a slot first, or return the money.', 409);
   }
 
   async function approve({ registrationId, event, actor, accessLevel, input, reviewNotes = '', context = {}, source = 'organizer.payment_approve' }) {
@@ -378,7 +413,7 @@ function createPaymentDecisionService(overrides = {}) {
     if (!claimed) throw new PaymentDecisionError('not_reviewable', 'This payment was already decided. Refresh the page.', 409);
 
     let updated = null;
-    let reservedCategoryId = '';
+    let settled = null;
     try {
       if (due > 0 && difference < 0) {
         updated = await askForChanges({
@@ -391,18 +426,12 @@ function createPaymentDecisionService(overrides = {}) {
         });
         if (updated) return { outcome: 'partial', registration: updated, record: claimed };
       } else {
-        let reopened = {};
-        if (isClosedOrder(registration)) {
-          reservedCategoryId = await reserveSlotAgain(registration, event);
-          reopened = {
-            status: 'confirmed', unpaidClosedAt: null, cancelledAt: null, cancelledBy: null, cancellationReason: ''
-          };
-        }
+        settled = await deps.settle(registration, event, deps);
         updated = await deps.Registration.findOneAndUpdate(
           { ...activeReceipt(registration), status: registration.status },
           {
             $set: {
-              ...reopened,
+              ...settled.values,
               paymentDeadlineAt: null,
               paymentStatus: 'paid',
               paymentReviewedAt: decidedAt,
@@ -418,7 +447,7 @@ function createPaymentDecisionService(overrides = {}) {
     } finally {
       // The registration did not change, so the transfer must stay free to confirm it later.
       if (!updated) {
-        if (reservedCategoryId) await deps.releaseSlot(event._id, reservedCategoryId);
+        if (settled) await settled.undo();
         await deps.PaymentRecord.updateOne({ _id: record._id, state: 'confirmed' }, { $set: { state: 'submitted', confirmed: null } });
       }
     }
@@ -475,6 +504,7 @@ function createPaymentDecisionService(overrides = {}) {
     const shipped = 'The package has shipped, so this approval can no longer be reversed.';
     if (registration.packageShipping?.shippedAt) throw new PaymentDecisionError('shipped', shipped, 409);
 
+    const settleAgain = await deps.unsettle(registration, event);
     const decidedAt = new Date();
     const updated = await deps.Registration.findOneAndUpdate(
       {
@@ -495,9 +525,12 @@ function createPaymentDecisionService(overrides = {}) {
       },
       { new: true, runValidators: true }
     );
-    if (!updated) throw new PaymentDecisionError('not_reversible', 'This registration just changed. Refresh the page.', 409);
+    if (!updated) {
+      await settleAgain();
+      throw new PaymentDecisionError('not_reversible', 'This registration just changed. Refresh the page.', 409);
+    }
     await deps.PaymentRecord.updateOne(
-      { registrationId: registration._id, receiptUrl: registration.paymentProof.url },
+      { ...deps.recordFilter(registration._id), receiptUrl: registration.paymentProof.url },
       { $set: { state: 'submitted', confirmed: null, prepared: null } }
     );
 
@@ -532,6 +565,8 @@ function createPaymentDecisionService(overrides = {}) {
 module.exports = {
   ...createPaymentDecisionService(),
   createPaymentDecisionService,
+  syncRegistrationShadow: defaults.syncShadow,
+  REOPENED_ORDER,
   canConfirmPayments,
   PaymentDecisionError
 };

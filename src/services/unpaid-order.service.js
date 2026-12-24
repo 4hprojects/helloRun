@@ -18,8 +18,9 @@ const { PAYABLE_STATUSES, REMINDER_BEFORE_DEADLINE_MS, MIN_NOTICE_MS } = require
 
 const CLOSING_REASON = 'Payment was not received in time.';
 
-const defaults = {
-  findDue: (now, limit) => Registration.find({
+/** Merch orders use the same payment fields, so they pass their own model. */
+const createDefaults = (Order) => ({
+  findDue: (now, limit) => Order.find({
     status: 'confirmed',
     paymentStatus: { $in: PAYABLE_STATUSES },
     $or: [
@@ -27,14 +28,14 @@ const defaults = {
       { paymentDeadlineAt: { $ne: null, $lte: now } }
     ]
   }).sort({ paymentDeadlineAt: 1 }).limit(limit).lean(),
-  update: (filter, values) => Registration.findOneAndUpdate(filter, { $set: values }, { new: true }).lean(),
-  hasConfirmedPayment: (registrationId) => PaymentRecord.exists({ registrationId, state: 'confirmed' }),
+  update: (filter, values) => Order.findOneAndUpdate(filter, { $set: values }, { new: true }).lean(),
+  hasConfirmedPayment: (registrationId) => PaymentRecord.exists({ registrationId, upgradeId: null, state: 'confirmed' }),
   findEvent: (id) => Event.findById(id).select('title slug waiverVersion').lean(),
   findUser: (id) => User.findById(id).select('email firstName timezone timezoneConfirmedAt').lean(),
   cancel: cancelRegistration,
   cancelOrder: cancelRegistrationOrder,
   send: sendPaymentMessage
-};
+});
 
 /** Matches only while nothing about the payment has changed since it was read. */
 function unchanged(registration) {
@@ -98,7 +99,7 @@ async function processOne(registration, now, deps) {
 }
 
 async function processUnpaidOrders({ now = new Date(), limit = 50 } = {}, overrides = {}) {
-  const deps = { ...defaults, ...overrides };
+  const deps = { ...createDefaults(overrides.Order || Registration), ...overrides };
   const counts = { reminded: 0, closed: 0, kept: 0, skipped: 0, waiting: 0, failed: 0 };
   for (const registration of await deps.findDue(now, limit)) {
     try {

@@ -620,6 +620,10 @@ function buildPaymentProofReviewRow(registration, event, record = null, relatedR
     expectedPaymentLabel: formatExpectedPaymentLabel(registration, event),
     packageName: registration.pricingSnapshot?.packageName || '',
     shirtSize: registration.packageShipping?.shirtSize || '',
+    isMerch: Boolean(registration.registrationId),
+    actionBase: registration.registrationId
+      ? `/organizer/events/${event._id}/merch-orders/${registration._id}/payment`
+      : `/organizer/events/${event._id}/registrants/${registration._id}/payment`,
     isClosedOrder: registration.status === 'cancelled' && Boolean(registration.unpaidClosedAt),
     isShipped: Boolean(registration.packageShipping?.shippedAt),
     record,
