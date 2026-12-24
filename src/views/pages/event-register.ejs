@@ -59,7 +59,18 @@
         <div class="page-message page-message-error" role="alert"><%= registrationWindowError %></div>
       <% } %>
 
-      <% if (existingRegistration) { %>
+      <% if (existingRegistration && existingRegistration.status === 'cancelled') { %>
+        <section class="registration-state-card" aria-labelledby="registrationStateTitle">
+          <span class="event-register-eyebrow">Registration cancelled</span>
+          <h1 id="registrationStateTitle">Your registration was cancelled</h1>
+          <p>You no longer have a place in <strong><%= event.title %></strong>. This registration included a payment, so contact the organizer to register again.</p>
+          <p>Confirmation code: <code><%= existingRegistration.confirmationCode %></code></p>
+          <div class="register-actions registration-state-actions">
+            <a href="/events/<%= event.slug %>#contact-organiser" class="btn btn-primary">Contact the organizer</a>
+            <a href="/my-registrations" class="btn btn-outline">My registrations</a>
+          </div>
+        </section>
+      <% } else if (existingRegistration) { %>
         <% const existingSummary = presentation.existing || {}; %>
         <section class="registration-state-card registration-state-success" aria-labelledby="registrationStateTitle" data-registration-success data-just-registered="<%= justRegistered ? 'true' : 'false' %>" tabindex="-1">
           <header class="registration-success-hero">

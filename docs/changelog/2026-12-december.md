@@ -1,5 +1,16 @@
 # December 2026 Changelog
 
+## December 24 — Registering again after a cancellation
+
+A runner whose registration was cancelled saw "You're already registered" and could not
+register again.
+
+- A cancelled registration with no payment can be registered again. The same record is
+  reused with a new confirmation code, and the earlier code and cancellation reason are kept
+  in the audit log. No migration is needed.
+- If the cancelled registration had a fee, a paid add-on, or a receipt, the page says it was
+  cancelled and directs the runner to the organizer.
+
 ## December 24 — Pricing and receipt foundations
 
 First phase of the paid 2027k packages (`PRICE-01`). No price or package changed.
