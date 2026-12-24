@@ -6,7 +6,7 @@ Status: implementation started on 2026-12-24. Canonical owner: ROADMAP YIM-01.
 | Phase | State | Evidence / commit | Gate / blocker |
 |---|---|---|---|
 | 0 Audit | passed | reconciliation.md; Node 22: 2,722 unit and 551 isolated integration tests pass | Remote staging unverified; development can continue |
-| 1 Foundation | Not started | | |
+| 1 Foundation | in progress | Pure aggregate, additive identity/date schema, bounded source adapter, dry-run backfill; 23 focused checks pass | Integration and migration proof pending |
 | 2 Dashboard | Not started | | |
 | 3 Recap | Not started | | |
 | 4 Studio/export | Not started | | |
