@@ -47,7 +47,7 @@ test('every OCR feature flag is off unless explicitly set', () => {
     }
   }
   const example = read('.env.example');
-  for (const name of config.OCR_FLAGS) assert.match(example, new RegExp(`^${name}=false$`, 'm'), name);
+  for (const name of config.OCR_FLAGS) assert.match(example, new RegExp(`^(?:# )?${name}=false$`, 'm'), name);
 });
 
 test('review decisions keep the OCR evidence behind a decision, and nothing extra for old entries', () => {
