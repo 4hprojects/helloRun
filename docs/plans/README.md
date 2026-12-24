@@ -12,3 +12,4 @@
   account-side gates.
 - [`content/`](content/README.md): October–December editorial verification owned
   by `CONTENT-01`.
+- [`year-in-motion/`](year-in-motion/00-README.md): Year in Motion v1.1, owned by `YIM-01`.

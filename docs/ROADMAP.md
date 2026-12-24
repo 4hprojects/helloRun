@@ -95,6 +95,7 @@ require an owner decision and must not be inferred by an implementation agent.
 
 | ID | State | Size | Task and dependency | Completion evidence | Source |
 |---|---|---:|---|---|---|
+| YIM-01 | in progress | XL | Build approved Year in Motion v1.1 phases 0–8; production activation requires owner approval. | Identity/provenance, private UI/export, goals, campaign, hardening, regression and rollback evidence. | [reconciled plan](plans/year-in-motion/reconciliation.md) |
 | DEBT-01 | deferred | XL | Split oversized admin controller and organiser route modules after brittle source-inspection tests are replaced with behavior-focused coverage. | Independently testable feature modules, unchanged route contracts, and full focused regression evidence. | [archived full-app review](archive/reviews/full-app-review-and-improvement-backlog-2026-06-24.md#section-7--technical-debt) |
 | DEBT-02 | deferred | XL | Upgrade dependency majors one at a time with compatibility, security, performance, and rollback evidence. | Each upgrade is independently reviewable and passes unit, integration-in-staging, template, and browser smoke checks. | [strategic debt](plans/platform-improvement/phase-5-strategic-debt.md) |
 | PROD-01 | deferred | L | Deepen platform analytics and reporting only after production usage/support evidence identifies decisions the new metrics will support. | Approved metric definitions, privacy boundary, source queries, and user-facing decision supported by each report. | [STATUS backlog](STATUS.md#backlog) |

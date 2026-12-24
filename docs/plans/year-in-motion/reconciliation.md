@@ -1,0 +1,51 @@
+# Year in Motion repository reconciliation
+
+Reconciled: 2026-12-24. Owner: ROADMAP YIM-01. Status: Not implemented.
+
+## Baseline
+
+Remote and local main: `f377c0cceeaf51a5bf076fbb86a32b1ea92696dd`.
+No tracked modifications at branch creation. Preserve unrelated untracked files.
+Package was already extracted; imported intact into this directory.
+
+Node 22.23.1: syntax, format, docs and 2,722 unit tests passed. Isolated
+loopback Mongo/Postgres integration: 551 tests passed, zero failures/skips,
+598.8 seconds. These are development results, not staging or production proof.
+
+## Authority and seams
+
+- `src/models/Submission.js` and `AccumulatedActivitySubmission.js`: Mongo review
+  state, runner ownership, proof relationships, date-only runDate, km and ms.
+- `src/controllers/page/submission.controller.js`: one proof across event targets;
+  shared submissionAttemptId is client retry context, not a canonical identity.
+- `src/services/linked-entry-review.service.js`: sibling review preserves independent
+  event approval; reversal stays scoped to the selected entry.
+- `src/utils/restricted-provider-scope.js`: excludes source=strava at model boundary.
+  Feature adds explicit residue/provenance filtering and never accesses viewer data.
+- `src/services/accumulated-activity.service.js`: completion requires all configured
+  distance/step targets. Existing event counters remain independent.
+- `src/services/achievement.service.js`: PostgreSQL user_badges is award authority.
+  Annual read must avoid display-list limits and validate first-party evidence.
+- `src/middleware/auth.middleware.js`: current runner workspace capability; explicit
+  JSON guards are required outside /runner. Every mutation requires CSRF.
+- Existing Sharp, qrcode, bundled fonts, Redis client, rate limiter, Mongo leased
+  workers, audit retry service, health endpoints and local test storage are reused.
+
+## Decisions and gates
+
+Canonical references and attribution are additive. Backfill defaults to dry-run,
+is resumable and never heuristically merges equal-distance or same-day records.
+Legacy timing without known semantics is unavailable. Conflicting identities and
+ambiguous provenance produce incomplete coverage and disable export.
+
+Use direct PNG bytes, private settings only, no hosted personal artifacts. Four
+fixed sizes. Feature/export/campaign/analytics default off. Analytics requires
+existing cookie consent; retention approval gates activation only.
+
+PR #47 overlaps activity models, submission/review services and event UI. Preserve
+main behavior and recheck overlaps before PR creation. Dependency PRs remain outside
+scope. GitHub repo access supports branch push and PR creation.
+
+Production was not accessed. Staging access, retention/policy review, production
+migration targets, backup and activation approval remain owner gates. Independent
+development continues while these gates are blocked.
