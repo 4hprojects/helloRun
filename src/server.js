@@ -298,6 +298,7 @@ const { populateAuthLocals } = require('./middleware/auth.middleware');
 const { populateAdLocals } = require('./middleware/ad.middleware');
 const { populateCookiePreferenceLocals } = require('./middleware/cookie-preference.middleware');
 const authRoutes = require('./routes/authRoutes');
+const paymentReceiptRoutes = require('./routes/payment-receipt.routes');
 const pageRoutes = require('./routes/pageRoutes');
 const guestRoutes = require('./routes/guest.routes');
 const waitlistRoutes = require('./routes/waitlist.routes');
@@ -323,6 +324,7 @@ app.use(populateAdLocals);
 app.use(populatePublicPageLocals);
 
 app.use('/', authRoutes);
+app.use('/', paymentReceiptRoutes);
 app.use('/', shopRoutes);
 // pageRoutes mounts before blogRoutes — pageController owns GET /blog and GET /blog/:slug
 app.use('/', guestRoutes);

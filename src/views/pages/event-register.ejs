@@ -126,6 +126,7 @@
         <div class="event-register-layout">
           <form method="POST" action="/events/<%= event.slug %>/register" class="event-register-form" id="eventRegisterForm" data-registration-form novalidate>
             <input type="hidden" name="_csrf" value="<%= _csrfToken %>">
+            <input type="hidden" name="priceShownAt" value="<%= Date.now() %>">
 
             <section class="register-card registration-step-card" id="registrationChoices" aria-labelledby="registrationChoicesTitle">
               <div class="registration-step-heading">

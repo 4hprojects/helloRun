@@ -31,8 +31,15 @@ function getReviewablePaymentStatuses() {
   return Array.from(ORGANIZER_REVIEWABLE_PAYMENT_STATUSES);
 }
 
-function getInitialRegistrationPaymentStatus(event = {}) {
-  return String(event.feeMode || '').trim().toLowerCase() === 'paid' ? 'unpaid' : 'paid';
+/**
+ * A paid event can still have a free choice, such as entry before a cutoff. That needs no
+ * receipt, but only when the organizer entered zero: a missing price stays unpaid, and so
+ * does a free entry with paid add-ons, which are priced separately.
+ */
+function getInitialRegistrationPaymentStatus(event = {}, resolvedPrice = null, addOnsSubtotal = 0) {
+  if (String(event.feeMode || '').trim().toLowerCase() !== 'paid') return 'paid';
+  const isFreeChoice = resolvedPrice?.isAmountEntered === true && Number(resolvedPrice.amount) === 0;
+  return isFreeChoice && !(Number(addOnsSubtotal) > 0) ? 'paid' : 'unpaid';
 }
 
 module.exports = {

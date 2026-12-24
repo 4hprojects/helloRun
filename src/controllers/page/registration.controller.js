@@ -321,6 +321,9 @@ exports.postEventRegistration = async (req, res) => {
       } else {
         validationErrors[resolvedPrice.errorField || 'pricing'] = resolvedPrice.error || 'Select a valid registration price option.';
       }
+    } else {
+      const priceChange = getPriceChangeSinceFormOpened(event, formData, resolvedPrice, req.body.priceShownAt);
+      if (priceChange) validationErrors.base = priceChange;
     }
 
     // Kit size, only when the event stocks sizes. Checked before capacity so a bad size
@@ -441,7 +444,7 @@ exports.postEventRegistration = async (req, res) => {
       kitSize: formData.kitSize || '',
       customAnswers: customAnswers.answers,
       status: 'confirmed',
-      paymentStatus: getInitialRegistrationPaymentStatus(event),
+      paymentStatus: getInitialRegistrationPaymentStatus(event, resolvedPrice, selectedAddOnsResult.subtotal),
       pricingSnapshot: {
         pricingMode: resolvedPrice.pricingMode,
         source: resolvedPrice.source,
@@ -911,6 +914,7 @@ exports.__testCreateRegistrationAddOnOrderIfNeeded = createRegistrationCheckoutO
 
 exports.__testCreateRegistrationCheckoutOrderIfNeeded = createRegistrationCheckoutOrderIfNeeded;
 exports.__testNormalizeRunnerGroups = normalizeRunnerGroups;
+exports.__testGetPriceChangeSinceFormOpened = getPriceChangeSinceFormOpened;
 exports.__testValidateQuickProfileUpdatePayload = validateQuickProfileUpdatePayload;
 
 function getPageMessage(query) {
@@ -1363,6 +1367,18 @@ function formatRegistrationCurrency(amount, currency = 'PHP') {
   if (!Number.isFinite(parsed) || parsed < 0) return '';
   const safeCurrency = String(currency || 'PHP').trim().toUpperCase() || 'PHP';
   return `${safeCurrency} ${parsed.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+/**
+ * A form left open across a price cutoff shows the old price. The current price always
+ * applies, but the runner sees it before being registered at a higher amount.
+ */
+function getPriceChangeSinceFormOpened(event, formData, currentPrice, priceShownAt) {
+  const shownAt = new Date(Number(priceShownAt));
+  if (!Number(priceShownAt) || Number.isNaN(shownAt.getTime())) return '';
+  const shownPrice = resolveRegistrationPrice(event, formData, { now: shownAt });
+  if (!shownPrice.ok || currentPrice.amount <= shownPrice.amount) return '';
+  return `The price changed while this form was open. It is now ${formatRegistrationCurrency(currentPrice.amount, currentPrice.currency)}. Review the price, then submit again.`;
 }
 
 function isDistancePricingMode(event = {}) {

@@ -1,5 +1,20 @@
 # December 2026 Changelog
 
+## December 24 — Pricing and receipt foundations
+
+First phase of the paid 2027k packages (`PRICE-01`). No price or package changed.
+
+- New event and shop payment receipts are saved with an in-app address and served through a
+  permission check. The original file name is no longer kept in the address.
+- `PAYMENT_RECEIPT_R2_BUCKET` selects a separate bucket for receipts. It is optional, but
+  must be set before paid packages are sold.
+- `src/scripts/move-payment-receipts-private.js` moves earlier receipts, with a dry run, a
+  backup, and a separate step that deletes the public copies.
+- An entered price of zero on a paid event confirms payment without a receipt. A missing
+  price never counts as free, and a signup option without a price is no longer offered.
+- Price periods entered to the minute no longer leave a gap before the next period starts.
+- A form left open across a price rise shows the new price before registering the runner.
+
 ## December 24 — 2027k production release
 
 Deployed the 2027k clarity fixes and published the 2027k artwork.

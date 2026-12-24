@@ -1,3 +1,5 @@
+const { getActivePricingPeriod, parsePeriodAmount } = require('../utils/pricing-period');
+
 const LEGACY_PRICING_MODE_MAP = Object.freeze({
   same_fee: 'customized_options',
   per_distance: 'distance_based',
@@ -16,15 +18,15 @@ function getCustomizedRegistrationOptions(event = {}) {
     .map((option, index) => {
       const id = String(option?._id || option?.id || index).trim();
       const shortDescription = String(option?.shortDescription || '').trim();
-      const amount = Number(option?.amount);
+      const amount = parsePeriodAmount(option?.amount);
       return {
         id,
         shortDescription,
-        amount: Number.isFinite(amount) ? amount : null,
+        amount,
         currency: String(event.feeCurrency || 'PHP').trim().toUpperCase() || 'PHP'
       };
     })
-    .filter((option) => option.shortDescription && Number.isFinite(option.amount) && option.amount >= 0);
+    .filter((option) => option.shortDescription && option.amount !== null);
 }
 
 function getRaceCategoryOptions(event = {}) {
@@ -147,6 +149,7 @@ function resolveRegistrationPrice(event = {}, formData = {}, options = {}) {
       source: 'customized_option',
       label: selectedOption.shortDescription,
       amount: selectedOption.amount,
+      isAmountEntered: true,
       currency: selectedOption.currency || currency,
       selectedOptionId: selectedOption.id,
       raceDistance: String(formData.raceDistance || '').trim().toUpperCase(),
@@ -175,7 +178,7 @@ function resolveRegistrationPrice(event = {}, formData = {}, options = {}) {
         packages
       };
     }
-    const amount = firstFiniteNumber(activePeriod.amount);
+    const { amount } = activePeriod;
     if (amount === null) {
       return {
         ok: false,
@@ -189,6 +192,7 @@ function resolveRegistrationPrice(event = {}, formData = {}, options = {}) {
       source: 'registration_package',
       label: selectedPackage.name,
       amount,
+      isAmountEntered: true,
       currency,
       packageId: selectedPackage.id,
       packageName: selectedPackage.name,
@@ -253,6 +257,8 @@ function buildResolvedPrice({
   source,
   label,
   amount,
+  // False when a missing price fell back to zero, so it is never mistaken for a free entry.
+  isAmountEntered = false,
   currency,
   selectedOptionId = '',
   raceCategoryId = '',
@@ -272,6 +278,7 @@ function buildResolvedPrice({
     source,
     label: String(label || '').trim(),
     amount: Number.isFinite(safeAmount) && safeAmount >= 0 ? safeAmount : 0,
+    isAmountEntered: isAmountEntered === true,
     currency: String(currency || 'PHP').trim().toUpperCase() || 'PHP',
     selectedOptionId: String(selectedOptionId || '').trim(),
     raceCategoryId: String(raceCategoryId || '').trim(),
@@ -294,37 +301,11 @@ function firstFiniteNumber(...values) {
   return null;
 }
 
-function getActivePricingPeriod(periods = [], now = new Date()) {
-  const currentTime = now.getTime();
-  if (!Number.isFinite(currentTime)) return null;
-  return (Array.isArray(periods) ? periods : [])
-    .map((period) => {
-      const startAt = parseDate(period?.startAt);
-      const endAt = parseDate(period?.endAt);
-      if (!startAt || !endAt) return null;
-      return {
-        code: String(period.code || '').trim(),
-        label: String(period.label || '').trim(),
-        amount: firstFiniteNumber(period.amount),
-        startAt,
-        endAt
-      };
-    })
-    .filter(Boolean)
-    .find((period) => period.startAt.getTime() <= currentTime && currentTime <= period.endAt.getTime()) || null;
-}
-
 function getDistancePeriodAmount(distancePrice, code) {
   if (code === 'early_bird') return distancePrice?.earlyBirdAmount;
   if (code === 'regular') return distancePrice?.regularAmount;
   if (code === 'late') return distancePrice?.lateAmount;
   return distancePrice?.amount;
-}
-
-function parseDate(value) {
-  if (!value) return null;
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
 module.exports = {
