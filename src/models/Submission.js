@@ -380,6 +380,7 @@ submissionSchema.index(
   { partialFilterExpression: { proofDifferenceHash: { $gt: '' } } }
 );
 applySmokeTestSchema(submissionSchema);
+require('../utils/year-in-motion-identity').applyYearInMotionIdentity(submissionSchema);
 applyRestrictedProviderScope(submissionSchema);
 
 // Background Supabase submission shadow sync on save (non-blocking)

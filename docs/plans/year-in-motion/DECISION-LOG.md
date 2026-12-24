@@ -14,4 +14,6 @@ HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 | D08 | No hosted public personal data in baseline unless explicitly approved | Conservative implementation default |
 | D09 | Node >=22 and existing rendering/QR libs | Verified package.json |
 | D10 | 2026-12-24: additive identity references, explicit provenance, date-only preservation, direct PNG bytes | Reconciled against main f377c0c; see reconciliation.md |
+| D11 | 2026-12-24: canonical identity derives from owner plus server-stored proof key/hash; legacy fallback also requires shared attempt | No client identity accepted; metrics remain on source. No heuristic merge. Legacy timing stays unknown. |
+| D12 | 2026-12-24: source adapter caps each owner source at 10,000 rows and fails explicitly above bound | Prevent unbounded fallback; larger accounts require operational recompute work before activation. |
 Append decisions: ID, date, options compared, final choice, rationale, tests/impact, owner action if required. Do not silently change approved scope.

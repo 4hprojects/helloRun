@@ -1,0 +1,54 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { aggregateYear, formatMetric, calendarDate } = require('../src/services/year-in-motion-aggregate.service');
+const { identityFields } = require('../src/utils/year-in-motion-identity');
+const run = (id, extra = {}) => ({ _id: id, runnerId: 'runner-a', source: 'manual_upload', status: 'approved', runType: 'run', distanceKm: 7,
+  elapsedMs: 2100000, activityTiming: 'elapsed', runDate: '2026-06-01T00:00:00.000Z', ...extra });
+const summary = (rows, extra = {}) => aggregateYear({ owner: 'runner-a', year: 2026, rows, ...extra });
+
+test('one physical run credited twice plus distinct same-day run is 14 km', () => {
+  const result = summary([run('a', { canonicalActivityId: 'one' }), run('b', { canonicalActivityId: 'one' }), run('c')]);
+  assert.equal(result.metrics.distanceMeters, 14000);
+  assert.equal(result.metrics.runs, 2);
+  assert.equal(result.months.length, 12);
+  assert.equal(summary([run('a', { status: 'rejected', canonicalActivityId: 'one' }), run('b', { canonicalActivityId: 'one' })]).metrics.runs, 1);
+});
+test('provenance residues, other owners and unapproved/flagged/non-running data cannot contribute', () => {
+  const result = summary([run('a', { distanceKm: 5 }), run('b', { status: 'submitted' }), run('c', { source: 'strava' }),
+    run('d', { stravaActivity: { id: 123 } }), run('e', { runnerId: 'other' }), run('f', { runType: 'walk' }), run('g', { suspiciousFlag: true })]);
+  assert.equal(result.metrics.distanceMeters, 5000);
+});
+test('conflicts and suspected reuse produce incomplete summaries and block export', () => {
+  assert.equal(summary([run('a', { canonicalActivityId: 'same' }), run('b', { canonicalActivityId: 'same', distanceKm: 8 })]).status, 'incomplete');
+  assert.equal(summary([run('a', { duplicateSignals: [{ sameRunner: true, otherEntryId: 'b' }] })]).allowedActions.export, false);
+});
+test('weighted timed cohort and rounding match contract; unknown time is unavailable', () => {
+  const result = summary([run('a', { distanceKm: 5, elapsedMs: 1800000 }), run('b', { distanceKm: 10, elapsedMs: 4200000 })]);
+  assert.equal(result.metrics.paceSecondsPerKm, 400);
+  assert.equal(formatMetric(result.metrics.paceSecondsPerKm, 'paceSecondsPerKm'), '6:40/km');
+  assert.equal(formatMetric(359.8, 'paceSecondsPerKm'), '6:00/km');
+  assert.equal(summary([run('a', { activityTiming: 'unknown' })]).metrics.timeSeconds, null);
+});
+test('date-only dates never shift; explicit instants use runner timezone and leap days work', () => {
+  assert.equal(calendarDate(run('a', { runDate: '2026-01-01T00:00:00.000Z' }), 'America/Los_Angeles'), '2026-01-01');
+  assert.equal(calendarDate(run('a', { runDate: '2025-12-31T20:00:00Z', activityAttribution: { strategy: 'instant' } }), 'Asia/Manila'), '2026-01-01');
+  assert.equal(calendarDate(run('a', { runDate: '2024-02-29T00:00:00Z' }), 'Asia/Manila'), '2024-02-29');
+});
+test('identity uses owner and stored proof; restricted rows get no first-party provenance', () => {
+  const row = run('a', { proof: { key: 'stored-proof', hash: 'a'.repeat(64) } });
+  assert.equal(identityFields(row).canonicalActivityId, identityFields({ ...row, _id: 'b' }).canonicalActivityId);
+  assert.notEqual(identityFields(row).canonicalActivityId, identityFields({ ...row, runnerId: 'other' }).canonicalActivityId);
+  assert.deepEqual(identityFields({ ...row, source: 'strava' }), {});
+});
+test('awards deduplicate IDs, completion counts remain separate and unavailable awards stay null', () => {
+  const result = summary([run('a')], { completions: [{ key: 'event-a', year: 2026 }, { key: 'event-b', year: 2026 }], awards: [{ id: 'badge', year: 2026 }, { id: 'badge', year: 2026 }] });
+  assert.equal(result.metrics.completedEvents, 2);
+  assert.equal(result.metrics.badges, 1);
+  assert.equal(summary([]).metrics.badges, null);
+});
+test('cross-year conflicts do not let two versions of one activity count separately', () => {
+  const result = summary([run('a', { canonicalActivityId: 'same' }), run('b', { canonicalActivityId: 'same', runDate: '2027-01-01T00:00:00Z' })]);
+  assert.equal(result.metrics.runs, 0);
+  assert.equal(result.status, 'incomplete');
+});
