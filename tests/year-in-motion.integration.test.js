@@ -79,6 +79,9 @@ test('real adapter deduplicates cross-model activity and excludes provider resid
   assert.equal(result.metrics.distanceMeters, 14000);
   assert.equal(result.metrics.runs, 2);
   assert.equal(result.metrics.completedEvents, 3);
+  await Submission.collection.updateOne({ _id: ids.c }, { $set: { deletedAt: new Date() } });
+  assert.equal((await getSummary(owner._id, 2026)).metrics.distanceMeters, 7000);
+  await Submission.collection.updateOne({ _id: ids.c }, { $unset: { deletedAt: '' } });
 });
 test('owner-only summary ignores arbitrary runner ID, no-store and unauthenticated API deny', async () => {
   const own = await request(`/api/runner/year-in-motion/2026?runnerId=${other._id}`);
