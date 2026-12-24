@@ -216,6 +216,10 @@ production services.
   a "Register for free" CTA, an `/events` listing, all five media objects, exactly one 2027k
   event, and the 2026k URL still resolving. `776a790` is merged but not deployed, so the
   bundle card, the treadmill-proof fix and the badge-form fix are not live yet.
+- **2027k card and signup clarity fixes are merged, not deployed (December 24, 2026).**
+  The change shows the full activity period and 2,027 km goal on the
+  listing card, removes wrong or repeated event-page copy, and returns new email signups to
+  the event they were joining. Tracked as `EVT-CLARITY-01`.
 - **2026k and 2027k campaign artwork is prepared, not published (December 24, 2026).**
   Social images and captions are in `docs/campaigns/2027k-launch/` and
   `docs/campaigns/2026k-final-push/`. `src/scripts/update-challenge-media.js` publishes the

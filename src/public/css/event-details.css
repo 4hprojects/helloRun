@@ -3759,6 +3759,9 @@ textarea.contact-organiser-input {
 }
 
 .is-accumulated-challenge .event-landing-hero-overlay {
+  /* Challenge banners often carry lettering, which would show through behind the page title. */
+  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
   background:
     linear-gradient(90deg, rgba(9, 18, 36, 0.96) 0%, rgba(9, 18, 36, 0.85) 52%, rgba(9, 18, 36, 0.64) 100%),
     linear-gradient(0deg, rgba(9, 18, 36, 0.98) 0%, rgba(9, 18, 36, 0.36) 72%);

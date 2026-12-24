@@ -1032,6 +1032,10 @@ router.get('/verify-email/:token', async (req, res) => {
       { new: true }
     );
 
+    // Signups that started from an event keep that destination. The session rotation below
+    // clears it, and it exists only when the link opens in the browser used to sign up.
+    const returnTo = user.role === 'organiser' ? null : resolveSafeReturnTo(req.session?.returnTo);
+
     // Rotate the anonymous session before establishing authenticated state.
     await startAuthenticatedSession(req, user);
     req.session.firstLogin = true;
@@ -1041,6 +1045,8 @@ router.get('/verify-email/:token', async (req, res) => {
     communicationService.notify('account.welcome', {
       email: { to: user.email, firstName: user.firstName || '', recipientUserId: user._id, metadata: { userId: String(user._id) } }
     }).catch(() => {});
+
+    if (returnTo) return res.redirect(returnTo);
 
     // Redirect to the correct dashboard with welcome signal
     const dashboardPath = user.role === 'organiser' ? '/organizer/dashboard' : '/runner/dashboard';
