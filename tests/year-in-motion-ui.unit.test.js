@@ -33,3 +33,10 @@ test('recap supports keyboard next/back/replay without timers or autoplay', asyn
   assert.equal(doc.querySelector('[data-slide-back]').disabled, true);
   window.happyDOM.abort();
 });
+test('incomplete coverage never presents an unqualified unique run total', async () => {
+  for (const view of ['dashboard', 'recap']) {
+    const html = await ejs.renderFile(path.join(__dirname, `../src/views/runner/year-in-motion/${view}.ejs`), { ...locals, summary: { ...locals.summary, status: 'incomplete' } });
+    assert.match(html, /confirmed approved runs; coverage incomplete/);
+    assert.doesNotMatch(html, /unique approved runs/);
+  }
+});
