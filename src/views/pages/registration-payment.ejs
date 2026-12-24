@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('../layouts/head', { title: title }) %>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/css/registration-payment.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
+</head>
+<body>
+  <%- include('../layouts/nav') %>
+  <%
+    const registration = payment.registration;
+    const currency = registration.paymentCurrency || payment.event.feeCurrency || 'PHP';
+    const money = (value) => `${currency} ${Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const shipping = registration.packageShipping || {};
+    const itemLabel = registration.pricingSnapshot?.packageName || registration.pricingSnapshot?.optionDescription || 'Registration';
+  %>
+  <main class="reg-pay" id="main-content">
+    <header class="reg-pay-header">
+      <% if (justRegistered) { %><p class="reg-pay-saved" role="status">Your registration is saved. Pay to complete it.</p><% } %>
+      <h1>Pay for <%= payment.event.title %></h1>
+      <p>Confirmation code <strong><%= registration.confirmationCode %></strong></p>
+    </header>
+
+    <% if (registration.paymentRejectionReason) { %>
+      <div class="reg-pay-alert" role="alert"><strong>Your last receipt needs a change.</strong> <%= registration.paymentRejectionReason %></div>
+    <% } %>
+
+    <section class="reg-pay-card reg-pay-amount" aria-labelledby="payAmountTitle">
+      <h2 id="payAmountTitle">1. Amount to pay</h2>
+      <div class="reg-pay-total">
+        <strong><%= money(payment.amount) %></strong>
+        <button type="button" class="btn btn-outline" data-copy-value="<%= payment.amount.toFixed(2) %>">Copy amount</button>
+      </div>
+      <dl>
+        <div><dt><%= itemLabel %><%= shipping.shirtSize ? `, size ${shipping.shirtSize}` : '' %></dt><dd><%= money(registration.paymentAmountDue || 0) %></dd></div>
+        <% if (Number(registration.addOnsSubtotal) > 0) { %><div><dt>Add-ons</dt><dd><%= money(registration.addOnsSubtotal) %></dd></div><% } %>
+        <% if (shipping.rule) { %><div><dt>Shipping within the Philippines</dt><dd>Included</dd></div><% } %>
+      </dl>
+    </section>
+
+    <section class="reg-pay-card" aria-labelledby="payMethodTitle">
+      <h2 id="payMethodTitle">2. Choose one way to pay</h2>
+      <% if (payment.methods.length) { %>
+        <p>Scan the code with your bank or e-wallet app, or save it and open it from the app. Enter the exact amount and check the payee name before you send. Your app may charge a transfer fee.</p>
+        <div class="reg-pay-methods">
+          <% payment.methods.forEach((method, index) => { %>
+            <details class="reg-pay-method" name="payment-method" <%= index === 0 ? 'open' : '' %>>
+              <summary><%= method.label %></summary>
+              <div class="reg-pay-method-body">
+                <% if (method.qrUrl) { %>
+                  <img src="<%= method.qrUrl %>" alt="<%= method.label %> payment QR code" width="320" height="320" <%= index === 0 ? '' : 'loading=lazy' %>>
+                  <% if (method.downloadUrl) { %><a class="btn btn-outline" href="<%= method.downloadUrl %>" download>Save QR code</a><% } %>
+                <% } %>
+                <dl>
+                  <% if (method.payeeName) { %><div><dt>Payee name</dt><dd><%= method.payeeName %></dd></div><% } %>
+                  <% if (method.accountNumber) { %>
+                    <div><dt>Can’t scan? Send to</dt><dd><code><%= method.accountNumber %></code> <button type="button" class="btn btn-outline" data-copy-value="<%= method.accountNumber %>">Copy number</button></dd></div>
+                  <% } %>
+                </dl>
+              </div>
+            </details>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p>The organizer has not added payment details yet. <a href="/events/<%= payment.event.slug %>#contact-organiser">Contact the organizer</a> before sending money.</p>
+      <% } %>
+      <% if (payment.instructions) { %><p class="reg-pay-note"><strong>From the organizer:</strong> <%= payment.instructions %></p><% } %>
+    </section>
+
+    <section class="reg-pay-card" aria-labelledby="payReceiptTitle">
+      <h2 id="payReceiptTitle">3. Upload your receipt</h2>
+      <p>Pay once, then upload the screenshot or PDF. It should show the amount, date, payee, and reference number. The organizer confirms the payment before your package is final.</p>
+      <form method="POST" action="/my-registrations/<%= registration._id %>/payment-proof" enctype="multipart/form-data" data-payment-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label for="paymentProofFile">Payment receipt <span>JPG, PNG, or PDF up to 5 MB</span></label>
+        <input type="file" id="paymentProofFile" name="paymentProofFile" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required>
+        <button type="submit" class="btn btn-primary">Submit receipt</button>
+      </form>
+      <p><a href="/my-registrations">Pay later from My Registrations</a></p>
+    </section>
+    <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+  </main>
+  <%- include('../layouts/footer') %>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/registration-payment.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script>
+</body>
+</html>

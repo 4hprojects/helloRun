@@ -160,6 +160,20 @@ const registrationSchema = new mongoose.Schema(
       amount: { type: Number, min: 0, default: 0 },
       currency: { type: String, trim: true, default: 'PHP', maxlength: 10 }
     },
+    // Filled only for packages with physical items. The price already includes shipping.
+    packageShipping: {
+      rule: { type: String, enum: ['', 'when_ready', 'after_finish_or_deadline'], default: '' },
+      shirtSize: { type: String, trim: true, default: '', maxlength: 12 },
+      recipientName: { type: String, trim: true, default: '', maxlength: 120 },
+      mobile: { type: String, trim: true, default: '', maxlength: 25 },
+      street: { type: String, trim: true, default: '', maxlength: 200 },
+      barangay: { type: String, trim: true, default: '', maxlength: 100 },
+      city: { type: String, trim: true, default: '', maxlength: 100 },
+      province: { type: String, trim: true, default: '', maxlength: 100 },
+      postalCode: { type: String, trim: true, default: '', maxlength: 10 },
+      country: { type: String, trim: true, default: '', maxlength: 2 },
+      shippedAt: { type: Date, default: null }
+    },
     paymentAmountDue: {
       type: Number,
       default: 0,

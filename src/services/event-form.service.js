@@ -1,3 +1,4 @@
+const { keepPackageShippingSettings } = require('../utils/package-shipping');
 const Event = require('../models/Event');
 const { getCountries, isValidCountryCode, normalizeCountryCode } = require('../utils/country');
 const { DEFAULT_WAIVER_TEMPLATE, normalizeWaiverTemplate } = require('../utils/waiver');
@@ -2238,7 +2239,7 @@ function applyEventFormData(event, formData, user) {
   event.customizedOptions = event.feeMode === 'paid' ? (formData.customizedOptions || []) : [];
   event.suggestedEventFee = calculateSuggestedEventFee(formData);
   event.finalEventFee = formData.finalEventFee !== null ? formData.finalEventFee : (event.suggestedEventFee || null);
-  event.registrationPackages = formData.registrationPackages || [];
+  event.registrationPackages = keepPackageShippingSettings(formData.registrationPackages || [], event.registrationPackages);
   event.deliveryFeeEnabled = Boolean(formData.deliveryFeeEnabled);
   event.deliveryFeeAmount = event.deliveryFeeEnabled ? formData.deliveryFeeAmount : null;
   event.deliveryFeeDescription = event.deliveryFeeEnabled ? formData.deliveryFeeDescription || '' : '';

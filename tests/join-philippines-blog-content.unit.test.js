@@ -21,7 +21,7 @@ const { EDITORIAL_FIELDS, parseArguments } = require('../src/scripts/update-adse
 const COVER_IMAGE_URL = 'https://cdn.hellorun.online/join-philippines-cover.webp';
 const LIVE_COVER_IMAGE_URL = 'https://cdn.hellorun.online/blog/covers/698f1cb67748262281092639/1784200739553-127393422-chatgpt_image_jul_16__2026__06_51_47_pm.webp';
 const readSource = (relativePath) => fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
-const FORM_SOURCE = readSource('src/views/pages/event-register.ejs');
+const FORM_SOURCE = `${readSource('src/views/pages/event-register.ejs')}\n${readSource('src/views/partials/event-register-packages.ejs')}`;
 const REGISTRATION_SOURCE = readSource('src/controllers/page/registration.controller.js');
 const PRICE_SOURCE = readSource('src/services/registration-price.service.js');
 const EVENT_SOURCE = readSource('src/models/Event.js');

@@ -5,6 +5,15 @@ const { buildAccumulatedProgress } = require('./accumulated-activity.service');
 const { resolveAccumulatedTargetDistanceKm, resolveAccumulatedTargetSteps } = require('./accumulated-target.service');
 const { getPlatformDateKey } = require('../utils/platform-date');
 const { isAccumulatedChallenge, resolveChallengeConfig } = require('../utils/challenge-metrics');
+const { getPackageShippingState } = require('../utils/package-shipping');
+
+const SHIPPING_STATE_LABELS = Object.freeze({
+  awaiting_payment: 'Waiting for payment',
+  awaiting_finish: 'Ships after your verified finish, or after the final submission deadline',
+  ready: 'Being prepared',
+  shipped: 'Shipped',
+  stopped: 'Stopped'
+});
 const {
   BUSINESS_TIME_ZONE,
   formatCriticalTime,
@@ -301,6 +310,12 @@ function buildMyRegistrationItem(registration = {}, card = {}, now = new Date(),
     paymentStatusLabel: card.payment?.statusLabel || getPaymentStatusLabel(paymentStatus),
     activityStatusLabel: state === 'payment_required' ? 'Waiting for payment' : (card.stateLabel || 'Not submitted'),
     paymentRequired: eventFeeMode === 'paid' || ['unpaid', 'proof_submitted', 'proof_rejected', 'failed', 'refunded'].includes(paymentStatus),
+    packageShippingLabel: SHIPPING_STATE_LABELS[getPackageShippingState({
+      registration,
+      event,
+      isFinished: Boolean(card.progress?.completed),
+      now
+    })] || '',
     paymentDisclosureOpen: false,
     isUnderReview,
     isUnavailable: !event,
@@ -329,9 +344,9 @@ function resolveMyRegistrationAction({ registration, card, event, paymentStatus,
   }
   if (paymentStatus === 'unpaid' || paymentStatus === 'proof_rejected') {
     return {
-      type: 'payment_disclosure',
-      label: paymentStatus === 'proof_rejected' ? 'Fix Payment Proof' : 'Pay or Upload Proof',
-      targetId: `payment-${String(registration._id || '')}`
+      type: 'payment',
+      label: paymentStatus === 'proof_rejected' ? 'Fix Payment Proof' : 'Pay Now',
+      href: `/my-registrations/${String(registration._id || '')}/payment`
     };
   }
   if (paymentStatus === 'proof_submitted') {

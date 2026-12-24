@@ -21,6 +21,7 @@ const DEFAULT_ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'applica
 const DEFAULT_RESULT_ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_UPLOAD_BYTES = parseInt(process.env.UPLOAD_MAX_SIZE, 10) || 5242880;
 const testObjectStore = new Map();
+const PAYMENT_QR_CATEGORY = 'private/payment-methods';
 const TEST_UPLOAD_BASE_URL = 'https://test-uploads.invalid';
 
 const configuredAllowedMimes = String(
@@ -757,6 +758,25 @@ exports.readPaymentReceipt = async (key) => {
     if (bucket === r2Config.bucket || !isMissingObjectError(error)) throw error;
     return exports.getObjectBufferFromR2(key);
   }
+};
+
+/** Payment QR images can hold an account number, so they are kept with the private receipts. */
+exports.uploadPaymentMethodQr = async ({ eventId, code, buffer }) => {
+  assertR2Configured();
+  const { key } = await uploadFileToR2({
+    userId: eventId,
+    file: { buffer, originalname: `${code}.png`, mimetype: 'image/png' },
+    category: PAYMENT_QR_CATEGORY,
+    label: code,
+    convertImagesToWebp: false,
+    isPrivate: true
+  });
+  return key;
+};
+
+exports.readPaymentMethodQr = async (key) => {
+  if (!String(key || '').includes(`${PAYMENT_QR_CATEGORY}/`)) throw new Error('A payment QR key is required.');
+  return exports.getObjectBufferFromR2(key, { bucket: getReceiptBucketName() });
 };
 
 /** True only when receipts have their own bucket, separate from public files. */

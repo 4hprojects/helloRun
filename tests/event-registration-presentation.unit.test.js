@@ -245,6 +245,7 @@ test('existing registration presentation separates registration, add-ons, total,
     allowedRaceDistances: ['5K'],
     raceCategoryOptions: [{ id: '5k', name: '5K', distanceLabel: '5K' }],
     existingRegistration: {
+      _id: 'registration-1',
       paymentAmountDue: 380,
       paymentCurrency: 'PHP',
       addOnsSubtotal: 120,
@@ -257,7 +258,7 @@ test('existing registration presentation separates registration, add-ons, total,
   assert.equal(presentation.existing.registrationAmountLabel, 'PHP 380.00');
   assert.equal(presentation.existing.addOnsAmountLabel, 'PHP 120.00');
   assert.equal(presentation.existing.totalAmountLabel, 'PHP 500.00');
-  assert.deepEqual(presentation.existing.nextAction, { href: '/my-registrations', label: 'Continue to payment' });
+  assert.deepEqual(presentation.existing.nextAction, { href: '/my-registrations/registration-1/payment', label: 'Continue to payment' });
 });
 
 test('free active challenge confirmation hands the runner to the correct activity submission', () => {

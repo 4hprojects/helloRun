@@ -235,6 +235,10 @@
                 <% if (errors.pricing) { %><small class="error-text" id="registrationPricingError"><%= errors.pricing %></small><% } %>
               </fieldset>
 
+              <% if (visibleRegistrationPackages.length) { %>
+                <%- include('../partials/event-register-packages', { packages: visibleRegistrationPackages, formData, errors, isClosed: Boolean(registrationWindowError) }) %>
+              <% } %>
+
               <%
                 // Each participant field is asked for only when the event lists it. Showing
                 // the whole set whenever any one was listed meant an event that wanted a
@@ -361,26 +365,6 @@
                 </fieldset>
               <% } %>
 
-              <% if (visibleRegistrationPackages.length) { %>
-                <fieldset class="registration-choice-group <%= errors.registrationPackageId ? 'has-error' : '' %>" id="registrationPackageGroup">
-                  <legend>Registration package <span aria-hidden="true">*</span></legend>
-                  <div class="registration-choice-cards">
-                    <% visibleRegistrationPackages.forEach((packageOption, index) => { %>
-                      <label class="registration-choice-card <%= packageOption.isAvailableNow ? '' : 'is-unavailable' %>" for="registrationPackage-<%= index %>">
-                        <input type="radio" id="registrationPackage-<%= index %>" name="registrationPackageId" value="<%= packageOption.id %>" <%= formData.registrationPackageId === packageOption.id ? 'checked' : '' %> <%= registrationWindowError || !packageOption.isAvailableNow ? 'disabled' : '' %> required>
-                        <span>
-                          <strong><%= packageOption.name %></strong>
-                          <% if (packageOption.currentAmountLabel) { %><small class="registration-choice-price"><%= packageOption.currentAmountLabel %><%= packageOption.currentPricingPeriodLabel ? ` · ${packageOption.currentPricingPeriodLabel}` : '' %></small><% } %>
-                          <small><%= (packageOption.includedItems || []).length ? packageOption.includedItems.join(', ') : 'Package registration' %></small>
-                          <% if (packageOption.availabilityMessage) { %><small class="registration-option-warning"><%= packageOption.availabilityMessage %></small><% } %>
-                        </span>
-                      </label>
-                    <% }) %>
-                  </div>
-                  <% if (errors.registrationPackageId) { %><small class="error-text"><%= errors.registrationPackageId %></small><% } %>
-                </fieldset>
-              <% } %>
-
               <% if (visibleRegistrationAddOns.length) { %>
                 <fieldset class="registration-choice-group" id="registrationAddOnGroup">
                   <legend>Optional add-ons</legend>
@@ -462,6 +446,7 @@
                 <div><dt>Goal or category</dt><dd data-review-distance>—</dd></div>
                 <div data-review-option-row hidden><dt>Signup option</dt><dd data-review-option>—</dd></div>
                 <div data-review-package-row hidden><dt>Package</dt><dd data-review-package>—</dd></div>
+              <div data-review-size-row hidden><dt>Shirt size</dt><dd data-review-size>—</dd></div>
                 <div><dt>Location</dt><dd><%= eventSummary.locationLabel %></dd></div>
               </dl>
               <% if (String(event.feeMode || '').trim() !== 'paid') { %>
@@ -502,6 +487,8 @@
               <div><dt>Goal or category</dt><dd data-dialog-distance>—</dd></div>
               <div data-dialog-option-row hidden><dt>Signup option</dt><dd data-dialog-option>—</dd></div>
               <div data-dialog-package-row hidden><dt>Package</dt><dd data-dialog-package>—</dd></div>
+              <div data-dialog-size-row hidden><dt>Shirt size</dt><dd data-dialog-size>—</dd></div>
+              <div data-dialog-address-row hidden><dt>Ship to</dt><dd data-dialog-address>—</dd></div>
               <div data-dialog-addons-row hidden><dt>Add-ons</dt><dd data-dialog-addons>—</dd></div>
               <div class="registration-dialog-total"><dt><%= String(event.feeMode || '').trim() === 'paid' ? 'Total' : 'Registration' %></dt><dd data-dialog-total>—</dd></div>
               <div data-dialog-tracking-row hidden><dt>Tracking</dt><dd data-dialog-tracking>—</dd></div>

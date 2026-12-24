@@ -1,6 +1,17 @@
 (function initEventRegistrationPage() {
   'use strict';
 
+  // Mirrors the server checks in src/utils/package-shipping.js, which decide.
+  const SHIPPING_FIELDS = [
+    ['shippingName', 'Enter the name of the person receiving the package.'],
+    ['shippingMobile', 'Enter a Philippine mobile number, such as 0917 123 4567.', /^(\+?63|0)9\d{9}$/],
+    ['shippingStreet', 'Enter the house number and street.'],
+    ['shippingBarangay', 'Enter the barangay.'],
+    ['shippingCity', 'Enter the city or municipality.'],
+    ['shippingProvince', 'Enter the province, or Metro Manila.'],
+    ['shippingPostalCode', 'Enter a 4-digit Philippine postal code.', /^\d{4}$/]
+  ];
+
   const onReady = () => {
     window.lucide?.createIcons?.();
     const successState = document.querySelector('[data-registration-success]');
@@ -120,6 +131,7 @@
         modeLabel: mode?.label || fieldValue('participationMode') || 'Not selected',
         distanceLabel: distance?.goalLabel || distance?.title || fieldValue('raceDistance') || 'Not selected',
         optionLabel: option?.label || '',
+        packageOption,
         packageLabel: packageOption?.label || '',
         addOns,
         addOnsLabel: addOns.map((item) => item.label).join(', '),
@@ -145,6 +157,16 @@
       setText('[data-review-total], [data-dialog-total]', totalLabel);
       setText('[data-dialog-addons]', summary.addOnsLabel || '—');
       setText('[data-dialog-waiver]', document.getElementById('waiverAccepted')?.checked ? 'Accepted and signed' : 'Not confirmed');
+      const size = summary.packageOption?.shirtSizes?.length ? fieldValue('packageShirtSize') : '';
+      setText('[data-review-size], [data-dialog-size]', size || '—');
+      setRow('[data-review-size-row], [data-dialog-size-row]', Boolean(size));
+      const address = summary.packageOption?.isShipped
+        ? ['shippingName', 'shippingStreet', 'shippingBarangay', 'shippingCity', 'shippingProvince', 'shippingPostalCode']
+          .map((name) => fieldValue(name).trim()).filter(Boolean).join(', ')
+        : '';
+      setText('[data-dialog-address]', address || '—');
+      setRow('[data-dialog-address-row]', Boolean(address));
+
       const profileName = document.querySelector('[data-profile-field="name"]')?.textContent?.trim() || data.profileName || 'Not set';
       setText('[data-dialog-profile]', profileName);
 
@@ -169,6 +191,17 @@
       requiredSelections.forEach(([name, id, message]) => {
         if (!fieldValue(name)) errors.push({ id, message });
       });
+
+      const packageOption = getSelectionSummary().packageOption;
+      if (packageOption?.shirtSizes?.length && !fieldValue('packageShirtSize')) {
+        errors.push({ id: 'packageShirtSize', message: 'Choose a shirt size.' });
+      }
+      if (packageOption?.isShipped) {
+        SHIPPING_FIELDS.forEach(([name, message, pattern]) => {
+          const value = fieldValue(name).trim();
+          if (!value || (pattern && !pattern.test(value.replace(/[\s\-().]/g, '')))) errors.push({ id: name, message });
+        });
+      }
 
       const emergencyFields = document.querySelector('[data-emergency-contact-fields]');
       if (emergencyFields && !emergencyFields.hidden) {
@@ -245,6 +278,26 @@
       }
     };
 
+    // Size and address are asked for only when the chosen package needs them.
+    const updatePackageFields = () => {
+      const packageOption = getSelectionSummary().packageOption;
+      const sizes = packageOption?.shirtSizes || [];
+      const sizeField = document.querySelector('[data-package-size]');
+      const sizeSelect = document.getElementById('packageShirtSize');
+      if (sizeField) sizeField.hidden = !sizes.length;
+      if (sizeSelect) {
+        Array.from(sizeSelect.options).forEach((option) => {
+          if (!option.value) return;
+          const isOffered = sizes.includes(option.value);
+          option.hidden = !isOffered;
+          option.disabled = !isOffered;
+          if (!isOffered && option.selected) sizeSelect.value = '';
+        });
+      }
+      const shippingGroup = document.querySelector('[data-package-shipping]');
+      if (shippingGroup) shippingGroup.hidden = !packageOption?.isShipped;
+    };
+
     const updateEmergencyContactVisibility = () => {
       const emergencyFields = document.querySelector('[data-emergency-contact-fields]');
       const isVirtual = fieldValue('participationMode').trim().toLowerCase() === 'virtual';
@@ -295,6 +348,7 @@
       if (waiverAccepted?.checked) setWaiverValidationLock(false);
       else if (waiverMustRemainOpen && waiverDetails) waiverDetails.open = true;
       updateEmergencyContactVisibility();
+      updatePackageFields();
       updateReview();
       clearClientErrors();
     });
@@ -361,6 +415,7 @@
     });
 
     updateEmergencyContactVisibility();
+    updatePackageFields();
     updateTrackingAppVisibility();
     updateReview();
   };

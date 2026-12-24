@@ -73,7 +73,8 @@ test('groups registration work by runner urgency and keeps payment review separa
   assert.deepEqual(result.groups.history.map((item) => item.registrationId), ['cancelled', 'refunded', 'unavailable']);
   assert.equal(result.counts.underReview, 1);
   assert.equal(result.groups.active[0].action.targetId, 'payment-payment-review');
-  assert.equal(result.groups.nextActions[0].action.type, 'payment_disclosure');
+  assert.equal(result.groups.nextActions[0].action.type, 'payment');
+  assert.equal(result.groups.nextActions[0].action.href, '/my-registrations/payment-rejected/payment');
   assert.equal(result.groups.nextActions[0].activityStatusLabel, 'Waiting for payment');
   assert.equal(result.groups.nextActions[1].action.type, 'resubmit');
   assert.equal(result.groups.history.at(-1).action.href, '/contact');

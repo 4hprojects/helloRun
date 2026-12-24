@@ -1,0 +1,58 @@
+.reg-pay {
+  width: min(680px, 100% - 32px);
+  margin: 0 auto;
+  padding: 28px 0 56px;
+  color: #17241e;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.55;
+}
+
+.reg-pay h1 { margin: 0 0 4px; font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; text-align: left; }
+.reg-pay h2 { margin: 0 0 12px; font-size: 1.15rem; text-align: left; }
+.reg-pay h1::after, .reg-pay h2::after { display: none; }
+.reg-pay-header p { margin: 0; color: #56635b; }
+.reg-pay-header .reg-pay-saved { margin-bottom: 12px; color: #0e5133; font-weight: 600; }
+
+.reg-pay-card {
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid #dfe7e2;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.reg-pay-card > p { margin: 0 0 14px; }
+.reg-pay-alert { margin-top: 16px; padding: 14px 16px; border-radius: 12px; color: #8c1a24; background: #fff0f1; }
+.reg-pay-total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.reg-pay-total strong { font-size: 1.75rem; line-height: 1.2; }
+
+.reg-pay dl { margin: 14px 0 0; }
+.reg-pay dl > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 8px 0; border-top: 1px solid #edf2ee; }
+.reg-pay dt { color: #56635b; }
+.reg-pay dd { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; font-weight: 600; }
+.reg-pay code { font-size: 1.05rem; overflow-wrap: anywhere; }
+
+.reg-pay-methods { display: grid; gap: 10px; }
+.reg-pay-method { border: 1px solid #dfe7e2; border-radius: 10px; }
+.reg-pay-method[open] { border-color: #176b45; }
+.reg-pay-method summary { min-height: 48px; padding: 12px 16px; font-weight: 700; cursor: pointer; }
+.reg-pay-method summary:focus-visible { outline: 3px solid #176b45; outline-offset: 2px; border-radius: 10px; }
+.reg-pay-method-body { padding: 0 16px 16px; text-align: center; }
+/* Kept large and on plain white: smaller codes are harder for phone cameras to read. */
+.reg-pay-method-body img { display: block; width: min(320px, 100%); height: auto; margin: 0 auto 12px; background: #fff; }
+.reg-pay-method-body dl { text-align: left; }
+.reg-pay-note { margin-top: 14px; overflow-wrap: anywhere; }
+
+.reg-pay form { display: grid; gap: 10px; margin-bottom: 14px; }
+.reg-pay label { font-weight: 600; }
+.reg-pay label span { display: block; color: #56635b; font-size: 0.9rem; font-weight: 400; }
+.reg-pay input[type="file"] { width: 100%; min-height: 44px; }
+.reg-pay .btn { min-height: 44px; }
+
+@media (max-width: 480px) {
+  .reg-pay-card { padding: 16px; }
+  .reg-pay form .btn { width: 100%; }
+}
+
+.reg-pay .btn { max-width: none; margin: 0; }
+.reg-pay .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

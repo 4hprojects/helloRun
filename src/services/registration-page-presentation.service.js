@@ -1,5 +1,6 @@
 'use strict';
 
+const { isShippedPackage } = require('../utils/package-shipping');
 const { calculateAgeFromDateOnly, formatPlatformDate } = require('../utils/platform-date');
 const { getCountryName } = require('../utils/country');
 const { resolveRegistrationPrice } = require('./registration-price.service');
@@ -300,7 +301,9 @@ function buildReviewData({
       amountLabel: String(option.currentAmountLabel || '').trim(),
       periodLabel: String(option.currentPricingPeriodLabel || '').trim(),
       includedItems: Array.isArray(option.includedItems) ? option.includedItems : [],
-      available: option.isAvailableNow !== false
+      available: option.isAvailableNow !== false,
+      shirtSizes: Array.isArray(option.shirtSizes) ? option.shirtSizes : [],
+      isShipped: isShippedPackage(option)
     })),
     addOns: (Array.isArray(registrationAddOns) ? registrationAddOns : []).map((item) => ({
       id: String(item.id || ''),
@@ -359,7 +362,7 @@ function buildExistingRegistrationPresentation(registration = {}, event = {}, no
     activityStatusLabel: buildActivityStatusLabel({ currentTime, activityStart, activityEnd, submissionDeadline }),
     statusLabel: humanize(registration.status || 'confirmed'),
     nextAction: requiresPayment
-      ? { href: '/my-registrations', label: 'Continue to payment' }
+      ? { href: registrationId ? `/my-registrations/${registrationId}/payment` : '/my-registrations', label: 'Continue to payment' }
       : canSubmitActivity
         ? {
             href: `/my-registrations?openRunProof=1${registrationQuery}${registrationAnchor}`,

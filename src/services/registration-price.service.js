@@ -82,10 +82,14 @@ function getRegistrationPackageOptions(event = {}) {
         id: id || `package-${index}`,
         name,
         includedItems: formatIncludedPackageItems(packageOption?.includedItems),
-        pricingPeriods
+        pricingPeriods,
+        isEnabled: packageOption?.isEnabled !== false,
+        shirtSizes: Array.from(packageOption?.shirtSizes || []),
+        shippingRule: String(packageOption?.shippingRule || '')
       };
     })
-    .filter((packageOption) => packageOption.name);
+    .filter((packageOption) => packageOption.name && packageOption.isEnabled)
+    .map(({ isEnabled, ...packageOption }) => packageOption);
 }
 
 /**
