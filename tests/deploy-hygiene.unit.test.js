@@ -259,3 +259,14 @@ test('a swallowed failure is logged rather than degrading into a wrong screen', 
     assert.doesNotMatch(source, /catch \(_\) \{\}/, `${file} must have no silent catch left`);
   }
 });
+
+test('.env.example leaves only deploy-required names uncommented', () => {
+  const example = fs.readFileSync(path.join(__dirname, '../.env.example'), 'utf8');
+  const active = [...example.matchAll(/^([A-Z][A-Z0-9_]*)=/gm)].map((match) => match[1]).sort();
+  assert.deepEqual(active, [
+    'APP_URL', 'CLOUDFLARE_ACCOUNT_ID', 'DATABASE_URL', 'EMAIL_FROM', 'MONGODB_URI', 'NODE_ENV', 'PORT',
+    'R2_ACCESS_KEY_ID', 'R2_BUCKET', 'R2_ENDPOINT', 'R2_PUBLIC_BASE_URL', 'R2_SECRET_ACCESS_KEY',
+    'RESEND_API_KEY', 'SESSION_SECRET', 'STRAVA_CLIENT_ID', 'STRAVA_CLIENT_SECRET', 'STRAVA_ENCRYPTION_KEY',
+    'STRAVA_PRIVATE_VIEWER_ENABLED', 'STRAVA_REDIRECT_URI', 'STRAVA_WEBHOOK_VERIFY_TOKEN'
+  ]);
+});
