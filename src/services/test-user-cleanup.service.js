@@ -407,6 +407,7 @@ async function purgeTestUsers({ actorUserId, ipAddress, userAgent, sql } = {}) {
   await clearActorReferences(userIds);
   const owned = await cascadeDeleteOwnedMongoData(userIds);
 
+  await require('./year-in-motion.service').removeOwnedData(userIds);
   const usersResult = await User.deleteMany({ _id: { $in: userIds } });
 
   const summary = addCounts(owned, {

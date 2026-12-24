@@ -325,6 +325,13 @@ app.use(populateAuthLocals);
 app.use(populateCookiePreferenceLocals);
 app.use(populateAdLocals);
 app.use(populatePublicPageLocals);
+app.use(async (req, res, next) => {
+  res.locals.yearInMotionEnabled = false;
+  if (process.env.YEAR_IN_MOTION_ENABLED === 'true') {
+    try { res.locals.yearInMotionEnabled = (await require('./services/year-in-motion.service').getSettings()).enabled === true; } catch (_) { /* feature stays hidden during settings outage */ }
+  }
+  next();
+});
 
 app.use('/', authRoutes);
 app.use('/', paymentReceiptRoutes);
@@ -337,6 +344,9 @@ app.use('/', waitlistRoutes);
 app.use('/', transferRoutes);
 app.use('/', pageRoutes);
 app.use('/', runnerRoutes);
+app.use('/', require('./routes/year-in-motion.routes').router);
+app.use('/', require('./routes/year-in-motion-public.routes'));
+app.use('/', require('./routes/year-in-motion-admin.routes'));
 app.use('/', stravaRoutes);
 app.use('/', blogRoutes);
 app.use('/', certificateVerificationRoutes);
@@ -470,6 +480,7 @@ async function startServer() {
   startOcrExtractionWorker();
   startOcrMaintenanceWorker();
   startActiveQuestSchedulerWorker();
+  require('./workers/year-in-motion-worker').startYearInMotionWorker();
 
   const server = app.listen(PORT, () => {
     logger.info(`Server running on http://localhost:${PORT}`);
@@ -517,6 +528,7 @@ function installGracefulShutdown(server) {
     try {
       await new Promise((resolve) => server.close(resolve));
       await require('./workers/ocr-extraction-worker').stopOcrExtractionWorker().catch(() => {});
+      require('./workers/year-in-motion-worker').stopYearInMotionWorker();
       await mongoose.connection.close(false).catch(() => {});
       const { closePostgresClient } = require('./db/postgres');
       await closePostgresClient().catch(() => {});
