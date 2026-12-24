@@ -41,8 +41,16 @@ test('the delivery default is hidden when the event has no physical rewards', ()
 test('the listing card shows the full activity period and goal for the challenge', async () => {
   const Event = require('../src/models/Event');
   const original = { find: Event.find, countDocuments: Event.countDocuments, distinct: Event.distinct };
+  // Apply select() like MongoDB does, so a field missing from the list query fails here.
+  const pick = (value, fields) => value.map((item) => Object.fromEntries(
+    fields.split(' ').filter((field) => field in item).map((field) => [field, item[field]])
+  ));
   const query = (value) => new Proxy({}, {
-    get: (_, key) => (key === 'then' ? (resolve) => resolve(value) : () => query(value))
+    get: (_, key) => {
+      if (key === 'then') return (resolve) => resolve(value);
+      if (key === 'select') return (fields) => query(pick(value, fields));
+      return () => query(value);
+    }
   });
   Event.find = () => query([payload({ _id: '6b03f0e6828e10075486eb83' })]);
   Event.countDocuments = () => query(1);
