@@ -210,23 +210,25 @@ production services.
 ## Implemented, Production or Live Verification Pending
 
 - **2027k HelloRun Challenge is published in production (November 23, 2026, 3:53:10 PM
-  Manila). The production test registration is still pending.** Event `6b03f0e6828e10075486eb83`
+  Manila) and is taking registrations.** Event `6b03f0e6828e10075486eb83`
   (reference `2HC-262311`) was created from `main` at `776a790`. It is live at
-  <https://hellorun.online/events/2027k-hellorun-challenge>. Signed-out checks show HTTP 200,
-  a "Register for free" CTA, an `/events` listing, all five media objects, exactly one 2027k
-  event, and the 2026k URL still resolving. `776a790` is merged but not deployed, so the
-  bundle card, the treadmill-proof fix and the badge-form fix are not live yet.
-- **2027k card and signup clarity fixes are merged, not deployed (December 24, 2026).**
-  The change shows the full activity period and 2,027 km goal on the
-  listing card, removes wrong or repeated event-page copy, and returns new email signups to
-  the event they were joining. Tracked as `EVT-CLARITY-01`.
-- **2026k and 2027k campaign artwork is prepared, not published (December 24, 2026).**
-  Social images and captions are in `docs/campaigns/2027k-launch/` and
-  `docs/campaigns/2026k-final-push/`. `src/scripts/update-challenge-media.js` publishes the
-  new banner, posters, link previews, 2026k logo, and repaired guide text; it was exercised
-  only on a local throwaway database. The same change stops the event editor from
-  collapsing Markdown guides. Until it is deployed, saving 2027k in the editor can damage
-  its guide. Tracked as `EVT-MEDIA-01`.
+  <https://hellorun.online/events/2027k-hellorun-challenge>. A read-only count on
+  December 24, 2026 found five registrations, all confirmed with distance `2027K`. The
+  December 24 deployment includes `776a790`, and the bundle preview card is visible
+  signed out. The treadmill-proof and badge-form fixes shipped in that build but have not
+  been exercised in production.
+- **2027k card and signup clarity fixes are deployed (December 24, 2026).** Signed-out
+  checks after deploying `8a7da8e` show "Jan 1–Dec 31, 2027" and "2,027 km" on the listing
+  card, and the corrected event-page copy. The email-signup return path is not yet verified
+  in production: no account had been created since the deployment when checked that
+  evening. Tracked as `EVT-CLARITY-01`.
+- **2027k campaign artwork is published; 2026k artwork is prepared, not published
+  (December 24, 2026).** `src/scripts/update-challenge-media.js --only 2027k --apply`
+  replaced the 2027k banner and poster, added its link preview, and repaired its guide line
+  breaks. The live files match `docs/campaigns/2027k-launch/` by checksum. The 2026k images
+  in `docs/campaigns/2026k-final-push/` await the owner's finisher-medal decision. The event
+  editor fix that stops Markdown guides from collapsing is deployed. Tracked as
+  `EVT-MEDIA-01`.
 - **2027k HelloRun Challenge build record (November 23, 2026).**
   The free worldwide 2,027 km challenge is defined in
   `src/content/events/2027k-hellorun-challenge.js` and created by
