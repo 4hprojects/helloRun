@@ -8,7 +8,7 @@ const { isAccumulatedChallenge } = require('../utils/challenge-metrics');
 const { resolveAccumulatedTargetDistanceKm, resolveAccumulatedTargetSteps } = require('./accumulated-target.service');
 const { exclusionReason } = require('./year-in-motion-aggregate.service');
 const LIMIT = 10000;
-const FIELDS = '_id runnerId registrationId eventId canonicalActivityId activityIdentityReview activityAttribution activityTiming activityProvenance distanceKm elapsedMs runDate runType status source stravaActivity.id stravaActivity.importedAt validation.method validation.reviewRequired proof.key proof.hash proof.url submissionAttemptId reviewedAt submittedAt suspiciousFlag duplicateSignals isPersonalRecord isSmokeTest testRunId createdByTest updatedAt';
+const FIELDS = '_id runnerId registrationId eventId canonicalActivityId activityIdentityReview activityAttribution activityTiming activityProvenance distanceKm elapsedMs runDate runType status source stravaActivity.id stravaActivity.importedAt validation.method validation.reviewRequired proof.key proof.hash proof.url submissionAttemptId reviewedAt submittedAt suspiciousFlag duplicateSignals isPersonalRecord isSmokeTest isTestData isDeleted deletedAt testRunId createdByTest updatedAt';
 
 function registrationContext(registration) {
   const event = registration?.eventId;
