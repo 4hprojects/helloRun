@@ -229,13 +229,17 @@ production services.
   in `docs/campaigns/2026k-final-push/` await the owner's finisher-medal decision. The event
   editor fix that stops Markdown guides from collapsing is deployed. Tracked as
   `EVT-MEDIA-01`.
-- **Pricing and receipt foundations (`PRICE-01`, Phase 1) are repository-complete and not
-  deployed.** New payment receipts are saved with an in-app address that only the uploader,
-  an administrator, or a reviewer of that event can open. Full privacy also needs
-  `PAYMENT_RECEIPT_R2_BUCKET`; without it, receipts stay in the main bucket. Receipts
-  uploaded earlier keep their public address until
-  `src/scripts/move-payment-receipts-private.js` is applied. A paid event can now have a
-  free choice that needs no receipt. No paid package is configured.
+- **Pricing and receipt foundations (`PRICE-01`, Phase 1) are deployed (December 24, 2026).**
+  New payment receipts are saved with an in-app address that only the uploader, an
+  administrator, or a reviewer of that event can open, in the bucket named by
+  `PAYMENT_RECEIPT_R2_BUCKET`. The first real upload to that bucket is not yet confirmed.
+  Receipts uploaded earlier keep their public address until
+  `src/scripts/move-payment-receipts-private.js` is applied.
+- **Registration packages and the runner payment page (`PRICE-01`, Phase 2) are
+  repository-complete and not deployed.** Runners can choose a package, size, and Philippine
+  address, then pay from a private page. No event has paid packages or payment methods
+  configured. Receipt details, upgrades, order expiry, and the organizer shipping list are
+  not built.
 
 - **2027k HelloRun Challenge build record (November 23, 2026).**
   The free worldwide 2,027 km challenge is defined in

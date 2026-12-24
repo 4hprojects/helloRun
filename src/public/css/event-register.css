@@ -1903,3 +1903,29 @@
   35% { transform: translateX(-3px); }
   70% { transform: translateX(3px); }
 }
+
+.registration-package-size[hidden],
+[data-package-shipping][hidden] {
+  display: none;
+}
+
+.registration-shipping-grid {
+  margin-top: 0.5rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.registration-shipping-grid .form-group {
+  align-content: start;
+}
+
+.registration-package-size {
+  margin-top: 0.75rem;
+}
+
+/* These rows set their own display, which would otherwise override the hidden attribute. */
+.registration-review-list > [hidden],
+.registration-cost-summary dl > [hidden],
+.registration-dialog-summary > [hidden] {
+  display: none;
+}

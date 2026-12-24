@@ -79,6 +79,8 @@ const {
   renderEventNotFound
 } = require('./_shared');
 const { canRegisterAgain, reopenCancelledRegistration } = require('../../utils/re-registration');
+const { SHIPPING_LABELS, isShippedPackage, readShippingForm, validatePackageShipping } = require('../../utils/package-shipping');
+const { getAmountDue } = require('../../services/registration-payment.service');
 
 const { buildRegistrationPagePresentation } = require('../../services/registration-page-presentation.service');
 const { getOnsiteStateForRegistrations } = require('../../services/onsite-roster.service');
@@ -169,7 +171,9 @@ exports.getEventRegistrationForm = async (req, res) => {
       customizedOptionId: customizedRegistrationOptions[0]?.id || '',
       registrationPackageId: defaultRegistrationPackage?.id || '',
       waiverAccepted: false,
-      waiverSignature: ''
+      waiverSignature: '',
+      shippingName: `${profileSnapshot.firstName} ${profileSnapshot.lastName}`.trim(),
+      shippingMobile: profileSnapshot.mobile
     });
     const registrationPresentation = buildRegistrationPagePresentation({
       event,
@@ -286,7 +290,15 @@ exports.postEventRegistration = async (req, res) => {
       addOnProductIds: req.body.addOnProductIds,
       waiverAccepted: req.body.waiverAccepted,
       waiverSignature: req.body.waiverSignature,
-      kitSize: req.body.kitSize
+      kitSize: req.body.kitSize,
+      packageShirtSize: req.body.packageShirtSize,
+      shippingName: req.body.shippingName,
+      shippingMobile: req.body.shippingMobile,
+      shippingStreet: req.body.shippingStreet,
+      shippingBarangay: req.body.shippingBarangay,
+      shippingCity: req.body.shippingCity,
+      shippingProvince: req.body.shippingProvince,
+      shippingPostalCode: req.body.shippingPostalCode
     });
 
     const existingRegistration = await Registration.findOne({ eventId: event._id, userId: user._id });
@@ -332,6 +344,12 @@ exports.postEventRegistration = async (req, res) => {
       const priceChange = getPriceChangeSinceFormOpened(event, formData, resolvedPrice, req.body.priceShownAt);
       if (priceChange) validationErrors.base = priceChange;
     }
+
+    const selectedPackage = resolvedPrice.ok && resolvedPrice.source === 'registration_package'
+      ? registrationPackageOptions.find((option) => option.id === resolvedPrice.packageId)
+      : null;
+    const packageShipping = validatePackageShipping(selectedPackage, formData.packageShippingForm);
+    Object.assign(validationErrors, packageShipping.errors);
 
     // Kit size, only when the event stocks sizes. Checked before capacity so a bad size
     // does not take a slot and immediately give it back.
@@ -473,6 +491,7 @@ exports.postEventRegistration = async (req, res) => {
       },
       paymentAmountDue: resolvedPrice.amount,
       paymentCurrency: resolvedPrice.currency,
+      packageShipping: packageShipping.details || undefined,
       confirmationCode,
       registeredAt: new Date()
     };
@@ -548,6 +567,10 @@ exports.postEventRegistration = async (req, res) => {
         }
       }
     });
+
+    if (registration.paymentStatus === 'unpaid' && getAmountDue(registration) > 0) {
+      return res.redirect(`/my-registrations/${registration._id}/payment?registered=1`);
+    }
 
     // The confirmation code belongs in the authenticated page, not in browser
     // history, referrer headers, analytics, or copied URLs.
@@ -984,7 +1007,8 @@ function getRegistrationFormData(body = {}) {
     addOnProductIds: normalizeRegistrationAddOnIds(body.addOnProductIds),
     waiverAccepted: body.waiverAccepted === '1' || body.waiverAccepted === 'true' || body.waiverAccepted === true || body.waiverAccepted === 'on',
     waiverSignature: String(body.waiverSignature || '').trim(),
-    kitSize: String(body.kitSize || '').trim().toUpperCase().slice(0, 12)
+    kitSize: String(body.kitSize || '').trim().toUpperCase().slice(0, 12),
+    packageShippingForm: readShippingForm(body)
   };
 }
 
@@ -1441,7 +1465,12 @@ function buildRaceDistancePricingPreview(event, distances = [], now = new Date()
 }
 
 function buildRegistrationPackageDisplayOptions(event, packageOptions = [], now = new Date()) {
-  return (Array.isArray(packageOptions) ? packageOptions : []).map((packageOption) => {
+  return (Array.isArray(packageOptions) ? packageOptions : []).map((option) => {
+    const packageOption = {
+      ...option,
+      isShipped: isShippedPackage(option),
+      shippingLabel: SHIPPING_LABELS[option.shippingRule] || ''
+    };
     const resolved = resolveRegistrationPrice(event, { registrationPackageId: packageOption.id }, { now });
     if (!resolved.ok) {
       return {
@@ -1457,7 +1486,7 @@ function buildRegistrationPackageDisplayOptions(event, packageOptions = [], now 
       ...packageOption,
       isAvailableNow: true,
       currentAmount: resolved.amount,
-      currentAmountLabel: formatRegistrationCurrency(resolved.amount, resolved.currency || event.feeCurrency || 'PHP'),
+      currentAmountLabel: resolved.amount === 0 ? 'Free' : formatRegistrationCurrency(resolved.amount, resolved.currency || event.feeCurrency || 'PHP'),
       currentPricingPeriodLabel: String(resolved.pricingPeriodLabel || '').trim(),
       availabilityMessage: ''
     };

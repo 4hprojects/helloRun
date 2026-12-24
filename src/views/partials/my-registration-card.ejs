@@ -69,13 +69,14 @@
       <dl>
         <div><dt>Payment</dt><dd class="my-reg-payment-<%= item.paymentStatus %>"><%= item.paymentStatusLabel %></dd></div>
         <div><dt>Activity</dt><dd><%= item.activityStatusLabel %></dd></div>
+        <% if (item.packageShippingLabel) { %><div><dt>Package</dt><dd><%= item.packageShippingLabel %></dd></div><% } %>
       </dl>
       <% if (action.type === 'submit' || action.type === 'resubmit') { %>
         <button type="button" class="btn btn-primary" data-open-run-proof-modal data-registration-id="<%= item.registrationId %>"><%= action.label %></button>
-      <% } else if (action.type === 'payment_disclosure' || action.type === 'details_disclosure') { %>
+      <% } else if (action.type === 'details_disclosure') { %>
         <a href="#<%= action.targetId %>" class="btn btn-primary" data-open-registration-details="<%= action.targetId %>"><%= action.label %></a>
       <% } else { %>
-        <a href="<%= action.href || '/events' %>" class="btn <%= action.type === 'download_certificate' ? 'btn-primary' : 'btn-secondary' %>"<% if (action.type === 'download_certificate') { %> target="_blank" rel="noopener noreferrer"<% } %>><%= action.label || 'View Details' %></a>
+        <a href="<%= action.href || '/events' %>" class="btn <%= ['download_certificate', 'payment'].includes(action.type) ? 'btn-primary' : 'btn-secondary' %>"<% if (action.type === 'download_certificate') { %> target="_blank" rel="noopener noreferrer"<% } %>><%= action.label || 'View Details' %></a>
       <% } %>
       <% if (item.eventHref && action.href !== item.eventHref) { %><a href="<%= item.eventHref %>" class="my-reg-secondary-link">View event details <i data-lucide="arrow-right" aria-hidden="true"></i></a><% } %>
     </aside>
@@ -108,6 +109,7 @@
           <% if (registration.paymentReviewNotes) { %><p><strong>Payment review notes:</strong> <%= registration.paymentReviewNotes %></p><% } %>
 
           <% if (registration.paymentStatus === 'unpaid' || registration.paymentStatus === 'proof_rejected') { %>
+            <p><a class="my-reg-record-link" href="/my-registrations/<%= item.registrationId %>/payment">See the QR code and how to pay</a></p>
             <form method="POST" action="/my-registrations/<%= registration._id %>/payment-proof" enctype="multipart/form-data" class="inline-form" data-registration-form>
               <input type="hidden" name="_csrf" value="<%= _csrfToken %>">
               <label for="paymentProofFile-<%= registration._id %>">Payment receipt <span>JPG, PNG, or PDF up to 5MB</span></label>

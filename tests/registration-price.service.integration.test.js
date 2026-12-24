@@ -254,7 +254,9 @@ test('registration package options omit incomplete rows', () => {
       id: 'pkg-valid',
       name: 'Medal + Shirt',
       includedItems: ['Medal', 'Sticker'],
-      pricingPeriods: []
+      pricingPeriods: [],
+      shirtSizes: [],
+      shippingRule: ''
     }
   ]);
 });

@@ -1,5 +1,22 @@
 # December 2026 Changelog
 
+## December 24 — Registration packages and payment page
+
+Second phase of the paid 2027k packages (`PRICE-01`). No event uses it yet.
+
+- Runners who owe a payment now have a page at `/my-registrations/:id/payment` with the
+  exact amount, QR code, payee, and receipt upload. Before, an event's QR code appeared only
+  on organizer and admin screens. Registration goes straight there when an amount is due.
+- An event can offer several payment methods. Account numbers and QR images are private:
+  only the registration's owner can open them, and only while a payment is due.
+- `src/scripts/set-event-payment-methods.js` loads them from a folder outside the
+  repository, with a dry run, a backup, and a restore.
+- Packages can have shirt sizes and a shipping rule. The form asks for a size and a
+  Philippine address only when the chosen package needs them.
+- Shipping is separate from payment. A package is ready to ship when its batch is ready, or
+  after a verified finish or the final submission deadline, depending on its rule.
+- Empty rows no longer show in the registration summary.
+
 ## December 24 — Registering again after a cancellation
 
 A runner whose registration was cancelled saw "You're already registered" and could not

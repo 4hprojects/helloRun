@@ -444,6 +444,24 @@ const eventSchema = new mongoose.Schema(
       maxlength: 1000,
       default: ''
     },
+    // Account numbers. Never selected by default, so no page, list, or export can include
+    // them by accident. Read only through src/services/registration-payment.service.js.
+    paymentMethods: {
+      type: [
+        {
+          _id: false,
+          code: { type: String, required: true, trim: true, lowercase: true, match: /^[a-z0-9_]{2,30}$/ },
+          label: { type: String, required: true, trim: true, maxlength: 60 },
+          payeeName: { type: String, trim: true, maxlength: 160, default: '' },
+          accountNumber: { type: String, trim: true, maxlength: 40, default: '' },
+          qrImageKey: { type: String, trim: true, maxlength: 400, default: '' },
+          isEnabled: { type: Boolean, default: true },
+          sortOrder: { type: Number, default: 0 }
+        }
+      ],
+      default: undefined,
+      select: false
+    },
     digitalBadgeEnabled: {
       type: Boolean,
       default: false
@@ -706,7 +724,11 @@ const eventSchema = new mongoose.Schema(
           },
           notes: { type: String, trim: true, maxlength: 500, default: '' },
           // Optional product photo shown on the public bundle card (R2 URL).
-          imageUrl: { type: String, trim: true, maxlength: 1000, default: '' }
+          imageUrl: { type: String, trim: true, maxlength: 1000, default: '' },
+          isEnabled: { type: Boolean, default: true },
+          shirtSizes: { type: [{ type: String, trim: true, uppercase: true, maxlength: 12 }], default: [] },
+          // Set only for packages with physical items. See src/utils/package-shipping.js.
+          shippingRule: { type: String, enum: ['', 'when_ready', 'after_finish_or_deadline'], default: '' }
         }
       ],
       default: []

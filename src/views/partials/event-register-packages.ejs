@@ -1,0 +1,61 @@
+<%
+  const selectedPackage = packages.find((option) => option.id === formData.registrationPackageId) || {};
+  const shipping = formData.packageShippingForm || {};
+  const hasShippedPackages = packages.some((option) => option.isShipped);
+  const allShirtSizes = Array.from(new Set(packages.flatMap((option) => option.shirtSizes || [])));
+  const shippingFields = [
+    { name: 'shippingName', label: 'Recipient name', max: 120, autocomplete: 'shipping name' },
+    { name: 'shippingMobile', label: 'Philippine mobile number', max: 25, autocomplete: 'shipping tel', type: 'tel', hint: 'The courier uses this number.' },
+    { name: 'shippingStreet', label: 'House number and street', max: 200, autocomplete: 'shipping street-address' },
+    { name: 'shippingBarangay', label: 'Barangay', max: 100 },
+    { name: 'shippingCity', label: 'City or municipality', max: 100, autocomplete: 'shipping address-level2' },
+    { name: 'shippingProvince', label: 'Province or Metro Manila', max: 100, autocomplete: 'shipping address-level1' },
+    { name: 'shippingPostalCode', label: 'Postal code', max: 4, autocomplete: 'shipping postal-code', inputmode: 'numeric' }
+  ];
+%>
+<fieldset class="registration-choice-group <%= errors.registrationPackageId ? 'has-error' : '' %>" id="registrationPackageGroup">
+  <legend>Registration package <span aria-hidden="true">*</span></legend>
+  <div class="registration-choice-cards">
+    <% packages.forEach((packageOption, index) => { %>
+      <label class="registration-choice-card <%= packageOption.isAvailableNow ? '' : 'is-unavailable' %>" for="registrationPackage-<%= index %>">
+        <input type="radio" id="registrationPackage-<%= index %>" name="registrationPackageId" value="<%= packageOption.id %>" <%= formData.registrationPackageId === packageOption.id ? 'checked' : '' %> <%= isClosed || !packageOption.isAvailableNow ? 'disabled' : '' %> required>
+        <span>
+          <strong><%= packageOption.name %></strong>
+          <% if (packageOption.currentAmountLabel) { %><small class="registration-choice-price"><%= packageOption.currentAmountLabel %><%= packageOption.currentPricingPeriodLabel ? ` · ${packageOption.currentPricingPeriodLabel}` : '' %></small><% } %>
+          <small><%= (packageOption.includedItems || []).length ? packageOption.includedItems.join(', ') : 'Package registration' %></small>
+          <% if (packageOption.isShipped) { %><small><%= packageOption.shippingLabel %>. Shipping within the Philippines is included.</small><% } %>
+          <% if (packageOption.availabilityMessage) { %><small class="registration-option-warning"><%= packageOption.availabilityMessage %></small><% } %>
+        </span>
+      </label>
+    <% }) %>
+  </div>
+  <% if (errors.registrationPackageId) { %><small class="error-text"><%= errors.registrationPackageId %></small><% } %>
+</fieldset>
+
+<% if (allShirtSizes.length) { %>
+  <div class="form-group registration-package-size <%= errors.packageShirtSize ? 'has-error' : '' %>" data-package-size <%= (selectedPackage.shirtSizes || []).length ? '' : 'hidden' %>>
+    <label for="packageShirtSize">Shirt size <span aria-hidden="true">*</span></label>
+    <select id="packageShirtSize" name="packageShirtSize" <%= isClosed ? 'disabled' : '' %> aria-invalid="<%= errors.packageShirtSize ? 'true' : 'false' %>">
+      <option value="">Select a size</option>
+      <% allShirtSizes.forEach((size) => { %><option value="<%= size %>" <%= shipping.shirtSize === size ? 'selected' : '' %>><%= size %></option><% }) %>
+    </select>
+    <% if (errors.packageShirtSize) { %><small class="error-text"><%= errors.packageShirtSize %></small><% } %>
+  </div>
+<% } %>
+
+<% if (hasShippedPackages) { %>
+  <fieldset class="registration-choice-group" id="packageShippingGroup" data-package-shipping <%= selectedPackage.isShipped ? '' : 'hidden' %>>
+    <legend>Where should we ship it?</legend>
+    <p class="choice-helper">Philippine addresses only. The organizer uses these details to send your package.</p>
+    <div class="register-field-grid registration-shipping-grid">
+      <% shippingFields.forEach((field) => { %>
+        <div class="form-group <%= errors[field.name] ? 'has-error' : '' %>">
+          <label for="<%= field.name %>"><%= field.label %> <span aria-hidden="true">*</span></label>
+          <input id="<%= field.name %>" name="<%= field.name %>" type="<%= field.type || 'text' %>" value="<%= shipping[field.name] || '' %>" maxlength="<%= field.max %>" autocomplete="<%= field.autocomplete || 'off' %>" inputmode="<%= field.inputmode || (field.type === 'tel' ? 'tel' : 'text') %>" <%= isClosed ? 'disabled' : '' %> aria-invalid="<%= errors[field.name] ? 'true' : 'false' %>" aria-describedby="<%= errors[field.name] ? `${field.name}Error` : field.hint ? `${field.name}Hint` : '' %>">
+          <% if (field.hint) { %><small id="<%= field.name %>Hint"><%= field.hint %></small><% } %>
+          <% if (errors[field.name]) { %><small class="error-text" id="<%= field.name %>Error"><%= errors[field.name] %></small><% } %>
+        </div>
+      <% }) %>
+    </div>
+  </fieldset>
+<% } %>

@@ -506,6 +506,88 @@ test('registration submit persists customized paid signup option snapshot', asyn
   assert.equal(Number(orderItems[0].line_total), 850);
 });
 
+test('a shipped package collects a Philippine address and leads to a private payment page', async () => {
+  const runner = seed.distanceRunner;
+  const cookie = await login(runner.email, seed.password);
+  const url = `${BASE_URL}/events/${seed.packageEvent.slug}/register`;
+  const filter = { eventId: seed.packageEvent._id, userId: runner._id };
+  const accountNumber = '00009876543';
+  await Event.updateOne({ _id: seed.packageEvent._id }, { $set: {
+    'registrationPackages.0.shirtSizes': ['S', 'M'],
+    'registrationPackages.0.shippingRule': 'after_finish_or_deadline',
+    paymentMethods: [{ code: 'bank', label: 'Test Bank', payeeName: 'Test Payee', accountNumber }]
+  } });
+  try {
+    const { csrfToken, html } = await getCsrfFromAuthedPage(`/events/${seed.packageEvent.slug}/register`, cookie);
+    assert.match(html, /Where should we ship it\?/);
+    const eventPage = await (await fetch(`${BASE_URL}/events/${seed.packageEvent.slug}`)).text();
+    assert.ok(!html.includes(accountNumber) && !eventPage.includes(accountNumber));
+
+    const submit = (extra) => fetch(url, {
+      method: 'POST',
+      headers: { Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        _csrf: csrfToken,
+        participationMode: 'virtual',
+        raceDistance: '5K',
+        registrationPackageId: 'pkg-medal-shirt',
+        paymentAmountDue: '1',
+        waiverAccepted: 'on',
+        waiverSignature: `${runner.firstName} ${runner.lastName}`,
+        ...extra
+      }),
+      redirect: 'manual'
+    });
+    const refused = await submit({ packageShirtSize: 'XL', shippingMobile: '+12025550100' });
+    assert.equal(refused.status, 400);
+    const refusedHtml = await refused.text();
+    assert.match(refusedHtml, /Choose a shirt size\./);
+    assert.match(refusedHtml, /Enter a Philippine mobile number/);
+    assert.equal(await Registration.countDocuments(filter), 0);
+
+    const accepted = await submit({
+      packageShirtSize: 'M', shippingName: 'Test Runner', shippingMobile: '09171234567', shippingStreet: '1 Sample St',
+      shippingBarangay: 'Poblacion', shippingCity: 'Baguio', shippingProvince: 'Benguet', shippingPostalCode: '2600'
+    });
+    const registration = await Registration.findOne(filter).lean();
+    assert.equal(accepted.headers.get('location'), `/my-registrations/${registration._id}/payment?registered=1`);
+    assert.equal(registration.paymentAmountDue, 899);
+    assert.equal(registration.packageShipping.shirtSize, 'M');
+    assert.equal(registration.packageShipping.mobile, '+639171234567');
+    assert.equal(registration.packageShipping.country, 'PH');
+
+    const paymentUrl = `${BASE_URL}/my-registrations/${registration._id}/payment`;
+    const own = await fetch(paymentUrl, { headers: { Cookie: cookie } });
+    const ownHtml = await own.text();
+    assert.equal(own.status, 200);
+    assert.match(String(own.headers.get('cache-control')), /no-store/);
+    assert.match(ownHtml, /PHP 899\.00/);
+    assert.ok(ownHtml.includes(accountNumber));
+    const list = await (await fetch(`${BASE_URL}/my-registrations`, { headers: { Cookie: cookie } })).text();
+    assert.ok(list.includes(`/my-registrations/${registration._id}/payment`));
+    assert.ok(!list.includes(accountNumber));
+
+    const signedOut = await fetch(paymentUrl, { redirect: 'manual' });
+    assert.equal(signedOut.headers.get('location'), '/login');
+    const otherCookie = await login(seed.runner.email, seed.password);
+    const other = await fetch(paymentUrl, { headers: { Cookie: otherCookie }, redirect: 'manual' });
+    assert.equal(other.status, 404);
+    assert.ok(!(await other.text()).includes(accountNumber));
+
+    // Without its own payment methods, the event's single QR code is shown here.
+    await Event.updateOne({ _id: seed.packageEvent._id }, { $unset: { paymentMethods: 1 } });
+    const single = await (await fetch(paymentUrl, { headers: { Cookie: cookie } })).text();
+    assert.ok(single.includes('https://example.com/payment-qr.png'));
+    assert.ok(single.includes('HelloRun Payments'));
+  } finally {
+    await Registration.deleteMany(filter);
+    await Event.updateOne({ _id: seed.packageEvent._id }, {
+      $set: { 'registrationPackages.0.shirtSizes': [], 'registrationPackages.0.shippingRule': '' },
+      $unset: { paymentMethods: 1 }
+    });
+  }
+});
+
 test('registration submit persists package-period selection snapshot', async () => {
   const cookie = await login(seed.packageRunner.email, seed.password);
   await waitForSessionReady('/runner/dashboard', cookie);
