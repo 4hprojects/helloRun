@@ -78,6 +78,7 @@ const {
   getPublishedEventBySlug,
   renderEventNotFound
 } = require('./_shared');
+const { canRegisterAgain, reopenCancelledRegistration } = require('../../utils/re-registration');
 
 const { buildRegistrationPagePresentation } = require('../../services/registration-page-presentation.service');
 const { getOnsiteStateForRegistrations } = require('../../services/onsite-roster.service');
@@ -155,8 +156,10 @@ exports.getEventRegistrationForm = async (req, res) => {
     const customizedRegistrationOptions = getCustomizedRegistrationOptions(event);
     const registrationPackageOptions = buildRegistrationPackageDisplayOptions(event, getRegistrationPackageOptions(event));
     const defaultRegistrationPackage = registrationPackageOptions.find((packageOption) => packageOption.isAvailableNow) || registrationPackageOptions[0] || null;
-    const existing = await Registration.findOne({ eventId: event._id, userId: user._id })
-      .select('confirmationCode participationMode raceDistance status paymentStatus pricingSnapshot paymentAmountDue paymentCurrency addOns addOnsSubtotal addOnsCurrency registeredAt');
+    const previousRegistration = await Registration.findOne({ eventId: event._id, userId: user._id })
+      .select('confirmationCode participationMode raceDistance status paymentStatus paymentProof.url pricingSnapshot paymentAmountDue paymentCurrency addOns addOnsSubtotal addOnsCurrency registeredAt');
+    const isRegisteringAgain = canRegisterAgain(previousRegistration);
+    const existing = isRegisteringAgain ? null : previousRegistration;
 
     const formData = getRegistrationFormData({
       ...profileSnapshot,
@@ -190,7 +193,9 @@ exports.getEventRegistrationForm = async (req, res) => {
       allowedRaceDistances,
       countries,
       errors: {},
-      message: getPageMessage(req.query),
+      message: getPageMessage(req.query) || (isRegisteringAgain
+        ? { type: 'success', text: 'Your earlier registration was cancelled. You can register again below.' }
+        : null),
       formData,
       requiresEmergencyContact,
       collectEmergencyContact,
@@ -284,12 +289,14 @@ exports.postEventRegistration = async (req, res) => {
       kitSize: req.body.kitSize
     });
 
-    const existingRegistration = await Registration.findOne({ eventId: event._id, userId: user._id })
-      .select('confirmationCode participationMode raceDistance status paymentStatus pricingSnapshot paymentAmountDue paymentCurrency addOns addOnsSubtotal addOnsCurrency registeredAt');
-    if (existingRegistration) {
+    const existingRegistration = await Registration.findOne({ eventId: event._id, userId: user._id });
+    const cancelledRegistration = canRegisterAgain(existingRegistration) ? existingRegistration : null;
+    if (existingRegistration && !cancelledRegistration) {
       const query = new URLSearchParams({
         type: 'error',
-        msg: 'You are already registered for this event.'
+        msg: existingRegistration.status === 'cancelled'
+          ? 'Your registration was cancelled. Contact the organizer to register again.'
+          : 'You are already registered for this event.'
       });
       return res.redirect(`/events/${event.slug}/register?${query.toString()}`);
     }
@@ -409,7 +416,7 @@ exports.postEventRegistration = async (req, res) => {
       eventTitle: event.title
     });
 
-    const registration = new Registration({
+    const registrationValues = {
       eventId: event._id,
       userId: user._id,
       participant: {
@@ -468,13 +475,31 @@ exports.postEventRegistration = async (req, res) => {
       paymentCurrency: resolvedPrice.currency,
       confirmationCode,
       registeredAt: new Date()
-    });
+    };
+    const previousCancellation = cancelledRegistration
+      ? { code: cancelledRegistration.confirmationCode, reason: cancelledRegistration.cancellationReason }
+      : null;
+    const registration = cancelledRegistration
+      ? reopenCancelledRegistration(cancelledRegistration, registrationValues)
+      : new Registration(registrationValues);
 
     registration.addOns = selectedAddOnsResult.selected;
     registration.addOnsSubtotal = selectedAddOnsResult.subtotal;
     registration.addOnsCurrency = selectedAddOnsResult.currency;
 
     await registration.save();
+    if (previousCancellation) {
+      recordCriticalAuditEventInBackground({
+        actorMongoUserId: user._id,
+        action: 'registration.registered_again',
+        targetType: 'registration',
+        targetId: String(registration._id),
+        statusFrom: 'cancelled',
+        statusTo: registration.status,
+        notes: `Earlier code: ${previousCancellation.code}. Cancellation reason: ${previousCancellation.reason || 'none given'}.`,
+        occurredAt: registration.registeredAt
+      });
+    }
     if (event.bibSettings?.releaseStatus === 'released' && registration.participationMode === 'virtual') {
       issueVirtualBib(registration._id).catch((error) => logger.error('Race bib issuance retry scheduled:', error));
     }
@@ -535,7 +560,7 @@ exports.postEventRegistration = async (req, res) => {
     }
 
     // Handle duplicate key race safely
-    if (error && error.code === 11000) {
+    if (error && (error.code === 11000 || error.name === 'DocumentNotFoundError')) {
       const event = await getPublishedEventBySlug(req.params.slug);
       if (event) {
         const query = new URLSearchParams({
