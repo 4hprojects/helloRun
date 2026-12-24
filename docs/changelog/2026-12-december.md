@@ -1,5 +1,14 @@
 # December 2026 Changelog
 
+## December 25 — 2027k challenge copy
+
+- The 2027k tagline, description, guide, and FAQ now challenge runners to cover 2,027 km in
+  2027, for every pace. The guide explains the 25%, 50%, and 75% milestone badges.
+- The weekly average is gone from the page and the campaign captions. The guide no longer
+  repeats the steps and rewards shown above it.
+- `src/scripts/update-2027k-copy.js` replaces the text of the live event. It is a dry run by
+  default, writes a backup, and stops if the page changed after the dry run.
+
 ## December 24 — Merch after registering, and merch offers
 
 Fifth phase of the paid 2027k packages (`PRICE-01`).

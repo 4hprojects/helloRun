@@ -20,9 +20,11 @@ const DATES = Object.freeze({
   submissionDeadlineAt: new Date('2028-01-14T23:59:59+08:00')
 });
 
-const TAGLINE = 'Every Kilometer Tells a Story';
+// Follows the generated hero line "Cover 2,027 km in 2027", so it does not repeat the number.
+const TAGLINE = 'Are you in? Run it, walk it or hike it from anywhere.';
 
-const EVENT_DESCRIPTION = 'Cover 2,027 km in 2027 with HelloRun’s free virtual distance challenge. Join from anywhere and build your total through approved runs, walks, hikes, and verified treadmill workouts. Complete the goal to earn your free digital finisher certificate and badge.';
+// Search results and shared links show the first 160 characters only.
+const EVENT_DESCRIPTION = '2,027 km in 2027. Are you in? Runs, walks, hikes and treadmill workouts all count. Join free from anywhere and earn a digital certificate and badge.';
 
 const ACCEPTED_RUN_TYPES = Object.freeze(['run', 'walk', 'hike', 'trail_run', 'treadmill']);
 
@@ -69,6 +71,14 @@ const FAQ_ITEMS = Object.freeze([
     answer: 'You can mix eligible runs, walks, hikes, trail runs, and verified treadmill workouts.'
   },
   {
+    question: 'Is this only for fast or experienced runners?',
+    answer: 'No. There is no pace requirement or cutoff time for a workout. Runs, walks, hikes and treadmill workouts all count.'
+  },
+  {
+    question: 'What if I do not reach 2,027 km?',
+    answer: 'You keep your approved distance and every milestone badge you earned. The finisher certificate and badge need the full 2,027 km.'
+  },
+  {
     question: 'Can I join midway through the year?',
     answer: 'Yes. Register by November 30, 2027. You can submit eligible workouts recorded since January 1, including workouts completed before registration.'
   },
@@ -79,37 +89,37 @@ const FAQ_ITEMS = Object.freeze([
 ]);
 
 const EVENT_DETAILS_MARKDOWN = `
-## Cover 2,027 km in 2027
+## 2,027 km in 2027. Are you in?
 
-Join the 2027k HelloRun Challenge from anywhere in the world. Run, walk, or hike on your own schedule and build toward 2,027 km, one recorded workout at a time.
+One year. One number. Every approved kilometer counts.
 
-Free registration · Worldwide participation · One individual distance goal
+Run it, walk it, hike it, or put in the work on a treadmill. Go fast or take it easy. Start on January 1 or join later. Wherever you live and whatever your pace, this challenge is yours to take on.
 
-## How it works
+## Milestones along the way
 
-1. Register for free on HelloRun.
-2. Record eligible workouts from January 1 through December 31, 2027.
-3. Upload proof showing the workout date, distance, and duration. Enter the matching distance in HelloRun.
-4. Track your approved distance. You become an official finisher when your approved total reaches 2,027 km.
+You do not have to wait until the end to celebrate. Your approved distance earns a badge at each milestone:
 
-The goal averages about 39 km per week across the year.
+- **25%:** about 507 km
+- **50%:** about 1,014 km. Halfway there.
+- **75%:** about 1,520 km
+- **100%:** 2,027 km. You are an official finisher.
 
-## Activity and proof rules
+## What counts
 
-- Runs, jogs, walks, hikes, trail runs, and verified treadmill runs and walks count.
-- Submit your own workouts. Each eligible workout counts once toward this challenge.
-- Cycling, daily step totals, and distances estimated from steps are ineligible.
-- For treadmill sessions, use a dated workout record showing the distance and duration. A console photo can support the record.
-- You can submit eligible activities you recorded before registering as long as they fall within the 2027 activity period.
-- Submit proof by January 14, 2028 at 11:59 p.m. Philippine time. Submit regularly to allow time for any requested corrections.
+- Runs, jogs, walks, hikes, trail runs, and verified treadmill runs and walks.
+- Your own workouts, recorded from January 1 to December 31, 2027. Each one counts once.
+- Workouts from before you registered, if they are within those dates.
+- Cycling, daily step totals, and distances estimated from steps do not count.
 
-## Finisher rewards
+## Proof
 
-Every verified finisher earns a free digital certificate and finisher badge. You can choose whether your result appears on the public leaderboard. The optional Finisher Shirt + Medal Bundle, its price, and how to order it are shown with the finisher rewards on this page.
+- Show the workout date, distance and duration, then enter the matching distance in HelloRun.
+- For treadmill workouts, use a dated workout record. A console photo can support it.
+- Submit by January 14, 2028 at 11:59 p.m. Philippine time. Submit regularly, so there is time to fix a problem.
 
-## Event poster
+## Share the challenge
 
-Download the 2027k HelloRun Challenge poster and share it with someone who wants to take on the distance with you.
+Know someone who would say yes? Download the poster and take on the year together.
 `.trim();
 
 /**
