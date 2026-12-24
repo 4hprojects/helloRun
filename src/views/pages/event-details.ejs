@@ -638,20 +638,7 @@
                 </div>
                 <div class="event-badge-grid" aria-label="Featured event badges">
                   <% visibleBadges.forEach((badge) => { %>
-                    <article class="event-badge-card">
-                      <span class="event-badge-icon">
-                        <% if (badge.imageUrl) { %>
-                          <img src="<%= badge.imageUrl %>" alt="" loading="lazy">
-                        <% } else { %>
-                          <i data-lucide="award"></i>
-                        <% } %>
-                      </span>
-                      <div>
-                        <h3><%= badge.name %></h3>
-                        <p><%= badge.description || 'Awarded after verified event activity.' %></p>
-                        <small><%= badge.badgeType ? badge.badgeType.replace(/_/g, ' ') : 'achievement' %></small>
-                      </div>
-                    </article>
+                    <%- include('../partials/event-badge-card', { badge, eventTitle: event.title }) %>
                   <% }) %>
                 </div>
                 <% if (additionalBadges.length) { %>
@@ -659,20 +646,7 @@
                     <summary>Show all <%= eventBadges.length %> badges</summary>
                     <div class="event-badge-grid" aria-label="Additional event badges">
                       <% additionalBadges.forEach((badge) => { %>
-                        <article class="event-badge-card">
-                          <span class="event-badge-icon">
-                            <% if (badge.imageUrl) { %>
-                              <img src="<%= badge.imageUrl %>" alt="" loading="lazy">
-                            <% } else { %>
-                              <i data-lucide="award"></i>
-                            <% } %>
-                          </span>
-                          <div>
-                            <h3><%= badge.name %></h3>
-                            <p><%= badge.description || 'Awarded after verified event activity.' %></p>
-                            <small><%= badge.badgeType ? badge.badgeType.replace(/_/g, ' ') : 'achievement' %></small>
-                          </div>
-                        </article>
+                        <%- include('../partials/event-badge-card', { badge, eventTitle: event.title }) %>
                       <% }) %>
                     </div>
                   </details>
