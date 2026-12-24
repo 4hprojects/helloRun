@@ -802,6 +802,11 @@ const eventSchema = new mongoose.Schema(
       type: String,
       trim: true
     },
+    // Landscape 1200 x 630 image used only for link previews.
+    socialImageUrl: {
+      type: String,
+      trim: true
+    },
     galleryImageUrls: {
       type: [
         {

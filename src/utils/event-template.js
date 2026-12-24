@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { renderEventDetailsContent } = require('./event-public-view');
 
 const TEMPLATE_PATH = path.resolve(__dirname, '../../docs/template/2026k_accumulated_run_challenge_template.md');
 
@@ -50,7 +51,7 @@ function get2026KCreateEventDefaults() {
   return {
     title: '2026K Accumulated Run Challenge',
     description: get2026KShortDescription(),
-    eventDetailsMarkdown: get2026KTemplateMarkdown(),
+    eventDetailsMarkdown: renderEventDetailsContent(get2026KTemplateMarkdown()),
     eventType: 'virtual',
     registrationOpenAt: '2026-05-08T00:00',
     registrationCloseAt: '2026-05-31T23:59',

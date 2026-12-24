@@ -381,6 +381,18 @@ exports.uploadOrganizerDocsToR2 = async ({ userId, idProofFile, businessProofFil
   return { idProof, businessProof };
 };
 
+// Link-preview image. Kept in its original format because some crawlers still reject WebP.
+exports.uploadEventSocialImageToR2 = async ({ userId, slug, file }) => {
+  assertR2Configured();
+  return uploadFileToR2({
+    userId,
+    file,
+    category: 'event-branding/social',
+    label: slug ? `${slug}-social` : 'social',
+    convertImagesToWebp: false
+  });
+};
+
 exports.uploadEventBrandingToR2 = async ({
   userId,
   slug,

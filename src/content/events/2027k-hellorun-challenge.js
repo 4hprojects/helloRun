@@ -81,8 +81,7 @@ const FAQ_ITEMS = Object.freeze([
 const EVENT_DETAILS_MARKDOWN = `
 ## Cover 2,027 km in 2027
 
-Join the 2027k HelloRun Challenge from anywhere in the world. Run, walk, or hike on your
-own schedule and build toward 2,027 km, one recorded workout at a time.
+Join the 2027k HelloRun Challenge from anywhere in the world. Run, walk, or hike on your own schedule and build toward 2,027 km, one recorded workout at a time.
 
 Free registration · Worldwide participation · One individual distance goal
 
@@ -106,14 +105,11 @@ The goal averages about 39 km per week across the year.
 
 ## Finisher rewards
 
-Every verified finisher earns a free digital certificate and finisher badge. You can choose
-whether your result appears on the public leaderboard. The optional Finisher Shirt + Medal
-Bundle, its price, and how to order it are shown with the finisher rewards on this page.
+Every verified finisher earns a free digital certificate and finisher badge. You can choose whether your result appears on the public leaderboard. The optional Finisher Shirt + Medal Bundle, its price, and how to order it are shown with the finisher rewards on this page.
 
 ## Event poster
 
-Download the 2027k HelloRun Challenge poster and share it with someone who wants to take on
-the distance with you.
+Download the 2027k HelloRun Challenge poster and share it with someone who wants to take on the distance with you.
 `.trim();
 
 /**
