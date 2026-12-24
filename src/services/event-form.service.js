@@ -2,6 +2,7 @@ const Event = require('../models/Event');
 const { getCountries, isValidCountryCode, normalizeCountryCode } = require('../utils/country');
 const { DEFAULT_WAIVER_TEMPLATE, normalizeWaiverTemplate } = require('../utils/waiver');
 const { sanitizeHtml, htmlToPlainText } = require('../utils/sanitize');
+const { renderEventDetailsContent } = require('../utils/event-public-view');
 const {
   isAccumulatedChallenge,
   isStepCompetitionsEnabled,
@@ -1175,7 +1176,9 @@ function getCreateEventFormDataFromEvent(event) {
     })),
     organiserName: event.organiserName || '',
     description: event.description || '',
-    eventDetailsMarkdown: event.eventDetailsMarkdown || '',
+    // The builder's rich editor reads HTML. Raw Markdown pasted into it loses its line
+    // breaks, and the next save would store the whole guide as one paragraph.
+    eventDetailsMarkdown: renderEventDetailsContent(event.eventDetailsMarkdown),
     eventType: event.eventType || '',
     registrationOpenAt: formatDateForInput(event.registrationOpenAt),
     registrationCloseAt: formatDateForInput(event.registrationCloseAt),

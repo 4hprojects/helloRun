@@ -502,7 +502,8 @@ function buildParticipantEssentials(event, challengeConfig = {}, effectiveProofT
 function buildPublicEventSeo(event, baseUrl = '') {
   const canonicalUrl = baseUrl && event.slug ? `${baseUrl.replace(/\/+$/, '')}/events/${event.slug}` : '';
   const description = htmlToPlainText(event.description || event.eventDetailsMarkdown || '').slice(0, 160);
-  const preferredImage = event.posterImageUrl || event.bannerImageUrl || '/images/helloRun-icon.webp';
+  const socialImage = String(event.socialImageUrl || '').trim();
+  const preferredImage = socialImage || event.posterImageUrl || event.bannerImageUrl || '/images/helloRun-icon.webp';
   const ogImage = /^https?:\/\//i.test(preferredImage)
     ? preferredImage
     : (baseUrl ? `${baseUrl.replace(/\/+$/, '')}/${preferredImage.replace(/^\/+/, '')}` : preferredImage);
@@ -514,8 +515,9 @@ function buildPublicEventSeo(event, baseUrl = '') {
     twitterTitle: `${event.title || 'HelloRun Event'} - HelloRun`,
     ogType: 'article',
     ogImage,
-    ogImageWidth: 1200,
-    ogImageHeight: 630,
+    // Only the dedicated social image has known dimensions; null omits the size tags.
+    ogImageWidth: socialImage ? 1200 : null,
+    ogImageHeight: socialImage ? 630 : null,
     ogImageType: preferredImage.toLowerCase().endsWith('.webp') ? 'image/webp' : undefined,
     structuredDataJson: buildEventStructuredDataJson(event, {
       canonicalUrl,
