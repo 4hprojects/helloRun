@@ -36,7 +36,7 @@ const POSITIVE_NUMBER_VARS = [
 
 const { OCR_FLAGS } = require('../services/ocr/ocr-config');
 
-const BOOLEAN_VARS = ['FEATURE_STEP_COMPETITIONS_ENABLED', 'COROS_DIRECT_INTEGRATION_ENABLED', ...OCR_FLAGS];
+const BOOLEAN_VARS = ['FEATURE_STEP_COMPETITIONS_ENABLED', 'COROS_DIRECT_INTEGRATION_ENABLED', 'YEAR_IN_MOTION_ENABLED', ...OCR_FLAGS];
 
 function validateEnv(env = process.env) {
   const missingRequired = REQUIRED_VARS.filter((name) => !String(env[name] || '').trim());

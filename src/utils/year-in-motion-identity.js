@@ -5,6 +5,10 @@ const { Schema } = require('mongoose');
 
 const POLICY_VERSION = 'yim-1.1.0';
 const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+function legacyIdentityId(row) {
+  return row.submissionAttemptId && row.proof?.key && /^[a-f0-9]{64}$/i.test(row.proof?.hash || '')
+    ? hash([String(row.runnerId), row.submissionAttemptId, row.proof.key, row.proof.hash, 'legacy-linked']) : '';
+}
 
 function hasRestrictedResidue(row = {}) {
   return row.source === 'strava' || row.validation?.method === 'strava'
@@ -69,4 +73,4 @@ function applyYearInMotionIdentity(schema) {
   });
 }
 
-module.exports = { POLICY_VERSION, hash, hasRestrictedResidue, identityFields, applyYearInMotionIdentity };
+module.exports = { POLICY_VERSION, hash, legacyIdentityId, hasRestrictedResidue, identityFields, applyYearInMotionIdentity };

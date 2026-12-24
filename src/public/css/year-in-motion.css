@@ -1,4 +1,5 @@
 .yim-shell { --yim-ink: #0f172a; --yim-muted: #475569; --yim-surface: #fffdf8; --yim-canvas: #f2ead3; --yim-action: #075f87; background: var(--yim-canvas); color: var(--yim-ink); }
+.yim-shell .footer-links a { overflow-wrap: anywhere; }
 .yim-page { max-width: 1120px; margin: 0 auto; padding: 48px 24px 96px; }
 .yim-header { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
 .yim-header h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 16px 0; letter-spacing: -.02em; text-wrap: balance; }
@@ -24,7 +25,8 @@
 .yim-year-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .yim-page :is(input:not([type=checkbox]), select) { border: 1px solid #94a3b8; border-radius: 8px; min-height: 48px; padding: 12px; background: var(--yim-surface); color: var(--yim-ink); max-width: 100%; }
 .yim-page label { display: block; font-weight: 600; margin: 16px 0 8px; }
-.yim-page fieldset { border: 0; padding: 0; margin: 24px 0; }
+.yim-page fieldset { border: 0; padding: 0; margin: 24px 0; min-inline-size: 0; }
+.yim-page :is(legend, label, caption) { max-width: 100%; overflow-wrap: anywhere; }
 .yim-page legend { font-weight: 700; }
 .yim-page input[type=checkbox] { min-width: 24px; min-height: 24px; margin-right: 8px; }
 .yim-page form .yim-actions { margin-top: 16px; }
@@ -35,14 +37,17 @@
 .yim-bars meter { display: block; width: 100%; height: 24px; accent-color: #075f87; }
 .yim-bars span { font-size: .75rem; }
 .yim-page summary { cursor: pointer; padding: 12px 0; min-height: 48px; }
-.yim-page table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-.yim-page :is(th, td) { padding: 12px 8px; border-bottom: 1px solid #cbd5e1; text-align: right; }
+.yim-page table { border-collapse: collapse; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.yim-page :is(th, td) { padding: 12px 8px; border-bottom: 1px solid #cbd5e1; text-align: right; overflow-wrap: anywhere; }
 .yim-page th:first-child { text-align: left; }
 .yim-slide { background: #075f87; color: #fffdf8; padding: clamp(24px, 6vw, 64px); border-radius: 12px; min-height: 400px; margin-bottom: 24px; }
 .yim-slide h2 { font-size: clamp(2rem, 6vw, 4rem); max-width: 16ch; }
 .yim-slide .btn { background: #fa9a4b; color: #0f172a; border-color: #fa9a4b; }
 .yim-slide[hidden] { display: none; }
 .yim-studio-grid { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 32px; align-items: start; }
+.yim-studio-grid > * { min-width: 0; }
+.yim-page :is(input:not([type=checkbox]), select, textarea) { min-width: 0; width: 100%; box-sizing: border-box; }
+.yim-page .btn { white-space: normal; }
 .yim-preview { width: 100%; height: auto; display: block; border-radius: 8px; }
 .yim-preview-wrap { position: sticky; top: 96px; }
 .yim-page button:disabled { opacity: .55; cursor: not-allowed; }
@@ -53,7 +58,7 @@
   .yim-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .yim-bars { gap: 4px; }
   .yim-bars span { writing-mode: vertical-rl; }
-  .yim-studio-grid { grid-template-columns: 1fr; }
+  .yim-studio-grid { grid-template-columns: minmax(0, 1fr); }
   .yim-preview-wrap { position: static; grid-row: 1; }
   .yim-page :is(th, td) { padding: 8px 4px; font-size: .75rem; }
 }

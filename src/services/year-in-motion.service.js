@@ -37,7 +37,7 @@ async function removeOwnedData(owners) {
   }
 }
 async function runner(owner) {
-  const user = await User.findById(owner).select('_id role emailVerified accountStatus timezone displayName firstName isSmokeTest testRunId createdByTest').lean();
+  const user = await User.findById(owner).select('_id role email emailVerified accountStatus timezone displayName firstName isSmokeTest testRunId createdByTest').lean();
   if (!user || !canUseRunnerWorkspace(user) || ['restricted', 'suspended', 'closed'].includes(user.accountStatus)) throw fail('Runner access is not available.', 403);
   return user;
 }
@@ -49,7 +49,7 @@ async function getSummary(owner, requestedYear, dependencies = {}) {
     const timezone = normalizeTimeZone(user.timezone) || BUSINESS_TIME_ZONE;
     const year = validateYear(requestedYear, timezone);
     const sources = await (dependencies.loadSources || loadSources)(owner, timezone);
-    if (user.isSmokeTest || user.testRunId || user.createdByTest) {
+    if (user.isSmokeTest || user.testRunId || user.createdByTest || /@example\.com$/i.test(user.email || '')) {
       sources.contextByRegistration = Object.fromEntries(sources.registrations.map((row) => [String(row._id), { fixture: true }]));
       sources.completions = [];
       sources.awards = null;

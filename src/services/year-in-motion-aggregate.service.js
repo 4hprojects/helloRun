@@ -1,6 +1,6 @@
 'use strict';
 
-const { POLICY_VERSION, hash, hasRestrictedResidue } = require('../utils/year-in-motion-identity');
+const { POLICY_VERSION, hash, legacyIdentityId, hasRestrictedResidue } = require('../utils/year-in-motion-identity');
 const { normalizeTimeZone, BUSINESS_TIME_ZONE } = require('../utils/timezone');
 
 const RUN_TYPES = new Set(['run', 'trail_run', 'treadmill']);
@@ -39,7 +39,7 @@ function exclusionReason(row, owner, context = {}) {
 function activityKey(row) {
   if (row.canonicalActivityId) return `canonical:${row.canonicalActivityId}`;
   if (row.submissionAttemptId && row.proof?.key && /^[a-f0-9]{64}$/i.test(row.proof?.hash || '')) {
-    return `legacy:${hash([String(row.runnerId), row.submissionAttemptId, row.proof.key, row.proof.hash])}`;
+    return `canonical:${legacyIdentityId(row)}`;
   }
   return `${row.kind || 'submission'}:${row._id}`;
 }
