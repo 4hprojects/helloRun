@@ -216,6 +216,10 @@ production services.
   a "Register for free" CTA, an `/events` listing, all five media objects, exactly one 2027k
   event, and the 2026k URL still resolving. `776a790` is merged but not deployed, so the
   bundle card, the treadmill-proof fix and the badge-form fix are not live yet.
+- **2027k card and signup clarity fixes are ready for review, not merged (December 24, 2026).**
+  Branch `feat/2027k-event-clarity` shows the full activity period and 2,027 km goal on the
+  listing card, removes wrong or repeated event-page copy, and returns new email signups to
+  the event they were joining. Tracked as `EVT-CLARITY-01`.
 - **2027k HelloRun Challenge build record (November 23, 2026).**
   The free worldwide 2,027 km challenge is defined in
   `src/content/events/2027k-hellorun-challenge.js` and created by

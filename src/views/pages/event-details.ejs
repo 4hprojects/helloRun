@@ -98,6 +98,7 @@
       )) || categoryRewardDescriptions.size > 1;
       const showRaceCategoriesSection = Boolean(
         (details.raceCategories || []).length &&
+        (!hasSingleAccumulatedGoal || hasDetailedRaceCategories) &&
         (!details.hasCategorySpecificGoals || hasDetailedRaceCategories)
       );
     %>
@@ -442,7 +443,7 @@
               <article>
                 <span aria-hidden="true"><i data-lucide="<%= details.isAccumulatedChallenge ? 'bar-chart-3' : 'award' %>"></i></span>
                 <h3><%= details.isAccumulatedChallenge ? (details.primaryChallengeMetric === 'steps' ? 'Track Your Steps' : 'Track Your Distance') : (details.rewardItems?.length ? 'Earn Recognition' : 'Review Your Result') %></h3>
-                <p><%= details.isAccumulatedChallenge ? 'Approved activities add to your total until you reach every target in your goal.' : (details.rewardItems?.length ? 'Complete the event requirements to receive the configured finisher recognition.' : 'Check event standings or your participant records when results become available.') %></p>
+                <p><%= details.isAccumulatedChallenge ? (hasSingleAccumulatedGoal ? `Approved activities add to your total until you reach ${details.categoryGoalOptions[0].goalLabel || 'the goal'}.` : 'Approved activities add to your total until you reach every target in your goal.') : (details.rewardItems?.length ? 'Complete the event requirements to receive the configured finisher recognition.' : 'Check event standings or your participant records when results become available.') %></p>
               </article>
             </div>
             <% if (supportsVirtualParticipation && details.virtualRules?.acceptedActivitiesSummary) { %>
@@ -486,7 +487,7 @@
               <span class="event-section-icon"><i data-lucide="gift"></i></span>
               <div>
                 <h2>Finisher rewards</h2>
-                <p><%= details.isAccumulatedChallenge ? 'Reach every target in your selected goal using approved activities to become an official finisher.' : 'What you receive after completing the event.' %></p>
+                <p><%= details.isAccumulatedChallenge ? (hasSingleAccumulatedGoal ? `Reach ${details.categoryGoalOptions[0].goalLabel || 'the goal'} using approved activities to become an official finisher.` : 'Reach every target in your selected goal using approved activities to become an official finisher.') : 'What you receive after completing the event.' %></p>
               </div>
             </div>
 
@@ -746,7 +747,7 @@
                   <p class="event-section-kicker">Accumulated Completion Goal</p>
                   <h2>Complete <%= details.targetDistanceLabel %></h2>
                   <p>Only approved submissions count toward the official total. Keep submitting valid activities until your progress reaches the completion goal.</p>
-                <% if (details.isAccumulatedChallenge && details.distanceSummaryLabel && details.distanceSummaryLabel !== details.targetDistanceLabel) { %>
+                <% if (details.isAccumulatedChallenge && !hasSingleAccumulatedGoal && details.distanceSummaryLabel && details.distanceSummaryLabel !== details.targetDistanceLabel) { %>
                   <div class="event-goal-options">
                     <strong>Registration options:</strong>
                     <% if (showRegistrationOptionBullets) { %>
@@ -755,9 +756,8 @@
                           <li><%= option %></li>
                         <% }) %>
                       </ul>
-                      <p>These are runner-facing distance labels for the listed completion goal.</p>
                     <% } else { %>
-                      <p><%= details.distanceSummaryLabel %>. These are runner-facing distance labels for the listed completion goal.</p>
+                      <p><%= details.distanceSummaryLabel %></p>
                     <% } %>
                   </div>
                 <% } %>
@@ -765,7 +765,7 @@
                 <div class="event-goal-panel">
                   <strong><%= details.completionGoalLabel || details.targetDistanceLabel %></strong>
                   <span>Completion goal</span>
-                <% if (details.isAccumulatedChallenge && details.distanceSummaryLabel && details.distanceSummaryLabel !== details.targetDistanceLabel) { %>
+                <% if (details.isAccumulatedChallenge && !hasSingleAccumulatedGoal && details.distanceSummaryLabel && details.distanceSummaryLabel !== details.targetDistanceLabel) { %>
                   <% if (showRegistrationOptionBullets) { %>
                     <small>Options:</small>
                     <ul class="event-registration-option-bullets event-registration-option-bullets-compact">

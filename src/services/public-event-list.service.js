@@ -162,6 +162,12 @@ async function buildPublicEventListPage(queryParams = {}, options = {}) {
         : [];
       const publicView = buildPublicEventView({ ...event, raceDistances }, { now });
       const distanceLabels = getEventCardDistanceLabels(raceDistances);
+      const activityPeriod = publicView.isAccumulatedChallenge && event.eventStartAt && event.eventEndAt
+        ? (publicView.challengeDates || []).find((item) => item.key === 'activity')?.value
+        : '';
+      const singleGoalLabel = publicView.isAccumulatedChallenge && raceDistances.length === 1
+        ? publicView.targetDistanceLabel
+        : '';
       const availability = getEventAvailability(event, now);
       return {
         ...event,
@@ -169,10 +175,10 @@ async function buildPublicEventListPage(queryParams = {}, options = {}) {
         organizerName: publicView.organizerName,
         eventTypeLabel: publicView.eventTypeLabel,
         priceLabel: publicView.pricing.amountLabel,
-        startDateLabel: formatPlatformDate(event.eventStartAt, 'Start date not listed'),
+        startDateLabel: activityPeriod || formatPlatformDate(event.eventStartAt, 'Start date not listed'),
         locationLabel: buildPublicLocationLabel(event, getCountryName(event.country)),
-        distanceLabel: distanceLabels.compact,
-        distanceFullLabel: distanceLabels.full,
+        distanceLabel: singleGoalLabel || distanceLabels.compact,
+        distanceFullLabel: singleGoalLabel || distanceLabels.full,
         countryLabel: getCountryName(event.country),
         availability,
         displayState: availability,

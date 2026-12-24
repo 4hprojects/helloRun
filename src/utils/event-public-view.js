@@ -226,6 +226,9 @@ function buildChallengeSummary(event, options = {}) {
   const goalLabel = distances.length > 1
     ? `${formatNumber(Math.min(...distances))}-${formatNumber(Math.max(...distances))} km`
     : (goals[0]?.distanceKmLabel || options.targetDistanceLabel || 'your selected distance');
+  if (goals.length <= 1) {
+    return `Reach ${goalLabel} by adding up approved activities during the official event window.`;
+  }
   return `Choose a ${goalLabel} challenge and build your distance through approved activities during the official event window.`;
 }
 
@@ -452,6 +455,15 @@ function buildEventFaqItems(event, options = {}) {
   return items.slice(0, 4);
 }
 
+// The opening sentence of a description is often a tagline, not an eligibility statement.
+const AUDIENCE_PATTERN = /\b(open to|open for|exclusive|eligible|only for|for all|for every|everyone|anyone|members?|employees|staff|faculty|students|alumni)\b/i;
+
+function buildProofEntryLabel(challengeConfig = {}) {
+  const metrics = challengeConfig.metrics || [];
+  if (!metrics.includes('steps')) return 'distance';
+  return metrics.includes('distance') ? 'distance or steps' : 'steps';
+}
+
 function buildParticipantEssentials(event, challengeConfig = {}, effectiveProofTypes = []) {
   const description = htmlToPlainText(event.description || '');
   const sentences = description.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
@@ -466,7 +478,7 @@ function buildParticipantEssentials(event, challengeConfig = {}, effectiveProofT
   const requiresScreenshot = effectiveProofTypes.includes('photo');
   const items = [];
 
-  if (audienceSummary) items.push({ key: 'eligibility', label: 'Who can join', value: audienceSummary });
+  if (AUDIENCE_PATTERN.test(audienceSummary)) items.push({ key: 'eligibility', label: 'Who can join', value: audienceSummary });
   if (String(event.feeMode || '').trim() === 'free' || String(event.pricingMode || '').trim() === 'free') {
     items.push({ key: 'cost', label: 'Registration fee', value: 'Free' });
   }
@@ -491,7 +503,7 @@ function buildParticipantEssentials(event, challengeConfig = {}, effectiveProofT
     key: 'proof',
     label: 'What to submit',
     value: requiresScreenshot
-      ? 'Upload a fitness-app screenshot, then enter the matching distance or steps in HelloRun.'
+      ? `Upload a fitness-app screenshot, then enter the matching ${buildProofEntryLabel(challengeConfig)} in HelloRun.`
       : 'Submit only your own accurate, non-duplicate activity records.'
   });
   if (deviceSummary) items.push({ key: 'device', label: 'What you need', value: deviceSummary });
@@ -889,7 +901,8 @@ function buildRewardDetails(event) {
     description: String(event.physicalRewardsDescription || '').trim(),
     claimingNotes: String(event.physicalRewardsClaimingNotes || '').trim(),
     deliveryDescription: String(event.deliveryFeeDescription || '').trim(),
-    claimingMethodLabel: {
+    // claimingMethod defaults to delivery, so it means nothing until a physical reward exists.
+    claimingMethodLabel: event.physicalRewardsEnabled === false && !(event.registrationPackages || []).length ? '' : {
       pickup: 'Pickup',
       delivery: 'Delivery',
       both: 'Delivery or pickup'
@@ -1151,7 +1164,7 @@ function buildVirtualRules(event, effectiveProofTypes = []) {
     ].filter(Boolean).join(', '),
     proofTypes,
     proofInstructions: supportsScreenshotAndEntry
-      ? 'Upload a fitness-app screenshot showing the activity date, then enter the matching distance or steps in HelloRun.'
+      ? `Upload a fitness-app screenshot showing the activity date, then enter the matching ${buildProofEntryLabel(challengeConfig)} in HelloRun.`
       : (proofTypes.length ? `Submit ${proofTypes.join(', ').toLowerCase()} for review.` : 'Submit your result through HelloRun for review.'),
     submissionTimingInstructions: event.finalSubmissionDeadlineAt
       ? `Submit after each activity, after several days, or all at once by ${formatDate(event.finalSubmissionDeadlineAt)}.`
