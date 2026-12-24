@@ -45,7 +45,7 @@ async function getPlatformPaymentReviewById(paymentId) {
   const rows = await sql`
     select sp.id, sp.order_id, sp.payment_method, sp.payment_reference, sp.proof_image_url,
            sp.amount_paid, sp.status, sp.reviewed_by, sp.reviewed_at, sp.rejection_reason, sp.review_note,
-           o.order_number, o.payment_status as order_payment_status, o.customer_note
+           o.order_number, o.payment_status as order_payment_status, o.customer_note, o.buyer_user_id
     from shop_payments sp
     join orders o on o.id = sp.order_id
     where sp.id::text = ${safePaymentId}
@@ -78,7 +78,7 @@ async function getPaymentReviewByIdForMongoEvent(paymentId, mongoEventId) {
   const rows = await sql`
     select sp.id, sp.order_id, sp.payment_method, sp.payment_reference, sp.proof_image_url,
            sp.amount_paid, sp.status, sp.reviewed_by, sp.reviewed_at, sp.rejection_reason, sp.review_note,
-           o.order_number, o.payment_status as order_payment_status, o.customer_note
+           o.order_number, o.payment_status as order_payment_status, o.customer_note, o.order_source, o.buyer_user_id
     from shop_payments sp
     join orders o on o.id = sp.order_id
     join events_core ec on ec.id = o.event_id
@@ -174,6 +174,48 @@ async function updateOrderPaymentStatus(orderId, nextStatus) {
   return rows[0] || null;
 }
 
+const ORDER_PAYMENT_STATUS_BY_REGISTRATION = Object.freeze({
+  paid: 'paid',
+  proof_rejected: 'rejected',
+  proof_submitted: 'pending_review'
+});
+
+/** Keeps the shop order created at registration in step with the registration's payment. */
+async function updateRegistrationOrderPayment({ registrationId, paymentStatus, reviewerId = null, reviewNote = '', rejectionReason = '' }) {
+  if (!process.env.DATABASE_URL) return null;
+  const shopStatus = ORDER_PAYMENT_STATUS_BY_REGISTRATION[paymentStatus];
+  if (!shopStatus) throw new Error('Unsupported registration payment status.');
+  const isDecision = shopStatus !== 'pending_review';
+  const orderNote = `registration:${String(registrationId)}`;
+
+  return getPostgresClient().begin(async (sql) => {
+    const orders = await sql`
+      update orders
+      set payment_status = ${paymentStatus}
+      where id = (
+        select id from orders
+        where order_source = 'registration_checkout' and customer_note = ${orderNote}
+        order by created_at desc
+        limit 1
+      )
+      returning id
+    `;
+    if (!orders.length) return null;
+    await sql`
+      update shop_payments
+      set status = ${shopStatus},
+          reviewed_by = (select id from app_users where mongo_user_id = ${reviewerId ? String(reviewerId) : ''} limit 1),
+          reviewed_at = ${isDecision ? new Date() : null},
+          rejection_reason = ${rejectionReason || null},
+          review_note = ${reviewNote || null}
+      where id = (
+        select id from shop_payments where order_id = ${orders[0].id} order by created_at desc limit 1
+      )
+    `;
+    return orders[0];
+  });
+}
+
 function canTransitionPaymentStatus(currentStatus, nextStatus) {
   const current = String(currentStatus || '').trim();
   const next = String(nextStatus || '').trim();
@@ -199,6 +241,7 @@ module.exports = {
   submitPaymentProofForOrder,
   updatePaymentReviewDecision,
   updateOrderPaymentStatus,
+  updateRegistrationOrderPayment,
   canTransitionPaymentStatus,
   REVIEWABLE_STATUSES,
   TERMINAL_STATUSES

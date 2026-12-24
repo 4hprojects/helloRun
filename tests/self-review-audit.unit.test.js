@@ -117,7 +117,7 @@ test('bulk approve forwards the live reviewer role', () => {
 test('payment self-approval stays blocked, which is a separate money control', () => {
   // A sole organiser on a PAID event still cannot approve their own payment. Deliberately
   // unchanged; free events are unaffected.
-  const review = read('src/routes/organiser/review.js');
+  const review = read('src/services/payment-decision.service.js');
   assert.match(review, /You cannot approve your own payment proof/);
   assert.match(review, /payment\.self_approval_blocked/);
 });

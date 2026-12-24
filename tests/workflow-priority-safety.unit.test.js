@@ -24,7 +24,7 @@ test('high-risk admin and organizer surfaces opt into governed confirmation', ()
     ['src/views/admin/promote.ejs', 'Send event promotion'],
     ['src/views/admin/privacy-policy-list.ejs', 'Publish policy version'],
     ['src/views/organizer/event-promote.ejs', 'Send event promotion'],
-    ['src/views/organizer/payment-proof-review.ejs', 'Approve selected payment proofs']
+    ['src/views/organizer/payment-proof-review.ejs', 'Reverse payment approval']
   ];
   for (const [file, title] of expected) {
     const source = read(file);
@@ -57,13 +57,12 @@ test('support admins see full-admin restrictions before server enforcement', () 
   assert.match(main, /fullAdminPatterns/);
 });
 
-test('payment bulk approval preserves queue context and reports partial outcomes', () => {
+test('payment decisions return the reviewer to the same queue', () => {
   const route = read('src/routes/organiser/review.js');
-  const view = read('src/views/organizer/payment-proof-review.ejs');
-  assert.match(route, /returnStatus/);
-  assert.match(route, /buildReturnHref/);
-  assert.match(route, /succeeded/);
-  assert.match(route, /failed/);
-  assert.match(view, /reduce selection to 50/);
-  assert.match(view, /data-confirm-target/);
+  const hidden = read('src/views/partials/payment-return-fields.ejs');
+  for (const field of ['returnStatus', 'returnQ', 'returnPage']) {
+    assert.match(route, new RegExp(`req\\.body\\.${field}`));
+    assert.match(hidden, new RegExp(`name="${field}"`));
+  }
+  assert.match(read('src/views/organizer/payment-proof-review.ejs'), /data-confirm-target/);
 });

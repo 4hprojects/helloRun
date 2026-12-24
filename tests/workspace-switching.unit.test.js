@@ -114,7 +114,7 @@ test('reviewing your own entry is recorded, not blocked', () => {
 
   // Payment proofs keep their own self-approval block; that is a money control and was
   // deliberately left in place.
-  const review = read('src/routes/organiser/review.js');
+  const review = read('src/services/payment-decision.service.js');
   assert.match(review, /You cannot approve your own payment proof/);
   assert.match(review, /payment\.self_approval_blocked/);
 });

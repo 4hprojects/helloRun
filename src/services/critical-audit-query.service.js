@@ -10,7 +10,11 @@ const AUDIT_ACTION_GROUPS = Object.freeze({
   payments: [
     'payment.receipt_submitted',
     'shop.payment_receipt_submitted',
+    'payment.prepared',
     'payment.approved',
+    'payment.approval_reversed',
+    'payment.self_approval_blocked',
+    'payment.approval_mode_changed',
     'payment.rejected'
   ],
   submissions: [

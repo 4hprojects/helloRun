@@ -55,6 +55,7 @@ async function canManageEventShop(req, res, next) {
     }
 
     req.shopEvent = access.event;
+    req.shopAccessLevel = access.level;
     return next();
   } catch (error) {
     return next(error);

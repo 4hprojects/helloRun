@@ -9,6 +9,7 @@ require('dotenv').config();
 const User = require('../src/models/User');
 const Event = require('../src/models/Event');
 const Registration = require('../src/models/Registration');
+const PaymentRecord = require('../src/models/PaymentRecord');
 const Notification = require('../src/models/Notification');
 const { DEFAULT_WAIVER_TEMPLATE } = require('../src/utils/waiver');
 const { getPostgresClient, closePostgresClient } = require('../src/db/postgres');
@@ -131,6 +132,14 @@ test('organizer shop payment review approve/reject syncs statuses, notifications
   });
   assert.equal(invalidReviewResponse.status, 400);
 
+  const pictureOnlyResponse = await fetch(`${BASE_URL}/organizer/events/${seed.event._id}/shop/payment-reviews/${shopPayments[0].id}`, {
+    method: 'PATCH',
+    headers: { Cookie: organizerCookie, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ _csrf: organizerCsrf.csrfToken, status: 'paid' }),
+    redirect: 'manual'
+  });
+  assert.equal(pictureOnlyResponse.status, 400);
+
   const approveResponse = await fetch(`${BASE_URL}/organizer/events/${seed.event._id}/shop/payment-reviews/${shopPayments[0].id}`, {
     method: 'PATCH',
     headers: {
@@ -140,7 +149,11 @@ test('organizer shop payment review approve/reject syncs statuses, notifications
     body: new URLSearchParams({
       _csrf: organizerCsrf.csrfToken,
       status: 'paid',
-      reviewNote: 'Payment approved by organizer'
+      reviewNote: 'Payment approved by organizer',
+      receivedMethod: 'gcash',
+      receivedAmount: '760',
+      receivedReference: `SHOP-${registration._id}`,
+      moneySeen: '1'
     }),
     redirect: 'manual'
   });
@@ -174,6 +187,8 @@ test('organizer shop payment review approve/reject syncs statuses, notifications
     returning id
   `;
   assert.equal(resetRows.length, 1);
+  await Registration.updateOne({ _id: registration._id }, { $set: { paymentStatus: 'proof_submitted' } });
+  await PaymentRecord.updateOne({ registrationId: registration._id }, { $set: { state: 'submitted', confirmed: null } });
 
   const rejectResponse = await fetch(`${BASE_URL}/organizer/events/${seed.event._id}/shop/payment-reviews/${shopPayments[0].id}`, {
     method: 'PATCH',
@@ -374,6 +389,7 @@ async function cleanupFixtures(currentSeed) {
 
   await Notification.deleteMany({ userId: currentSeed.runner._id, type: { $in: ['payment_approved', 'payment_rejected'] } });
   await Registration.deleteMany({ eventId: currentSeed.event._id, userId: currentSeed.runner._id });
+  await PaymentRecord.deleteMany({ eventId: currentSeed.event._id });
   await Event.deleteOne({ _id: currentSeed.event._id });
   await User.deleteMany({
     _id: {

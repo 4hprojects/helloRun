@@ -4,11 +4,8 @@ const productService = require('../services/shop/product.service');
 const variantService = require('../services/shop/variant.service');
 const orderService = require('../services/shop/order.service');
 const paymentReviewService = require('../services/shop/payment-review.service');
-const Registration = require('../models/Registration');
-const User = require('../models/User');
+const paymentDecisionService = require('../services/payment-decision.service');
 const Event = require('../models/Event');
-const { notifyWithRetry } = require('../services/reliable-communication.service');
-const { evaluateRegistrationAchievementsInBackground } = require('../services/achievement.service');
 const { recordCriticalAuditEventInBackground } = require('../services/critical-audit.service');
 const { getClientIp } = require('../utils/client-ip');
 
@@ -293,25 +290,56 @@ exports.patchPaymentReview = async (req, res, next) => {
       });
     }
 
-    const reviewedBy = req.shopActorAppUserId ? String(req.shopActorAppUserId) : null;
-    const updatedPayment = await paymentReviewService.updatePaymentReviewDecision(payment.id, {
-      status: nextStatus,
-      reviewedBy,
-      reviewNote,
-      rejectionReason
-    });
+    // The payment of a registration has one set of rules, wherever the review starts. Only an
+    // order created at registration counts: buyers write the note on every other order.
+    const registrationId = payment.order_source === 'registration_checkout'
+      ? extractRegistrationIdFromOrderNote(payment.customer_note)
+      : null;
+    if (registrationId) {
+      const decision = {
+        registrationId,
+        event: req.shopEvent,
+        actor: req.shopActor,
+        reviewNotes: reviewNote,
+        context: { ipAddress: getRequestIpAddress(req), userAgent: getRequestUserAgent(req) }
+      };
+      if (nextStatus === 'paid') {
+        await paymentDecisionService.approve({
+          ...decision, accessLevel: req.shopAccessLevel, input: req.body, source: 'organizer.shop_payment_approve'
+        });
+      } else if (rejectionReason.length < 5) {
+        return res.status(400).json({ success: false, message: 'Rejection reason must be at least 5 characters.' });
+      } else {
+        await paymentDecisionService.reject({
+          ...decision, rejection: { code: 'other', runnerMessage: rejectionReason.slice(0, 500) }, source: 'organizer.shop_payment_reject'
+        });
+      }
+    } else {
+      if (nextStatus === 'paid' && !paymentDecisionService.canConfirmPayments(req.shopEvent, req.shopAccessLevel)) {
+        return res.status(403).json({ success: false, message: 'Only the event owner can confirm payments for this event.' });
+      }
+      if (nextStatus === 'paid' && isOwnOrder(payment, req.shopActorAppUserId)) {
+        return res.status(403).json({ success: false, message: 'You cannot approve your own payment proof.' });
+      }
+      await paymentReviewService.updatePaymentReviewDecision(payment.id, {
+        status: nextStatus,
+        reviewedBy: req.shopActorAppUserId ? String(req.shopActorAppUserId) : null,
+        reviewNote,
+        rejectionReason
+      });
+      await paymentReviewService.updateOrderPaymentStatus(payment.order_id, nextStatus === 'paid' ? 'paid' : 'proof_rejected');
+    }
 
-    const nextOrderPaymentStatus = nextStatus === 'paid' ? 'paid' : 'proof_rejected';
-    await paymentReviewService.updateOrderPaymentStatus(payment.order_id, nextOrderPaymentStatus);
-
+    const updatedPayment = await paymentReviewService.getPaymentReviewByIdForMongoEvent(payment.id, req.params.eventId);
+    const orderPaymentStatus = String(updatedPayment?.order_payment_status || '');
     recordCriticalAuditEventInBackground({
       actorMongoUserId: req.shopActor?._id,
-      action: nextOrderPaymentStatus === 'paid' ? 'payment.approved' : 'payment.rejected',
+      action: nextStatus === 'paid' ? 'payment.approved' : 'payment.rejected',
       targetType: 'shop_payment',
       targetId: String(payment.id),
       statusFrom: String(payment.order_payment_status || ''),
-      statusTo: nextOrderPaymentStatus,
-      notes: nextOrderPaymentStatus === 'paid'
+      statusTo: orderPaymentStatus,
+      notes: nextStatus === 'paid'
         ? (reviewNote || 'Organizer approved shop payment proof.')
         : (rejectionReason || reviewNote || 'Organizer rejected shop payment proof.'),
       ipAddress: getRequestIpAddress(req),
@@ -319,115 +347,11 @@ exports.patchPaymentReview = async (req, res, next) => {
       occurredAt: new Date()
     });
 
-    const registrationId = extractRegistrationIdFromOrderNote(payment.customer_note);
-    let registration = null;
-    if (registrationId) {
-      registration = await Registration.findById(registrationId)
-        .select('userId confirmationCode paymentStatus paymentReviewedAt paymentReviewedBy paymentReviewNotes paymentRejectionReason')
-        .lean();
-
-      if (registration) {
-        await Registration.updateOne(
-          { _id: registrationId },
-          {
-            $set: {
-              paymentStatus: nextOrderPaymentStatus,
-              paymentReviewedAt: new Date(),
-              paymentReviewedBy: req.shopActor?._id || null,
-              paymentReviewNotes: reviewNote,
-              paymentRejectionReason: nextStatus === 'paid' ? '' : rejectionReason
-            }
-          }
-        );
-      }
-    }
-
-    if (registration && nextOrderPaymentStatus === 'paid') {
-      evaluateRegistrationAchievementsInBackground(registrationId, {
-        performedBy: req.shopActor?._id
-      });
-    }
-
-    if (registration?.userId) {
-      try {
-        const [runner, event] = await Promise.all([
-          User.findById(registration.userId).select('email firstName').lean(),
-          Event.findById(req.params.eventId).select('title').lean()
-        ]);
-
-        if (nextOrderPaymentStatus === 'paid') {
-          await notifyWithRetry('payment.approved', {
-            notification: {
-              userId: registration.userId,
-              type: 'payment_approved',
-              title: 'Payment Approved',
-              message: `Your payment for ${event?.title || 'the event'} has been approved.`,
-              href: '/my-registrations',
-              metadata: {
-                registrationId: String(registrationId),
-                eventId: String(req.params.eventId || ''),
-                eventTitle: event?.title || ''
-              }
-            },
-            email: runner?.email ? {
-              to: runner.email,
-              firstName: runner.firstName || 'Runner',
-              eventTitle: event?.title || 'Event',
-              confirmationCode: registration.confirmationCode || '',
-              recipientUserId: registration.userId,
-              metadata: {
-                registrationId: String(registrationId),
-                eventId: String(req.params.eventId || '')
-              }
-            } : null
-          }, {
-            source: 'organizer.shop_payment_approve'
-          });
-        } else {
-          await notifyWithRetry('payment.rejected', {
-            notification: {
-              userId: registration.userId,
-              type: 'payment_rejected',
-              title: 'Payment Needs Update',
-              message: `Your payment receipt for ${event?.title || 'the event'} was rejected. Please review and resubmit.`,
-              href: '/my-registrations',
-              metadata: {
-                registrationId: String(registrationId),
-                eventId: String(req.params.eventId || ''),
-                eventTitle: event?.title || ''
-              }
-            },
-            email: runner?.email ? {
-              to: runner.email,
-              firstName: runner.firstName || 'Runner',
-              eventTitle: event?.title || 'Event',
-              confirmationCode: registration.confirmationCode || '',
-              rejectionReason,
-              reviewNotes: reviewNote,
-              recipientUserId: registration.userId,
-              metadata: {
-                registrationId: String(registrationId),
-                eventId: String(req.params.eventId || '')
-              }
-            } : null
-          }, {
-            source: 'organizer.shop_payment_reject'
-          });
-        }
-      } catch (communicationError) {
-        logger.error('Shop payment review communication failed:', {
-          paymentId: String(payment.id || ''),
-          error: communicationError?.message || String(communicationError)
-        });
-      }
-    }
-
-    return res.json({
-      success: true,
-      payment: updatedPayment,
-      orderPaymentStatus: nextOrderPaymentStatus
-    });
+    return res.json({ success: true, payment: updatedPayment, orderPaymentStatus });
   } catch (error) {
+    if (error instanceof paymentDecisionService.PaymentDecisionError) {
+      return res.status(error.status).json({ success: false, message: error.message });
+    }
     return next(error);
   }
 };
@@ -563,6 +487,10 @@ function getPageMessage(query) {
   if (!msg) return null;
   const type = query.type === 'error' ? 'error' : 'success';
   return { type, text: msg.slice(0, 200) };
+}
+
+function isOwnOrder(payment, appUserId) {
+  return Boolean(appUserId) && String(payment.buyer_user_id || '') === String(appUserId);
 }
 
 function extractRegistrationIdFromOrderNote(orderNote) {

@@ -1578,6 +1578,23 @@
   margin-top: 1rem;
 }
 
+.payment-queue-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+.payment-queue-tab { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.9rem; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; background: #fff; text-decoration: none; }
+.payment-queue-tab.is-active { border-color: #166534; color: #14532d; background: #f0fdf4; font-weight: 700; }
+.payment-approval-mode { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; padding: 0.75rem 1rem; border: 1px solid #dbe4ee; border-radius: 8px; background: #fff; }
+.payment-approval-mode p { flex: 1 1 280px; margin: 0; color: #334155; }
+.payment-proof-flags { margin-top: 0.9rem; padding: 0.75rem; border: 1px solid #fcd34d; border-radius: 8px; color: #78350f; background: #fffbeb; }
+.payment-proof-flags ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
+.payment-check-result { margin: 0 0 1rem; padding: 0.75rem; border-radius: 8px; overflow-wrap: anywhere; }
+.payment-check-ready { color: #14532d; background: #f0fdf4; }
+.payment-check-problem { color: #78350f; background: #fffbeb; }
+.payment-proof-card-actions h3 { margin: 0; color: #0f172a; font-size: 1rem; }
+.payment-proof-card-actions .form-input { width: 100%; min-height: 44px; box-sizing: border-box; }
+.payment-proof-card-actions label.payment-check { display: flex; align-items: flex-start; gap: 0.6rem; margin: 0.75rem 0; font-weight: 600; }
+.payment-check input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; }
+.payment-more { margin-top: 0.75rem; border-top: 1px solid #e2e8f0; }
+.payment-more > summary { min-height: 44px; padding: 0.65rem 0; color: #334155; font-weight: 600; cursor: pointer; box-sizing: border-box; }
+
 .payment-proof-history {
   color: #334155;
 }
@@ -2098,3 +2115,18 @@
   margin: 6px 0 0;
   padding-left: 18px;
 }
+
+/* Payment review */
+.payment-proof-card-header h2 { text-align: left; }
+.payment-proof-card-header h2::after { display: none; }
+.payment-proof-filter-bar input[type="search"] { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 8px; background: #fff; font: inherit; box-sizing: border-box; }
+@media (min-width: 901px) {
+  .payment-proof-filter-bar { grid-template-columns: auto minmax(220px, 1fr) auto auto; }
+}
+@media (max-width: 900px) {
+  .payment-proof-review-page .header-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; padding: 0; border: 0; background: none; }
+  .payment-proof-review-page .header-actions .registrant-header-btn { flex: 0 1 auto; width: auto; min-width: 0; max-width: none; padding: 0 14px; }
+  .payment-proof-review-card { grid-template-columns: minmax(0, 1fr); }
+  .payment-proof-card-actions { padding: 1rem 0 0; border-top: 1px solid #e2e8f0; border-left: 0; }
+}
+.payment-proof-review-page .payment-action-form button[value="problem"] { border: 2px solid #94a3b8; color: #0f172a; background: #fff; box-shadow: none; }

@@ -491,6 +491,12 @@ const eventSchema = new mongoose.Schema(
     },
     // 'system': entries that pass HelloRun's checks are auto-approved (default, and how
     // every event behaved before this existed). 'manual': the organizer reviews everything.
+    // two_step: co-organizers check receipts, and only the event owner or an admin confirms them.
+    paymentApprovalMode: {
+      type: String,
+      enum: ['single', 'two_step'],
+      default: 'single'
+    },
     submissionReviewMode: {
       type: String,
       enum: ['system', 'manual'],

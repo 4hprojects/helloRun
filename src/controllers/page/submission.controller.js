@@ -81,6 +81,8 @@ const {
 } = require('./_shared');
 const { canUseRunnerWorkspace } = require('../../utils/workspace');
 const { isProofReferencedByReviewDecision } = require('../../services/review-decision.service');
+const { recordReceipt } = require('../../services/payment-decision.service');
+const { parseStatedPayment } = require('../../utils/payment-record');
 const { namesMatch } = require('../../utils/ocr/name-match');
 const { queueProofExtraction } = require('../../services/ocr/server-ocr.service');
 const { buildActivityEvidence } = require('../../services/ocr/activity-evidence.service');
@@ -272,7 +274,7 @@ exports.postUploadPaymentProof = async (req, res) => {
     const registration = await Registration.findOne({
       _id: registrationId,
       userId: user._id
-    }).populate('eventId', 'title slug organizerId');
+    }).populate('eventId', 'title slug organizerId feeAmount feeCurrency');
 
     if (!registration || !registration.eventId) {
       const query = new URLSearchParams({
@@ -286,6 +288,12 @@ exports.postUploadPaymentProof = async (req, res) => {
         type: 'error',
         msg: 'Payment receipt upload is only allowed for unpaid/rejected active registrations.'
       });
+      return res.redirect(`/my-registrations?${query.toString()}`);
+    }
+
+    const { stated, error: detailsError } = parseStatedPayment(req.body);
+    if (detailsError) {
+      const query = new URLSearchParams({ type: 'error', msg: detailsError });
       return res.redirect(`/my-registrations?${query.toString()}`);
     }
 
@@ -352,6 +360,17 @@ exports.postUploadPaymentProof = async (req, res) => {
         await upsertShopPaymentForRegistrationProof({
           registration: updatedRegistration,
           proof: nextPaymentProof
+        });
+        // The receipt is already saved. A review creates the record if this write fails.
+        await recordReceipt({
+          registration: updatedRegistration,
+          event: registration.eventId,
+          receiptHash: paymentProofHash,
+          stated
+        }).catch((error) => {
+          logger.error('Payment record write failed:', {
+            registrationId: String(registration._id), error: error?.message || String(error)
+          });
         });
       }
 

@@ -238,8 +238,13 @@ production services.
 - **Registration packages and the runner payment page (`PRICE-01`, Phase 2) are
   repository-complete and not deployed.** Runners can choose a package, size, and Philippine
   address, then pay from a private page. No event has paid packages or payment methods
-  configured. Receipt details, upgrades, order expiry, and the organizer shipping list are
-  not built.
+  configured.
+- **Payment verification (`PRICE-01`, Phase 3a) is repository-complete and not deployed.**
+  Approving any registration payment now requires the amount and reference seen in the
+  receiving account. One transfer reference cannot confirm two payments, bulk approval is
+  removed, and an event can let co-organizers check receipts while only the owner confirms
+  them. The routine is in `docs/operations/payment-verification.md`. Order expiry, refund
+  records, upgrades, and the organizer shipping list are not built.
 
 - **2027k HelloRun Challenge build record (November 23, 2026).**
   The free worldwide 2,027 km challenge is defined in

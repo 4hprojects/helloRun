@@ -9,13 +9,15 @@
 const mongoose = require('mongoose');
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
+const { getReceivedTotal } = require('./payment-decision.service');
 const { canRunnerSubmitPaymentProof } = require('../utils/payment-workflow');
 
 const defaults = {
   findRegistration: (id, userId) => Registration.findOne({ _id: id, userId }).lean(),
   findEvent: (id) => Event.findById(id)
     .select('title slug feeMode feeCurrency paymentQrImageUrl paymentAccountName paymentInstructions +paymentMethods')
-    .lean()
+    .lean(),
+  findReceivedTotal: getReceivedTotal
 };
 
 function getAmountDue(registration = {}) {
@@ -38,8 +40,13 @@ async function loadPayableRegistration({ registrationId, userId }, overrides = {
   if (!registration) return null;
   const event = await deps.findEvent(registration.eventId);
   if (!event) return null;
-  const amount = getAmountDue(registration);
-  return { registration, event, amount, isDue: amount > 0 && canRunnerSubmitPaymentProof(registration) };
+  const total = getAmountDue(registration);
+  // Part of the total can only be in after a reviewer asked for the difference.
+  const received = registration.paymentStatus === 'proof_rejected'
+    ? await deps.findReceivedTotal(registration._id)
+    : 0;
+  const amount = Math.max(0, Math.round((total - received) * 100)) / 100;
+  return { registration, event, total, received, amount, isDue: amount > 0 && canRunnerSubmitPaymentProof(registration) };
 }
 
 async function getRegistrationPaymentPage(input, overrides) {

@@ -406,6 +406,8 @@
 .inline-form label { display: grid; gap: 3px; color: #32463a; font-size: .76rem; font-weight: 800; }
 .inline-form label span { color: #748179; font-size: .65rem; font-weight: 600; }
 .inline-form input[type="file"] { min-width: 0; width: 100%; min-height: 44px; padding: 8px; border: 1px solid #c9d5cd; border-radius: 8px; color: #44554c; background: #fff; font: inherit; }
+.inline-form > label { grid-column: 1 / -1; }
+.inline-form select, .inline-form input:not([type="file"]):not([type="hidden"]) { width: 100%; min-height: 44px; padding: 8px; border: 1px solid #c9d5cd; border-radius: 8px; color: #24352b; background: #fff; font: inherit; font-size: .85rem; font-weight: 400; }
 .inline-form .form-hint { grid-column: 1 / -1; margin: 0; color: #68776f; font-size: .67rem; line-height: 1.45; }
 .inline-form .my-reg-form-status { grid-column: 1 / -1; min-height: 1px; margin: 0; color: var(--reg-green); font-size: .68rem; font-weight: 700; }
 .inline-form[aria-busy="true"] { cursor: wait; opacity: .75; }

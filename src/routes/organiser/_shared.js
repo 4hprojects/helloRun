@@ -27,6 +27,7 @@ const { sanitizeHtml, htmlToPlainText } = require('../../utils/sanitize');
 const { markdownToHtml } = require('../../utils/markdown');
 const { generateUniqueReferenceCode } = require('../../utils/referenceCode');
 const { canOrganizerReviewPaymentProof } = require('../../utils/payment-workflow');
+const { getReceiptFlags } = require('../../utils/payment-record');
 const { getClientIp, getClientIpKey } = require('../../utils/client-ip');
 const { parseBusinessDateTime, formatDateTimeInput } = require('../../utils/timezone');
 const { buildSubmissionReviewSignal, REVIEW_REASON_LABELS } = require('../../utils/submission-review-labels');
@@ -541,8 +542,11 @@ function buildRegistrantListPath(eventId, filterContext = {}, overrides = {}) {
   return `/organizer/events/${String(eventId)}/registrants${query ? `?${query}` : ''}`;
 }
 
+// 'pending' is every waiting receipt; prepare, ready, and problems split it by check result.
+const PAYMENT_REVIEW_QUEUES = ['pending', 'prepare', 'ready', 'problems', 'approved', 'rejected', 'all'];
+
 function normalizePaymentProofReviewFilters(queryParams = {}) {
-  const status = ['pending', 'approved', 'rejected', 'all'].includes(String(queryParams.status || '').trim())
+  const status = PAYMENT_REVIEW_QUEUES.includes(String(queryParams.status || '').trim())
     ? String(queryParams.status).trim()
     : 'pending';
   const q = typeof queryParams.q === 'string' ? queryParams.q.trim().slice(0, 80) : '';
@@ -590,7 +594,7 @@ function toReceiptExportUrl(url) {
   return value.startsWith('/') ? `${String(process.env.APP_URL || '').replace(/\/+$/, '')}${value}` : value;
 }
 
-function buildPaymentProofReviewRow(registration, event) {
+function buildPaymentProofReviewRow(registration, event, record = null, relatedRecords = []) {
   const participant = registration.participant || {};
   const reviewer = registration.paymentReviewedBy || null;
   const reviewerName = reviewer
@@ -614,6 +618,11 @@ function buildPaymentProofReviewRow(registration, event) {
     proofUploadedAtLabel: formatDateTime(registration.paymentProof?.uploadedAt),
     proofMimeType: registration.paymentProof?.mimeType || '',
     expectedPaymentLabel: formatExpectedPaymentLabel(registration, event),
+    packageName: registration.pricingSnapshot?.packageName || '',
+    shirtSize: registration.packageShipping?.shirtSize || '',
+    isShipped: Boolean(registration.packageShipping?.shippedAt),
+    record,
+    flags: record && paymentStatus === 'proof_submitted' ? getReceiptFlags(record, relatedRecords) : [],
     payeeName: event.paymentAccountName || '',
     paymentInstructions: event.paymentInstructions || '',
     reviewedAtLabel: formatDateTime(registration.paymentReviewedAt),

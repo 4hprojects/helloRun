@@ -5,6 +5,7 @@ const Registration = require('../models/Registration');
 const Submission = require('../models/Submission');
 const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
 const ReviewDecision = require('../models/ReviewDecision');
+const PaymentRecord = require('../models/PaymentRecord');
 const EventPromotion = require('../models/EventPromotion');
 const EventReminderDelivery = require('../models/EventReminderDelivery');
 const CertificateTemplate = require('../models/CertificateTemplate');
@@ -208,6 +209,7 @@ async function cascadeDeleteEventsMongo(eventIds) {
   ]);
   // Decision history for the deleted entries; not counted in the summary.
   await ReviewDecision.deleteMany({ eventId: { $in: eventIds } });
+  await PaymentRecord.deleteMany({ eventId: { $in: eventIds } });
   await User.updateMany(
     { savedEvents: { $in: eventIds } },
     { $pull: { savedEvents: { $in: eventIds } } }

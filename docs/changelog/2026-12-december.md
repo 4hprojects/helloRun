@@ -1,5 +1,26 @@
 # December 2026 Changelog
 
+## December 24 — Payment verification
+
+Third phase of the paid 2027k packages (`PRICE-01`), and a stricter review for every paid
+event.
+
+- Approving a payment requires the receiving account, the amount and reference seen there,
+  and a tick that the money arrived. A payment without a reference needs a written reason.
+- One transfer reference can confirm one payment only. Reused receipt files, reused
+  references, and wrong amounts are flagged for the reviewer.
+- Bulk payment approval is removed for all organizers.
+- Events can use two-step approval: co-organizers check receipts, and only the owner or an
+  administrator confirms them. It is off by default.
+- Short payments are recorded and the runner is asked only for the difference. Overpayments
+  are approved with the extra recorded.
+- A wrong approval can be reversed with a reason until the package ships.
+- Runners enter the method, amount, date, and reference with their receipt.
+- The queue lists the longest-waiting receipt first.
+- Approving a registration now also updates its linked shop order. The shop review uses the
+  same rules. Before, it skipped the self-approval block and trusted a buyer-written order
+  note to choose which registration to mark as paid.
+
 ## December 24 — Registration packages and payment page
 
 Second phase of the paid 2027k packages (`PRICE-01`). No event uses it yet.

@@ -47,6 +47,7 @@
 .reg-pay label { font-weight: 600; }
 .reg-pay label span { display: block; color: #56635b; font-size: 0.9rem; font-weight: 400; }
 .reg-pay input[type="file"] { width: 100%; min-height: 44px; }
+.reg-pay input:not([type="file"]):not([type="hidden"]), .reg-pay select { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 12px; border: 1px solid #b8c7be; border-radius: 8px; background: #fff; font: inherit; font-weight: 400; }
 .reg-pay .btn { min-height: 44px; }
 
 @media (max-width: 480px) {
