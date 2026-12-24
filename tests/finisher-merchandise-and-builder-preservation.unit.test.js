@@ -292,6 +292,7 @@ test('editing a rejected accumulated activity keeps treadmill as the activity ty
 test('a builder merchandise save keeps a stored non-PHP currency', () => {
   const event = eventWithMerchAndBenefits();
   event.finisherMerchandise.currency = 'USD';
+  event.finisherMerchandise.previewItems = [{ name: 'Shirt', priceAmount: 599 }];
   applyEventFormData(event, getCreateEventFormData({
     title: 'Year Challenge',
     finisherMerchandiseSubmitted: '1',
@@ -300,6 +301,7 @@ test('a builder merchandise save keeps a stored non-PHP currency', () => {
     finisherMerchandisePriceAmount: '25'
   }));
   assert.equal(event.finisherMerchandise.currency, 'USD');
+  assert.equal(event.finisherMerchandise.previewItems[0].name, 'Shirt');
 });
 
 test('both the create and the edit builder render the merchandise fields', () => {

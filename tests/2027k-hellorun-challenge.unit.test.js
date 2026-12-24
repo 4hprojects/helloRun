@@ -86,7 +86,8 @@ test('2027k public page offers free registration now, before the activity period
   assert.deepEqual(view.primaryCta, { label: 'Register for free', href: '/events/2027k-hellorun-challenge/register', disabled: false });
   assert.equal(view.packageOptions.length, 0);
   assert.equal(view.faqItems.length, FAQ_ITEMS.length);
-  assert.doesNotMatch(JSON.stringify(view), /Coming soon|Dec 1, 2026|December 1, 2026/i);
+  // Merch is "Coming soon". Registration is not.
+  assert.doesNotMatch(JSON.stringify({ ...view, merchandiseOffer: null }), /Coming soon|Dec 1, 2026|December 1, 2026/i);
 });
 
 test('2027k registration stays open through Nov 30, 2027 Manila and closes after it', () => {

@@ -1,7 +1,8 @@
 require('dotenv').config({ path: process.env.DOTENV_CONFIG_PATH || '.env' });
 
 /*
- * Publishes the 2027k tagline, description, guide, and FAQ from src/content/events.
+ * Publishes the 2027k tagline, description, guide, FAQ, and merch preview from
+ * src/content/events. The merch preview needs a deployed build that can show it.
  *
  *   node src/scripts/update-2027k-copy.js                                  # dry run
  *   node src/scripts/update-2027k-copy.js --apply --expected <fingerprint>
@@ -23,27 +24,56 @@ const { syncEventShadow } = require('../services/event-shadow.service');
 const content = require('../content/events/2027k-hellorun-challenge');
 
 const ROOT = path.resolve(__dirname, '../..');
+const pick = (keys) => (item) => Object.fromEntries(keys.map((key) => [key, item[key] ?? '']));
+const asText = (value) => value || '';
+const asIs = (value) => value ?? null;
+const listOf = (...keys) => (value) => Array.from(value || [], pick(keys));
+
+// How to read each published field, so that Mongoose ids never count as a change.
+const FIELDS = Object.freeze({
+  tagline: asText,
+  description: asText,
+  eventDetailsMarkdown: asText,
+  faqItems: listOf('question', 'answer'),
+  'finisherMerchandise.name': asText,
+  'finisherMerchandise.priceAmount': asIs,
+  'finisherMerchandise.description': asText,
+  'finisherMerchandise.includedItems': (value) => Array.from(value || []),
+  'finisherMerchandise.shippingNote': asText,
+  'finisherMerchandise.previewItems': listOf('name', 'priceAmount', 'description', 'shippingNote'),
+  'finisherMerchandise.previewNote': asText,
+  'finisherMerchandise.openNote': asText,
+  'finisherMerchandise.imageItems': listOf('url', 'key', 'alt')
+});
+
 const NEW_COPY = Object.freeze({
   tagline: content.TAGLINE,
   description: content.EVENT_DESCRIPTION,
   eventDetailsMarkdown: content.EVENT_DETAILS_MARKDOWN,
-  faqItems: content.FAQ_ITEMS.map(({ question, answer }) => ({ question, answer }))
+  faqItems: FIELDS.faqItems(content.FAQ_ITEMS),
+  ...Object.fromEntries(['name', 'priceAmount', 'description', 'includedItems', 'shippingNote', 'previewItems', 'previewNote', 'openNote']
+    .map((key) => [`finisherMerchandise.${key}`, FIELDS[`finisherMerchandise.${key}`](content.FINISHER_MERCHANDISE[key])]))
 });
 
-function readCopy(event) {
-  return {
-    tagline: event.tagline || '',
-    description: event.description || '',
-    eventDetailsMarkdown: event.eventDetailsMarkdown || '',
-    faqItems: (event.faqItems || []).map(({ question, answer }) => ({ question, answer }))
-  };
+const readCopy = (event) => Object.fromEntries(Object.entries(FIELDS).map(([field, read]) => [field, read(event.get(field))]));
+
+/** The shirt photo shows "I covered 2,027 km", which is not true for every buyer. */
+function withoutShirtPhoto(images) {
+  const kept = images.filter((image) => !/shirt/i.test(image.alt));
+  if (images.length && !kept.length) throw new Error('No merchandise photo would be left. Check the photo descriptions.');
+  return kept;
 }
 
 const getFingerprint = (copy) => crypto.createHash('sha256').update(JSON.stringify(copy)).digest('hex').slice(0, 16);
 
 /** @returns {{current: Object, fingerprint: string, changes: Object}} */
-function planUpdate(event, next = NEW_COPY) {
+function planUpdate(event, backup = null) {
   const current = readCopy(event);
+  // A backup may be older than some fields. Those keep their live value.
+  const next = backup || {
+    ...NEW_COPY,
+    'finisherMerchandise.imageItems': withoutShirtPhoto(current['finisherMerchandise.imageItems'])
+  };
   const changes = Object.fromEntries(Object.entries(next)
     .filter(([field, value]) => JSON.stringify(value) !== JSON.stringify(current[field])));
   return { current, fingerprint: getFingerprint(current), changes };
@@ -59,14 +89,14 @@ async function main(argv = process.argv) {
   const readArg = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] || '' : '');
   const isApply = argv.includes('--apply');
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required.');
-  const next = argv.includes('--restore')
-    ? readCopy(JSON.parse(fs.readFileSync(path.resolve(readArg('--restore')), 'utf8')).before)
-    : NEW_COPY;
+  const backup = argv.includes('--restore')
+    ? JSON.parse(fs.readFileSync(path.resolve(readArg('--restore')), 'utf8')).before
+    : null;
 
   await mongoose.connect(process.env.MONGODB_URI);
   const event = await Event.findOne({ slug: content.SLUG, isDeleted: { $ne: true } });
   if (!event) throw new Error(`Event ${content.SLUG} was not found.`);
-  const { current, fingerprint, changes } = planUpdate(event, next);
+  const { current, fingerprint, changes } = planUpdate(event, backup);
   console.log(JSON.stringify({
     mode: isApply ? 'apply' : 'dry-run', database: mongoose.connection.host, slug: content.SLUG, fingerprint, current, changes
   }, null, 2));

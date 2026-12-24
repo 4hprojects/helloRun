@@ -816,6 +816,19 @@ const eventSchema = new mongoose.Schema(
         default: []
       },
       orderingState: { type: String, enum: ['preview', 'open'], default: 'preview' },
+      // Shown as a "Coming soon" list instead of the single name and price while in preview.
+      previewItems: {
+        type: [
+          {
+            _id: false,
+            name: { type: String, trim: true, maxlength: 100, required: true },
+            priceAmount: { type: Number, min: 0, required: true },
+            description: { type: String, trim: true, maxlength: 200, default: '' },
+            shippingNote: { type: String, trim: true, maxlength: 200, default: '' }
+          }
+        ],
+        default: []
+      },
       previewNote: { type: String, trim: true, maxlength: 500, default: '' },
       openNote: { type: String, trim: true, maxlength: 500, default: '' },
       productId: { type: String, trim: true, maxlength: 64, default: '' }

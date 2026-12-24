@@ -1110,12 +1110,20 @@ function buildMerchandiseOffer(event) {
   const amount = firstFiniteNumber(merchandise.priceAmount);
   if (!name || amount === null) return null;
   const orderingOpen = merchandise.orderingState === 'open';
+  const currency = merchandise.currency || 'PHP';
+  const previewItems = orderingOpen ? [] : (merchandise.previewItems || []).map((item) => ({
+    name: item.name,
+    priceLabel: formatMoney(item.priceAmount, currency, { symbol: true }),
+    description: item.description || '',
+    shippingNote: item.shippingNote || ''
+  }));
   return {
     name,
-    priceLabel: formatMoney(amount, merchandise.currency || 'PHP', { symbol: true }),
+    priceLabel: formatMoney(amount, currency, { symbol: true }),
     description: String(merchandise.description || '').trim(),
     shippingNote: String(merchandise.shippingNote || '').trim(),
-    availabilityLabel: 'Available after verified completion',
+    availabilityLabel: previewItems.length ? 'Coming soon' : 'Available after verified completion',
+    previewItems,
     orderingOpen,
     note: String((orderingOpen ? merchandise.openNote : merchandise.previewNote) || '').trim(),
     images: (Array.isArray(merchandise.imageItems) ? merchandise.imageItems : [])

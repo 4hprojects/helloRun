@@ -1,5 +1,12 @@
 # December 2026 Changelog
 
+## December 25 — 2027k merch preview
+
+- An event can list "Coming soon" merch items with prices and shipping times. The list is
+  shown while ordering is in preview, and the event builder keeps it.
+- 2027k lists the Challenger shirt, medal, and bundle, for Philippine addresses only. The old
+  shirt photo and the international delivery line are removed.
+
 ## December 25 — 2027k challenge copy
 
 - The 2027k tagline, description, guide, and FAQ now challenge runners to cover 2,027 km in

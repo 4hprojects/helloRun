@@ -391,12 +391,13 @@ function getFinisherMerchandiseFormData(merchandise = {}) {
     orderingState: FINISHER_MERCHANDISE_ORDERING_STATES.has(value.orderingState) ? value.orderingState : 'preview',
     previewNote: value.previewNote || '',
     openNote: value.openNote || '',
-    imageCount: Array.isArray(value.imageItems) ? value.imageItems.length : 0
+    imageCount: Array.isArray(value.imageItems) ? value.imageItems.length : 0,
+    previewItemCount: Array.isArray(value.previewItems) ? value.previewItems.length : 0
   };
 }
 
-// Updates the editable text fields only. Product photos, included items and the shop
-// product link are set by the event's setup tooling and are preserved here.
+// Updates the editable text fields only. Product photos, included items, preview items and
+// the shop product link are set by the event's setup tooling and are preserved here.
 function applyFinisherMerchandise(event, input) {
   const current = event.finisherMerchandise || {};
   event.finisherMerchandise = {
@@ -410,6 +411,9 @@ function applyFinisherMerchandise(event, input) {
     imageItems: Array.isArray(current.imageItems)
       ? current.imageItems.map((item) => ({ url: item.url, key: item.key || '', alt: item.alt || '' }))
       : [],
+    previewItems: Array.from(current.previewItems || [], ({ name, priceAmount, description, shippingNote }) => (
+      { name, priceAmount, description, shippingNote }
+    )),
     orderingState: input.orderingState,
     previewNote: input.previewNote,
     openNote: input.openNote,
