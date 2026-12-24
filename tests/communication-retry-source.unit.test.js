@@ -47,12 +47,14 @@ test('high-impact organizer workflow notifications use retry-backed delivery', (
   const submissionService = readSource('src/services/submission.service.js');
   const accumulatedActivityService = readSource('src/services/accumulated-activity.service.js');
 
-  assert.match(organizerRoutes, /notifyWithRetryInBackground\('payment\.approved'/);
   assert.match(organizerRoutes, /notifyWithRetryInBackground\('organiser\.payment_reminder'/);
-  assert.match(organizerRoutes, /await notifyWithRetry\('payment\.approved'/);
-  assert.match(organizerRoutes, /await notifyWithRetry\('payment\.rejected'/);
-  assert.match(organizerShopController, /await notifyWithRetry\('payment\.approved'/);
-  assert.match(organizerShopController, /await notifyWithRetry\('payment\.rejected'/);
+  // Both review paths send payment messages through the payment decision service.
+  const paymentDecisions = readSource('src/services/payment-decision.service.js');
+  assert.match(paymentDecisions, /notify: notifyWithRetry,/);
+  assert.match(paymentDecisions, /await notifyRunner\('payment\.approved'/);
+  assert.match(paymentDecisions, /await notifyRunner\('payment\.rejected'/);
+  assert.match(organizerRoutes, /paymentDecisionService\.approve/);
+  assert.match(organizerShopController, /paymentDecisionService\.approve/);
   assert.match(submissionService, /notifyWithRetry\('result\.approved'/);
   assert.match(submissionService, /await notifyWithRetry\('result\.rejected'/);
   // The accumulated branch now picks between approval, clarification, rejection, and

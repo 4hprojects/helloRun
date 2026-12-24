@@ -34,6 +34,7 @@
       <dl>
         <div><dt><%= itemLabel %><%= shipping.shirtSize ? `, size ${shipping.shirtSize}` : '' %></dt><dd><%= money(registration.paymentAmountDue || 0) %></dd></div>
         <% if (Number(registration.addOnsSubtotal) > 0) { %><div><dt>Add-ons</dt><dd><%= money(registration.addOnsSubtotal) %></dd></div><% } %>
+        <% if (payment.received > 0) { %><div><dt>Already received</dt><dd>−<%= money(payment.received) %></dd></div><% } %>
         <% if (shipping.rule) { %><div><dt>Shipping within the Philippines</dt><dd>Included</dd></div><% } %>
       </dl>
     </section>
@@ -74,6 +75,7 @@
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <label for="paymentProofFile">Payment receipt <span>JPG, PNG, or PDF up to 5 MB</span></label>
         <input type="file" id="paymentProofFile" name="paymentProofFile" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required>
+        <%- include('../partials/payment-receipt-fields', { fieldId: 'page' }) %>
         <button type="submit" class="btn btn-primary">Submit receipt</button>
       </form>
       <p><a href="/my-registrations">Pay later from My Registrations</a></p>

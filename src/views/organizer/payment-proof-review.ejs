@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <%- include('../layouts/head', { title: title }) %>
-  <link rel="stylesheet" href="/css/organizer-events.css">
+  <link rel="stylesheet" href="/css/organizer-events.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
 </head>
 <body>
   <%- include('../layouts/nav') %>
@@ -29,34 +29,25 @@
         <div class="page-message page-message-<%= message.type %>"><%= message.text %></div>
       <% } %>
 
-      <section class="registrant-summary">
-        <a href="<%= links.pending %>" class="summary-card payment-proof-summary-link">
-          <strong>Pending Review</strong>
-          <span><%= counts.pending %></span>
-        </a>
-        <a href="<%= links.all %>" class="summary-card payment-proof-summary-link">
-          <strong>Reviewed</strong>
-          <span><%= counts.reviewed %></span>
-        </a>
-        <a href="<%= links.approved %>" class="summary-card payment-proof-summary-link">
-          <strong>Approved</strong>
-          <span><%= counts.paid %></span>
-        </a>
-        <a href="<%= links.rejected %>" class="summary-card payment-proof-summary-link">
-          <strong>Rejected</strong>
-          <span><%= counts.rejected %></span>
-        </a>
-      </section>
+      <nav class="payment-queue-tabs" aria-label="Payment queues">
+        <% queues.forEach((queue) => { %>
+          <a href="<%= queue.href %>" class="payment-queue-tab<%= filters.status === queue.status ? ' is-active' : '' %>" <%= filters.status === queue.status ? 'aria-current=page' : '' %>><%= queue.label %> <strong><%= queue.count %></strong></a>
+        <% }) %>
+      </nav>
+
+      <% if (canChangeApprovalMode) { %>
+        <form method="POST" action="/organizer/events/<%= event._id %>/payment-approval-mode" class="payment-approval-mode">
+          <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+          <%- include('../partials/payment-return-fields') %>
+          <input type="hidden" name="mode" value="<%= isTwoStep ? 'single' : 'two_step' %>">
+          <p><strong><%= isTwoStep ? 'Only you confirm payments.' : 'Every event reviewer can confirm payments.' %></strong>
+            <%= isTwoStep ? 'Co-organizers check receipts and mark them as ready.' : 'Turn on two-step approval to let co-organizers check receipts only.' %></p>
+          <button type="submit" class="nav-login-btn"><%= isTwoStep ? 'Turn off two-step approval' : 'Turn on two-step approval' %></button>
+        </form>
+      <% } %>
 
       <form method="GET" action="/organizer/events/<%= event._id %>/payment-proofs/review" class="filter-bar payment-proof-filter-bar">
-        <label for="status">Queue</label>
-        <select id="status" name="status">
-          <option value="pending" <%= filters.status === 'pending' ? 'selected' : '' %>>Pending</option>
-          <option value="approved" <%= filters.status === 'approved' ? 'selected' : '' %>>Approved</option>
-          <option value="rejected" <%= filters.status === 'rejected' ? 'selected' : '' %>>Rejected</option>
-          <option value="all" <%= filters.status === 'all' ? 'selected' : '' %>>All</option>
-        </select>
-
+        <input type="hidden" name="status" value="<%= filters.status %>">
         <label for="q">Search</label>
         <input id="q" name="q" type="search" placeholder="Code, name, or email" value="<%= filters.q || '' %>">
 
@@ -64,36 +55,13 @@
         <a href="<%= links.reset %>" class="nav-login-btn">Reset</a>
       </form>
 
-      <% if (filters.status === 'pending') { %>
+      <% if (!['approved', 'rejected', 'all'].includes(filters.status)) { %>
         <div class="page-message page-message-warning">
-          Review payment receipts only in this queue. If the uploaded file is an activity screenshot or run result, reject it and ask the runner to submit it through Run Result after payment is verified.
+          A receipt picture is not proof of payment. Find the money in the receiving account before anyone confirms it. If the uploaded file is an activity screenshot or run result, reject it and ask the runner to submit it through Run Result after payment is verified.
         </div>
       <% } %>
 
-      <% const pendingProofs = (reviewItems || []).filter(i => i.isPending); %>
-      <% if (!isAdminViewer && pendingProofs.length) { %>
-        <form method="POST" action="/organizer/events/<%= event._id %>/payment-reviews/bulk-approve" id="js-bulk-payment-form" class="bulk-action-bar"
-          data-high-risk-confirm
-          data-confirm-title="Approve selected payment proofs"
-          data-confirm-target="Selected pending payment proofs"
-          data-confirm-impact="Marks each eligible registration as paid, unlocks its next lifecycle step, and notifies the runner."
-          data-confirm-reversibility="Approval notifications cannot be recalled. Incorrect decisions require individual administrative correction."
-          data-confirm-privilege="Approved organizer"
-          data-confirm-button="Approve selected proofs">
-          <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
-          <input type="hidden" name="registrationIds" id="js-bulk-payment-ids" value="">
-          <input type="hidden" name="returnStatus" value="<%= filters.status %>">
-          <input type="hidden" name="returnQ" value="<%= filters.q %>">
-          <input type="hidden" name="returnPage" value="<%= filters.page %>">
-          <label class="bulk-select-all-label">
-            <input type="checkbox" id="js-select-all-payments" class="bulk-select-all"> Select all pending (<%= pendingProofs.length %>)
-          </label>
-          <span class="bulk-selected-count" id="js-payment-selected-count" style="display:none">0 selected</span>
-          <textarea name="reviewNotes" placeholder="Optional approval notes (shared)" rows="1" class="form-input bulk-notes-input" maxlength="1000"></textarea>
-          <button type="submit" class="nav-signup-btn bulk-approve-btn" id="js-bulk-payment-approve" disabled>Approve Selected</button>
-        </form>
-      <% } %>
-
+      <% const methodLabel = (code) => (paymentMethodOptions.find((method) => method.code === code) || {}).label || ''; %>
       <% if (reviewItems && reviewItems.length) { %>
         <div class="registrants-table-toolbar">
           <span>Showing <strong><%= reviewItems.length %></strong> of <strong><%= pagination.totalItems %></strong> payment proof<%= pagination.totalItems === 1 ? '' : 's' %></span>
@@ -121,8 +89,25 @@
                   </div>
                   <div>
                     <dt>Expected Payment</dt>
-                    <dd><%= item.expectedPaymentLabel %></dd>
+                    <dd><%= item.expectedPaymentLabel %><% if (item.receivedEarlier > 0) { %> <small>(<%= item.receivedEarlier.toFixed(2) %> already received)</small><% } %></dd>
                   </div>
+                  <% if (item.packageName) { %>
+                    <div>
+                      <dt>Package</dt>
+                      <dd><%= item.packageName %><%= item.shirtSize ? `, size ${item.shirtSize}` : '' %></dd>
+                    </div>
+                  <% } %>
+                  <% const stated = item.record?.stated || {}; %>
+                  <% if (stated.amount || stated.reference || stated.method) { %>
+                    <div>
+                      <dt>Runner says they paid</dt>
+                      <dd><%= stated.amount ? Number(stated.amount).toFixed(2) : 'No amount' %> by <%= methodLabel(stated.method) || 'unknown method' %><%= stated.paidOn ? ` on ${stated.paidOn}` : '' %></dd>
+                    </div>
+                    <div>
+                      <dt>Runner’s reference</dt>
+                      <dd><code><%= stated.reference || 'None given' %></code></dd>
+                    </div>
+                  <% } %>
                   <div>
                     <dt>Uploaded</dt>
                     <dd>
@@ -148,6 +133,13 @@
                   <% } %>
                 </dl>
 
+                <% if (item.flags.length) { %>
+                  <div class="payment-proof-flags">
+                    <strong>Check before approving</strong>
+                    <ul><% item.flags.forEach((flag) => { %><li><%= flag %></li><% }) %></ul>
+                  </div>
+                <% } %>
+
                 <% if (item.paymentInstructions) { %>
                   <div class="payment-proof-instructions">
                     <strong>Payment Instructions</strong>
@@ -170,34 +162,85 @@
               </div>
 
               <aside class="payment-proof-card-actions">
-                <% if (item.isPending && !isAdminViewer) { %>
-                  <label class="bulk-card-checkbox-label" title="Select for bulk approve">
-                    <input type="checkbox" class="js-payment-checkbox bulk-card-checkbox" value="<%= item.id %>" aria-label="Select for bulk approval">
-                  </label>
-                <% } %>
+                <% const prepared = item.record?.prepared; %>
                 <% if (item.isPending) { %>
-                  <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/approve" class="payment-action-form">
-                    <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
-                    <label for="approve-notes-<%= item.id %>">Approval Notes</label>
-                    <textarea id="approve-notes-<%= item.id %>" name="reviewNotes" rows="3" maxlength="1000" placeholder="Optional review notes"></textarea>
-                    <button type="submit" class="nav-signup-btn table-action-btn">Approve Payment</button>
-                  </form>
+                  <% if (prepared) { %>
+                    <p class="payment-check-result payment-check-<%= prepared.result %>">
+                      <strong><%= prepared.result === 'ready' ? 'Checked: ready for approval' : 'Checked: has a problem' %></strong>
+                      <%= [prepared.by?.firstName, prepared.by?.lastName].filter(Boolean).join(' ') %>
+                      <% if (prepared.note) { %><br><%= prepared.note %><% } %>
+                    </p>
+                  <% } %>
 
-                  <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/reject" class="payment-action-form">
-                    <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
-                    <label for="reject-code-<%= item.id %>">Rejection Reason</label>
-                    <select id="reject-code-<%= item.id %>" name="rejectionCode" required class="form-input">
-                      <option value="">Select the issue…</option>
-                      <% paymentRejectionReasonOptions.forEach((reason) => { %>
-                        <option value="<%= reason.code %>"><%= reason.label %></option>
-                      <% }) %>
-                    </select>
-                    <label for="reject-reason-<%= item.id %>">Additional details <span class="shop-muted">(required for “another issue”)</span></label>
-                    <textarea id="reject-reason-<%= item.id %>" name="rejectionReason" rows="3" maxlength="500" placeholder="Tell the runner exactly what to correct"></textarea>
-                    <label for="reject-notes-<%= item.id %>">Review Notes</label>
-                    <textarea id="reject-notes-<%= item.id %>" name="reviewNotes" rows="3" maxlength="1000" placeholder="Optional review notes"></textarea>
-                    <button type="submit" class="nav-login-btn table-action-btn">Reject Payment</button>
-                  </form>
+                  <% if (canConfirm) { %>
+                    <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/approve" class="payment-action-form">
+                      <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+                      <%- include('../partials/payment-return-fields') %>
+                      <h3>Confirm the money</h3>
+                      <label for="received-method-<%= item.id %>">Account that received it</label>
+                      <select id="received-method-<%= item.id %>" name="receivedMethod" required class="form-input">
+                        <option value="">Choose one</option>
+                        <% paymentMethodOptions.forEach((method) => { %><option value="<%= method.code %>" <%= stated.method === method.code ? 'selected' : '' %>><%= method.label %></option><% }) %>
+                      </select>
+                      <label for="received-amount-<%= item.id %>">Amount that arrived</label>
+                      <input type="text" id="received-amount-<%= item.id %>" name="receivedAmount" inputmode="decimal" autocomplete="off" maxlength="14" required class="form-input">
+                      <label for="received-reference-<%= item.id %>">Reference number in the account</label>
+                      <input type="text" id="received-reference-<%= item.id %>" name="receivedReference" autocomplete="off" maxlength="80" class="form-input">
+                      <details class="payment-more">
+                        <summary>No reference, or a different amount</summary>
+                        <label for="no-reference-<%= item.id %>">Why there is no reference</label>
+                        <input type="text" id="no-reference-<%= item.id %>" name="noReferenceReason" maxlength="300" class="form-input">
+                        <label class="payment-check"><input type="checkbox" name="amountDiffers" value="1"> The amount is different. If it is short, ask the runner for the rest. If it is more, record the extra.</label>
+                        <label for="approve-notes-<%= item.id %>">Notes (the runner can see these)</label>
+                        <textarea id="approve-notes-<%= item.id %>" name="reviewNotes" rows="2" maxlength="1000" class="form-input"></textarea>
+                      </details>
+                      <label class="payment-check"><input type="checkbox" name="moneySeen" value="1" required> I saw this money arrive</label>
+                      <button type="submit" class="nav-signup-btn table-action-btn">Approve Payment</button>
+                    </form>
+                  <% } else { %>
+                    <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/prepare" class="payment-action-form">
+                      <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+                      <%- include('../partials/payment-return-fields') %>
+                      <h3>Check the receipt</h3>
+                      <p>Compare the amount, payee, date, and reference. The event owner confirms the money.</p>
+                      <label for="check-note-<%= item.id %>">Note for the owner (required for a problem)</label>
+                      <textarea id="check-note-<%= item.id %>" name="note" rows="2" maxlength="500" class="form-input"></textarea>
+                      <button type="submit" name="result" value="ready" class="nav-signup-btn table-action-btn">Ready for approval</button>
+                      <button type="submit" name="result" value="problem" class="nav-login-btn table-action-btn">Has a problem</button>
+                    </form>
+                  <% } %>
+
+                  <details class="payment-more">
+                    <summary>Ask the runner to fix it</summary>
+                    <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/reject" class="payment-action-form">
+                      <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+                      <%- include('../partials/payment-return-fields') %>
+                      <label for="reject-code-<%= item.id %>">What is wrong</label>
+                      <select id="reject-code-<%= item.id %>" name="rejectionCode" required class="form-input">
+                        <option value="">Select the issue…</option>
+                        <% paymentRejectionReasonOptions.forEach((reason) => { %>
+                          <option value="<%= reason.code %>"><%= reason.label %></option>
+                        <% }) %>
+                      </select>
+                      <label for="reject-reason-<%= item.id %>">Details for the runner (required for “another issue”)</label>
+                      <textarea id="reject-reason-<%= item.id %>" name="rejectionReason" rows="2" maxlength="500" placeholder="Tell the runner exactly what to correct" class="form-input"></textarea>
+                      <button type="submit" class="nav-login-btn table-action-btn">Reject Payment</button>
+                    </form>
+                  </details>
+
+                  <% if (canConfirm) { %>
+                    <details class="payment-more">
+                      <summary>Money not found, or another problem</summary>
+                      <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/prepare" class="payment-action-form">
+                        <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+                        <%- include('../partials/payment-return-fields') %>
+                        <input type="hidden" name="result" value="problem">
+                        <label for="problem-note-<%= item.id %>">What to follow up (the runner does not see this)</label>
+                        <textarea id="problem-note-<%= item.id %>" name="note" rows="2" minlength="5" maxlength="500" required class="form-input"></textarea>
+                        <button type="submit" class="nav-login-btn table-action-btn">Move to Problems</button>
+                      </form>
+                    </details>
+                  <% } %>
                 <% } else { %>
                   <div class="payment-proof-history">
                     <strong>Review History</strong>
@@ -214,7 +257,41 @@
                     <% if (item.reviewNotes) { %>
                       <p><strong>Notes:</strong> <%= item.reviewNotes %></p>
                     <% } %>
+                    <% const confirmed = item.record?.confirmed; %>
+                    <% if (confirmed) { %>
+                      <p><strong>Received:</strong> <%= Number(confirmed.amount).toFixed(2) %> by <%= methodLabel(confirmed.method) %></p>
+                      <p><strong>Reference:</strong> <%= confirmed.reference || `None. ${confirmed.noReferenceReason}` %></p>
+                      <% if (confirmed.overpaidAmount > 0) { %><p><strong>Overpaid, refund owed:</strong> <%= Number(confirmed.overpaidAmount).toFixed(2) %></p><% } %>
+                    <% } %>
                   </div>
+                  <% if (canConfirm && item.paymentStatus === 'paid' && item.proofUrl) { %>
+                    <% if (item.isShipped) { %>
+                      <p>The package has shipped, so this approval cannot be reversed.</p>
+                    <% } else { %>
+                      <details class="payment-more">
+                        <summary>Reverse this approval</summary>
+                        <form method="POST" action="/organizer/events/<%= event._id %>/registrants/<%= item.id %>/payment/reverse" class="payment-action-form"
+                          data-high-risk-confirm
+                          data-confirm-title="Reverse payment approval"
+                          data-confirm-target="Payment for <%= item.confirmationCode %>"
+                          data-confirm-impact="Puts the receipt back in the waiting queue and pauses activity submission until it is approved again."
+                          data-confirm-reversibility="You can approve the same receipt again. The runner is notified in the app."
+                          data-confirm-privilege="Payment approver"
+                          data-confirm-button="Reverse approval">
+                          <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+                          <%- include('../partials/payment-return-fields') %>
+                          <label for="reverse-reason-<%= item.id %>">Reason</label>
+                          <select id="reverse-reason-<%= item.id %>" name="reasonCode" required class="form-input">
+                            <option value="">Choose one</option>
+                            <% reversalReasonOptions.forEach((reason) => { %><option value="<%= reason.code %>"><%= reason.label %></option><% }) %>
+                          </select>
+                          <label for="reverse-note-<%= item.id %>">Note (optional)</label>
+                          <textarea id="reverse-note-<%= item.id %>" name="note" rows="2" maxlength="400" class="form-input"></textarea>
+                          <button type="submit" class="nav-login-btn table-action-btn">Reverse approval</button>
+                        </form>
+                      </details>
+                    <% } %>
+                  <% } %>
                 <% } %>
               </aside>
             </article>
@@ -254,37 +331,5 @@
   <%- include('../layouts/footer') %>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
   <script nonce="<%= locals.cspNonce || String() %>">if (window.lucide) lucide.createIcons();</script>
-  <script nonce="<%= locals.cspNonce || String() %>">
-    (function () {
-      var selectAll = document.getElementById('js-select-all-payments');
-      var idsInput = document.getElementById('js-bulk-payment-ids');
-      var approveBtn = document.getElementById('js-bulk-payment-approve');
-      var bulkForm = document.getElementById('js-bulk-payment-form');
-      var countEl = document.getElementById('js-payment-selected-count');
-      var checkboxes = Array.from(document.querySelectorAll('.js-payment-checkbox'));
-      if (!selectAll || !checkboxes.length) return;
-
-      function updateState() {
-        var selected = checkboxes.filter(function (c) { return c.checked; });
-        if (idsInput) idsInput.value = selected.map(function (c) { return c.value; }).join(',');
-        if (approveBtn) approveBtn.disabled = selected.length === 0;
-        if (bulkForm) bulkForm.dataset.confirmTarget = selected.length + ' selected pending payment proof' + (selected.length === 1 ? '' : 's');
-        if (countEl) {
-          countEl.style.display = selected.length > 0 ? '' : 'none';
-          countEl.textContent = selected.length + ' selected' + (selected.length > 50 ? ' — reduce selection to 50' : '');
-        }
-        if (approveBtn && selected.length > 50) approveBtn.disabled = true;
-        selectAll.indeterminate = selected.length > 0 && selected.length < checkboxes.length;
-        selectAll.checked = selected.length === checkboxes.length && checkboxes.length > 0;
-      }
-
-      selectAll.addEventListener('change', function () {
-        checkboxes.forEach(function (c) { c.checked = selectAll.checked; });
-        updateState();
-      });
-      checkboxes.forEach(function (c) { c.addEventListener('change', updateState); });
-      updateState();
-    })();
-  </script>
 </body>
 </html>

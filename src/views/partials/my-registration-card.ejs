@@ -114,6 +114,7 @@
               <input type="hidden" name="_csrf" value="<%= _csrfToken %>">
               <label for="paymentProofFile-<%= registration._id %>">Payment receipt <span>JPG, PNG, or PDF up to 5MB</span></label>
               <input type="file" id="paymentProofFile-<%= registration._id %>" name="paymentProofFile" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required>
+              <%- include('payment-receipt-fields', { fieldId: String(registration._id) }) %>
               <p class="form-hint">Upload a valid receipt related to this registration. Authorized reviewers may inspect the visible transaction reference, amount, date, recipient, and payment details.</p>
               <button type="submit" class="btn btn-primary" data-submit-label="Submit Payment Receipt">Submit Payment Receipt</button>
               <p class="my-reg-form-status" aria-live="polite"></p>

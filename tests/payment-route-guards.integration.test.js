@@ -9,6 +9,8 @@ require('dotenv').config();
 const User = require('../src/models/User');
 const Event = require('../src/models/Event');
 const Registration = require('../src/models/Registration');
+const EventCoOrganizer = require('../src/models/EventCoOrganizer');
+const PaymentRecord = require('../src/models/PaymentRecord');
 const Notification = require('../src/models/Notification');
 const { DEFAULT_WAIVER_TEMPLATE } = require('../src/utils/waiver');
 const { getPostgresClient, closePostgresClient } = require('../src/db/postgres');
@@ -106,11 +108,11 @@ test('organizer payment approval is stale-safe after first transition', async ()
   await assertOrganizerSessionReady(organizerSession);
   const path = `/organizer/events/${seed.event._id}/registrants/${seed.registrationA._id}/payment/approve`;
 
-  const first = await postForm(path, organizerSession, { reviewNotes: 'First approval wins.' });
+  const first = await postForm(path, organizerSession, received('stale-safe', { reviewNotes: 'First approval wins.' }));
   assert.equal(first.status, 302);
   assert.match(first.headers.get('location') || '', /type=success/);
 
-  const second = await postForm(path, organizerSession, { reviewNotes: 'Second approval should fail.' });
+  const second = await postForm(path, organizerSession, received('stale-safe', { reviewNotes: 'Second approval should fail.' }));
   assert.equal(second.status, 302);
   const secondLocation = second.headers.get('location') || '';
   assert.match(secondLocation, /type=error/);
@@ -329,7 +331,7 @@ test('payment approve creates runner in-app notification', async () => {
   const response = await postForm(
     `/organizer/events/${seed.event._id}/registrants/${seed.registrationA._id}/payment/approve`,
     organizerSession,
-    { reviewNotes: 'Approved payment proof for notification test' }
+    received('notify', { reviewNotes: 'Approved payment proof for notification test' })
   );
 
   assert.equal(response.status, 302);
@@ -389,6 +391,67 @@ test('payment reject creates runner in-app notification', async () => {
   assert.match(html, /Payment Needs Update/i);
   assert.match(html, new RegExp(escapeRegex(seed.event.title), 'i'));
 });
+
+test('two-step approval lets a co-organizer check a receipt and only the owner confirm it', async () => {
+  const seed = await seedRouteGuardData('two-step', {
+    paymentStatusA: 'proof_submitted',
+    paymentProofUrlA: 'https://example.com/proofs/two-step-a.png',
+    paymentStatusB: 'proof_submitted',
+    paymentProofUrlB: 'https://example.com/proofs/two-step-b.png'
+  });
+  await EventCoOrganizer.collection.insertOne({
+    eventId: seed.event._id, userId: seed.otherOrganizer._id, status: 'active', createdAt: new Date(), updatedAt: new Date()
+  });
+  const owner = await login(seed.ownerOrganizer.email, seed.password);
+  const helper = await login(seed.otherOrganizer.email, seed.password);
+  const eventPath = `/organizer/events/${seed.event._id}`;
+  const act = (cookie, registration, action, body) =>
+    postForm(`${eventPath}/registrants/${registration._id}/payment/${action}`, cookie, body);
+  const location = (response) => decodeURIComponent(response.headers.get('location') || '').replace(/\+/g, ' ');
+
+  try {
+    assert.match(location(await postForm(`${eventPath}/payment-approval-mode`, helper, { mode: 'two_step' })), /type=error/);
+    assert.match(location(await postForm(`${eventPath}/payment-approval-mode`, owner, { mode: 'two_step' })), /type=success/);
+
+    assert.match(location(await act(helper, seed.registrationA, 'approve', received('two-step'))), /Only the event owner can confirm/);
+    assert.match(location(await act(helper, seed.registrationA, 'prepare', { result: 'ready' })), /ready for approval/);
+
+    const helperPage = await (await fetch(`${BASE_URL}${eventPath}/payment-proofs/review`, { headers: { Cookie: helper } })).text();
+    assert.doesNotMatch(helperPage, /Approve Payment/);
+    const readyPage = await (await fetch(`${BASE_URL}${eventPath}/payment-proofs/review?status=ready`, { headers: { Cookie: owner } })).text();
+    assert.match(readyPage, /Runner Alpha/);
+    assert.doesNotMatch(readyPage, /Runner Beta/);
+    assert.match(readyPage, /Approve Payment/);
+
+    const [first, second] = await Promise.all([
+      act(owner, seed.registrationA, 'approve', received('two-step')),
+      act(owner, seed.registrationB, 'approve', received('two-step'))
+    ]);
+    const outcomes = [location(first), location(second)];
+    assert.equal(outcomes.filter((value) => /type=success/.test(value)).length, 1, outcomes.join(' | '));
+    assert.equal(outcomes.filter((value) => /already confirmed another payment/.test(value)).length, 1, outcomes.join(' | '));
+    assert.equal(await Registration.countDocuments({ eventId: seed.event._id, paymentStatus: 'paid' }), 1);
+
+    const paid = await Registration.findOne({ eventId: seed.event._id, paymentStatus: 'paid' }).lean();
+    assert.match(location(await act(owner, paid, 'reverse', { reasonCode: 'approved_by_mistake' })), /Approval reversed/);
+    assert.equal((await Registration.findById(paid._id).lean()).paymentStatus, 'proof_submitted');
+    const record = await PaymentRecord.findOne({ registrationId: paid._id }).lean();
+    assert.equal(record.state, 'submitted');
+    assert.equal(record.confirmed, null);
+  } finally {
+    await EventCoOrganizer.deleteMany({ eventId: seed.event._id });
+  }
+});
+
+function received(reference, extra = {}) {
+  return {
+    receivedMethod: 'gcash',
+    receivedAmount: '380.00',
+    receivedReference: `${reference}-${process.pid}-${Date.now().toString().slice(0, 8)}`,
+    moneySeen: '1',
+    ...extra
+  };
+}
 
 async function seedRouteGuardData(tag, options = {}) {
   const stamp = `${Date.now()}-${Math.floor(Math.random() * 100000)}`;
@@ -690,6 +753,7 @@ async function cleanupSeededFixtures() {
   await Promise.all([
     Notification.deleteMany({ userId: { $in: userIds } }),
     Registration.deleteMany({ _id: { $in: registrationIds } }),
+    PaymentRecord.deleteMany({ eventId: { $in: eventIds } }),
     Event.deleteMany({ _id: { $in: eventIds } }),
     User.deleteMany({ _id: { $in: userIds } })
   ]);

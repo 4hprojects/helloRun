@@ -5,6 +5,7 @@ const pageController = require('../src/controllers/page.controller');
 const User = require('../src/models/User');
 const Registration = require('../src/models/Registration');
 const ReviewDecision = require('../src/models/ReviewDecision');
+const PaymentRecord = require('../src/models/PaymentRecord');
 const uploadService = require('../src/services/upload.service');
 const communicationService = require('../src/services/communication.service');
 const { __setDisableSubmissionIdempotencyLocks } = require('../src/services/submission-idempotency.service');
@@ -66,9 +67,11 @@ function resetStubs() {
   originalSyncRegistrationPaymentShadow = pageController.__resetSyncRegistrationPaymentShadow;
 }
 
+const originalRecordMethods = ['findOne', 'find', 'create', 'updateMany'].map((name) => [name, PaymentRecord[name]]);
 const originalReviewDecisionExists = ReviewDecision.exists;
 
 function restoreStubs() {
+  originalRecordMethods.forEach(([name, method]) => { PaymentRecord[name] = method; });
   ReviewDecision.exists = originalReviewDecisionExists;
   User.findById = originalUserFindById;
   Registration.findOne = originalRegistrationFindOne;
@@ -113,6 +116,12 @@ test('postUploadPaymentProof triggers shadow sync after successful upload', asyn
     return { url: 'https://new.url/proof.png', key: 'new-proof-key' };
   };
 
+  let savedRecord = null;
+  PaymentRecord.findOne = async () => null;
+  PaymentRecord.find = () => ({ select: () => ({ lean: async () => [] }) });
+  PaymentRecord.create = async (record) => { savedRecord = record; return { _id: 'record-001', ...record }; };
+  PaymentRecord.updateMany = async () => ({});
+
   // No decision references the replaced receipt, so it is still cleaned up.
   ReviewDecision.exists = async () => null;
   uploadService.deleteObjects = async (keys) => {
@@ -132,7 +141,7 @@ test('postUploadPaymentProof triggers shadow sync after successful upload', asyn
     uploadError: null,
     file: { mimetype: 'image/png', size: 1234, buffer: Buffer.from('test') },
     params: { registrationId: fakeRegistration._id },
-    body: {}
+    body: { paidMethod: 'gcash', paidAmount: '599', paidOn: '2026-12-01', paidReference: '1234 567' }
   };
 
   let redirected = null;
@@ -144,6 +153,8 @@ test('postUploadPaymentProof triggers shadow sync after successful upload', asyn
 
   try {
     await pageController.postUploadPaymentProof(req, res);
+    assert.equal(savedRecord.stated.referenceKey, '1234567');
+    assert.match(savedRecord.receiptHash, /^[a-f0-9]{64}$/);
     assert.ok(syncShadowCalled, 'syncRegistrationPaymentShadow should have been called');
     assert.ok(redirected && redirected.includes('/my-registrations?type=success'));
   } finally {

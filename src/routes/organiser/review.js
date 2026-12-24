@@ -7,16 +7,16 @@ const {
 } = require('./event-route-protection');
 const {
   getRejectionReasonOptions,
-  resolveRejectionReason,
-  formatRejectionAuditNote
+  resolveRejectionReason
 } = require('../../utils/rejection-reasons');
-const { recordReviewDecisionInBackground } = require('../../services/review-decision.service');
+const paymentDecisionService = require('../../services/payment-decision.service');
+const PaymentRecord = require('../../models/PaymentRecord');
+const { PAYMENT_METHODS, PAYMENT_REVERSAL_REASONS } = require('../../utils/payment-record');
 const { redirectWithFlash } = require('../../utils/session-flash');
 const { normalizeSubmissionHubFilters } = require('../../services/submission-hub.service');
 const { reverseSubmissionApproval } = require('../../services/approval-reversal.service');
 const { describeLinkedEntries, formatLinkedReviewMessage } = require('../../services/linked-entry-review.service');
 const { resolveChallengeConfig } = require('../../utils/challenge-metrics');
-const { issueVirtualBib } = require('../../services/race-bib-assignment.service');
 const { normalizeSubmissionReviewMode, getSubmissionReviewModeLabel, isManualSubmissionReview } = require('../../utils/submission-review-mode');
 const { resolveOcrSource } = require('../../utils/ocr/reviewer-verification');
 const {
@@ -34,18 +34,14 @@ const {
   AccumulatedActivitySubmission,
   requireAuth,
   requireCsrfProtection,
-  notifyWithRetry,
   notifyWithRetryInBackground,
   buildSubmissionReviewSignal,
   reviewSubmission,
   recordCriticalAuditEventInBackground,
-  evaluateRegistrationAchievementsInBackground,
-  syncRegistrationPaymentShadowInBackground,
   reviewAccumulatedActivitySubmission,
   buildSubmissionHubPath,
   listSubmissionHub,
   listSubmissionHubEvents,
-  canOrganizerReviewPaymentProof,
   paymentReviewActionLimiter,
   submissionReviewActionLimiter,
   registrantExportLimiter,
@@ -775,104 +771,6 @@ function respondToSubmissionHubAction(req, res, { ok, status = 200, message, dat
 }
 
 /* ==========================================
-   POST: Bulk Approve Payment Proofs
-   ========================================== */
-
-router.post('/events/:id/payment-reviews/bulk-approve', protectEventReviewMutation, async (req, res) => {
-  const returnFilters = normalizePaymentProofReviewFilters({
-    status: req.body.returnStatus,
-    q: req.body.returnQ,
-    page: req.body.returnPage
-  });
-  const buildReturnHref = (eventId) => buildPaymentProofReviewPath(eventId, returnFilters);
-  try {
-    const user = await User.findById(req.session.userId).select('firstName lastName email role organizerStatus');
-    if (!user || !canAccessRegistrantReview(user)) {
-      return res.status(403).render('error', { title: '403 - Access Denied', status: 403, message: 'Access denied.' });
-    }
-
-    const event = await getRegistrantAccessibleEventOrNull(req.params.id, user);
-    if (!event) {
-      return res.status(404).render('error', { title: '404 - Not Found', status: 404, message: 'Event not found.' });
-    }
-
-    const rawIds = Array.isArray(req.body.registrationIds)
-      ? req.body.registrationIds
-      : String(req.body.registrationIds || '').split(',').filter(Boolean);
-    const registrationIds = rawIds.map((id) => String(id).trim()).filter(Boolean).slice(0, 50);
-    if (!registrationIds.length) {
-      return redirectWithFlash(req, res, buildReturnHref(event._id), 'error', 'No payment proofs selected.');
-    }
-
-    const reviewNotes = String(req.body.reviewNotes || '').trim().slice(0, 1000);
-
-    const results = await Promise.allSettled(
-      registrationIds.map(async (regId) => {
-        const registration = await Registration.findOne({ _id: regId, eventId: event._id });
-        if (!registration || !canOrganizerReviewPaymentProof(registration)) throw new Error('Skipped');
-        if (String(registration.userId) === String(user._id)) throw new Error('Skipped');
-        const previousStatus = registration.paymentStatus;
-        registration.paymentStatus = 'paid';
-        registration.paymentReviewedAt = new Date();
-        registration.paymentReviewedBy = user._id;
-        registration.paymentReviewNotes = reviewNotes;
-        registration.paymentRejectionReason = '';
-        registration.paymentRejectionCode = '';
-        await registration.save();
-        if (event.bibSettings?.releaseStatus === 'released' && registration.participationMode === 'virtual') {
-          issueVirtualBib(registration._id).catch((error) => {
-            logger.error(`Race bib issuance will retry on runner view: ${error.message}`);
-          });
-        }
-        evaluateRegistrationAchievementsInBackground(registration, { performedBy: user._id });
-        recordCriticalAuditEventInBackground({
-          actorMongoUserId: user._id,
-          action: 'payment.approved',
-          targetType: 'registration',
-          targetId: String(registration._id),
-          statusFrom: previousStatus,
-          statusTo: 'paid',
-          notes: reviewNotes || `Bulk payment approval for ${registration.confirmationCode || registration._id}.`,
-          ipAddress: getRequestIpAddress(req),
-          userAgent: getRequestUserAgent(req),
-          occurredAt: registration.paymentReviewedAt
-        });
-        recordReviewDecisionInBackground({
-          kind: 'payment_proof',
-          entry: registration,
-          event,
-          decision: 'approved',
-          statusFrom: previousStatus,
-          statusTo: 'paid',
-          decidedBy: user._id,
-          reviewerRole: user.role,
-          decidedAt: registration.paymentReviewedAt,
-          reviewNotes
-        });
-        const runner = await User.findById(registration.userId).select('email firstName');
-        notifyWithRetryInBackground('payment.approved', {
-          notification: { userId: registration.userId, type: 'payment_approved', title: 'Payment Approved', message: `Your payment for ${event.title || 'the event'} has been approved.`, href: `/my-registrations#registration-${String(registration._id)}`, metadata: { registrationId: String(registration._id), eventId: String(event._id), eventTitle: event.title || '' } },
-          email: runner?.email ? { to: runner.email, firstName: runner.firstName || 'Runner', eventTitle: event.title || 'Event', confirmationCode: registration.confirmationCode || '', recipientUserId: registration.userId, metadata: { registrationId: String(registration._id), eventId: String(event._id) } } : null
-        }, {
-          source: 'organizer.bulk_payment_approve'
-        });
-      })
-    );
-
-    const succeeded = results.filter((r) => r.status === 'fulfilled').length;
-    const failed = results.length - succeeded;
-    const msg = failed > 0
-      ? `${succeeded} payment${succeeded !== 1 ? 's' : ''} approved. ${failed} skipped.`
-      : `${succeeded} payment${succeeded !== 1 ? 's' : ''} approved.`;
-
-    return redirectWithFlash(req, res, buildReturnHref(event._id), succeeded > 0 ? 'success' : 'error', msg);
-  } catch (error) {
-    logger.error('Bulk payment approve error:', error);
-    return redirectWithFlash(req, res, buildReturnHref(req.params.id), 'error', 'An error occurred during bulk approval.');
-  }
-});
-
-/* ==========================================
    POST: Send Direct Message to Registrant
    ========================================== */
 
@@ -1063,8 +961,26 @@ router.get('/events/:eventId/payment-proofs/review', protectEventReviewRead, asy
       ];
     }
 
-    const [totalItems, pendingCount, paidCount, rejectedCount] = await Promise.all([
+    // Check results live on the payment record of the receipt now waiting for a decision.
+    const checked = await PaymentRecord.find({ eventId: event._id, state: 'submitted', prepared: { $ne: null } })
+      .select('registrationId prepared.result')
+      .lean();
+    const idsByResult = (result) => checked.filter((item) => item.prepared?.result === result).map((item) => item.registrationId);
+    const queueIds = {
+      prepare: { $nin: checked.map((item) => item.registrationId) },
+      ready: { $in: idsByResult('ready') },
+      problems: { $in: idsByResult('problem') }
+    };
+    if (queueIds[filters.status]) query._id = queueIds[filters.status];
+    const countWaiting = (queue) => Registration.countDocuments({
+      eventId: event._id, paymentStatus: 'proof_submitted', _id: queueIds[queue]
+    });
+
+    const [totalItems, prepareCount, readyCount, problemCount, pendingCount, paidCount, rejectedCount] = await Promise.all([
       Registration.countDocuments(query),
+      countWaiting('prepare'),
+      countWaiting('ready'),
+      countWaiting('problems'),
       Registration.countDocuments({ eventId: event._id, paymentStatus: 'proof_submitted' }),
       Registration.countDocuments({ eventId: event._id, paymentStatus: 'paid' }),
       Registration.countDocuments({ eventId: event._id, paymentStatus: 'proof_rejected' })
@@ -1077,15 +993,43 @@ router.get('/events/:eventId/payment-proofs/review', protectEventReviewRead, asy
 
     const registrationsRaw = totalItems > 0
       ? await Registration.find(query)
-        .sort({ 'paymentProof.uploadedAt': -1, paymentReviewedAt: -1, updatedAt: -1, registeredAt: -1 })
+        // The runner who has waited longest is first; decided receipts show the latest first.
+        .sort(statusQuery === 'proof_submitted'
+          ? { 'paymentProof.uploadedAt': 1, _id: 1 }
+          : { paymentReviewedAt: -1, 'paymentProof.uploadedAt': -1, _id: -1 })
         .skip(pageStart)
         .limit(PAYMENT_PROOF_REVIEW_PAGE_SIZE)
         .populate('paymentReviewedBy', 'firstName lastName email')
         .lean()
       : [];
 
-    const reviewItems = registrationsRaw.map((registration) => buildPaymentProofReviewRow(registration, event));
-    const reviewedCount = paidCount + rejectedCount;
+    const records = await PaymentRecord.find({
+      registrationId: { $in: registrationsRaw.map((registration) => registration._id) }
+    }).populate('prepared.by', 'firstName lastName').lean();
+    const findRecord = (registration) => records.find((record) =>
+      String(record.registrationId) === String(registration._id) && record.receiptUrl === registration.paymentProof?.url) || null;
+    const hashes = records.map((record) => record.receiptHash).filter(Boolean);
+    const references = records.map((record) => record.stated?.referenceKey).filter(Boolean);
+    const relatedRecords = hashes.length || references.length
+      ? await PaymentRecord.find({
+        $or: [
+          { receiptHash: { $in: hashes } },
+          { 'stated.referenceKey': { $in: references } },
+          { 'confirmed.referenceKey': { $in: references } }
+        ]
+      }).select('registrationId receiptHash stated.referenceKey confirmed.referenceKey').limit(1000).lean()
+      : [];
+
+    const reviewItems = registrationsRaw.map((registration) => ({
+      ...buildPaymentProofReviewRow(registration, event, findRecord(registration), relatedRecords),
+      // Money already confirmed from earlier receipts, when a runner pays in parts.
+      receivedEarlier: records
+        .filter((record) => record.state === 'confirmed'
+          && String(record.registrationId) === String(registration._id)
+          && record.receiptUrl !== registration.paymentProof?.url)
+        .reduce((total, record) => total + Number(record.confirmed?.amount || 0), 0)
+    }));
+    const accessLevel = req.eventAccess.level;
 
     return res.render('organizer/payment-proof-review', {
       title: `Payment Proof Review - ${event.title}`,
@@ -1096,12 +1040,21 @@ router.get('/events/:eventId/payment-proofs/review', protectEventReviewRead, asy
       reviewItems,
       paymentRejectionReasonOptions: getRejectionReasonOptions('payment'),
       message: getPageMessage(req.query),
-      counts: {
-        pending: pendingCount,
-        reviewed: reviewedCount,
-        rejected: rejectedCount,
-        paid: paidCount
-      },
+      isTwoStep: event.paymentApprovalMode === 'two_step',
+      canConfirm: paymentDecisionService.canConfirmPayments(event, accessLevel),
+      canChangeApprovalMode: accessLevel === 'owner' || accessLevel === 'admin',
+      paymentMethodOptions: PAYMENT_METHODS,
+      reversalReasonOptions: PAYMENT_REVERSAL_REASONS,
+      queues: [
+        ['pending', 'Waiting', pendingCount],
+        ['prepare', 'To check', prepareCount],
+        ['ready', 'Ready for approval', readyCount],
+        ['problems', 'Problems', problemCount],
+        ['approved', 'Approved', paidCount],
+        ['rejected', 'Sent back', rejectedCount]
+      ].map(([status, label, count]) => ({
+        status, label, count, href: buildPaymentProofReviewPath(event._id, filters, { status, page: 1 })
+      })),
       pagination: {
         page,
         totalPages,
@@ -1111,10 +1064,6 @@ router.get('/events/:eventId/payment-proofs/review', protectEventReviewRead, asy
         nextHref: page < totalPages ? buildPaymentProofReviewPath(event._id, filters, { page: page + 1 }) : ''
       },
       links: {
-        pending: buildPaymentProofReviewPath(event._id, filters, { status: 'pending', page: 1 }),
-        approved: buildPaymentProofReviewPath(event._id, filters, { status: 'approved', page: 1 }),
-        rejected: buildPaymentProofReviewPath(event._id, filters, { status: 'rejected', page: 1 }),
-        all: buildPaymentProofReviewPath(event._id, filters, { status: 'all', page: 1 }),
         reset: `/organizer/events/${event._id}/payment-proofs/review`,
         registrants: `/organizer/events/${event._id}/registrants`
       }
@@ -1342,352 +1291,105 @@ router.get('/events/:id/submissions/:submissionId/review', protectEventReviewRea
 });
 
 /* ==========================================
-   POST: Approve Payment
+   POST: Payment decisions
    ========================================== */
 
-router.post(
-  '/events/:id/registrants/:registrationId/payment/approve',
-  protectEventReviewMutation,
-  paymentReviewActionLimiter,
-  async (req, res) => {
+function paymentDecisionRoute(run) {
+  return async (req, res) => {
+    const event = req.organizerEvent;
+    const returnFilters = normalizePaymentProofReviewFilters({
+      status: req.body.returnStatus,
+      q: req.body.returnQ,
+      page: req.body.returnPage
+    });
+    const finish = (type, message) => {
+      const path = buildPaymentProofReviewPath(event._id, returnFilters);
+      const query = new URLSearchParams({ type, msg: message });
+      return res.redirect(`${path}${path.includes('?') ? '&' : '?'}${query.toString()}`);
+    };
     try {
-      const user = await User.findById(req.session.userId).select('firstName lastName email role organizerStatus');
-      if (!user) {
-        return res.status(404).render('error', {
-          title: '404 - User Not Found',
-          status: 404,
-          message: 'User account not found.'
-        });
-      }
-
-      if (!canAccessRegistrantReview(user)) {
-        return res.status(403).render('error', {
-          title: '403 - Access Denied',
-          status: 403,
-          message: 'Only approved organizers or admins can review payments.'
-        });
-      }
-
-      const event = await getRegistrantAccessibleEventOrNull(req.params.id, user);
-      if (!event) {
-        return res.status(404).render('error', {
-          title: '404 - Event Not Found',
-          status: 404,
-          message: 'Event not found or you do not have access.'
-        });
-      }
-
-      // Guard: organiser cannot approve their own payment proof
-      const targetReg = await Registration.findOne({
-        _id: req.params.registrationId,
-        eventId: event._id
-      }).select('userId').lean();
-      if (targetReg && String(targetReg.userId) === String(user._id)) {
-        recordCriticalAuditEventInBackground({
-          actorMongoUserId: user._id,
-          action: 'payment.self_approval_blocked',
-          targetType: 'registration',
-          targetId: String(req.params.registrationId),
-          statusFrom: '',
-          statusTo: '',
-          notes: '[SELF-APPROVAL BLOCKED] Organiser attempted to approve their own payment proof.',
-          ipAddress: getRequestIpAddress(req),
-          userAgent: getRequestUserAgent(req),
-          occurredAt: new Date()
-        });
-        const q = new URLSearchParams({ type: 'error', msg: 'You cannot approve your own payment proof.' });
-        return res.redirect(`/organizer/events/${event._id}/registrants?${q.toString()}`);
-      }
-
-      const reviewNotes = String(req.body.reviewNotes || '').trim().slice(0, 1000);
-      const reviewedAt = new Date();
-      const registration = await Registration.findOneAndUpdate(
-        {
-          _id: req.params.registrationId,
-          eventId: event._id,
-          paymentStatus: 'proof_submitted',
-          'paymentProof.url': { $nin: ['', null] }
-        },
-        {
-          $set: {
-            paymentStatus: 'paid',
-            paymentReviewedAt: reviewedAt,
-            paymentReviewedBy: user._id,
-            paymentReviewNotes: reviewNotes,
-            paymentRejectionReason: '',
-            paymentRejectionCode: ''
-          }
-        },
-        { new: true, runValidators: true }
-      );
-      if (!registration) {
-        const existingRegistration = await Registration.findOne({
-          _id: req.params.registrationId,
-          eventId: event._id
-        }).lean();
-        if (!existingRegistration) {
-          const q = new URLSearchParams({ type: 'error', msg: 'Registration record not found.' });
-          return res.redirect(`/organizer/events/${event._id}/registrants?${q.toString()}`);
-        }
-        const q = new URLSearchParams({
-          type: 'error',
-          msg: 'Only registrations with submitted payment receipts can be approved.'
-        });
-        return res.redirect(`/organizer/events/${event._id}/registrants?${q.toString()}`);
-      }
-
-      syncRegistrationPaymentShadowInBackground(registration, {
-        route: 'organizer.payment.approve'
-      });
-      if (event.bibSettings?.releaseStatus === 'released' && registration.participationMode === 'virtual') {
-        issueVirtualBib(registration._id).catch((error) => {
-          logger.error(`Race bib issuance will retry on runner view: ${error.message}`);
-        });
-      }
-      evaluateRegistrationAchievementsInBackground(registration, {
-        performedBy: user._id
-      });
-      recordCriticalAuditEventInBackground({
-        actorMongoUserId: user._id,
-        action: 'payment.approved',
-        targetType: 'registration',
-        targetId: String(registration._id),
-        statusFrom: 'proof_submitted',
-        statusTo: 'paid',
-        notes: reviewNotes || `Payment approved for registration ${registration.confirmationCode || registration._id}.`,
-        ipAddress: getRequestIpAddress(req),
-        userAgent: getRequestUserAgent(req),
-        occurredAt: reviewedAt
-      });
-      recordReviewDecisionInBackground({
-        kind: 'payment_proof',
-        entry: registration,
+      const message = await run({
+        registrationId: req.params.registrationId,
         event,
-        decision: 'approved',
-        statusFrom: 'proof_submitted',
-        statusTo: 'paid',
-        decidedBy: user._id,
-        reviewerRole: user.role,
-        decidedAt: reviewedAt,
-        reviewNotes
-      });
-
-      try {
-        const runner = await User.findById(registration.userId).select('email firstName');
-        await notifyWithRetry('payment.approved', {
-          notification: {
-            userId: registration.userId,
-            type: 'payment_approved',
-            title: 'Payment Approved',
-            message: `Your payment for ${event.title || 'the event'} has been approved.`,
-            href: `/my-registrations#registration-${String(registration._id)}`,
-            metadata: {
-              registrationId: String(registration._id),
-              eventId: String(event._id),
-              eventTitle: event.title || ''
-            }
-          },
-          email: runner?.email ? {
-            to: runner.email,
-            firstName: runner.firstName || 'Runner',
-            eventTitle: event.title || 'Event',
-            confirmationCode: registration.confirmationCode || '',
-            recipientUserId: registration.userId,
-            metadata: {
-              registrationId: String(registration._id),
-              eventId: String(event._id)
-            }
-          } : null
-        }, {
-          source: 'organizer.payment_approve'
-        });
-      } catch (communicationError) {
-        logger.error('Payment approval communication failed:', {
-          error: communicationError.message,
-          registrationId: String(registration._id)
-        });
-      }
-
-      const q = new URLSearchParams({ type: 'success', msg: 'Payment marked as approved.' });
-      return res.redirect(`/organizer/events/${event._id}/registrants?${q.toString()}`);
+        actor: { _id: req.user.mongoUserId, role: req.user.role },
+        accessLevel: req.eventAccess.level,
+        context: { ipAddress: getRequestIpAddress(req), userAgent: getRequestUserAgent(req) }
+      }, req.body);
+      return finish('success', message);
     } catch (error) {
-      logger.error('Error approving payment receipt:', error);
+      if (error instanceof paymentDecisionService.PaymentDecisionError) return finish('error', error.message);
+      logger.error('Payment decision failed:', error);
       return res.status(500).render('error', {
         title: 'Server Error',
         status: 500,
-        message: 'An error occurred while approving payment receipt.'
+        message: 'An error occurred while saving the payment decision.'
       });
     }
+  };
+}
+
+const paymentDecisionGuards = [protectEventReviewMutation, paymentReviewActionLimiter];
+
+router.post('/events/:id/registrants/:registrationId/payment/prepare', paymentDecisionGuards, paymentDecisionRoute(
+  async (target, body) => {
+    const result = String(body.result || '');
+    await paymentDecisionService.prepare({ ...target, result, note: body.note });
+    return result === 'ready' ? 'Receipt marked as ready for approval.' : 'Problem saved for the event owner.';
   }
-);
+));
 
-/* ==========================================
-   POST: Reject Payment
-   ========================================== */
+router.post('/events/:id/registrants/:registrationId/payment/approve', paymentDecisionGuards, paymentDecisionRoute(
+  async (target, body) => {
+    const { outcome } = await paymentDecisionService.approve({ ...target, input: body, reviewNotes: body.reviewNotes });
+    return outcome === 'partial'
+      ? 'Partial payment recorded. The runner was asked to pay the difference.'
+      : 'Payment marked as approved.';
+  }
+));
 
-router.post(
-  '/events/:id/registrants/:registrationId/payment/reject',
-  protectEventReviewMutation,
-  paymentReviewActionLimiter,
-  async (req, res) => {
+router.post('/events/:id/registrants/:registrationId/payment/reject', paymentDecisionGuards, paymentDecisionRoute(
+  async (target, body) => {
+    let rejection;
     try {
-      const user = await User.findById(req.session.userId).select('firstName lastName email role organizerStatus');
-      if (!user) {
-        return res.status(404).render('error', {
-          title: '404 - User Not Found',
-          status: 404,
-          message: 'User account not found.'
-        });
-      }
-
-      if (!canAccessRegistrantReview(user)) {
-        return res.status(403).render('error', {
-          title: '403 - Access Denied',
-          status: 403,
-          message: 'Only approved organizers or admins can review payments.'
-        });
-      }
-
-      const event = await getRegistrantAccessibleEventOrNull(req.params.id, user);
-      if (!event) {
-        return res.status(404).render('error', {
-          title: '404 - Event Not Found',
-          status: 404,
-          message: 'Event not found or you do not have access.'
-        });
-      }
-
-      let resolvedRejection;
-      try {
-        resolvedRejection = resolveRejectionReason(
-          'payment',
-          req.body.rejectionCode,
-          req.body.rejectionReason,
-          { allowLegacyDetail: true }
-        );
-      } catch (validationError) {
-        const q = new URLSearchParams({ type: 'error', msg: validationError.message });
-        return res.redirect(`/organizer/events/${event._id}/registrants?${q.toString()}`);
-      }
-      const rejectionReason = resolvedRejection.runnerMessage;
-      const reviewNotes = String(req.body.reviewNotes || '').trim().slice(0, 1000);
-      const reviewedAt = new Date();
-      const registration = await Registration.findOneAndUpdate(
-        {
-          _id: req.params.registrationId,
-          eventId: event._id,
-          paymentStatus: 'proof_submitted',
-          'paymentProof.url': { $nin: ['', null] }
-        },
-        {
-          $set: {
-            paymentStatus: 'proof_rejected',
-            paymentReviewedAt: reviewedAt,
-            paymentReviewedBy: user._id,
-            paymentReviewNotes: reviewNotes,
-            paymentRejectionReason: rejectionReason,
-            paymentRejectionCode: resolvedRejection.code
-          }
-        },
-        { new: true, runValidators: true }
-      );
-      if (!registration) {
-        const existingRegistration = await Registration.findOne({
-          _id: req.params.registrationId,
-          eventId: event._id
-        }).lean();
-        if (!existingRegistration) {
-          const q = new URLSearchParams({ type: 'error', msg: 'Registration record not found.' });
-          return res.redirect(`/organizer/events/${event._id}/registrants?${q.toString()}`);
-        }
-        const q = new URLSearchParams({
-          type: 'error',
-          msg: 'Only registrations with submitted payment receipts can be rejected.'
-        });
-        return res.redirect(`/organizer/events/${event._id}/registrants?${q.toString()}`);
-      }
-
-      syncRegistrationPaymentShadowInBackground(registration, {
-        route: 'organizer.payment.reject'
-      });
-      recordCriticalAuditEventInBackground({
-        actorMongoUserId: user._id,
-        action: 'payment.rejected',
-        targetType: 'registration',
-        targetId: String(registration._id),
-        statusFrom: 'proof_submitted',
-        statusTo: 'proof_rejected',
-        notes: formatRejectionAuditNote({ rejectionCode: resolvedRejection.code, rejectionReason }),
-        ipAddress: getRequestIpAddress(req),
-        userAgent: getRequestUserAgent(req),
-        occurredAt: reviewedAt
-      });
-      recordReviewDecisionInBackground({
-        kind: 'payment_proof',
-        entry: registration,
-        event,
-        decision: 'rejected',
-        statusFrom: 'proof_submitted',
-        statusTo: 'proof_rejected',
-        decidedBy: user._id,
-        reviewerRole: user.role,
-        isSelfReview: String(registration.userId || '') === String(user._id),
-        decidedAt: reviewedAt,
-        rejectionCode: resolvedRejection.code,
-        rejectionReason,
-        reviewNotes
-      });
-
-      try {
-        const runner = await User.findById(registration.userId).select('email firstName');
-        await notifyWithRetry('payment.rejected', {
-          notification: {
-            userId: registration.userId,
-            type: 'payment_rejected',
-            title: 'Payment Needs Update',
-            message: `Your payment receipt for ${event.title || 'the event'} was rejected. Please review and resubmit.`,
-            href: `/my-registrations#registration-${String(registration._id)}`,
-            metadata: {
-              registrationId: String(registration._id),
-              eventId: String(event._id),
-              eventTitle: event.title || ''
-            }
-          },
-          email: runner?.email ? {
-            to: runner.email,
-            firstName: runner.firstName || 'Runner',
-            eventTitle: event.title || 'Event',
-            confirmationCode: registration.confirmationCode || '',
-            rejectionReason,
-            reviewNotes,
-            recipientUserId: registration.userId,
-            metadata: {
-              registrationId: String(registration._id),
-              eventId: String(event._id)
-            }
-          } : null
-        }, {
-          source: 'organizer.payment_reject'
-        });
-      } catch (communicationError) {
-        logger.error('Payment rejection communication failed:', {
-          error: communicationError.message,
-          registrationId: String(registration._id)
-        });
-      }
-
-      const q = new URLSearchParams({ type: 'success', msg: 'Payment receipt rejected and runner notified.' });
-      return res.redirect(`/organizer/events/${event._id}/registrants?${q.toString()}`);
+      rejection = resolveRejectionReason('payment', body.rejectionCode, body.rejectionReason, { allowLegacyDetail: true });
     } catch (error) {
-      logger.error('Error rejecting payment receipt:', error);
-      return res.status(500).render('error', {
-        title: 'Server Error',
-        status: 500,
-        message: 'An error occurred while rejecting payment receipt.'
-      });
+      throw new paymentDecisionService.PaymentDecisionError('invalid', error.message);
     }
+    await paymentDecisionService.reject({ ...target, rejection, reviewNotes: body.reviewNotes });
+    return 'Payment receipt rejected. The runner was asked to send a new one.';
   }
-);
+));
+
+router.post('/events/:id/registrants/:registrationId/payment/reverse', paymentDecisionGuards, paymentDecisionRoute(
+  async (target, body) => {
+    await paymentDecisionService.reverse({ ...target, reasonCode: body.reasonCode, note: body.note });
+    return 'Approval reversed. The receipt is waiting for review again.';
+  }
+));
+
+router.post('/events/:id/payment-approval-mode', paymentDecisionGuards, paymentDecisionRoute(
+  async ({ event, actor, accessLevel, context }, body) => {
+    if (!['owner', 'admin'].includes(accessLevel)) {
+      throw new paymentDecisionService.PaymentDecisionError('owner_only', 'Only the event owner can change who confirms payments.', 403);
+    }
+    const mode = body.mode === 'two_step' ? 'two_step' : 'single';
+    await Event.updateOne({ _id: event._id }, { $set: { paymentApprovalMode: mode } });
+    recordCriticalAuditEventInBackground({
+      actorMongoUserId: actor._id,
+      action: 'payment.approval_mode_changed',
+      targetType: 'event',
+      targetId: String(event._id),
+      statusFrom: event.paymentApprovalMode || 'single',
+      statusTo: mode,
+      notes: mode === 'two_step' ? 'Co-organizers can check receipts but not confirm payments.' : 'Every event reviewer can confirm payments.',
+      ...context,
+      occurredAt: new Date()
+    });
+    return mode === 'two_step'
+      ? 'Saved. Co-organizers check receipts, and only you confirm payments.'
+      : 'Saved. Co-organizers can also confirm payments.';
+  }
+));
 
 /* ==========================================
    POST: Approve Submission

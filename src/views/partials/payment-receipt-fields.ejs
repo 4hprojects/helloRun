@@ -1,0 +1,16 @@
+<%# What the runner paid, typed beside the receipt. Expects fieldId. %>
+<label for="paidMethod-<%= fieldId %>">How you paid
+  <select id="paidMethod-<%= fieldId %>" name="paidMethod" required>
+    <option value="">Choose one</option>
+    <% (locals.paymentMethodOptions || []).forEach((method) => { %><option value="<%= method.code %>"><%= method.label %></option><% }) %>
+  </select>
+</label>
+<label for="paidAmount-<%= fieldId %>">Amount you paid
+  <input type="text" id="paidAmount-<%= fieldId %>" name="paidAmount" inputmode="decimal" autocomplete="off" maxlength="14" placeholder="Example: 599.00" required>
+</label>
+<label for="paidOn-<%= fieldId %>">Payment date
+  <input type="date" id="paidOn-<%= fieldId %>" name="paidOn" max="<%= new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10) %>" required>
+</label>
+<label for="paidReference-<%= fieldId %>">Reference number
+  <input type="text" id="paidReference-<%= fieldId %>" name="paidReference" autocomplete="off" maxlength="80" placeholder="As shown on the receipt" required>
+</label>

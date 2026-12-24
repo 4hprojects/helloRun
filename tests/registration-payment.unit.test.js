@@ -29,7 +29,8 @@ const event = {
 };
 const deps = (change = {}, eventChange = {}) => ({
   findRegistration: async (id, userId) => (userId === OWNER ? { ...registration, ...change } : null),
-  findEvent: async () => ({ ...event, ...eventChange })
+  findEvent: async () => ({ ...event, ...eventChange }),
+  findReceivedTotal: async () => 500
 });
 const page = (change, eventChange, userId = OWNER) => getRegistrationPaymentPage({ registrationId: ID, userId }, deps(change, eventChange));
 
@@ -40,6 +41,13 @@ test('the owner sees the exact total and only enabled methods, in order', async 
   assert.equal(payment.methods[0].qrUrl, `/my-registrations/${ID}/payment-qr/first`);
   assert.equal(payment.methods[1].qrUrl, '');
   assert.equal(getAmountDue({ paymentAmountDue: 1099 }), 1099);
+});
+
+test('after a short payment only the difference is due', async () => {
+  assert.equal((await page({ paymentStatus: 'unpaid' })).amount, 1099);
+  const payment = await page({ paymentStatus: 'proof_rejected' });
+  assert.equal(payment.amount, 599);
+  assert.equal(payment.received, 500);
 });
 
 test('account details are returned only to the owner while a payment is due', async () => {

@@ -322,6 +322,9 @@ exports.patchPlatformPaymentReview = async (req, res, next) => {
     }
 
     const reviewedBy = await getAppUserIdForMongoUser(req.session.userId);
+    if (nextStatus === 'paid' && reviewedBy && String(payment.buyer_user_id || '') === String(reviewedBy)) {
+      return res.status(403).json({ success: false, message: 'You cannot approve your own payment proof.' });
+    }
     const updatedPayment = await paymentReviewService.updatePaymentReviewDecision(payment.id, {
       status: nextStatus,
       reviewedBy,
