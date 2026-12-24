@@ -45,7 +45,7 @@ test('guide text is replaced only when it is the known defective version', () =>
   assert.deepEqual(t26.text({ description: 'Edited', eventDetailsMarkdown: '<h2>Edited</h2>' }), {});
 
   const t27 = target('2027k');
-  const wrapped = copy2027.EVENT_DETAILS_MARKDOWN.replace('hike on your own', 'hike on your\nown');
+  const wrapped = copy2027.EVENT_DETAILS_MARKDOWN.replace('Every approved kilometer', 'Every approved\nkilometer');
   assert.deepEqual(t27.text({ eventDetailsMarkdown: wrapped }), { eventDetailsMarkdown: copy2027.EVENT_DETAILS_MARKDOWN });
   assert.deepEqual(t27.text({ eventDetailsMarkdown: `${wrapped}\n\nEdited` }), {});
   assert.deepEqual(t27.text({ eventDetailsMarkdown: copy2027.EVENT_DETAILS_MARKDOWN }), {});

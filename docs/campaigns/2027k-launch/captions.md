@@ -16,18 +16,6 @@ Image: `2027k-feed-portrait.jpg` or `2027k-square.jpg`
 >
 > #2027kHelloRun #HelloRun #VirtualRun
 
-## Weekly goal
-
-Image: `2027k-feed-weekly.jpg`
-
-> 2,027 km sounds far. 39 km a week sounds like a plan.
->
-> That is the average it takes to finish the 2027k HelloRun Challenge. Runs, walks and hikes all count.
->
-> Free registration: https://hellorun.online/events/2027k-hellorun-challenge
->
-> #2027kHelloRun #HelloRun
-
 ## New Year's Day
 
 Image: `2027k-story.jpg` for stories, `2027k-square.jpg` for the feed
