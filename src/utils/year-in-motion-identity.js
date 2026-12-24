@@ -1,6 +1,7 @@
 'use strict';
 
 const { createHash } = require('node:crypto');
+const { Schema } = require('mongoose');
 
 const POLICY_VERSION = 'yim-1.1.0';
 const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -45,11 +46,18 @@ function applyYearInMotionIdentity(schema) {
       localDate: { type: String, maxlength: 10 }
     },
     activityProvenance: { version: Number, origin: String, restricted: Boolean },
-    activityTiming: { type: String, enum: ['elapsed', 'moving', 'unknown'], default: 'unknown' }
+    activityTiming: { type: String, enum: ['elapsed', 'moving', 'unknown'], default: 'unknown' },
+    activityIdentityReview: {
+      resolvedWith: [{ type: Schema.Types.ObjectId }],
+      decision: { type: String, enum: ['linked', 'distinct'] },
+      decidedBy: { type: Schema.Types.ObjectId },
+      decidedAt: Date
+    }
   });
   schema.index({ runnerId: 1, status: 1, runDate: 1 });
+  schema.index({ runnerId: 1, _id: 1 });
   schema.pre('validate', function assignIdentity(next) {
-    if (this.isNew) Object.assign(this, identityFields(this));
+    if (this.isNew || this.isModified('proof.key') || this.isModified('proof.hash')) Object.assign(this, identityFields(this));
     else if (this.isModified('runDate')) this.activityAttribution = identityFields(this).activityAttribution;
     next();
   });

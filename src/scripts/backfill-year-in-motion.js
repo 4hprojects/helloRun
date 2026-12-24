@@ -10,10 +10,13 @@ async function run() {
   assertTestDatabasesAreSafe(['year-in-motion-migration']);
   const apply = process.argv.includes('--apply');
   const after = (process.argv.find((arg) => arg.startsWith('--after=')) || '').slice(8);
+  const selectedModel = (process.argv.find((arg) => arg.startsWith('--model=')) || '').slice(8);
+  if (selectedModel && !['Submission', 'AccumulatedActivitySubmission'].includes(selectedModel)) throw new Error('Invalid model.');
   if (after && !mongoose.isValidObjectId(after)) throw new Error('Invalid checkpoint.');
   await mongoose.connect(process.env.MONGODB_URI, { autoIndex: false });
   try {
     for (const name of ['Submission', 'AccumulatedActivitySubmission']) {
+      if (selectedModel && name !== selectedModel) continue;
       const Model = require(`../models/${name}`);
       const filter = { canonicalActivityId: { $in: ['', null] }, ...(after ? { _id: { $gt: new mongoose.Types.ObjectId(after) } } : {}) };
       const rows = await Model.find(filter).sort({ _id: 1 }).limit(500).lean();

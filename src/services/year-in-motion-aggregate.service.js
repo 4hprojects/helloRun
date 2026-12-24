@@ -24,6 +24,7 @@ function calendarDate(row, timezone) {
 
 function exclusionReason(row, owner, context = {}) {
   if (String(row.runnerId || '') !== String(owner)) return 'ownership';
+  if (context.eventId && String(row.eventId || '') !== context.eventId) return 'event_scope';
   if (hasRestrictedResidue(row)) return 'restricted_provider';
   if (row.source !== 'manual_upload' && row.activityProvenance?.origin !== 'first_party_submission') return 'unknown_provenance';
   if (row.isSmokeTest || row.testRunId || row.createdByTest || row.isTestData || context.fixture) return 'fixture';
@@ -64,7 +65,9 @@ function aggregateYear({ owner, year, timezone, rows = [], contextByRegistration
     const signatures = new Set(group.map((row) => hash([row.date, row.distanceKm, row.elapsedMs, row.runType, row.activityTiming || 'unknown'])));
     if (signatures.size > 1) { exclude('identity_conflict'); continue; }
     const row = group.slice().sort((a, b) => String(a._id).localeCompare(String(b._id)))[0];
-    const unresolved = (row.duplicateSignals || []).some((signal) => signal.sameRunner && !group.some((sibling) => String(sibling._id) === String(signal.otherEntryId)));
+    const unresolved = group.some((entry) => (entry.duplicateSignals || []).some((signal) => signal.sameRunner
+      && !(entry.activityIdentityReview?.resolvedWith || []).some((id) => String(id) === String(signal.otherEntryId))
+      && !group.some((sibling) => String(sibling._id) === String(signal.otherEntryId))));
     if (unresolved) { exclude('identity_review'); continue; }
     const seconds = row.activityTiming === 'elapsed' && Number.isFinite(row.elapsedMs) && row.elapsedMs > 0 ? Math.round(row.elapsedMs / 1000) : null;
     activities.push({ key, id: String(row._id), date: row.date, distanceMeters: Math.round(row.distanceKm * 1000), timeSeconds: seconds });

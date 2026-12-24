@@ -16,4 +16,8 @@ HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 | D10 | 2026-12-24: additive identity references, explicit provenance, date-only preservation, direct PNG bytes | Reconciled against main f377c0c; see reconciliation.md |
 | D11 | 2026-12-24: canonical identity derives from owner plus server-stored proof key/hash; legacy fallback also requires shared attempt | No client identity accepted; metrics remain on source. No heuristic merge. Legacy timing stays unknown. |
 | D12 | 2026-12-24: source adapter caps each owner source at 10,000 rows and fails explicitly above bound | Prevent unbounded fallback; larger accounts require operational recompute work before activation. |
+| D13 | 2026-12-24: source fingerprints are validated on every read, including cache hits | Covers every mutation path and cross-year change without relying on fire-and-forget invalidators; old keys expire after 15 minutes. |
+| D14 | 2026-12-24: image text uses outlines from existing licensed font files | Avoids host-font substitution; preview and PNG share the same renderer. Unsupported alias characters return an actionable error. |
+| D15 | 2026-12-24: full-admin identity correction requires Mongo transactions and the existing audit ledger | Atomic references only; source metrics, proof and event credit stay unchanged. Ambiguous groups fail closed. |
+| D16 | 2026-12-24: generic campaign HTML uses no-store | Existing authenticated navigation and consent-aware session attribution make shared HTML caching inappropriate. |
 Append decisions: ID, date, options compared, final choice, rationale, tests/impact, owner action if required. Do not silently change approved scope.
