@@ -22,7 +22,8 @@ const statedSchema = new mongoose.Schema({
 const preparedSchema = new mongoose.Schema({
   result: { type: String, enum: ['ready', 'problem'], required: true },
   note: { type: String, trim: true, default: '', maxlength: 500 },
-  by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  // Empty when HelloRun flagged the receipt itself, such as one for a closed order.
+  by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   at: { type: Date, required: true }
 }, { _id: false });
 

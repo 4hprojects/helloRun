@@ -2,6 +2,7 @@
 
 const express = require('express');
 const { requireAuth, requireRunnerWorkspace } = require('../middleware/auth.middleware');
+const { BUSINESS_TIME_ZONE, formatCriticalTime } = require('../utils/timezone');
 const uploadService = require('../services/upload.service');
 const paymentService = require('../services/registration-payment.service');
 
@@ -29,6 +30,7 @@ function createPaymentHandlers({
         return res.render('pages/registration-payment', {
           title: `Pay for ${payment.event.title} - HelloRun`,
           payment,
+          deadlineText: formatCriticalTime(payment.registration.paymentDeadlineAt, BUSINESS_TIME_ZONE),
           justRegistered: req.query.registered === '1'
         });
       } catch (error) {

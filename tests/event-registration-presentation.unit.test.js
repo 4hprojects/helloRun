@@ -369,12 +369,12 @@ test('registration page keeps backend contracts and progressive review hooks', (
   assert.match(css, /@media \(max-width: 680px\)[\s\S]*\.registration-goal-category,[\s\S]*\.registration-goal-requirement-full,[\s\S]*display:\s*none;/);
   assert.match(view, /registration-goal-requirement-compact">Both goals required/);
   assert.doesNotMatch(css, /\.registration-review-card\s*\{[^}]*border-top:\s*4px solid var\(--register-accent\)/);
-  assert.match(controller, /waiverVersion: Number\(event\.waiverVersion \|\| 1\)/);
+  assert.match(controller, /version: Number\(event\.waiverVersion \|\| 1\)/);
   assert.match(controller, /participationMode: defaultParticipationMode,\s*raceDistance: allowedRaceDistances\.length === 1 \? allowedRaceDistances\[0\] : '',/);
   assert.match(controller, /Choose at least one tracking app or device\./);
-  assert.match(controller, /renderedWaiver,/);
+  assert.match(controller, /renderedSnapshot: renderedWaiver/);
   assert.doesNotMatch(controller, /Registration completed\. Confirmation code:/);
-  assert.match(communication, /email\.waiverVersion,[\s\S]*email\.renderedWaiver/);
+  assert.match(communication, /sendEventRegistrationConfirmationEmail\(email\.to, email\)/);
   assert.match(email, /Accepted event waiver/);
   assert.match(email, /renderWaiverTemplate\(String\(renderedWaiver\)\)/);
 });

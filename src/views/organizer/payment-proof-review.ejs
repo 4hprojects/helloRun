@@ -44,6 +44,14 @@
             <%= isTwoStep ? 'Co-organizers check receipts and mark them as ready.' : 'Turn on two-step approval to let co-organizers check receipts only.' %></p>
           <button type="submit" class="nav-login-btn"><%= isTwoStep ? 'Turn off two-step approval' : 'Turn on two-step approval' %></button>
         </form>
+        <form method="POST" action="/organizer/events/<%= event._id %>/unpaid-orders" class="payment-approval-mode">
+          <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+          <%- include('../partials/payment-return-fields') %>
+          <input type="hidden" name="mode" value="<%= closesUnpaidOrders ? 'off' : 'on' %>">
+          <p><strong><%= closesUnpaidOrders ? 'Unpaid orders close after 72 hours.' : 'Unpaid orders stay open.' %></strong>
+            <%= closesUnpaidOrders ? 'Runners get a reminder after 24 hours. An order with a receipt is never closed.' : 'Turn on closing to remind runners after 24 hours and close new unpaid orders after 72 hours.' %></p>
+          <button type="submit" class="nav-login-btn"><%= closesUnpaidOrders ? 'Keep unpaid orders open' : 'Close unpaid orders' %></button>
+        </form>
       <% } %>
 
       <form method="GET" action="/organizer/events/<%= event._id %>/payment-proofs/review" class="filter-bar payment-proof-filter-bar">

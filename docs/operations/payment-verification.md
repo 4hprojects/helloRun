@@ -40,6 +40,15 @@ payment.
 | Money not found | **Money not found, or another problem**. Never approve from the picture |
 | Approved by mistake | **Approved**, then **Reverse this approval**. The receipt returns to the queue. Blocked once the package has shipped |
 
+| Receipt for a closed order | It arrives in **Problems**. If the money arrived, approve it and the registration reopens. If its category is full, add a slot first or return the money |
+
+## Unpaid orders
+
+**Close unpaid orders** at the top of **Payment Proof Review** is a setting of each event, off
+by default. When it is on, new registrations that owe a payment get a reminder after 24
+hours and close after 72 hours. Orders with a receipt waiting, or with any confirmed payment,
+stay open. Turning it off clears the deadlines of orders that are still open.
+
 Reversing keeps a bib number or participant badge that was already issued. HelloRun records
 a refund owed after an overpayment, but sending and recording refunds is not built yet.
 

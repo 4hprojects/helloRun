@@ -21,10 +21,12 @@ const {
   resolvePaymentReversalReason,
   getExpectedAmount
 } = require('../utils/payment-record');
+const { describeOrder, getPaymentDeadline } = require('../utils/registration-order');
 const { canOrganizerReviewPaymentProof } = require('../utils/payment-workflow');
 const { recordReviewDecisionInBackground } = require('./review-decision.service');
 const { recordCriticalAuditEventInBackground } = require('./critical-audit.service');
 const { evaluateRegistrationAchievementsInBackground } = require('./achievement.service');
+const { reserveCategorySlot, releaseCategorySlot } = require('./category-capacity.service');
 const { issueVirtualBib } = require('./race-bib-assignment.service');
 const { notifyWithRetry } = require('./reliable-communication.service');
 const { syncRegistrationPaymentShadow } = require('./registration-payment-shadow.service');
@@ -48,6 +50,8 @@ const defaults = {
   recordDecision: recordReviewDecisionInBackground,
   evaluateAchievements: evaluateRegistrationAchievementsInBackground,
   issueBib: issueVirtualBib,
+  reserveSlot: reserveCategorySlot,
+  releaseSlot: releaseCategorySlot,
   notify: notifyWithRetry,
   updateOrder: updateRegistrationOrderPayment,
   syncShadow(registration) {
@@ -61,6 +65,9 @@ const defaults = {
 
 // A decision takes seconds. A claim older than this was left by a crash and is released.
 const STALE_CLAIM_MS = 2 * 60 * 1000;
+
+const CLOSED_ORDER_NOTE = 'This order was closed as unpaid before the receipt arrived. Approving it reopens the registration.';
+const isClosedOrder = (registration) => registration.status === 'cancelled' && Boolean(registration.unpaidClosedAt);
 
 /** With two-step approval on, a co-organizer checks receipts but never confirms money. */
 function canConfirmPayments(event, accessLevel) {
@@ -130,6 +137,12 @@ function createPaymentDecisionService(overrides = {}) {
       { registrationId: registration._id, state: 'submitted', _id: { $ne: record._id } },
       { $set: { state: 'superseded' } }
     );
+    if (isClosedOrder(registration)) {
+      await deps.PaymentRecord.updateOne(
+        { _id: record._id, state: 'submitted' },
+        { $set: { prepared: { result: 'problem', note: CLOSED_ORDER_NOTE, by: null, at: new Date() } } }
+      );
+    }
     return record;
   }
 
@@ -234,7 +247,7 @@ function createPaymentDecisionService(overrides = {}) {
   }
 
   /** Shared by a rejection and a short payment: the runner has to send another receipt. */
-  async function askForChanges({ registration, event, actor, code, reason, reviewNotes, context, source, message }) {
+  async function askForChanges({ registration, event, actor, code, reason, reviewNotes, context, source, message, isPartial = false }) {
     const decidedAt = new Date();
     const updated = await deps.Registration.findOneAndUpdate(
       activeReceipt(registration),
@@ -245,7 +258,10 @@ function createPaymentDecisionService(overrides = {}) {
           paymentReviewedBy: actor._id,
           paymentReviewNotes: reviewNotes,
           paymentRejectionReason: reason,
-          paymentRejectionCode: code
+          paymentRejectionCode: code,
+          // A runner who already sent some money is never closed automatically.
+          paymentDeadlineAt: isPartial || isClosedOrder(registration) ? null : getPaymentDeadline(event, decidedAt),
+          paymentReminderAt: null
         }
       },
       { new: true, runValidators: true }
@@ -313,6 +329,16 @@ function createPaymentDecisionService(overrides = {}) {
     }
   }
 
+  /** A closed order gave its place away. Returns the category id when a place was taken again. */
+  async function reserveSlotAgain(registration, event) {
+    const categoryId = registration.pricingSnapshot?.raceCategoryId;
+    if (!categoryId) return '';
+    const slot = await deps.reserveSlot(event._id, categoryId);
+    if (slot.reserved) return categoryId;
+    if (!slot.limited) return '';
+    throw new PaymentDecisionError('category_full', 'This order was closed and its category is now full. Add a slot first, or return the money.', 409);
+  }
+
   async function approve({ registrationId, event, actor, accessLevel, input, reviewNotes = '', context = {}, source = 'organizer.payment_approve' }) {
     requireConfirmAccess(event, accessLevel);
     const registration = await loadReviewable(registrationId, event, 'approved');
@@ -352,21 +378,32 @@ function createPaymentDecisionService(overrides = {}) {
     if (!claimed) throw new PaymentDecisionError('not_reviewable', 'This payment was already decided. Refresh the page.', 409);
 
     let updated = null;
+    let reservedCategoryId = '';
     try {
       if (due > 0 && difference < 0) {
         updated = await askForChanges({
           registration, event, actor, context, source,
           code: 'wrong_amount',
+          isPartial: true,
           reason: `We received ${money(due + difference)}. Please pay the remaining ${money(-difference)}, then upload that receipt.`,
           reviewNotes: safeNotes,
           message: `We received ${money(due + difference)} for ${event.title || 'the event'}. Please pay the remaining ${money(-difference)}.`
         });
         if (updated) return { outcome: 'partial', registration: updated, record: claimed };
       } else {
+        let reopened = {};
+        if (isClosedOrder(registration)) {
+          reservedCategoryId = await reserveSlotAgain(registration, event);
+          reopened = {
+            status: 'confirmed', unpaidClosedAt: null, cancelledAt: null, cancelledBy: null, cancellationReason: ''
+          };
+        }
         updated = await deps.Registration.findOneAndUpdate(
-          activeReceipt(registration),
+          { ...activeReceipt(registration), status: registration.status },
           {
             $set: {
+              ...reopened,
+              paymentDeadlineAt: null,
               paymentStatus: 'paid',
               paymentReviewedAt: decidedAt,
               paymentReviewedBy: actor._id,
@@ -381,6 +418,7 @@ function createPaymentDecisionService(overrides = {}) {
     } finally {
       // The registration did not change, so the transfer must stay free to confirm it later.
       if (!updated) {
+        if (reservedCategoryId) await deps.releaseSlot(event._id, reservedCategoryId);
         await deps.PaymentRecord.updateOne({ _id: record._id, state: 'confirmed' }, { $set: { state: 'submitted', confirmed: null } });
       }
     }
@@ -415,7 +453,7 @@ function createPaymentDecisionService(overrides = {}) {
       type: 'payment_approved',
       title: 'Payment Approved',
       message: `Your payment for ${event.title || 'the event'} has been approved.`,
-      email: {}
+      email: describeOrder(updated)
     });
     return { outcome: 'approved', registration: updated, record: claimed };
   }

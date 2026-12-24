@@ -1041,6 +1041,7 @@ router.get('/events/:eventId/payment-proofs/review', protectEventReviewRead, asy
       paymentRejectionReasonOptions: getRejectionReasonOptions('payment'),
       message: getPageMessage(req.query),
       isTwoStep: event.paymentApprovalMode === 'two_step',
+      closesUnpaidOrders: event.closeUnpaidOrders === true,
       canConfirm: paymentDecisionService.canConfirmPayments(event, accessLevel),
       canChangeApprovalMode: accessLevel === 'owner' || accessLevel === 'admin',
       paymentMethodOptions: PAYMENT_METHODS,
@@ -1388,6 +1389,36 @@ router.post('/events/:id/payment-approval-mode', paymentDecisionGuards, paymentD
     return mode === 'two_step'
       ? 'Saved. Co-organizers check receipts, and only you confirm payments.'
       : 'Saved. Co-organizers can also confirm payments.';
+  }
+));
+
+router.post('/events/:id/unpaid-orders', paymentDecisionGuards, paymentDecisionRoute(
+  async ({ event, actor, accessLevel, context }, body) => {
+    if (!['owner', 'admin'].includes(accessLevel)) {
+      throw new paymentDecisionService.PaymentDecisionError('owner_only', 'Only the event owner can change what happens to unpaid orders.', 403);
+    }
+    const isOn = body.mode === 'on';
+    await Event.updateOne({ _id: event._id }, { $set: { closeUnpaidOrders: isOn } });
+    if (!isOn) {
+      await Registration.updateMany(
+        { eventId: event._id, paymentDeadlineAt: { $ne: null } },
+        { $set: { paymentDeadlineAt: null, paymentReminderAt: null } }
+      );
+    }
+    recordCriticalAuditEventInBackground({
+      actorMongoUserId: actor._id,
+      action: 'payment.unpaid_orders_changed',
+      targetType: 'event',
+      targetId: String(event._id),
+      statusFrom: event.closeUnpaidOrders ? 'on' : 'off',
+      statusTo: isOn ? 'on' : 'off',
+      notes: isOn ? 'New unpaid orders are reminded after 24 hours and closed after 72 hours.' : 'Unpaid orders stay open.',
+      ...context,
+      occurredAt: new Date()
+    });
+    return isOn
+      ? 'Saved. New unpaid orders get a reminder after 24 hours and close after 72 hours.'
+      : 'Saved. Unpaid orders stay open.';
   }
 ));
 

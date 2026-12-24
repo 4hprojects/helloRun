@@ -1052,49 +1052,22 @@ exports.sendApplicationRejectedEmail = async (email, firstName, reason) => {
   }
 };
 
-// Send event registration confirmation email
-exports.sendEventRegistrationConfirmationEmail = async (
-  email,
-  firstName,
-  eventTitle,
-  confirmationCode,
-  participationMode,
-  eventStartAt,
-  raceDistance,
-  waiverVersion,
-  renderedWaiver,
-  recipientTimeZone,
-  recipientTimeZoneConfirmedAt
-) => {
-  try {
-    const { data, error } = await resend.emails.send({
-      from: process.env.EMAIL_FROM,
-      to: email,
-      subject: `Registration Confirmed: ${eventTitle}`,
-      html: buildEventRegistrationConfirmationEmailHtml({
-        firstName,
-        eventTitle,
-        confirmationCode,
-        participationMode,
-        eventStartAt,
-        raceDistance,
-        waiverVersion,
-        renderedWaiver,
-        recipientTimeZone,
-        recipientTimeZoneConfirmedAt
-      })
-    });
-
-    if (error) {
-      throw new Error('Failed to send event registration confirmation email');
-    }
-
-    return data;
-  } catch (error) {
-    logger.error('Email service error:', error);
-    throw error;
+async function sendRunnerEmail(to, subject, html) {
+  const { data, error } = await resend.emails.send({ from: process.env.EMAIL_FROM, to, subject, html });
+  if (error) {
+    logger.error('Runner email failed:', error);
+    throw new Error('Failed to send runner email');
   }
-};
+  return data;
+}
+
+exports.sendEventRegistrationConfirmationEmail = (email, payload = {}) => sendRunnerEmail(
+  email, `You're in: ${payload.eventTitle}`, buildEventRegistrationConfirmationEmailHtml(payload)
+);
+
+exports.sendPaymentOrderEmail = (email, payload = {}) => sendRunnerEmail(
+  email, getPaymentOrderSubject(payload), buildPaymentOrderEmailHtml(payload)
+);
 
 exports.sendPaymentProofSubmittedEmailToOrganizer = async (
   organizerEmail,
@@ -1132,40 +1105,9 @@ exports.sendPaymentProofSubmittedEmailToOrganizer = async (
   }
 };
 
-exports.sendPaymentApprovedEmailToRunner = async (
-  runnerEmail,
-  runnerFirstName,
-  eventTitle,
-  confirmationCode
-) => {
-  try {
-    const { data, error } = await resend.emails.send({
-      from: process.env.EMAIL_FROM,
-      to: runnerEmail,
-      subject: `Payment Approved: ${eventTitle}`,
-      html: `
-        <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#1f2937;line-height:1.5;">
-          <h2 style="margin:0 0 12px;color:#166534;">Payment Approved</h2>
-          <p>Hi ${escapeHtml(runnerFirstName || 'Runner')},</p>
-          <p>Your payment for <strong>${escapeHtml(eventTitle || 'your event')}</strong> has been approved.</p>
-          <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:12px 14px;margin:16px 0;">
-            <p style="margin:0;"><strong>Confirmation Code:</strong> ${escapeHtml(confirmationCode || 'N/A')}</p>
-          </div>
-          <p>Your registration is now marked as paid.</p>
-        </div>
-      `
-    });
-
-    if (error) {
-      throw new Error('Failed to send payment approved email');
-    }
-
-    return data;
-  } catch (error) {
-    logger.error('Email service error:', error);
-    throw error;
-  }
-};
+exports.sendPaymentApprovedEmailToRunner = (email, payload = {}) => sendRunnerEmail(
+  email, `Payment confirmed: ${payload.eventTitle}`, buildPaymentApprovedEmailHtml(payload)
+);
 
 exports.sendEventPublishedEmailToOrganizer = async (
   organizerEmail,
@@ -2210,6 +2152,52 @@ function normalizeHttpUrl(value, fallback = '', base = undefined) {
   }
 }
 
+function buildEmailRows(rows) {
+  const shown = rows.filter(([, value]) => value);
+  return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;margin:16px 0;">${shown
+    .map(([label, value], index) => `
+        <p style="margin:0${index === shown.length - 1 ? '' : ' 0 6px'};"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`)
+    .join('')}
+      </div>`;
+}
+
+function buildEmailButton(label, url) {
+  const safeUrl = normalizeHttpUrl(url);
+  return safeUrl
+    ? `<p style="margin:24px 0;"><a href="${escapeHtml(safeUrl)}" style="display:inline-block;background:#c2410c;color:#ffffff;text-decoration:none;font-weight:700;padding:14px 24px;border-radius:8px;">${escapeHtml(label)}</a></p>`
+    : '';
+}
+
+function buildWaiverSection({ renderedWaiver, waiverVersion }) {
+  const safeWaiverHtml = renderedWaiver
+    ? renderWaiverTemplate(String(renderedWaiver))
+    : '<p>Waiver copy unavailable.</p>';
+  return `<div style="margin:20px 0;padding-top:16px;border-top:1px solid #e2e8f0;">
+        <h2 style="margin:0 0 8px;color:#0f172a;font-size:16px;">Accepted event waiver</h2>
+        <p style="margin:0 0 12px;color:#475569;font-size:13px;">This is the waiver copy accepted with your registration (version ${escapeHtml(waiverVersion || 1)}).</p>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;font-size:13px;">${safeWaiverHtml}</div>
+      </div>`;
+}
+
+/** `body` is HTML: every value in it must already be escaped. */
+function buildRunnerEmailHtml({ heading, firstName, body }) {
+  return `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;background:#f8fafc;color:#1f2937;font-family:Arial,sans-serif;line-height:1.5;">
+  <div style="max-width:600px;margin:0 auto;background:#ffffff;">
+    ${buildBrandedEmailHeader()}
+    <div style="padding:28px 24px;">
+      <h1 style="margin:0 0 12px;color:#0f172a;font-size:22px;line-height:1.3;">${escapeHtml(heading)}</h1>
+      <p>Hi ${escapeHtml(firstName || 'Runner')},</p>
+      ${body}
+      <p style="margin-top:20px;color:#64748b;font-size:13px;">This is an automated email. Please do not reply.</p>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
 function buildEventRegistrationConfirmationEmailHtml({
   firstName,
   eventTitle,
@@ -2220,36 +2208,92 @@ function buildEventRegistrationConfirmationEmailHtml({
   waiverVersion,
   renderedWaiver,
   recipientTimeZone,
-  recipientTimeZoneConfirmedAt
+  recipientTimeZoneConfirmedAt,
+  actionUrl
 } = {}) {
-  const safeWaiverHtml = renderedWaiver
-    ? renderWaiverTemplate(String(renderedWaiver))
-    : '<p>Waiver copy unavailable.</p>';
   const confirmedTimeZone = recipientTimeZoneConfirmedAt ? normalizeTimeZone(recipientTimeZone) : '';
-  const eventDateText = formatCriticalTime(eventStartAt, confirmedTimeZone || BUSINESS_TIME_ZONE) || 'TBA';
-
-  return `
-    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#1f2937;line-height:1.5;">
-      <h2 style="margin:0 0 12px;color:#0f172a;">You're Registered!</h2>
-      <p>Hi ${escapeHtml(firstName || 'Runner')},</p>
-      <p>Your registration for <strong>${escapeHtml(eventTitle)}</strong> is confirmed.</p>
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;margin:16px 0;">
-        <p style="margin:0 0 6px;"><strong>Confirmation Code:</strong> ${escapeHtml(confirmationCode)}</p>
-        <p style="margin:0 0 6px;"><strong>Race Distance:</strong> ${escapeHtml(raceDistance || 'N/A')}</p>
-        <p style="margin:0 0 6px;"><strong>Participation Mode:</strong> ${escapeHtml(participationMode || 'N/A')}</p>
-        <p style="margin:0;"><strong>Event Start:</strong> ${escapeHtml(eventDateText)}</p>
-      </div>
-      <div style="margin:20px 0;padding-top:16px;border-top:1px solid #e2e8f0;">
-        <h3 style="margin:0 0 8px;color:#0f172a;font-size:16px;">Accepted event waiver</h3>
-        <p style="margin:0 0 12px;color:#475569;font-size:13px;">This is the waiver copy accepted with your registration (version ${escapeHtml(waiverVersion || 1)}).</p>
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;font-size:13px;">${safeWaiverHtml}</div>
-      </div>
-      <p>You can sign in to your HelloRun account anytime for updates.</p>
-      <p style="margin-top:20px;color:#64748b;font-size:13px;">This is an automated email. Please do not reply.</p>
-    </div>
-  `;
+  return buildRunnerEmailHtml({
+    heading: "You're in!",
+    firstName,
+    body: `<p>Your registration for <strong>${escapeHtml(eventTitle)}</strong> is confirmed.</p>
+      ${buildEmailRows([
+        ['Confirmation Code', confirmationCode],
+        ['Race Distance', raceDistance || 'N/A'],
+        ['Participation Mode', participationMode || 'N/A'],
+        ['Event Start', formatCriticalTime(eventStartAt, confirmedTimeZone || BUSINESS_TIME_ZONE) || 'TBA']
+      ])}
+      ${buildEmailButton('View my registration', actionUrl)}
+      ${buildWaiverSection({ renderedWaiver, waiverVersion })}`
+  });
 }
 
+function getPaymentOrderSubject({ kind, eventTitle = 'your event', amountText = '', deadlineText = '' } = {}) {
+  if (kind === 'reminder') return `Reminder: pay ${deadlineText ? `by ${deadlineText}` : 'to keep your order'} - ${eventTitle}`;
+  if (kind === 'closed') return `Your unpaid order was closed: ${eventTitle}`;
+  return `Your spot is saved. Pay ${amountText} to complete it: ${eventTitle}`;
+}
+
+function buildPaymentOrderEmailHtml(payload = {}) {
+  const { kind, firstName, eventTitle, confirmationCode, deadlineText, paymentUrl, registerUrl } = payload;
+  const title = `<strong>${escapeHtml(eventTitle)}</strong>`;
+  const isClosed = kind === 'closed';
+  const rows = buildEmailRows([
+    ['Order', payload.itemLabel],
+    ['Shirt size', payload.shirtSize],
+    [isClosed ? 'Order amount' : 'Amount to pay', payload.amountText],
+    ['Pay by', isClosed ? '' : deadlineText],
+    ['Shipping', isClosed ? '' : payload.shippingText],
+    ['Confirmation Code', confirmationCode]
+  ]);
+
+  if (isClosed) {
+    return buildRunnerEmailHtml({
+      heading: 'Your unpaid order was closed',
+      firstName,
+      body: `<p>We did not receive a payment receipt for ${title} in time, so your registration and order were closed.</p>
+      ${rows}
+      <p><strong>Already paid?</strong> Do not pay again. <a href="${escapeHtml(normalizeHttpUrl(paymentUrl))}" style="color:#c2410c;">Upload your receipt</a> and the organizer will check it.</p>
+      <p><strong>Still want to join?</strong> Register again at the current price, while registration is open.</p>
+      ${buildEmailButton('Register again', registerUrl)}`
+    });
+  }
+
+  const isReminder = kind === 'reminder';
+  const intro = isReminder
+    ? `Your order for ${title} is not paid yet.${deadlineText ? ' It closes if we do not get your receipt in time.' : ''}`
+    : `Your spot for ${title} is saved. Pay and upload your receipt to complete your registration.`;
+  return buildRunnerEmailHtml({
+    heading: isReminder ? 'Payment reminder' : 'Your spot is saved',
+    firstName,
+    body: `<p>${intro}</p>
+      ${rows}
+      ${buildEmailButton('See how to pay', paymentUrl)}
+      <p>Sign in to see the payment details and upload your receipt. The organizer then checks that the money arrived.</p>
+      <p><strong>Pay only through your HelloRun payment page.</strong> We never send account numbers or QR codes by email.</p>
+      ${isReminder ? '<p>Already uploaded a receipt? You do not need to do anything.</p>' : buildWaiverSection(payload)}`
+  });
+}
+
+function buildPaymentApprovedEmailHtml(payload = {}) {
+  const appUrl = String(process.env.APP_URL || 'https://hellorun.online').replace(/\/+$/, '');
+  return buildRunnerEmailHtml({
+    heading: 'Payment confirmed',
+    firstName: payload.firstName,
+    body: `<p>We received your payment for <strong>${escapeHtml(payload.eventTitle)}</strong>. Your registration is complete.</p>
+      ${buildEmailRows([
+        ['Order', payload.itemLabel],
+        ['Shirt size', payload.shirtSize],
+        ['Order amount', payload.amountText],
+        ['Shipping', payload.shippingText],
+        ['Confirmation Code', payload.confirmationCode]
+      ])}
+      ${buildEmailButton('View my registration', `${appUrl}/my-registrations`)}`
+  });
+}
+
+exports.getPaymentOrderSubject = getPaymentOrderSubject;
+exports.buildPaymentOrderEmailHtml = buildPaymentOrderEmailHtml;
+exports.buildPaymentApprovedEmailHtml = buildPaymentApprovedEmailHtml;
 exports.buildEventRegistrationConfirmationEmailHtml = buildEventRegistrationConfirmationEmailHtml;
 exports.buildEventActivationReminderEmailHtml = buildEventActivationReminderEmailHtml;
 

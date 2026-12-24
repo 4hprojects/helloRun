@@ -9,6 +9,10 @@ require('dotenv').config();
 const User = require('../src/models/User');
 const Event = require('../src/models/Event');
 const Registration = require('../src/models/Registration');
+const PaymentRecord = require('../src/models/PaymentRecord');
+const CommunicationLog = require('../src/models/CommunicationLog');
+const paymentDecisionService = require('../src/services/payment-decision.service');
+const { processUnpaidOrders } = require('../src/services/unpaid-order.service');
 const pageController = require('../src/controllers/page.controller');
 const { DEFAULT_WAIVER_TEMPLATE } = require('../src/utils/waiver');
 const { getPostgresClient, closePostgresClient } = require('../src/db/postgres');
@@ -584,6 +588,97 @@ test('a shipped package collects a Philippine address and leads to a private pay
     await Event.updateOne({ _id: seed.packageEvent._id }, {
       $set: { 'registrationPackages.0.shirtSizes': [], 'registrationPackages.0.shippingRule': '' },
       $unset: { paymentMethods: 1 }
+    });
+  }
+});
+
+test('an unpaid order is emailed, reminded, closed, registered again, and reopened by a late receipt', async () => {
+  const runner = seed.distanceRunner;
+  const cookie = await login(runner.email, seed.password);
+  const filter = { eventId: seed.packageEvent._id, userId: runner._id };
+  const load = () => Registration.findOne(filter).lean();
+  const sql = getPostgresClient();
+  const loadOrders = (id) => sql`
+    select order_status, payment_status, total_amount from orders where customer_note = ${`registration:${id}`} order by created_at
+  `;
+  const HOUR = 60 * 60 * 1000;
+  const startedAt = new Date();
+  const countEmails = (eventKey) => CommunicationLog.countDocuments({
+    eventKey, channel: 'email', recipientUserId: runner._id, createdAt: { $gte: startedAt }
+  });
+  const sweep = async (hours) => processUnpaidOrders(
+    { now: new Date(Date.now() + hours * HOUR) },
+    { findDue: async (now) => Registration.find({ ...filter, status: 'confirmed', paymentStatus: 'unpaid', paymentDeadlineAt: { $lte: new Date(now.getTime() + 48 * HOUR) } }).lean() }
+  );
+  const register = async () => {
+    const { csrfToken } = await getCsrfFromAuthedPage(`/events/${seed.packageEvent.slug}/register`, cookie);
+    return fetch(`${BASE_URL}/events/${seed.packageEvent.slug}/register`, {
+      method: 'POST',
+      headers: { Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        _csrf: csrfToken, participationMode: 'virtual', raceDistance: '5K', registrationPackageId: 'pkg-medal-shirt',
+        waiverAccepted: 'on', waiverSignature: `${runner.firstName} ${runner.lastName}`
+      }),
+      redirect: 'manual'
+    });
+  };
+  await Event.updateOne({ _id: seed.packageEvent._id }, { $set: { closeUnpaidOrders: true } });
+  try {
+    await register();
+    const first = await load();
+    assert.ok(Math.abs(first.paymentDeadlineAt - first.registeredAt - 72 * HOUR) < 60000);
+    assert.deepEqual([await countEmails('payment.instructions'), await countEmails('registration.confirmed')], [1, 0]);
+
+    assert.equal((await sweep(25)).reminded, 1);
+    assert.equal((await sweep(25)).reminded, 0);
+    assert.equal((await sweep(73)).closed, 1);
+    assert.equal((await sweep(73)).closed, 0);
+    assert.deepEqual(
+      [await countEmails('payment.reminder'), await countEmails('payment.order_closed'), await countEmails('registration.cancelled')],
+      [1, 1, 0]
+    );
+    const closed = await load();
+    assert.equal(closed.status, 'cancelled');
+    assert.ok(closed.unpaidClosedAt);
+    assert.deepEqual((await loadOrders(first._id)).map((row) => row.order_status), ['cancelled']);
+    const paymentPage = await (await fetch(`${BASE_URL}/my-registrations/${first._id}/payment`, { headers: { Cookie: cookie } })).text();
+    assert.match(paymentPage, /This order was closed/);
+    assert.doesNotMatch(paymentPage, /payment-qr\.png/);
+
+    // The price changed, so registering again uses the new one on a new order.
+    await Event.updateOne({ _id: seed.packageEvent._id }, { $set: { 'registrationPackages.0.pricingPeriods.$[].amount': 950 } });
+    await register();
+    const again = await load();
+    assert.equal(String(again._id), String(first._id));
+    assert.notEqual(again.confirmationCode, first.confirmationCode);
+    assert.deepEqual([again.status, again.paymentAmountDue, again.unpaidClosedAt, again.paymentReminderAt], ['confirmed', 950, null, null]);
+    assert.deepEqual((await loadOrders(first._id)).map((row) => [row.order_status, Number(row.total_amount)]), [['cancelled', 899], ['pending', 950]]);
+    assert.equal(await countEmails('payment.instructions'), 2);
+
+    // Closed a second time, then the receipt arrives late.
+    await sweep(25);
+    assert.equal((await sweep(73)).closed, 1);
+    await Registration.updateOne(filter, { $set: {
+      paymentStatus: 'proof_submitted', 'paymentProof.url': '/payment-receipts/late-test', 'paymentProof.uploadedAt': new Date()
+    } });
+    const event = await Event.findById(seed.packageEvent._id);
+    await paymentDecisionService.recordReceipt({ registration: await load(), event, receiptHash: 'late', stated: {} });
+    assert.equal((await PaymentRecord.findOne({ registrationId: first._id }).lean()).prepared.result, 'problem');
+    await paymentDecisionService.approve({
+      registrationId: first._id, event, actor: { _id: seed.organizer._id, role: 'organiser' }, accessLevel: 'owner',
+      input: { receivedMethod: 'gcash', receivedAmount: '950', receivedReference: `LATE${Date.now()}`, moneySeen: '1' }
+    });
+    const reopened = await load();
+    assert.deepEqual([reopened.status, reopened.paymentStatus, reopened.unpaidClosedAt], ['confirmed', 'paid', null]);
+    assert.deepEqual((await loadOrders(first._id)).at(-1).order_status, 'pending');
+    assert.equal(await countEmails('payment.approved'), 1);
+  } finally {
+    const ids = (await Registration.find(filter).select('_id').lean()).map((item) => item._id);
+    await PaymentRecord.deleteMany({ registrationId: { $in: ids } });
+    await Registration.deleteMany(filter);
+    await CommunicationLog.deleteMany({ recipientUserId: runner._id });
+    await Event.updateOne({ _id: seed.packageEvent._id }, {
+      $set: { closeUnpaidOrders: false, 'registrationPackages.0.pricingPeriods.$[].amount': 899 }
     });
   }
 });
