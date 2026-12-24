@@ -1,3 +1,5 @@
+const { canSubmitLateReceipt } = require('./registration-order');
+
 const RUNNER_SUBMITTABLE_PAYMENT_STATUSES = new Set(['unpaid', 'proof_rejected']);
 const ORGANIZER_REVIEWABLE_PAYMENT_STATUSES = new Set(['proof_submitted']);
 
@@ -9,7 +11,7 @@ function canRunnerSubmitPaymentProof(registration = {}) {
     return false;
   }
   if (registrationStatus === 'cancelled' || registrationStatus === 'refunded') {
-    return false;
+    return canSubmitLateReceipt(registration);
   }
   return true;
 }

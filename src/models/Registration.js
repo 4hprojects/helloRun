@@ -212,6 +212,11 @@ const registrationSchema = new mongoose.Schema(
       default: 0,
       min: 0
     },
+    // Set only while an unpaid order can still be closed. See unpaid-order.service.js.
+    paymentDeadlineAt: { type: Date, default: null },
+    paymentReminderAt: { type: Date, default: null },
+    // The order was closed for non-payment. A late receipt can still be sent and checked.
+    unpaidClosedAt: { type: Date, default: null },
     paymentReviewedAt: {
       type: Date,
       default: null
@@ -334,6 +339,7 @@ registrationSchema.index({ eventId: 1, registeredAt: -1 });
 registrationSchema.index({ eventId: 1, paymentStatus: 1, registeredAt: -1 });
 registrationSchema.index({ eventId: 1, participationMode: 1 });
 registrationSchema.index({ eventId: 1, 'accumulatedCertificateFinalization.state': 1 });
+registrationSchema.index({ paymentDeadlineAt: 1 }, { partialFilterExpression: { paymentDeadlineAt: { $type: 'date' } } });
 applySmokeTestSchema(registrationSchema);
 
 function shouldSyncSupabase() {

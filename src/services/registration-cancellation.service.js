@@ -91,9 +91,14 @@ function offerFreedSlotInBackground(eventId, categoryId) {
  * @param {string} input.eventId - the event the caller is authorised for
  * @param {string} input.actorUserId
  * @param {string} [input.reason]
+ * @param {Object} [input.guard] - save only while the stored registration still matches this
+ * @param {Object} [input.values] - other fields to save with the cancellation
+ * @param {boolean} [input.notifyRunner] - false when the caller sends its own message
  * @returns {Promise<Object>} the cancelled registration plus onsite release outcome
  */
-async function cancelRegistration({ registrationId, eventId, actorUserId, reason = '' }) {
+async function cancelRegistration({
+  registrationId, eventId, actorUserId, reason = '', guard = null, values = {}, notifyRunner = true
+}) {
   if (!mongoose.Types.ObjectId.isValid(String(registrationId || ''))) {
     throw new Error('Invalid registration reference.');
   }
@@ -120,6 +125,8 @@ async function cancelRegistration({ registrationId, eventId, actorUserId, reason
   registration.cancelledAt = new Date();
   registration.cancelledBy = actorUserId || null;
   registration.cancellationReason = String(reason || '').trim().slice(0, 500);
+  registration.set(values);
+  if (guard) registration.$where = guard;
 
   // save() rather than an atomic update, so the post-save hook syncs the new status to
   // the Postgres shadow. The capacity check counts confirmed registrations, so the slot
@@ -165,7 +172,7 @@ async function cancelRegistration({ registrationId, eventId, actorUserId, reason
     occurredAt: registration.cancelledAt
   });
 
-  notifyRunnerInBackground(registration);
+  if (notifyRunner) notifyRunnerInBackground(registration);
 
   return { registration, onsite };
 }

@@ -10,6 +10,7 @@ const mongoose = require('mongoose');
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
 const { getReceivedTotal } = require('./payment-decision.service');
+const { canSubmitLateReceipt } = require('../utils/registration-order');
 const { canRunnerSubmitPaymentProof } = require('../utils/payment-workflow');
 
 const defaults = {
@@ -46,12 +47,18 @@ async function loadPayableRegistration({ registrationId, userId }, overrides = {
     ? await deps.findReceivedTotal(registration._id)
     : 0;
   const amount = Math.max(0, Math.round((total - received) * 100)) / 100;
-  return { registration, event, total, received, amount, isDue: amount > 0 && canRunnerSubmitPaymentProof(registration) };
+  return {
+    registration, event, total, received, amount,
+    isClosed: canSubmitLateReceipt(registration),
+    isDue: amount > 0 && canRunnerSubmitPaymentProof(registration)
+  };
 }
 
 async function getRegistrationPaymentPage(input, overrides) {
   const loaded = await loadPayableRegistration(input, overrides);
   if (!loaded?.isDue) return loaded;
+  // A closed order takes a late receipt, but nobody should send new money to it.
+  if (loaded.isClosed) return { ...loaded, methods: [], instructions: '' };
   const { registration, event } = loaded;
   const basePath = `/my-registrations/${registration._id}`;
   const methods = getEnabledMethods(event).map((method) => ({
@@ -78,7 +85,7 @@ async function getRegistrationPaymentPage(input, overrides) {
 
 async function getPaymentQrKey({ registrationId, userId, code }, overrides) {
   const loaded = await loadPayableRegistration({ registrationId, userId }, overrides);
-  if (!loaded?.isDue) return '';
+  if (!loaded?.isDue || loaded.isClosed) return '';
   return getEnabledMethods(loaded.event).find((method) => method.code === code)?.qrImageKey || '';
 }
 

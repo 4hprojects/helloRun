@@ -191,7 +191,12 @@ async function updateRegistrationOrderPayment({ registrationId, paymentStatus, r
   return getPostgresClient().begin(async (sql) => {
     const orders = await sql`
       update orders
-      set payment_status = ${paymentStatus}
+      set payment_status = ${paymentStatus},
+          -- A payment confirmed after the order was closed reopens it.
+          order_status = case
+            when ${shopStatus} = 'paid' and order_status = 'cancelled' then 'pending'
+            else order_status
+          end
       where id = (
         select id from orders
         where order_source = 'registration_checkout' and customer_note = ${orderNote}
@@ -214,6 +219,19 @@ async function updateRegistrationOrderPayment({ registrationId, paymentStatus, r
     `;
     return orders[0];
   });
+}
+
+/** Closes the unpaid order made at registration, so registering again creates a new one. */
+async function cancelRegistrationOrder(registrationId) {
+  if (!process.env.DATABASE_URL) return;
+  await getPostgresClient()`
+    update orders
+    set order_status = 'cancelled'
+    where order_source = 'registration_checkout'
+      and customer_note = ${`registration:${String(registrationId)}`}
+      and payment_status <> 'paid'
+      and order_status <> 'cancelled'
+  `;
 }
 
 function canTransitionPaymentStatus(currentStatus, nextStatus) {
@@ -242,6 +260,7 @@ module.exports = {
   updatePaymentReviewDecision,
   updateOrderPaymentStatus,
   updateRegistrationOrderPayment,
+  cancelRegistrationOrder,
   canTransitionPaymentStatus,
   REVIEWABLE_STATUSES,
   TERMINAL_STATUSES

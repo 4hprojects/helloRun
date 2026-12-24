@@ -497,6 +497,8 @@ const eventSchema = new mongoose.Schema(
       enum: ['single', 'two_step'],
       default: 'single'
     },
+    // Remind runners about unpaid orders after 24 hours and close them after 72 hours.
+    closeUnpaidOrders: { type: Boolean, default: false },
     submissionReviewMode: {
       type: String,
       enum: ['system', 'manual'],

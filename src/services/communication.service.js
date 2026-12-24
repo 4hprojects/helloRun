@@ -702,19 +702,7 @@ async function sendEventEmail(eventKey, payload = {}) {
     return emailService.sendEventCoOrganizerInviteEmail(email.to, email);
   }
   if (eventKey === 'registration.confirmed') {
-    return emailService.sendEventRegistrationConfirmationEmail(
-      email.to,
-      email.firstName,
-      email.eventTitle,
-      email.confirmationCode,
-      email.participationMode,
-      email.eventStartAt,
-      email.raceDistance,
-      email.waiverVersion,
-      email.renderedWaiver,
-      email.recipientTimeZone,
-      email.recipientTimeZoneConfirmedAt
-    );
+    return emailService.sendEventRegistrationConfirmationEmail(email.to, email);
   }
   if (eventKey === 'event.started_reminder' || eventKey === 'result.submission_reminder') {
     return emailService.sendEventActivationReminderEmail(email.to, email);
@@ -769,7 +757,10 @@ async function sendEventEmail(eventKey, payload = {}) {
     );
   }
   if (eventKey === 'payment.approved') {
-    return emailService.sendPaymentApprovedEmailToRunner(email.to, email.firstName, email.eventTitle, email.confirmationCode);
+    return emailService.sendPaymentApprovedEmailToRunner(email.to, email);
+  }
+  if (eventKey === 'payment.instructions' || eventKey === 'payment.reminder' || eventKey === 'payment.order_closed') {
+    return emailService.sendPaymentOrderEmail(email.to, email);
   }
   if (eventKey === 'payment.rejected') {
     return emailService.sendPaymentRejectedEmailToRunner(
@@ -860,7 +851,7 @@ function getSubjectForEvent(eventKey, payload = {}) {
     'organiser.application_rejected': 'Update on Your Organizer Application - HelloRun',
     'event.published': `Event Published: ${eventTitle}`,
     'event.co_organizer_invited': `Co-organizer invitation: ${eventTitle}`,
-    'registration.confirmed': `Registration Confirmed: ${eventTitle}`,
+    'registration.confirmed': `You're in: ${eventTitle}`,
     'event.started_reminder': `${eventTitle} is now open — let's get moving`,
     'result.submission_reminder': `24 hours left to submit your run: ${eventTitle}`,
     'registration.cancelled': `Registration Cancelled: ${eventTitle}`,
@@ -870,7 +861,10 @@ function getSubjectForEvent(eventKey, payload = {}) {
     'organiser.runner_contact': `Message about ${eventTitle}`,
     'organiser.direct_message': `Message about ${eventTitle}`,
     'payment.receipt_submitted': `Payment Receipt Submitted: ${eventTitle}`,
-    'payment.approved': `Payment Approved: ${eventTitle}`,
+    'payment.instructions': emailService.getPaymentOrderSubject(email),
+    'payment.reminder': emailService.getPaymentOrderSubject(email),
+    'payment.order_closed': emailService.getPaymentOrderSubject(email),
+    'payment.approved': `Payment confirmed: ${eventTitle}`,
     'payment.rejected': `Payment Rejected: ${eventTitle}`,
     'result.approved': `Result Approved: ${eventTitle}`,
     'result.rejected': `Result Rejected: ${eventTitle}`,

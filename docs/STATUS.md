@@ -239,6 +239,11 @@ production services.
   repository-complete and not deployed.** Runners can choose a package, size, and Philippine
   address, then pay from a private page. No event has paid packages or payment methods
   configured.
+- **Registration emails and unpaid orders (`PRICE-01`, Phase 3b) are repository-complete and
+  not deployed.** A runner who owes a payment gets payment steps instead of a confirmation.
+  Events can remind runners after 24 hours and close unpaid orders after 72 hours; this is
+  off by default. The saved live settings keep the confirmation and payment-approved emails
+  off until an administrator turns them on. No real email was sent in testing.
 - **Payment verification (`PRICE-01`, Phase 3a) is repository-complete and not deployed.**
   Approving any registration payment now requires the amount and reference seen in the
   receiving account. One transfer reference cannot confirm two payments, bulk approval is

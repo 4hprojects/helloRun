@@ -79,6 +79,9 @@ const {
   renderEventNotFound
 } = require('./_shared');
 const { canRegisterAgain, reopenCancelledRegistration } = require('../../utils/re-registration');
+const { getPaymentDeadline } = require('../../utils/registration-order');
+const { isPaymentDue, sendRegistrationMessage } = require('../../services/registration-email.service');
+const { cancelRegistrationOrder } = require('../../services/shop/payment-review.service');
 const { SHIPPING_LABELS, isShippedPackage, readShippingForm, validatePackageShipping } = require('../../utils/package-shipping');
 const { getAmountDue } = require('../../services/registration-payment.service');
 
@@ -159,7 +162,7 @@ exports.getEventRegistrationForm = async (req, res) => {
     const registrationPackageOptions = buildRegistrationPackageDisplayOptions(event, getRegistrationPackageOptions(event));
     const defaultRegistrationPackage = registrationPackageOptions.find((packageOption) => packageOption.isAvailableNow) || registrationPackageOptions[0] || null;
     const previousRegistration = await Registration.findOne({ eventId: event._id, userId: user._id })
-      .select('confirmationCode participationMode raceDistance status paymentStatus paymentProof.url pricingSnapshot paymentAmountDue paymentCurrency addOns addOnsSubtotal addOnsCurrency registeredAt');
+      .select('confirmationCode participationMode raceDistance status paymentStatus paymentProof.url paymentProof.uploadedAt unpaidClosedAt pricingSnapshot paymentAmountDue paymentCurrency addOns addOnsSubtotal addOnsCurrency registeredAt');
     const isRegisteringAgain = canRegisterAgain(previousRegistration);
     const existing = isRegisteringAgain ? null : previousRegistration;
 
@@ -505,9 +508,14 @@ exports.postEventRegistration = async (req, res) => {
     registration.addOns = selectedAddOnsResult.selected;
     registration.addOnsSubtotal = selectedAddOnsResult.subtotal;
     registration.addOnsCurrency = selectedAddOnsResult.currency;
+    registration.paymentDeadlineAt = isPaymentDue(registration) ? getPaymentDeadline(event) : null;
 
     await registration.save();
     if (previousCancellation) {
+      // The earlier order has the earlier price, so it must not be reused.
+      await cancelRegistrationOrder(registration._id).catch((error) => {
+        logger.error('Earlier registration order was not closed:', { registrationId: String(registration._id), error: error.message });
+      });
       recordCriticalAuditEventInBackground({
         actorMongoUserId: user._id,
         action: 'registration.registered_again',
@@ -534,39 +542,7 @@ exports.postEventRegistration = async (req, res) => {
       performedBy: user._id
     });
 
-    await communicationService.notify('registration.confirmed', {
-      notification: {
-        userId: user._id,
-        type: 'registration_confirmed',
-        title: 'Registration Confirmed',
-        message: `You are registered for ${event.title || 'an event'}.`,
-        href: '/my-registrations',
-        metadata: {
-          registrationId: String(registration._id),
-          eventId: String(event._id),
-          eventTitle: event.title || ''
-        }
-      },
-      email: {
-        to: formData.email,
-        firstName: formData.firstName,
-        eventTitle: event.title,
-        confirmationCode,
-        participationMode: formData.participationMode,
-        eventStartAt: event.eventStartAt,
-        raceDistance: formData.raceDistance,
-        waiverVersion: Number(event.waiverVersion || 1),
-        renderedWaiver,
-        recipientTimeZone: user.timezone,
-        recipientTimeZoneConfirmedAt: user.timezoneConfirmedAt,
-        recipientUserId: user._id,
-        metadata: {
-          registrationId: String(registration._id),
-          eventId: String(event._id),
-          userId: String(user._id)
-        }
-      }
-    });
+    await sendRegistrationMessage({ registration, event, user, renderedWaiver });
 
     if (registration.paymentStatus === 'unpaid' && getAmountDue(registration) > 0) {
       return res.redirect(`/my-registrations/${registration._id}/payment?registered=1`);
@@ -1224,6 +1200,7 @@ async function createRegistrationCheckoutOrderIfNeeded({
       from orders
       where order_source = 'registration_checkout'
         and customer_note = ${orderNote}
+        and order_status <> 'cancelled'
       limit 1
     `;
     if (existingOrderRows.length > 0) return;

@@ -620,6 +620,7 @@ function buildPaymentProofReviewRow(registration, event, record = null, relatedR
     expectedPaymentLabel: formatExpectedPaymentLabel(registration, event),
     packageName: registration.pricingSnapshot?.packageName || '',
     shirtSize: registration.packageShipping?.shirtSize || '',
+    isClosedOrder: registration.status === 'cancelled' && Boolean(registration.unpaidClosedAt),
     isShipped: Boolean(registration.packageShipping?.shippedAt),
     record,
     flags: record && paymentStatus === 'proof_submitted' ? getReceiptFlags(record, relatedRecords) : [],

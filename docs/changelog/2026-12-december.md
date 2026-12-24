@@ -1,5 +1,22 @@
 # December 2026 Changelog
 
+## December 24 — Registration emails and unpaid orders
+
+Fourth phase of the paid 2027k packages (`PRICE-01`).
+
+- A runner who owes a payment gets "Your spot is saved" with the item, amount, deadline, and
+  a link to the private payment page. Everyone else gets "You're in". Nobody gets both.
+- No email contains an account number, QR code, or address.
+- The payment-confirmed email shows the item, amount, and when it ships.
+- A failed email no longer fails a registration that was already saved. It is retried.
+- Events can close unpaid orders: a reminder 24 hours after registering, and closing at 72
+  hours. It is off by default and applies to new registrations. An order with a receipt
+  waiting or a confirmed payment is never closed. A rejected receipt restarts the 72 hours.
+- After a closing, the runner can register again at the current price, or send a late
+  receipt. A late receipt goes to **Problems**; approving it reopens the registration.
+- Registration-confirmed and payment-approved emails are on by default for new
+  installations. Saved settings do not change.
+
 ## December 24 — Payment verification
 
 Third phase of the paid 2027k packages (`PRICE-01`), and a stricter review for every paid

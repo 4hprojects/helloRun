@@ -5,6 +5,8 @@ const { buildAccumulatedProgress } = require('./accumulated-activity.service');
 const { resolveAccumulatedTargetDistanceKm, resolveAccumulatedTargetSteps } = require('./accumulated-target.service');
 const { getPlatformDateKey } = require('../utils/platform-date');
 const { isAccumulatedChallenge, resolveChallengeConfig } = require('../utils/challenge-metrics');
+const { canRegisterAgain } = require('../utils/re-registration');
+const { canSubmitLateReceipt } = require('../utils/registration-order');
 const { getPackageShippingState } = require('../utils/package-shipping');
 
 const SHIPPING_STATE_LABELS = Object.freeze({
@@ -339,6 +341,11 @@ function resolveMyRegistrationGroup({ state, registrationStatus, paymentStatus, 
 
 function resolveMyRegistrationAction({ registration, card, event, paymentStatus, registrationStatus }) {
   if (!event) return { type: 'link', label: 'Contact Support', href: '/contact' };
+  if (canSubmitLateReceipt(registration)) {
+    return canRegisterAgain(registration) && event.slug
+      ? { type: 'link', label: 'Register Again', href: `/events/${event.slug}/register` }
+      : { type: 'payment', label: 'Fix Payment Proof', href: `/my-registrations/${String(registration._id || '')}/payment` };
+  }
   if (['cancelled', 'refunded'].includes(registrationStatus)) {
     return { type: 'link', label: 'View Event', href: event.slug ? `/events/${event.slug}` : '/events' };
   }

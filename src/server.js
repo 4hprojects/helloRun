@@ -440,6 +440,7 @@ const { startAccumulatedCertificateWorker } = require('./workers/accumulated-cer
 const { startPolicyNoticeWorker } = require('./workers/policy-notice-worker');
 const { startEventPromotionWorker } = require('./workers/event-promotion-worker');
 const { startWaitlistOfferWorker } = require('./workers/waitlist-offer-worker');
+const { startUnpaidOrderWorker } = require('./workers/unpaid-order-worker');
 const { startEventActivationReminderWorker } = require('./workers/event-activation-reminder-worker');
 const { startStravaLifecycleWorker } = require('./workers/strava-lifecycle-worker');
 const { startOcrExtractionWorker } = require('./workers/ocr-extraction-worker');
@@ -456,6 +457,7 @@ async function startServer() {
   startPolicyNoticeWorker();
   startEventPromotionWorker();
   startWaitlistOfferWorker();
+  startUnpaidOrderWorker();
   startEventActivationReminderWorker();
   startStravaLifecycleWorker();
   // Server OCR loads whichever model is active in the registry (base English until one is activated).
