@@ -70,6 +70,10 @@ function buildSubmissionUpdate({ registration, event, elapsedMs, distanceKm, per
     // honest than fabricating proof metadata.
     proofType: 'manual',
     proofNotes: 'Recorded onsite by event staff.',
+    canonicalActivityId: require('../utils/year-in-motion-identity').hash([String(registration.userId || ''), String(registration._id), 'onsite_result']),
+    activityProvenance: { version: 1, origin: 'first_party_submission', restricted: false },
+    activityAttribution: { version: 1, strategy: 'instant', localDate: '' },
+    activityTiming: 'elapsed',
     runDate: event?.startDate || new Date(),
     runType: 'run',
     status: 'approved',
