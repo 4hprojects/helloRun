@@ -35,6 +35,7 @@ const WaitlistEntry = require('../src/models/WaitlistEntry');
 const RegistrationTransfer = require('../src/models/RegistrationTransfer');
 const BibQrToken = require('../src/models/BibQrToken');
 const EventCoOrganizer = require('../src/models/EventCoOrganizer');
+const yearInMotion = require('../src/models/YearInMotion');
 const criticalAuditService = require('../src/services/critical-audit.service');
 const {
   getTestUserCounts,
@@ -244,6 +245,7 @@ test('purgeTestUsers sums direct ownership deletes with organizer-owned-event ca
     mockDeleteMany(OrganiserApplication, 1),
     mockDeleteMany(StravaConnection, 1),
     mockDeleteMany(CorosStravaBridge, 1),
+    ...[yearInMotion.Goal, yearInMotion.Design, yearInMotion.Job].map((Model) => mockDeleteMany(Model, 0)),
     mockDeleteMany(Notification, 1),
     mockDeleteMany(CommunicationLog, 1),
     mockDeleteMany(BlogComment, 1),

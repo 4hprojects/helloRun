@@ -226,6 +226,7 @@ exports.deleteUsers = async (req, res) => {
 
     const deletableUsers = users.filter((u) => deletableIds.includes(String(u._id)));
     await CorosStravaBridge.deleteMany({ userId: { $in: deletableIds } });
+    await require('../../services/year-in-motion.service').removeOwnedData(deletableIds);
     const result = await User.deleteMany({ _id: { $in: deletableIds } });
     const deletedCount = Number(result.deletedCount || 0);
     const blockedCount = foundIds.length - deletedCount;
