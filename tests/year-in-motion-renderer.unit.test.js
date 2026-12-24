@@ -31,3 +31,9 @@ test('design and goal contracts reject injection, arbitrary metrics, dimensions 
   assert.throws(() => normalizeDesign({ metrics: ['email'] }));
   assert.throws(() => normalizeDesign({ size: '5000x5000' }));
 });
+test('render concurrency rejects excess work and releases capacity afterward', async () => {
+  const results = await Promise.allSettled([renderPng(summary, {}), renderPng(summary, {}), renderPng(summary, {})]);
+  assert.equal(results.filter((result) => result.status === 'fulfilled').length, 2);
+  assert.equal(results.find((result) => result.status === 'rejected').reason.status, 429);
+  assert.ok((await renderPng(summary, {})).length > 0);
+});

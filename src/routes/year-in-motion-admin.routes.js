@@ -10,7 +10,7 @@ const service = require('../services/year-in-motion.service');
 const { Job } = require('../models/YearInMotion');
 const { wrap } = require('./year-in-motion.routes');
 const limiter = createRateLimiter({ windowMs: 600000, maxRequests: 20, keyFn: (req) => `yim-admin:${req.session?.userId}` });
-router.use(requireAdmin, requireFullAdmin);
+router.use('/admin/year-in-motion', requireAdmin, requireFullAdmin);
 router.get('/admin/year-in-motion', wrap(async (req, res) => {
   const settings = await service.getSettings();
   const jobs = await Job.aggregate([{ $group: { _id: '$state', count: { $sum: 1 } } }]).option({ maxTimeMS: 3000 });

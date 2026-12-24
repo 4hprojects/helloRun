@@ -4,7 +4,7 @@
 require('dotenv').config({ path: process.env.DOTENV_CONFIG_PATH || '.env.development' });
 const mongoose = require('mongoose');
 const { assertTestDatabasesAreSafe } = require('./test-db-guard');
-const { identityFields } = require('../utils/year-in-motion-identity');
+const { identityFields, legacyIdentityId } = require('../utils/year-in-motion-identity');
 
 async function run() {
   assertTestDatabasesAreSafe(['year-in-motion-migration']);
@@ -24,7 +24,10 @@ async function run() {
       for (const row of rows) {
         const fields = identityFields(row);
         if (!fields.canonicalActivityId || !row.submissionAttemptId) continue;
+        fields.canonicalActivityId = legacyIdentityId(row);
         delete fields.activityTiming;
+        // Legacy non-midnight values do not prove whether the original input was an instant.
+        if (fields.activityAttribution?.strategy !== 'calendar_date') delete fields.activityAttribution;
         eligible += 1;
         if (apply) await Model.updateOne({ _id: row._id, updatedAt: row.updatedAt, canonicalActivityId: { $in: ['', null] } }, { $set: fields }, { timestamps: false });
       }

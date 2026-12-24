@@ -78,7 +78,7 @@ async function loadSources(owner, timezone) {
     Registration.find({ userId: owner }).select('_id eventId status isSmokeTest updatedAt pricingSnapshot raceDistance').populate({ path: 'eventId', select: 'isDeleted isTestData isSmokeTest isPersonalRecord virtualCompletionMode challengeMetrics primaryChallengeMetric targetDistanceKm targetSteps raceCategories updatedAt' }).limit(LIMIT + 1).maxTimeMS(3000).lean()
   ]);
   if ([standard, accumulated, registrations].some((items) => items.length > LIMIT)) {
-    const error = new Error('Your summary needs a bounded background recompute. Please retry later.'); error.status = 503; throw error;
+    const error = new Error('Your summary needs support review before it can be prepared. Please contact support.'); error.status = 503; throw error;
   }
   const rows = standard.map((row) => ({ ...row, kind: 'submission' })).concat(accumulated.map((row) => ({ ...row, kind: 'activity' })));
   const contextByRegistration = Object.fromEntries(registrations.map((row) => [String(row._id), registrationContext(row)]));

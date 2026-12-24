@@ -2,7 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { aggregateYear, formatMetric, calendarDate } = require('../src/services/year-in-motion-aggregate.service');
-const { identityFields } = require('../src/utils/year-in-motion-identity');
+const { identityFields, legacyIdentityId } = require('../src/utils/year-in-motion-identity');
 const run = (id, extra = {}) => ({ _id: id, runnerId: 'runner-a', source: 'manual_upload', status: 'approved', runType: 'run', distanceKm: 7,
   elapsedMs: 2100000, activityTiming: 'elapsed', runDate: '2026-06-01T00:00:00.000Z', ...extra });
 const summary = (rows, extra = {}) => aggregateYear({ owner: 'runner-a', year: 2026, rows, ...extra });
@@ -34,6 +34,8 @@ test('date-only dates never shift; explicit instants use runner timezone and lea
   assert.equal(calendarDate(run('a', { runDate: '2026-01-01T00:00:00.000Z' }), 'America/Los_Angeles'), '2026-01-01');
   assert.equal(calendarDate(run('a', { runDate: '2025-12-31T20:00:00Z', activityAttribution: { strategy: 'instant' } }), 'Asia/Manila'), '2026-01-01');
   assert.equal(calendarDate(run('a', { runDate: '2024-02-29T00:00:00Z' }), 'Asia/Manila'), '2024-02-29');
+  assert.equal(calendarDate(run('a', { runDate: '2026-03-08T07:30:00Z', activityAttribution: { strategy: 'instant' } }), 'America/New_York'), '2026-03-08');
+  assert.equal(calendarDate(run('a', { runDate: '2026-11-01T06:30:00Z', activityAttribution: { strategy: 'instant' } }), 'America/New_York'), '2026-11-01');
 });
 test('identity uses owner and stored proof; restricted rows get no first-party provenance', () => {
   const row = run('a', { proof: { key: 'stored-proof', hash: 'a'.repeat(64) } });
@@ -51,4 +53,10 @@ test('cross-year conflicts do not let two versions of one activity count separat
   const result = summary([run('a', { canonicalActivityId: 'same' }), run('b', { canonicalActivityId: 'same', runDate: '2027-01-01T00:00:00Z' })]);
   assert.equal(result.metrics.runs, 0);
   assert.equal(result.status, 'incomplete');
+});
+test('partially migrated linked siblings remain one activity and different legacy attempts never auto-merge', () => {
+  const first = run('a', { submissionAttemptId: 'attempt-one', proof: { key: 'stored', hash: 'b'.repeat(64) } });
+  const second = { ...first, _id: 'b', canonicalActivityId: legacyIdentityId(first) };
+  assert.equal(summary([first, second]).metrics.runs, 1);
+  assert.equal(summary([first, { ...first, _id: 'c', submissionAttemptId: 'attempt-two' }]).metrics.runs, 2);
 });
