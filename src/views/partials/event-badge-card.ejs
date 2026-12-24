@@ -1,0 +1,21 @@
+<%
+  // Default badge names start with the event title, which the page already shows.
+  const fullName = String(badge.name || '').trim();
+  const titlePrefix = `${String(eventTitle || '').trim()} `;
+  const shortName = titlePrefix.length > 1 && fullName.startsWith(titlePrefix)
+    ? fullName.slice(titlePrefix.length).trim()
+    : fullName;
+%>
+<article class="event-badge-card">
+  <div class="event-badge-heading">
+    <span class="event-badge-icon">
+      <% if (badge.imageUrl) { %>
+        <img src="<%= badge.imageUrl %>" alt="" loading="lazy">
+      <% } else { %>
+        <i data-lucide="award" aria-hidden="true"></i>
+      <% } %>
+    </span>
+    <h3><%= shortName || fullName %></h3>
+  </div>
+  <p><%= badge.description || 'Awarded after verified event activity.' %></p>
+</article>

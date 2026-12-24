@@ -202,6 +202,7 @@ test('event page renders zoomable merchandise images with escaped text and no or
 
 test('event page shows four badges first and progressively discloses any additional badges', async () => {
   const template = fs.readFileSync(path.join(ROOT, 'src/views/pages/event-details.ejs'), 'utf8');
+  const renderOptions = { filename: path.join(ROOT, 'src/views/pages/event-details.ejs') };
   const start = template.indexOf('<% const eventBadges = badges || []; %>');
   const end = template.indexOf('          </section>', start);
   assert.ok(start > -1 && end > start);
@@ -216,25 +217,36 @@ test('event page shows four badges first and progressively discloses any additio
   const emptyHtml = await ejs.render(fragment, {
     badges: [],
     event: { digitalBadgeEnabled: true }
-  }, { async: true });
+  }, renderOptions);
   assert.match(emptyHtml, /class="event-badge-empty"/);
   assert.doesNotMatch(emptyHtml, /event-badge-disclosure/);
 
   const fourHtml = await ejs.render(fragment, {
     badges: Array.from({ length: 4 }, (_, index) => badge(index + 1)),
     event: { digitalBadgeEnabled: true }
-  }, { async: true });
+  }, renderOptions);
   assert.equal((fourHtml.match(/class="event-badge-card"/g) || []).length, 4);
   assert.doesNotMatch(fourHtml, /event-badge-disclosure/);
 
   const sixHtml = await ejs.render(fragment, {
     badges: Array.from({ length: 6 }, (_, index) => badge(index + 1)),
     event: { digitalBadgeEnabled: true }
-  }, { async: true });
+  }, renderOptions);
   assert.equal((sixHtml.match(/class="event-badge-card"/g) || []).length, 6);
   assert.match(sixHtml, /<details class="event-badge-disclosure">/);
   assert.match(sixHtml, /<summary>Show all 6 badges<\/summary>/);
   assert.match(sixHtml, /aria-label="Additional event badges"/);
+
+  const labelHtml = await ejs.render(fragment, {
+    badges: [
+      { name: 'Trail Run Finisher', imageUrl: '/badge.webp' },
+      { name: 'Trail Run' },
+      { name: 'Trail Runner Special' }
+    ],
+    event: { title: 'Trail Run', digitalBadgeEnabled: true }
+  }, renderOptions);
+  const labels = [...labelHtml.matchAll(/<div class="event-badge-heading">[\s\S]*?<\/span>\s*<h3>([^<]*)<\/h3>\s*<\/div>/g)];
+  assert.deepEqual(labels.map((match) => match[1]), ['Finisher', 'Trail Run', 'Trail Runner Special']);
 });
 
 test('editing a rejected accumulated activity keeps treadmill as the activity type', async (t) => {
