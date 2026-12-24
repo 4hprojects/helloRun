@@ -36,6 +36,7 @@
                 <a href="<%= heroAction?.href || '/events' %>" class="btn btn-primary" aria-label="<%= heroAction?.label || 'Browse Events' %>" title="<%= heroAction?.label || 'Browse Events' %>"><i data-lucide="arrow-right" class="btn-icon" aria-hidden="true"></i><span class="btn-label"><%= heroAction?.label || 'Browse Events' %></span></a>
               <% } %>
               <a href="/my-registrations" class="btn btn-outline-light" aria-label="My Registrations" title="My Registrations"><i data-lucide="clipboard-list" class="btn-icon" aria-hidden="true"></i><span class="btn-label">My Registrations</span></a>
+              <% if (locals.yearInMotionEnabled) { %><a href="/runner/year-in-motion" class="btn btn-outline-light">Year in Motion</a><% } %>
             </div>
           </div>
         </div>

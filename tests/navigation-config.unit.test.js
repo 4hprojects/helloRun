@@ -119,7 +119,7 @@ test('notification summary keeps the exact count accessible and caps the visual 
 });
 
 test('destinations point at routes that exist', () => {
-  const routeSources = ['pageRoutes.js', 'runner.routes.js', 'authRoutes.js', 'admin.routes.js']
+  const routeSources = ['pageRoutes.js', 'runner.routes.js', 'authRoutes.js', 'admin.routes.js', 'year-in-motion.routes.js']
     .map((file) => fs.readFileSync(path.join(__dirname, '..', 'src', 'routes', file), 'utf8'))
     .join('\n');
   const organizerSources = fs.readdirSync(path.join(__dirname, '..', 'src', 'routes', 'organiser'))
