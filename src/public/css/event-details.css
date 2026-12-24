@@ -978,6 +978,43 @@
   text-transform: uppercase;
 }
 
+.event-merch-items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-merch-items li {
+  padding: 12px 0;
+  border-bottom: 1px solid #e3eaf3;
+}
+
+.event-merch-items li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.event-merch-items h4 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.05rem;
+}
+
+.event-merch-items strong {
+  color: #7c2d12;
+  font-size: 1.15rem;
+}
+
+.event-merch-items p {
+  margin: 4px 0 0;
+  color: #57677d;
+  line-height: 1.5;
+}
+
 .event-reward-logistics {
   margin: 0 0 14px;
 }

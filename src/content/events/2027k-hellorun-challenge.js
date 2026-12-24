@@ -41,17 +41,25 @@ const RACE_CATEGORIES = Object.freeze([{
   rewardsDescription: 'Free digital finisher certificate and badge at 2,027 km of approved distance.'
 }]);
 
-const MERCHANDISE_PREVIEW_NOTE = 'Ordering details will be available to verified finishers when bundle orders open. International delivery may be available by quote to selected destinations.';
-const MERCHANDISE_OPEN_NOTE = 'Once HelloRun verifies your finish, select your shirt size and enter your delivery address from your event dashboard. Philippine delivery is included in the ₱1,099 total. For supported international addresses, request a shipping quote. You’ll receive a PayPal invoice after accepting the total.';
+const MERCHANDISE_PREVIEW_NOTE = 'You cannot order yet. Prices include shipping within the Philippines, and we deliver to Philippine addresses only. Designs may change before orders open.';
+const MERCHANDISE_OPEN_NOTE = 'Prices include shipping within the Philippines, and we deliver to Philippine addresses only.';
+const SHIPS_AFTER_FINISH = 'Ships after your verified finish, or after January 14, 2028.';
+
+const MERCHANDISE_PREVIEW_ITEMS = Object.freeze([
+  { name: 'Challenger shirt', priceAmount: 599, description: 'For anyone taking on the challenge.', shippingNote: 'Ships when its batch is ready.' },
+  { name: 'Medal', priceAmount: 599, description: 'Antique-bronze 2027k medal.', shippingNote: SHIPS_AFTER_FINISH },
+  { name: 'Medal + finisher shirt', priceAmount: 1099, description: 'The medal with a finisher shirt.', shippingNote: SHIPS_AFTER_FINISH }
+]);
 
 const FINISHER_MERCHANDISE = Object.freeze({
   enabled: true,
-  name: 'Finisher Shirt + Medal Bundle',
+  name: 'Medal + finisher shirt',
   priceAmount: 1099,
   currency: 'PHP',
-  description: 'The optional bundle includes an antique-bronze finisher medal and a black technical shirt printed with “I covered 2,027 km in 2027.”',
-  includedItems: ['Antique-bronze finisher medal', 'Black technical finisher shirt'],
-  shippingNote: 'Free shipping within the Philippines.',
+  description: 'The optional bundle includes an antique-bronze medal and a finisher shirt.',
+  includedItems: ['Antique-bronze medal', 'Finisher shirt'],
+  shippingNote: 'Shipping within the Philippines is included.',
+  previewItems: MERCHANDISE_PREVIEW_ITEMS,
   orderingState: 'preview',
   previewNote: MERCHANDISE_PREVIEW_NOTE,
   openNote: MERCHANDISE_OPEN_NOTE
@@ -83,8 +91,8 @@ const FAQ_ITEMS = Object.freeze([
     answer: 'Yes. Register by November 30, 2027. You can submit eligible workouts recorded since January 1, including workouts completed before registration.'
   },
   {
-    question: 'Do I have to buy the bundle to become a finisher?',
-    answer: 'Finisher status depends on approved distance. The certificate and badge are free, and the bundle is optional.'
+    question: 'Do I have to buy merch to become a finisher?',
+    answer: 'Finisher status depends on approved distance. The certificate and badge are free, and merch is optional.'
   }
 ]);
 
@@ -162,6 +170,7 @@ function build2027kChallengeEventPayload({
     finisherMerchandise: {
       ...FINISHER_MERCHANDISE,
       includedItems: [...FINISHER_MERCHANDISE.includedItems],
+      previewItems: MERCHANDISE_PREVIEW_ITEMS.map((item) => ({ ...item })),
       imageItems: Array.isArray(media.merchandiseImageItems) ? media.merchandiseImageItems.map((item) => ({ ...item })) : []
     },
     status: 'published',

@@ -3,7 +3,7 @@
   <div class="subsection-divider">Finisher Merchandise (optional)</div>
   <input type="hidden" name="finisherMerchandiseSubmitted" value="1">
   <div class="toggle-section-label"><input type="checkbox" id="finisherMerchandiseEnabled" name="finisherMerchandiseEnabled" value="1" <%= finisherMerch.enabled ? 'checked' : '' %>><label for="finisherMerchandiseEnabled" class="toggle-label-text">Show a merchandise card for verified finishers</label></div>
-  <small class="field-hint">Sold after verified completion, never during registration. It adds no package or price to sign-up.<% if (finisherMerch.imageCount) { %> <%= finisherMerch.imageCount %> product photo(s) are kept as configured.<% } %></small>
+  <small class="field-hint">Sold after verified completion, never during registration. It adds no package or price to sign-up.<% if (finisherMerch.imageCount) { %> <%= finisherMerch.imageCount %> product photo(s) are kept as configured.<% } %><% if (finisherMerch.previewItemCount) { %> While in preview, the event page lists <%= finisherMerch.previewItemCount %> "Coming soon" item(s) instead of the name, price, shipping note and description below.<% } %></small>
   <div class="form-grid">
     <div class="form-group">
       <label for="finisherMerchandiseName">Merchandise name</label>
