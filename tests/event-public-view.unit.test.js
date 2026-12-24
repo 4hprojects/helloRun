@@ -689,8 +689,9 @@ test('buildPublicEventSeo prefers a social poster and resolves local artwork URL
     seo.ogImage,
     'https://hellorun.online/images/events/cns-move-more-challenge-2026/cns-move-more-social.webp'
   );
-  assert.equal(seo.ogImageWidth, 1200);
-  assert.equal(seo.ogImageHeight, 630);
+  // Poster dimensions vary, so only socialImageUrl declares a size.
+  assert.equal(seo.ogImageWidth, null);
+  assert.equal(seo.ogImageHeight, null);
   assert.equal(seo.ogImageType, 'image/webp');
 });
 
