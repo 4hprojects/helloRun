@@ -1,5 +1,23 @@
 # December 2026 Changelog
 
+## December 25 — Screenshot, Link and Sync tabs
+
+- Submit Run Result can offer three tabs: Screenshot (default), Link, and a Sync placeholder.
+  They appear only while `ACTIVITY_URL_ENABLED` is on. It is off by default.
+- A Strava, Garmin Connect or COROS activity link can replace a screenshot for Personal
+  Records and for events that do not require one. 2027k and the monthly quests still do.
+- Short links are refused, with steps for getting the full link.
+- The server never opens a link. The organizer enters the distance, time and date shown on
+  the page. HelloRun converts, stores and compares them with the entry.
+- A link-only entry cannot be approved before that check, and never automatically, quickly or
+  in bulk. Values that differ need a written reason.
+- A runner cannot submit the same activity link twice. The same link from another runner is
+  flagged for review.
+- The proof dialog stylesheet address now changes with each release, so a cached copy no
+  longer hides new styles.
+- See the [rollout runbook](../operations/activity-link-rollout.md). No migration is needed.
+  Not deployed.
+
 ## December 25 — Activity integration framework
 
 - One reviewed file now lists what each provider may do. Everything else is refused. Strava
@@ -13,7 +31,8 @@
 - Event pages no longer list "Strava activity import", which could never be used.
 - `/admin/integrations` shows connection and job counts without identities.
 - A COROS MCP test client was checked against mocks only. The server never loads it.
-- No flag was changed and no migration is needed. Not deployed.
+- No flag was changed and no migration is needed. PR #79 was merged and deployed the same day
+  with both provider flags off.
 
 ## December 25 — Activity-file rollout preparation
 

@@ -1,6 +1,6 @@
 # Phase tracker
 
-**Status:** Implemented; production/live verification pending
+**Status:** Implemented and deployed with integrations off; live provider verification pending
 **Last reconciled:** December 25, 2026
 **Branch:** `feat/activity-integration-framework`, from `origin/main` `26efd41`
 
@@ -36,9 +36,11 @@ dialog by keyboard; and disconnecting while the feature was off.
 ## Not verified
 
 - Nothing was tested against a real Strava account or a signed-in COROS account.
-- Nothing was deployed, and no production database was read.
+- PR #79 was merged as `f411c71` and deployed on December 25, 2026. The release was matched by a
+  changed file, because `/healthz` does not report a commit.
 - The documented form of Strava's deauthorization event was tested. A real event was not.
 
 ## Handover
 
-Everything left depends on the [owner tasks](14-OWNER-TASKS.md). O7, O8 and O10 can start now.
+Everything left depends on the [owner tasks](14-OWNER-TASKS.md). O7 and O8
+can start now. O10 is done.

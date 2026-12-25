@@ -73,6 +73,7 @@ Payment approval confirms the registration payment workflow only. It does not ap
 For single-result and accumulated-distance events, HelloRun may process:
 
 - runner-uploaded proof images; connected Strava activity lists are private, on-demand views and are not event evidence
+- a link to an activity on a supported provider, where offered, and the distance, duration, date, activity type, and elevation gain that a reviewer records after opening it. HelloRun does not open the link itself
 - details read from an activity file (.FIT or .TCX) that the runner exports and uploads, where offered: start time, distance, duration, elevation, stated steps, activity type, device name, and a duplicate-detection fingerprint. The file and its route, location points, and heart-rate data are not kept
 - activity date, type, distance, duration, pace, elevation, steps, and location text
 - selected event, category, distance, goal, and participation mode
