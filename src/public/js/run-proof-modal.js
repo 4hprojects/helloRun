@@ -79,6 +79,11 @@
     const removeImageBtn = document.getElementById('runProofRemoveImageBtn');
     const replaceImageBtn = document.getElementById('runProofReplaceImageBtn');
 
+    // Present only while activity-file import is enabled.
+    const activityFileInput = document.getElementById('runProofActivityFile');
+    const activityFileStatus = document.getElementById('runProofActivityFileStatus');
+    const activityFileRemove = document.getElementById('runProofActivityFileRemove');
+
     const ocrStatusEl = document.getElementById('runProofOcrStatus');
     const ocrResultsEl = document.getElementById('runProofOcrResults');
     const ocrSummaryEl = document.getElementById('runProofOcrSummary');
@@ -211,6 +216,9 @@
       preferredTargetApplied: false,
       manuallyDeselectedTargetIds: new Set(),
       ocrDateSuggestion: '',
+      activityFile: null,
+      activityFileLoading: false,
+      activityFileRequestId: 0,
       flowId: '',
       flowStartedAt: 0,
       analysisStartedAt: 0,
@@ -798,14 +806,26 @@
 
       if (state.currentStep === 1) {
         // On step 1 the header button is gated by file selection, not options loading
-        const hasFile = Boolean(fileInput.files && fileInput.files[0]);
-        submitBtn.disabled = !hasFile || state.ocrRunning;
-        submitBtn.setAttribute('aria-busy', state.ocrRunning ? 'true' : 'false');
+        submitBtn.disabled = !hasEvidence() || state.ocrRunning || state.activityFileLoading;
+        submitBtn.setAttribute('aria-busy', state.ocrRunning || state.activityFileLoading ? 'true' : 'false');
       } else {
         updateSubmitLabelForSelection();
         submitBtn.disabled = state.isFetchingOptions;
         submitBtn.setAttribute('aria-busy', state.isFetchingOptions ? 'true' : 'false');
       }
+    };
+
+    const hasScreenshot = () => Boolean(fileInput.files && fileInput.files[0]);
+    const hasEvidence = () => hasScreenshot() || Boolean(state.activityFile);
+
+    // A screenshot still has to be read; an activity file already filled the form.
+    const syncStepOneAction = () => {
+      const blocked = !hasEvidence() || state.activityFileLoading;
+      if (analyseBtn) analyseBtn.disabled = blocked;
+      submitBtn.disabled = blocked;
+      setStepOneActionLabel(hasEvidence() && (!hasScreenshot() || state.ocrResult !== null)
+        ? STEP_ONE_CONTINUE_LABEL
+        : STEP_ONE_ANALYSE_LABEL);
     };
 
     const clearFilePreview = () => {
@@ -844,11 +864,7 @@
       computeImageHash(file).then((hash) => {
         if (imageHashInput) imageHashInput.value = hash;
       });
-      if (analyseBtn) {
-        analyseBtn.disabled = false;
-      }
-      submitBtn.disabled = false;
-      setStepOneActionLabel(STEP_ONE_ANALYSE_LABEL);
+      syncStepOneAction();
       setOcrStatus(OCR_READY_STATUS + ' ' + OCR_ESTIMATE_LABEL);
       if (analyseHint) analyseHint.hidden = true;
     };
@@ -928,7 +944,120 @@
         chip.classList.remove('is-selected');
         chip.setAttribute('aria-checked', 'false');
       });
+      // Changing the screenshot must not lose the values read from the activity file.
+      applyActivityFile();
     };
+
+    const applyActivityFile = () => {
+      const file = state.activityFile;
+      if (!file) return;
+      const totalSeconds = Math.round(Number(file.elapsedMs || 0) / 1000);
+      applyOcrAutoFill({
+        distance: { valueKm: Number(file.distanceKm) },
+        time: {
+          totalMs: totalSeconds * 1000,
+          hours: Math.floor(totalSeconds / 3600),
+          minutes: Math.floor((totalSeconds % 3600) / 60),
+          seconds: totalSeconds % 60
+        },
+        date: file.runDate,
+        elevationGain: file.elevationGain === null ? null : { value: file.elevationGain },
+        steps: file.steps,
+        runType: file.runType
+      }, 'activity file');
+      if (file.device && trackingAppDeviceInput && !String(trackingAppDeviceInput.value || '').trim()) {
+        trackingAppDeviceInput.value = file.device;
+      }
+    };
+
+    const clearActivityFile = () => {
+      state.activityFileRequestId += 1;
+      state.activityFile = null;
+      state.activityFileLoading = false;
+      if (!activityFileInput) return;
+      activityFileInput.value = '';
+      activityFileStatus.textContent = '';
+      activityFileRemove.hidden = true;
+      setFieldError('runProofActivityFileError', 'activityFile', '');
+    };
+
+    const readActivityFile = async () => {
+      const file = activityFileInput.files && activityFileInput.files[0];
+      if (!file) return;
+      const previousDevice = state.activityFile && state.activityFile.device;
+      const requestId = state.activityFileRequestId + 1;
+      state.activityFileRequestId = requestId;
+      state.activityFile = null;
+      state.activityFileLoading = true;
+      if (previousDevice && trackingAppDeviceInput && trackingAppDeviceInput.value === previousDevice) {
+        trackingAppDeviceInput.value = '';
+      }
+      setFieldError('runProofActivityFileError', 'activityFile', '');
+      activityFileStatus.textContent = 'Reading your activity file...';
+      syncStepOneAction();
+
+      let errorText = '';
+      let activity = null;
+      if (!/\.(fit|tcx)$/i.test(file.name)) {
+        errorText = 'Upload a .FIT or .TCX activity file.';
+      } else if (file.size > maxImageBytes) {
+        errorText = 'Activity file must be 5MB or smaller.';
+      } else {
+        try {
+          const body = new FormData();
+          body.append('_csrf', form.querySelector('[name="_csrf"]')?.value || '');
+          body.append('activityFile', file);
+          const response = await fetch('/runner/submissions/activity-file/preview', {
+            method: 'POST',
+            body,
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' }
+          });
+          const payload = await response.json();
+          if (response.ok && payload.success === true) activity = payload.activity;
+          else errorText = String(payload.message || 'We could not read this activity file.');
+        } catch (_error) {
+          errorText = 'We could not read this file right now. Check your connection and try again.';
+        }
+      }
+      // The runner removed this file or chose another one while it was being read.
+      if (requestId !== state.activityFileRequestId) return;
+
+      if (!activity) {
+        clearActivityFile();
+        setFieldError('runProofActivityFileError', 'activityFile', errorText);
+        syncStepOneAction();
+        return;
+      }
+      state.activityFileLoading = false;
+      state.activityFile = activity;
+      setFieldError('runProofImageError', 'image', '');
+      clearRunDetailFields();
+      if (state.ocrResult && state.ocrResult.confidence > 0) {
+        applyOcrAutoFill({ ...state.ocrResult, date: activity.runDate });
+        updateOcrComparison();
+      }
+      activityFileStatus.textContent = 'Read from file: ' + [
+        activity.runDate,
+        activity.distanceKm + ' km',
+        formatSeconds(Number(activity.elapsedMs) / 1000),
+        activity.device
+      ].filter(Boolean).join(' | ');
+      activityFileRemove.hidden = false;
+      syncStepOneAction();
+    };
+
+    if (activityFileInput) {
+      activityFileInput.addEventListener('change', () => { void readActivityFile(); });
+      activityFileRemove.addEventListener('click', () => {
+        clearActivityFile();
+        clearRunDetailFields();
+        if (trackingAppDeviceInput) trackingAppDeviceInput.value = '';
+        if (state.ocrResult && state.ocrResult.confidence > 0) applyOcrAutoFill(state.ocrResult);
+        syncStepOneAction();
+        activityFileInput.focus();
+      });
+    }
 
     const formatOcrTime = (time) => {
       if (!time) return 'N/A';
@@ -1102,7 +1231,7 @@
       return status;
     };
 
-    const applyOcrAutoFill = (result) => {
+    const applyOcrAutoFill = (result, sourceLabel = 'screenshot') => {
       let filled = false;
       state.ocrDateSuggestion = '';
       if (dateSuggestionEl) dateSuggestionEl.hidden = true;
@@ -1127,7 +1256,7 @@
           recomputeAlignment();
         } else if (chosenDate !== result.date) {
           state.ocrDateSuggestion = result.date;
-          if (dateSuggestionText) dateSuggestionText.textContent = 'Screenshot suggests ' + result.date + '. You chose ' + chosenDate + '.';
+          if (dateSuggestionText) dateSuggestionText.textContent = 'Your ' + sourceLabel + ' suggests ' + result.date + '. You chose ' + chosenDate + '.';
           if (dateSuggestionEl) dateSuggestionEl.hidden = false;
         }
       }
@@ -1159,7 +1288,7 @@
         }
       }
       if (filled && autoFillBannerEl) {
-        autoFillBannerEl.textContent = 'Blank fields were filled from your screenshot. Your existing values were kept.';
+        autoFillBannerEl.textContent = 'Blank fields were filled from your ' + sourceLabel + '. Your existing values were kept.';
         autoFillBannerEl.hidden = false;
       }
     };
@@ -1246,19 +1375,14 @@
         // The date step now precedes upload, so back returns there.
         setBackButtonMode('back');
         setStepIndicator(2, 'Add and analyze proof');
-        const hasFile = Boolean(fileInput.files && fileInput.files[0]);
-        const hasCachedOcr = state.ocrResult !== null;
-        const step1Label = hasCachedOcr && hasFile ? STEP_ONE_CONTINUE_LABEL : STEP_ONE_ANALYSE_LABEL;
-        if (analyseBtn) {
-          analyseBtn.disabled = !hasFile;
-        }
         submitBtn.hidden = false;
-        submitBtn.disabled = !hasFile;
-        setStepOneActionLabel(step1Label);
+        syncStepOneAction();
         submitBtn.setAttribute('aria-busy', 'false');
         if (analyseHint) analyseHint.hidden = true;
       } else {
         setFlowPhase(FLOW_PHASES.REVIEW);
+        // Reading a screenshot resets the date prompt, so the file has the last word.
+        applyActivityFile();
         if (!state.hasReachedTargetStep) {
           state.hasReachedTargetStep = true;
           recomputeAlignment();
@@ -1408,8 +1532,11 @@
 
     const validateEvents = () => {
       if (state.selectedRegistrationIds.size > 0) {
-        setFieldError('runProofEventsError', 'events', '');
-        return true;
+        const imageOnly = hasScreenshot() ? null : getSelectedOptions().find((item) => item.requiresScreenshot === true);
+        setFieldError('runProofEventsError', 'events', imageOnly
+          ? String(imageOnly.eventTitle || 'This event') + ' needs an activity screenshot. Go back and add one, or deselect this event.'
+          : '');
+        return !imageOnly;
       }
       setFieldError('runProofEventsError', 'events', 'Select at least one eligible event.');
       return false;
@@ -1552,8 +1679,15 @@
 
     const validateImage = () => {
       const selectedFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+      if (!selectedFile && state.activityFile) {
+        // Events that still need an image are reported beside the event list.
+        setFieldError('runProofImageError', 'image', '');
+        return true;
+      }
       if (!selectedFile) {
-        setFieldError('runProofImageError', 'image', 'Proof image is required.');
+        setFieldError('runProofImageError', 'image', activityFileInput
+          ? 'Add a screenshot or an activity file.'
+          : 'Proof image is required.');
         return false;
       }
       if (!allowedImageMimes.has(selectedFile.type)) {
@@ -1665,6 +1799,7 @@
       setTodayDate();
       setEventsHelperText('Select each eligible event that this same activity should count toward. Personal record stays selected by default.');
       clearFilePreview();
+      clearActivityFile();
       clearOcrState();
       clearRunDetailFields();
       state.isSubmitting = false;
@@ -1874,8 +2009,10 @@
 
           // Set context-sensitive overlay copy
           if (isDuplicate) {
-            if (postSubmitTitle) postSubmitTitle.textContent = 'Screenshot already submitted';
-            if (postSubmitDesc) postSubmitDesc.textContent = 'This exact screenshot has already been submitted. Upload a different image to submit another entry, or view your existing submissions.';
+            if (postSubmitTitle) postSubmitTitle.textContent = resultMessage.code === 'DUPLICATE_ACTIVITY' ? 'Activity already submitted' : 'Screenshot already submitted';
+            if (postSubmitDesc) postSubmitDesc.textContent = resultMessage.code === 'DUPLICATE_ACTIVITY'
+              ? 'You have already submitted this activity. Choose a different one, or view your existing submissions.'
+              : 'This exact screenshot has already been submitted. Upload a different image to submit another entry, or view your existing submissions.';
           } else {
             if (postSubmitTitle) postSubmitTitle.textContent = resultMessage.proofCheckQueued ? 'Checking proof' : 'Run result submitted';
             if (postSubmitDesc) {
@@ -1885,10 +2022,10 @@
               const manualNote = manualReviewSelected ? ' ' + MANUAL_REVIEW_NOTE : '';
               const checkingNote = resultMessage.proofCheckQueued
                 ? ' HelloRun is checking the screenshot. You will see whether it was approved, needs organizer review, or could not be read.'
-                : ' The organizer will review the screenshot.';
+                : ' The organizer will review your entry.';
               postSubmitDesc.textContent = names.length
                 ? 'Submitted to: ' + names.join(', ') + '.' + checkingNote + manualNote
-                : 'Your activity details and screenshot were received.' + checkingNote + manualNote;
+                : 'Your activity details were received.' + checkingNote + manualNote;
             }
           }
 
@@ -1911,6 +2048,7 @@
           runLocation: [locationInput, 'runProofLocationError', 'runLocation'],
           runType: [chipList, 'runProofRunTypeError', 'runType'],
           resultProofFile: [fileInput, 'runProofImageError', 'image'],
+          activityFile: [activityFileInput, 'runProofActivityFileError', 'activityFile'],
           elevationGain: [elevationInput, 'runProofElevationError', 'elevationGain'],
           trackingAppDevice: [trackingAppDeviceInput, 'runProofTrackingAppDeviceError', 'trackingAppDevice'],
           steps: [stepsInput, 'runProofStepsError', 'steps'],
@@ -2039,7 +2177,7 @@
         String(locationInput.value || '').trim() ||
         String(runTypeInput.value || '').trim()
       );
-      return hasFile || hasDetails || state.currentStep > 1;
+      return hasFile || Boolean(state.activityFile) || hasDetails || state.currentStep > 1;
     };
 
     const setCloseConfirmCopy = (hasDraft, action = 'close') => {
@@ -2126,9 +2264,7 @@
       clearOcrState();
       clearRunDetailFields();
       validateImage();
-      if (analyseBtn) analyseBtn.disabled = true;
-      submitBtn.disabled = true;
-      setStepOneActionLabel(STEP_ONE_ANALYSE_LABEL);
+      syncStepOneAction();
       if (analyseHint) analyseHint.textContent = 'Upload a screenshot to enable analysis';
       if (step2Panel && !step2Panel.hidden) goToStep(1);
     };
@@ -2341,17 +2477,11 @@
         computeImageHash(selectedFile).then((hash) => {
           if (imageHashInput) imageHashInput.value = hash;
         });
-        if (analyseBtn) {
-          analyseBtn.disabled = false;
-        }
-        submitBtn.disabled = false;
-        setStepOneActionLabel(STEP_ONE_ANALYSE_LABEL);
+        syncStepOneAction();
         setOcrStatus(OCR_READY_STATUS + ' ' + OCR_ESTIMATE_LABEL);
         if (analyseHint) analyseHint.textContent = 'Click to detect your run data from the image';
       } else {
-        if (analyseBtn) analyseBtn.disabled = true;
-        submitBtn.disabled = true;
-        setStepOneActionLabel(STEP_ONE_ANALYSE_LABEL);
+        syncStepOneAction();
         setOcrStatus(OCR_WAITING_STATUS);
         if (analyseHint) analyseHint.textContent = 'Upload a screenshot to enable analysis';
       }
@@ -2402,7 +2532,11 @@
 
     const triggerAnalyse = async () => {
       const selectedFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
-      if (!selectedFile || state.ocrRunning) return;
+      if (state.ocrRunning || state.activityFileLoading) return;
+      if (!selectedFile) {
+        if (state.activityFile) goToStep(2);
+        return;
+      }
       // OCR already ran for the current file — go straight to step 2
       if (state.ocrResult !== null) {
         goToStep(2);
@@ -2726,7 +2860,10 @@
       }
 
       state.source = 'screenshot';
-      submitReviewRows.appendChild(makeReviewRow('Proof Source', 'Activity Screenshot'));
+      submitReviewRows.appendChild(makeReviewRow('Proof Source', [
+        hasScreenshot() ? 'Activity Screenshot' : '',
+        state.activityFile ? 'Activity File' : ''
+      ].filter(Boolean).join(' and ')));
 
       // Activity type
       const runTypeLabels = { run: 'Run', walk: 'Walk', hike: 'Hike', trail_run: 'Trail Run' };

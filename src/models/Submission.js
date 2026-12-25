@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const { organizerCorrectionSchema } = require('./organizer-correction.schema');
 const { serverOcrSchema } = require('./server-ocr.schema');
 const { ocrVerificationSchema } = require('./ocr-verification.schema');
-const { activityUrlSchema, activityUrlVerificationSchema, duplicateSignalSchema, ocrTrainingConsentSchema } = require('./activity-evidence.schema');
+const { activityFileSchema, activityUrlSchema, activityUrlVerificationSchema, duplicateSignalSchema, ocrTrainingConsentSchema } = require('./activity-evidence.schema');
 const { syncSubmissionShadow } = require('../services/submission-shadow.service');
 const { applySmokeTestSchema } = require('../utils/smoke-test-schema');
 const { applyRestrictedProviderScope } = require('../utils/restricted-provider-scope');
@@ -294,6 +294,8 @@ const submissionSchema = new mongoose.Schema(
     duplicateSignals: { type: [duplicateSignalSchema], default: undefined },
     // Optional opt-in to OCR model improvement (Phase 3). Absent unless the prompt was shown.
     ocrTrainingConsent: { type: ocrTrainingConsentSchema, default: undefined },
+    // Optional .FIT/.TCX summary. The entry has no proof image when this is the only evidence.
+    activityFile: { type: activityFileSchema, default: undefined },
     suspiciousFlag: {
       type: Boolean,
       default: false
@@ -359,6 +361,7 @@ submissionSchema.index(
   { sparse: true }
 );
 submissionSchema.index({ runnerId: 1, 'proof.hash': 1 }, { sparse: true });
+submissionSchema.index({ 'activityFile.hash': 1 }, { sparse: true });
 submissionSchema.index(
   { runnerId: 1, isPersonalRecord: 1, 'stravaActivity.id': 1 },
   { sparse: true }

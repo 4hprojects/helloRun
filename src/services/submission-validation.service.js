@@ -415,6 +415,8 @@ function isAutoApprovableSubmission(submission) {
   if (!submission || String(submission.status || '') !== 'submitted') return false;
   // A possible re-used activity or screenshot always goes to a person.
   if (Array.isArray(submission.duplicateSignals) && submission.duplicateSignals.length) return false;
+  // Activity files can be edited before upload, so a person always decides.
+  if (submission.activityFile?.hash) return false;
   const isStrava = String(submission.source || '').trim().toLowerCase() === 'strava';
   if (!isStrava) {
     if (!isServerOcrAutoApprovalEnabled()) return false;

@@ -15,7 +15,7 @@ test('runner screenshot submission path uses proof-hash idempotency lock', () =>
 
   assert.match(source, /buildProofSubmissionIdempotencyKey/);
   assert.match(source, /acquireSubmissionIdempotencyLock/);
-  assert.match(source, /This screenshot submission is already being processed/);
+  assert.match(source, /This submission is already being processed/);
 });
 
 test('payment receipt submission path uses receipt idempotency lock', () => {

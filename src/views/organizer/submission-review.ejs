@@ -97,7 +97,7 @@
               </button>
             <% } else if (proofUrl) { %>
               <div class="submission-proof-file"><i data-lucide="file-check-2"></i><p>This evidence opens in a separate tab.</p><a href="<%= proofUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open evidence</a></div>
-            <% } else { %><p class="submission-review-muted">No proof link is available.</p><% } %>
+            <% } else if (submission.activityFile) { %><p class="submission-review-muted">The runner submitted an activity file instead of a screenshot. Compare its values below.</p><% } else { %><p class="submission-review-muted">No proof link is available.</p><% } %>
           </section>
 
           <section class="submission-review-section" aria-labelledby="comparison-heading">
@@ -126,6 +126,7 @@
           <% } %>
 
           <%- include('partials/server-ocr-panel', { serverOcr: submission.serverOcr || null, entry: submission }) %>
+          <%- include('partials/activity-file-panel', { entry: submission, activityFileDiffers: submission.activityFileDiffers }) %>
           <%- include('partials/activity-url-panel', {
             entry: submission,
             entryKind: submissionKind === 'accumulated' ? 'accumulated_activity' : 'run_submission',

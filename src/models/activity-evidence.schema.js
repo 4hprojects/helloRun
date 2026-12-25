@@ -59,4 +59,23 @@ const ocrTrainingConsentSchema = new mongoose.Schema(
   { _id: false }
 );
 
-module.exports = { activityUrlSchema, activityUrlVerificationSchema, duplicateSignalSchema, ocrTrainingConsentSchema };
+// Summary of a runner-exported .FIT or .TCX file. The file itself and its GPS points are
+// never stored (services/activity-file.service.js).
+const activityFileSchema = new mongoose.Schema(
+  {
+    format: { type: String, enum: ['fit', 'tcx'], required: true },
+    hash: { type: String, required: true, maxlength: 64 },
+    startedAt: { type: Date, required: true },
+    runDate: { type: String, required: true, maxlength: 10 },
+    distanceKm: { type: Number, required: true, min: 0 },
+    elapsedMs: { type: Number, required: true, min: 0 },
+    activeMs: { type: Number, required: true, min: 0 },
+    elevationGain: { type: Number, default: null },
+    steps: { type: Number, default: null },
+    runType: { type: String, enum: ['run', 'walk', 'hike', 'trail_run', 'treadmill', ''], default: '' },
+    device: { type: String, trim: true, default: '', maxlength: 80 }
+  },
+  { _id: false }
+);
+
+module.exports = { activityFileSchema, activityUrlSchema, activityUrlVerificationSchema, duplicateSignalSchema, ocrTrainingConsentSchema };

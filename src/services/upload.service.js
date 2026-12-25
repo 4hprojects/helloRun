@@ -1,6 +1,7 @@
 ﻿const crypto = require('node:crypto');
 const multer = require('multer');
 const logger = require('../utils/logger');
+const { isActivityFileImportEnabled } = require('./ocr/ocr-config');
 const {
   S3Client,
   PutObjectCommand,
@@ -305,10 +306,47 @@ exports.uploadPaymentProof = (req, res, next) => {
   });
 };
 
+// Browsers send no useful MIME type for .fit or .tcx, so the parser checks the content.
+const activityFileUpload = multer({
+  storage: multer.memoryStorage(),
+  fileFilter(req, file, cb) {
+    if (file.fieldname === 'activityFile') {
+      const allowed = /\.(fit|tcx)$/i.test(file.originalname || '');
+      cb(allowed ? null : new Error('Upload a .FIT or .TCX activity file.'), allowed);
+      return;
+    }
+    const allowed = resultAllowedMimes.includes(file.mimetype);
+    cb(allowed ? null : new Error('Invalid file type. Only JPEG, PNG, and WebP files are allowed.'), allowed);
+  },
+  limits: {
+    fileSize: MAX_UPLOAD_BYTES
+  }
+});
+
+exports.uploadActivityFilePreview = (req, res, next) => {
+  activityFileUpload.fields([{ name: 'activityFile', maxCount: 1 }])(req, res, (err) => {
+    req.activityFile = req.files?.activityFile?.[0] || null;
+    req.uploadError = null;
+    if (err) {
+      req.uploadError = err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE'
+        ? `Activity file exceeds ${(MAX_UPLOAD_BYTES / 1024 / 1024).toFixed(0)}MB limit.`
+        : err.message || 'Activity file upload failed.';
+    }
+    next();
+  });
+};
+
 exports.uploadResultProof = (req, res, next) => {
-  const uploadSingle = resultProofUpload.single('resultProofFile');
+  const importEnabled = isActivityFileImportEnabled();
+  const uploadSingle = importEnabled
+    ? activityFileUpload.fields([{ name: 'resultProofFile', maxCount: 1 }, { name: 'activityFile', maxCount: 1 }])
+    : resultProofUpload.single('resultProofFile');
 
   uploadSingle(req, res, (err) => {
+    if (importEnabled) {
+      req.file = req.files?.resultProofFile?.[0];
+      req.activityFile = req.files?.activityFile?.[0] || null;
+    }
     if (!err) {
       req.uploadError = null;
       req.uploadErrorField = null;
@@ -1262,6 +1300,7 @@ const MULTIPART_UPLOAD_MIDDLEWARE = [
   'uploadBadgeImage',
   'uploadPaymentProof',
   'uploadResultProof',
+  'uploadActivityFilePreview',
   'uploadResultSheet',
   'uploadOcrTestImage'
 ];
