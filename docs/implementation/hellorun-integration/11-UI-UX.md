@@ -1,0 +1,2 @@
+# UI
+Extend existing runner Connections section, mobile-first and consistent with HelloRun design. Show provider, connection state, granted permissions, permitted actions, last successful retrieval if allowed, reconnect and disconnect. Keep COROS guided setup; direct connect hidden while disabled. No sync or event submission promises. Clearly distinguish private viewing from event proof. Accessible keyboard navigation, focus, error and empty states. Admin sees redacted operational metadata only, not activity payloads or tokens. Test feature flags and ownership.
