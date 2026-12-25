@@ -20,6 +20,46 @@ test('events discovery template compiles and keeps search and results ahead of d
   assert.doesNotMatch(viewSource, /events-hero-summary/);
 });
 
+function renderSearchPanel({ filters = {}, filterMeta = {} } = {}) {
+  const start = viewSource.lastIndexOf('<%', viewSource.indexOf('const activeSortLabel'));
+  const end = viewSource.indexOf('</form>', start);
+  const close = viewSource.indexOf('</details>', end) + '</details>'.length;
+  assert.ok(start >= 0 && end > start && close > end);
+  return ejs.render(viewSource.slice(start, close), { filters, filterMeta });
+}
+
+test('search card starts collapsed behind a toggle and precedes the results', () => {
+  const html = renderSearchPanel();
+  assert.match(html, /<details class="events-search-panel"\s*>/);
+  assert.match(html, /<summary class="events-search-toggle">[\s\S]*Search &amp; filter events[\s\S]*<\/summary>\s*<form[^>]*class="events-discovery-form"/);
+  assert.doesNotMatch(html, /filter-count|Sorted:/);
+  assert.ok(viewSource.indexOf('events-search-panel') < viewSource.indexOf('events-results-section'));
+});
+
+test('collapsed search toggle reports active filters and sorting', () => {
+  const html = renderSearchPanel({
+    filters: { q: 'trail', sort: 'newest' },
+    filterMeta: { hasActiveFilters: true, activeFilterCount: 1 }
+  });
+  const toggle = html.slice(0, html.indexOf('</summary>'));
+  assert.match(toggle, /<details class="events-search-panel"\s*>/);
+  assert.match(toggle, /aria-label="1 active filter">1</);
+  assert.match(toggle, /Sorted: Newest listed/);
+});
+
+test('search card opens when a date validation error needs attention', () => {
+  const html = renderSearchPanel({
+    filterMeta: { hasActiveFilters: true, activeFilterCount: 2, validationError: 'From date must be on or before To date.' }
+  });
+  assert.match(html, /<details class="events-search-panel" open>/);
+  assert.match(html, /role="alert">From date must be on or before To date\./);
+});
+
+test('search toggle keeps a touch-sized target and visible focus', () => {
+  assert.match(cssSource, /\.events-search-panel > summary \{[^}]*min-height:\s*44px/);
+  assert.match(cssSource, /\.events-search-panel > summary:focus-visible/);
+});
+
 test('events filters and sorting are explicitly labelled and progressively functional', () => {
   assert.match(viewSource, /<label for="eventsMode">Mode<\/label>/);
   assert.match(viewSource, /<label for="eventsDistance">Distance<\/label>/);
