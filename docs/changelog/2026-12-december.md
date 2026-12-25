@@ -4,6 +4,8 @@
 
 - On wide screens the "Search & filter events" button now sits under the header actions, on
   the right. Phones keep the full-width button under the intro.
+- On phones the page uses one side gutter instead of two, filters sit in pairs, and the
+  result count lines up with its label.
 - The events page stylesheet link is versioned per release. The collapsible card first
   appeared unstyled in production because Cloudflare still served the previous stylesheet.
 - No migration is needed. Not deployed.
