@@ -653,7 +653,7 @@
                 <% if (locals.runningAppSyncAvailable) { %>
                   <label><input type="checkbox" name="proofTypesAllowed" value="running_app_sync" <%= hasRunningAppProof ? 'checked' : '' %>> Strava activity import</label>
                 <% } else { %>
-                  <p class="field-hint">Strava activity import is unavailable until the integration is configured.</p>
+                  <p class="field-hint">Strava activity import is not available for events. Runners can upload a screenshot instead.</p>
                 <% } %>
                 <label><input type="checkbox" name="proofTypesAllowed" value="photo" <%= selectedProofs.includes('photo') ? 'checked' : '' %>> Photo</label>
                 <label><input type="checkbox" name="proofTypesAllowed" value="manual" <%= selectedProofs.includes('manual') ? 'checked' : '' %>> Manual</label>

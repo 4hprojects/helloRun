@@ -24,11 +24,11 @@ test('organizer forms only advertise configured Strava activity import', () => {
 
   for (const source of [createSource, editSource]) {
     assert.match(source, /locals\.runningAppSyncAvailable/);
-    assert.match(source, /Strava activity import is unavailable until the integration is configured/);
+    assert.match(source, /Strava activity import is not available for events/);
     assert.doesNotMatch(source, /Strava sync or other running app sync/);
   }
 
   assert.match(createSource, /locals\.runningAppSyncAvailable \? \['running_app_sync', 'photo', 'manual'\] : \['photo', 'manual'\]/);
   assert.match(editSource, /type="hidden" name="proofTypesAllowed" value="running_app_sync"/);
-  assert.match(editSource, /is saved for this event but is not advertised while the integration is unavailable/);
+  assert.match(editSource, /is saved for this event but is not shown to runners because it is not available/);
 });
