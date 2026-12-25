@@ -1,5 +1,15 @@
 # December 2026 Changelog
 
+## December 25 — Activity-file rollout preparation
+
+- `npm run activity-file:check -- <file>` prints what HelloRun reads from a `.FIT` or `.TCX`
+  file, offline, so the owner can compare it with the COROS app.
+- A [rollout runbook](../operations/activity-file-import-rollout.md) covers the deploy, the
+  policy wording, enabling the flag, and rollback. It warns that the repository policy files
+  also contain unpublished screenshot-training text.
+- Keyboard focus now stays in the Submit Run Result modal when moving to the upload step.
+  Before, Escape did nothing until the next Tab press. Not deployed.
+
 ## December 25 — Activity-file import for run results
 
 - Runners can add a `.FIT` or `.TCX` file exported from COROS, Garmin, or another app in the

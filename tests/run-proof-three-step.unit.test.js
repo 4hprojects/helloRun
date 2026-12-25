@@ -118,3 +118,9 @@ test('the upload preview stays hidden until a screenshot is chosen', () => {
   const styles = fs.readFileSync(path.join(__dirname, '../src/public/css/run-proof-modal.css'), 'utf8');
   assert.match(styles, /\.run-proof-upload-preview\[hidden\]\s*\{\s*display:\s*none;/);
 });
+
+test('moving to the upload step keeps keyboard focus inside the dialog', () => {
+  const script = read('src/public/js/run-proof-modal.js');
+  const step = script.slice(script.indexOf('const goToStep = '), script.indexOf('FLOW_PHASES.REVIEW', script.indexOf('const goToStep = ')));
+  assert.match(step, /dialog\.focus\(/);
+});

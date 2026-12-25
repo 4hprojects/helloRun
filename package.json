@@ -215,6 +215,7 @@
     "copy-tesseract-assets": "node src/scripts/copy-tesseract-assets.js",
     "capture-build-info": "node src/scripts/capture-build-info.js",
     "download-tessdata": "node src/scripts/download-tessdata.js",
+    "activity-file:check": "node src/scripts/check-activity-file.js",
     "ocr:benchmark": "node src/scripts/ocr-benchmark.js",
     "ocr:benchmark:init": "node src/scripts/ocr-benchmark-init.js",
     "ocr:worker": "node src/scripts/ocr-worker.js",
