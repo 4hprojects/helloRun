@@ -19,6 +19,11 @@ second-operator evidence was not accessed.
 The repository contains implementation and focused automated coverage for the
 core platform:
 
+- activity-file import for run results (December 25), behind
+  `ACTIVITY_FILE_IMPORT_ENABLED=false`: runners add a `.FIT` or `.TCX` export from COROS or
+  another app, the server stores a summary only, and a person reviews every such entry. It
+  is not deployed and has not been tested with a real COROS file. No direct COROS or Strava
+  activity sync is available;
 - a self-confirmed HelloRun Community badge, claimed from the runner dashboard after
   visiting the Instagram and Facebook pages (December 25). The claim hides the card on
   every device. It is not deployed, and no live claim has been made;

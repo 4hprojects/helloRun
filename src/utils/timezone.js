@@ -215,6 +215,7 @@ function formatCriticalTime(value, runnerTimeZone) {
 }
 
 module.exports = {
+  getZonedParts,
   BUSINESS_TIME_ZONE,
   DEFAULT_LOCALE,
   isValidTimeZone,

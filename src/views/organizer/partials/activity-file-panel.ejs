@@ -1,0 +1,25 @@
+<%
+  // Summary of a runner-exported .FIT/.TCX file (services/activity-file.service.js).
+  // The original file and its route are never stored, so there is nothing to open here.
+  const file = (locals.entry || {}).activityFile || null;
+  const differs = locals.activityFileDiffers || {};
+  const formatDuration = (ms) => {
+    const total = Math.round(Number(ms || 0) / 1000);
+    return [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60].map((part) => String(part).padStart(2, '0')).join(':');
+  };
+%>
+<% if (file) { %>
+  <section class="submission-review-section" aria-labelledby="activity-file-heading">
+    <h3 id="activity-file-heading"><i data-lucide="file-check-2"></i> Activity file</h3>
+    <dl class="submission-review-meta-grid">
+      <div><dt>Device</dt><dd><%= file.device || 'Not stated' %></dd></div>
+      <div><dt>Date</dt><dd><%= file.runDate %><% if (differs.date) { %> <strong>(differs from the entry)</strong><% } %></dd></div>
+      <div><dt>Distance</dt><dd><%= Number(file.distanceKm).toFixed(2) %> km<% if (differs.distance) { %> <strong>(differs from the entry)</strong><% } %></dd></div>
+      <div><dt>Duration</dt><dd><%= formatDuration(file.elapsedMs) %><% if (file.activeMs !== file.elapsedMs) { %>, <%= formatDuration(file.activeMs) %> without pauses<% } %><% if (differs.duration) { %> <strong>(differs from the entry)</strong><% } %></dd></div>
+      <% if (file.runType) { %><div><dt>Activity type</dt><dd><%= file.runType.replace(/_/g, ' ') %><% if (differs.runType) { %> <strong>(differs from the entry)</strong><% } %></dd></div><% } %>
+      <% if (file.elevationGain !== null && file.elevationGain !== undefined) { %><div><dt>Elevation gain</dt><dd><%= file.elevationGain %> m</dd></div><% } %>
+      <% if (file.steps !== null && file.steps !== undefined) { %><div><dt>Steps</dt><dd><%= Number(file.steps).toLocaleString('en-US') %></dd></div><% } %>
+    </dl>
+    <p class="submission-review-muted">These values come from a .<%= String(file.format).toUpperCase() %> file the runner exported. A file can be edited, so it supports the entry but does not prove it.</p>
+  </section>
+<% } %>

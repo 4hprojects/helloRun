@@ -27,6 +27,7 @@ const OCR_FLAGS = Object.freeze([
   'OCR_SERVER_PIPELINE_ENABLED',
   'OCR_SERVER_AUTO_APPROVAL_ENABLED',
   'ACTIVITY_URL_ENABLED',
+  'ACTIVITY_FILE_IMPORT_ENABLED',
   'OCR_TRAINING_CONSENT_PROMPT_ENABLED',
   'OCR_TRAINING_ENABLED',
   'OCR_REMINDERS_ENABLED'
@@ -43,6 +44,11 @@ function isServerOcrAutoApprovalEnabled() {
 
 function isActivityUrlEnabled() {
   return readFlag('ACTIVITY_URL_ENABLED');
+}
+
+/** Runner-exported .FIT/.TCX files (services/activity-file.service.js). */
+function isActivityFileImportEnabled() {
+  return readFlag('ACTIVITY_FILE_IMPORT_ENABLED');
 }
 
 function isTrainingConsentPromptEnabled() {
@@ -90,6 +96,7 @@ module.exports = {
   isServerOcrPipelineEnabled,
   isServerOcrAutoApprovalEnabled,
   isActivityUrlEnabled,
+  isActivityFileImportEnabled,
   isTrainingConsentPromptEnabled,
   isTrainingEnabled,
   isRemindersEnabled,

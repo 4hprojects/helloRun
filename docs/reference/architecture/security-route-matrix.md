@@ -15,6 +15,7 @@ This matrix tracks the current protection posture for the main mutating auth/pub
 | `/events/:slug/register` | POST | runner | yes | no |
 | `/profile/quick-update` | POST | runner | yes | yes |
 | `/my-registrations/:registrationId/payment-proof` | POST | runner | yes | yes |
+| `/runner/submissions/activity-file/preview` | POST | runner; 404 unless `ACTIVITY_FILE_IMPORT_ENABLED` | yes | yes |
 | `/my-registrations/:registrationId/submit-result` | POST | runner | yes | yes |
 | `/my-registrations/:registrationId/resubmit-result` | POST | runner | yes | yes |
 | `/organizer/events/:id/registrants/:registrationId/payment/approve` | POST | approved organiser/admin | yes | yes |

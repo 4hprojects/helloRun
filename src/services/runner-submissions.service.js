@@ -338,6 +338,9 @@ function formatSubmissionListItem(doc) {
     rejectionCode: doc.rejectionCode || '',
     rejectionGuidance: REJECTION_REASONS.run[doc.rejectionCode]?.guidance || '',
     hasProof: Boolean(doc.proof?.url),
+    activityFile: doc.activityFile?.hash
+      ? { device: doc.activityFile.device || '', distanceKm: doc.activityFile.distanceKm, runDate: doc.activityFile.runDate }
+      : null,
     proofUrl: doc.proof?.url || '',
     ocrTrainingConsentGranted: Boolean(doc.ocrTrainingConsent?.granted && !doc.ocrTrainingConsent?.withdrawnAt),
     hasCertificate,

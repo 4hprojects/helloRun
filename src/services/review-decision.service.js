@@ -35,7 +35,8 @@ const RUN_EVIDENCE_FIELDS = [
   'ocrVerification',
   'activityUrl',
   'activityUrlVerification',
-  'duplicateSignals'
+  'duplicateSignals',
+  'activityFile'
 ];
 
 // No paymentStatus: decisions are recorded after the update, and statusFrom already holds it.
