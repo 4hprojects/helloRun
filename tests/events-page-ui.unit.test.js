@@ -55,6 +55,18 @@ test('search card opens when a date validation error needs attention', () => {
   assert.match(html, /role="alert">From date must be on or before To date\./);
 });
 
+test('search toggle sits under the header actions on wide screens with versioned styles', () => {
+  assert.match(viewSource, /href="\/css\/events\.css\?v=<%= encodeURIComponent\(locals\.assetVersion/);
+  assert.match(cssSource, /@media \(min-width: 761px\) \{[\s\S]*?\.events-search-panel > summary \{[^}]*margin-top:\s*calc\(-44px - 1\.25rem\)[^}]*margin-left:\s*auto/);
+});
+
+test('phone layout uses one gutter, paired filters and a left-aligned result count', () => {
+  const phone = cssSource.slice(cssSource.indexOf('@media (max-width: 760px)'), cssSource.indexOf('@media (max-width: 360px)'));
+  assert.match(phone, /\.events-page \.container \{[^}]*width:\s*min\(100%, 652px\);\s*padding:\s*0 1rem/);
+  assert.match(phone, /\.events-filter-grid \{[^}]*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(phone, /\.events-results-header h2 \{[^}]*text-align:\s*left/);
+});
+
 test('search toggle keeps a touch-sized target and visible focus', () => {
   assert.match(cssSource, /\.events-search-panel > summary \{[^}]*min-height:\s*44px/);
   assert.match(cssSource, /\.events-search-panel > summary:focus-visible/);

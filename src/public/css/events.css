@@ -233,6 +233,38 @@
   flex: 0 0 18px;
 }
 
+/* Wide screens: lift the toggle into the space under the header actions. The intro
+   row reserves the matching width and height so the copy never runs beneath it. */
+@media (min-width: 761px) {
+  .events-intro-row {
+    min-height: 104px;
+  }
+
+  .events-intro-actions {
+    min-width: 272px;
+    justify-content: flex-end;
+  }
+
+  .events-search-panel > summary {
+    position: relative;
+    margin-top: calc(-44px - 1.25rem);
+    margin-left: auto;
+  }
+
+  .events-search-panel[open] > .events-discovery-form {
+    margin-top: 1.25rem;
+  }
+
+  .events-search-toggle-sort {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
 .events-search-toggle-sort {
   min-width: 0;
   color: var(--events-text-muted);
@@ -293,6 +325,10 @@
   color: var(--events-text);
   font: inherit;
   font-size: 0.98rem;
+}
+
+.search-field input:placeholder-shown {
+  text-overflow: ellipsis;
 }
 
 .search-field input::placeholder {
@@ -1033,7 +1069,9 @@
 
 @media (max-width: 760px) {
   .events-page .container {
-    width: min(100% - 2rem, 620px);
+    /* One gutter only: the global .container also adds side padding here. */
+    width: min(100%, 652px);
+    padding: 0 1rem;
   }
 
   .events-discovery-header {
@@ -1041,7 +1079,8 @@
   }
 
   .events-intro-row {
-    align-items: center;
+    align-items: flex-start;
+    gap: 0.75rem;
     margin-bottom: 0.85rem;
   }
 
@@ -1169,8 +1208,12 @@
   }
 
   .events-filter-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.6rem;
+  }
+
+  .filter-group:has(#eventsStatus) {
+    grid-column: 1 / -1;
   }
 
   .events-filter-actions {
@@ -1191,7 +1234,14 @@
   }
 
   .events-results-header h2 {
+    padding-bottom: 0.6rem;
     font-size: 1.3rem;
+    text-align: left;
+  }
+
+  .events-results-header h2::after {
+    left: 0;
+    transform: none;
   }
 
   .results-range {
@@ -1228,6 +1278,12 @@
     min-height: 0;
   }
 
+  .event-card-cta,
+  .events-filter-actions .btn,
+  .events-sort-control .btn {
+    max-width: none;
+  }
+
   .pagination-prev span,
   .pagination-next span {
     display: none;
@@ -1236,7 +1292,7 @@
 
 @media (max-width: 360px) {
   .events-page .container {
-    width: calc(100% - 1.25rem);
+    padding: 0 0.75rem;
   }
 
   .events-intro-copy h1 {
@@ -1247,6 +1303,10 @@
     display: none;
   }
 
+  .events-filter-grid,
+  .events-sort-control {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
