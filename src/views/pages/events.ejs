@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <%- include('../layouts/head', { title: title, seo: typeof seo !== 'undefined' ? seo : null }) %>
-  <link rel="stylesheet" href="/css/events.css">
+  <link rel="stylesheet" href="/css/events.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
 </head>
 <body class="<%= locals.isAuthenticated && locals.isRunnerWorkspace ? 'has-runner-mobile-nav' : '' %>">
   <%- include('../layouts/nav') %>

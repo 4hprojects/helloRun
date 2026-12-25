@@ -1,5 +1,13 @@
 # December 2026 Changelog
 
+## December 25 — Events search button position
+
+- On wide screens the "Search & filter events" button now sits under the header actions, on
+  the right. Phones keep the full-width button under the intro.
+- The events page stylesheet link is versioned per release. The collapsible card first
+  appeared unstyled in production because Cloudflare still served the previous stylesheet.
+- No migration is needed. Not deployed.
+
 ## December 25 — Collapsible events search
 
 - The search, filter, and sort card on `/events` now starts collapsed behind a "Search &

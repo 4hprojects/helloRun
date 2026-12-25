@@ -233,6 +233,38 @@
   flex: 0 0 18px;
 }
 
+/* Wide screens: lift the toggle into the space under the header actions. The intro
+   row reserves the matching width and height so the copy never runs beneath it. */
+@media (min-width: 761px) {
+  .events-intro-row {
+    min-height: 104px;
+  }
+
+  .events-intro-actions {
+    min-width: 272px;
+    justify-content: flex-end;
+  }
+
+  .events-search-panel > summary {
+    position: relative;
+    margin-top: calc(-44px - 1.25rem);
+    margin-left: auto;
+  }
+
+  .events-search-panel[open] > .events-discovery-form {
+    margin-top: 1.25rem;
+  }
+
+  .events-search-toggle-sort {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
 .events-search-toggle-sort {
   min-width: 0;
   color: var(--events-text-muted);
