@@ -52,6 +52,15 @@ const stravaConnectionSchema = new mongoose.Schema(
       type: Date,
       default: null
     },
+    // Held briefly by the one request that is refreshing the tokens.
+    refreshLeaseId: {
+      type: String,
+      default: ''
+    },
+    refreshLeaseUntil: {
+      type: Date,
+      default: null
+    },
     status: {
       type: String,
       enum: ['connected', 'disconnected', 'revoked'],

@@ -1,7 +1,7 @@
 'use strict';
 
 const logger = require('../utils/logger');
-const { processRevocationJobs } = require('../services/strava.service');
+const { processRevocationJobs, closeStrandedReceipts } = require('../services/strava.service');
 const { processWebhookEvents } = require('../services/strava-webhook.service');
 
 let timer = null;
@@ -11,7 +11,8 @@ async function runStravaLifecycleCycle() {
     processRevocationJobs(),
     processWebhookEvents()
   ]);
-  return { revocations, webhooks };
+  const strandedReceipts = await closeStrandedReceipts();
+  return { revocations, webhooks, strandedReceipts };
 }
 
 function startStravaLifecycleWorker(options = {}) {

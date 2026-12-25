@@ -1,9 +1,12 @@
+const crypto = require('crypto');
 const StravaConnection = require('../models/StravaConnection');
 const StravaRevocationJob = require('../models/StravaRevocationJob');
 const StravaDeletionReceipt = require('../models/StravaDeletionReceipt');
 const CorosStravaBridge = require('../models/CorosStravaBridge');
 const User = require('../models/User');
 const { encryptToken, decryptToken } = require('./token-encryption.service');
+const { assertCapability } = require('./provider-policy.service');
+const { providerRequest } = require('../utils/provider-http');
 const communicationService = require('./communication.service');
 const logger = require('../utils/logger');
 
@@ -16,16 +19,22 @@ const MAX_ACTIVITY_PAGE_SIZE = 30;
 const REVOCATION_JOB_TTL_MS = 24 * 60 * 60 * 1000;
 const REVOCATION_JOB_LEASE_MS = 5 * 60 * 1000;
 const REVOCATION_JOB_MAX_ATTEMPTS = 8;
+const STRAVA_HOSTS = Object.freeze(['www.strava.com']);
+// Must outlast one token request, so a slow refresh cannot be started twice.
+const REFRESH_LEASE_MS = 30 * 1000;
+const REFRESH_WAIT_MS = 12 * 1000;
+const REFRESH_POLL_MS = 200;
 let providerBackoffUntil = 0;
 let lastQuota = null;
 
 class StravaApiError extends Error {
-  constructor(message, { status = 500, code = 'strava_api_error', retryAfter = null } = {}) {
+  constructor(message, { status = 500, code = 'strava_api_error', retryAfter = null, rejectedResources = [] } = {}) {
     super(message);
     this.name = 'StravaApiError';
     this.status = status;
     this.code = code;
     this.retryAfter = retryAfter;
+    this.rejectedResources = rejectedResources;
   }
 }
 
@@ -36,6 +45,7 @@ function assertConfigured() {
 }
 
 function buildAuthorizationUrl(state) {
+  assertCapability('strava', 'connect');
   assertConfigured();
   const params = new URLSearchParams({
     client_id: process.env.STRAVA_CLIENT_ID,
@@ -79,6 +89,8 @@ async function saveConnectionFromTokenResponse(userId, tokenPayload, acceptedSco
       scope: normalizeAcceptedScopes(acceptedScopes || tokenPayload.scope),
       status: 'connected',
       disconnectedAt: null,
+      refreshLeaseId: '',
+      refreshLeaseUntil: null,
       updatedAt: now
     },
     $setOnInsert: {
@@ -115,11 +127,15 @@ async function saveConnectionFromTokenResponse(userId, tokenPayload, acceptedSco
 }
 
 async function getConnectionSummary(userId) {
-  const connection = await StravaConnection.findOne({ userId, status: 'connected' })
+  const connection = await StravaConnection.findOne({ userId, status: { $in: ['connected', 'revoked'] } })
     .select('stravaAthleteId athleteName scope connectedAt updatedAt lastSyncAt status')
     .lean();
   if (!connection) {
     return { connected: false };
+  }
+  // Strava refused the saved access. Local data remains until the runner acts.
+  if (connection.status === 'revoked') {
+    return { connected: false, needsReconnect: true };
   }
   return {
     connected: true,
@@ -145,11 +161,11 @@ async function disconnect(userId, { reason = 'user_disconnect' } = {}) {
   let queuedToken = '';
   try {
     await revokeToken(decryptToken(connection.refreshTokenEncrypted), 'refresh_token');
-  } catch (error) {
-    if (![400, 401].includes(Number(error?.status || 0))) {
-      remoteRevocationStatus = 'queued';
-      queuedToken = connection.refreshTokenEncrypted;
-    }
+  } catch (_error) {
+    // Strava answers 200 even for a token it no longer knows. A 400 or 401 means the
+    // request or app credentials were wrong, so access may still be live: retry it.
+    remoteRevocationStatus = 'queued';
+    queuedToken = connection.refreshTokenEncrypted;
   }
 
   await Promise.all([
@@ -157,25 +173,43 @@ async function disconnect(userId, { reason = 'user_disconnect' } = {}) {
     CorosStravaBridge.deleteOne({ userId })
   ]);
   const receipt = await createDeletionReceipt(userId, reason, remoteRevocationStatus);
-  if (queuedToken) {
-    const expiresAt = new Date(Date.now() + REVOCATION_JOB_TTL_MS);
-    try {
-      await StravaRevocationJob.create({
-        userId,
-        deletionReceiptId: receipt._id,
-        encryptedToken: queuedToken,
-        tokenType: 'refresh_token',
-        retryAt: new Date(),
-        expiresAt
-      });
-    } catch (error) {
-      receipt.remoteRevocationStatus = 'manual_action_required';
-      receipt.remoteRevocationLastErrorCode = String(error.code || 'queue_persistence_failed').slice(0, 80);
-      await receipt.save();
-    }
-  }
+  if (queuedToken) await queueRevocation(userId, receipt, queuedToken);
   await sendDeletionConfirmation(userId, receipt);
   return receipt;
+}
+
+async function queueRevocation(userId, receipt, encryptedToken) {
+  try {
+    await StravaRevocationJob.create({
+      userId,
+      deletionReceiptId: receipt._id,
+      encryptedToken,
+      tokenType: 'refresh_token',
+      retryAt: new Date(),
+      expiresAt: new Date(Date.now() + REVOCATION_JOB_TTL_MS)
+    });
+  } catch (error) {
+    receipt.remoteRevocationStatus = 'manual_action_required';
+    receipt.remoteRevocationLastErrorCode = String(error.code || 'queue_persistence_failed').slice(0, 80);
+    await receipt.save();
+  }
+}
+
+/**
+ * Remove Strava access for accounts that are about to be deleted. Provider revocation is
+ * queued, so deleting many users never waits on Strava. No message is sent: the
+ * recipient's account is going away.
+ */
+async function removeConnectionsForDeletedUsers(userIds) {
+  const connections = await StravaConnection.find({ userId: { $in: userIds } })
+    .select('userId refreshTokenEncrypted')
+    .lean();
+  for (const connection of connections) {
+    const receipt = await createDeletionReceipt(connection.userId, 'account_deletion', 'queued');
+    await queueRevocation(connection.userId, receipt, connection.refreshTokenEncrypted);
+    await StravaConnection.deleteOne({ _id: connection._id });
+  }
+  return connections.length;
 }
 
 async function disconnectByAthleteId(stravaAthleteId) {
@@ -200,49 +234,106 @@ async function getConnectedAccount(userId) {
 }
 
 async function getValidAccessToken(connection) {
-  const nowSeconds = Math.floor(Date.now() / 1000);
-  if (Number(connection.expiresAt || 0) > nowSeconds + REFRESH_SKEW_SECONDS) {
-    return decryptToken(connection.accessTokenEncrypted);
-  }
-
+  if (hasFreshToken(connection)) return decryptToken(connection.accessTokenEncrypted);
   return refreshAccessToken(connection);
 }
 
-async function refreshAccessToken(connection) {
+function hasFreshToken(connection, now = Date.now()) {
+  return Number(connection.expiresAt || 0) > Math.floor(now / 1000) + REFRESH_SKEW_SECONDS;
+}
+
+/**
+ * Strava invalidates the old refresh token when it issues a new one, so only one request
+ * may refresh a connection at a time, across every server process.
+ */
+async function refreshAccessToken(connection, { waitMs = REFRESH_WAIT_MS, pollMs = REFRESH_POLL_MS } = {}) {
   assertConfigured();
-  const refreshToken = decryptToken(connection.refreshTokenEncrypted);
+  const deadline = Date.now() + waitMs;
+  for (;;) {
+    const now = new Date();
+    const leaseId = crypto.randomUUID();
+    const leased = await StravaConnection.findOneAndUpdate(
+      {
+        _id: connection._id,
+        status: 'connected',
+        // Someone who already refreshed has moved expiresAt forward.
+        expiresAt: { $lte: Math.floor(now.getTime() / 1000) + REFRESH_SKEW_SECONDS },
+        $or: [{ refreshLeaseUntil: null }, { refreshLeaseUntil: { $lte: now } }]
+      },
+      { $set: { refreshLeaseId: leaseId, refreshLeaseUntil: new Date(now.getTime() + REFRESH_LEASE_MS) } },
+      { new: true }
+    );
+    if (leased) return refreshWithLease(leased, leaseId);
+
+    const current = await StravaConnection.findById(connection._id);
+    if (!current || current.status !== 'connected') {
+      throw new StravaApiError('Reconnect Strava to view your activities.', { status: 409, code: 'strava_reconnect_required' });
+    }
+    if (hasFreshToken(current)) return decryptToken(current.accessTokenEncrypted);
+    if (Date.now() >= deadline) {
+      throw new StravaApiError('Strava is still being contacted. Please try again in a moment.', { status: 503, code: 'strava_refresh_busy', retryAfter: 5 });
+    }
+    await new Promise((resolve) => setTimeout(resolve, pollMs));
+  }
+}
+
+async function refreshWithLease(connection, leaseId) {
+  const ownLease = { _id: connection._id, refreshLeaseId: leaseId };
+  const releaseLease = { refreshLeaseId: '', refreshLeaseUntil: null };
+  let payload;
   try {
-    const payload = await postStravaToken({
+    payload = await postStravaToken({
       client_id: process.env.STRAVA_CLIENT_ID,
       client_secret: process.env.STRAVA_CLIENT_SECRET,
       grant_type: 'refresh_token',
-      refresh_token: refreshToken
+      refresh_token: decryptToken(connection.refreshTokenEncrypted)
     });
-
-    connection.accessTokenEncrypted = encryptToken(payload.access_token);
-    connection.refreshTokenEncrypted = encryptToken(payload.refresh_token);
-    connection.expiresAt = Number(payload.expires_at || 0);
-    connection.updatedAt = new Date();
-    connection.status = 'connected';
-    await connection.save();
-    return payload.access_token;
   } catch (error) {
-    connection.status = 'revoked';
-    connection.updatedAt = new Date();
-    await connection.save().catch(() => {});
+    const revoked = isRefreshTokenRejected(error);
+    await StravaConnection.updateOne(ownLease, {
+      $set: { ...releaseLease, ...(revoked ? { status: 'revoked', updatedAt: new Date() } : {}) }
+    }).catch(() => {});
+    if (revoked) {
+      throw new StravaApiError('Reconnect Strava to view your activities.', { status: 409, code: 'strava_reconnect_required' });
+    }
     throw error;
   }
+
+  const saved = await StravaConnection.updateOne(ownLease, {
+    $set: {
+      ...releaseLease,
+      accessTokenEncrypted: encryptToken(payload.access_token),
+      refreshTokenEncrypted: encryptToken(payload.refresh_token),
+      expiresAt: Number(payload.expires_at || 0),
+      updatedAt: new Date()
+    }
+  });
+  if (saved.matchedCount === 0) {
+    // The runner disconnected meanwhile: do not leave this token live. After a reconnect
+    // there is a newer grant, and revoking here could end that one too.
+    const reconnected = await StravaConnection.exists({ _id: connection._id });
+    if (!reconnected) await revokeToken(payload.refresh_token).catch(() => {});
+    throw new StravaApiError('Reconnect Strava to view your activities.', { status: 409, code: 'strava_reconnect_required' });
+  }
+  return payload.access_token;
+}
+
+/** Outages, rate limits and wrong app credentials are not the runner's token failing. */
+function isRefreshTokenRejected(error) {
+  if (![400, 401].includes(Number(error?.status || 0))) return false;
+  return !(error.rejectedResources || []).includes('application');
 }
 
 async function fetchRecentActivities(userId, query = {}) {
   const connection = await getConnectedAccount(userId);
+  assertCapability('strava', 'privateView', { grantedScopes: connection.scope });
   const accessToken = await getValidAccessToken(connection);
   const params = normalizeActivityQuery(query);
 
   const payload = await fetchStravaJson(`/athlete/activities?${params.toString()}`, accessToken);
-  connection.lastSyncAt = new Date();
-  connection.updatedAt = new Date();
-  await connection.save();
+  const viewedAt = new Date();
+  // Updates in place: the runner may have disconnected while Strava was answering.
+  await StravaConnection.updateOne({ _id: connection._id }, { $set: { lastSyncAt: viewedAt, updatedAt: viewedAt } });
   return {
     connection: {
       stravaAthleteId: connection.stravaAthleteId,
@@ -253,12 +344,13 @@ async function fetchRecentActivities(userId, query = {}) {
 }
 
 async function postStravaToken(body) {
-  const response = await fetch(STRAVA_TOKEN_URL, {
+  const response = await providerRequest(STRAVA_TOKEN_URL, {
+    allowedHosts: STRAVA_HOSTS,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(body)
   });
-  const payload = await response.json().catch(() => ({}));
+  const payload = response.payload || {};
   if (!response.ok) {
     throw buildApiError(response, payload, 'Strava token request failed.');
   }
@@ -267,7 +359,8 @@ async function postStravaToken(body) {
 
 async function fetchStravaJson(path, accessToken) {
   assertProviderCapacity();
-  const response = await fetch(`${STRAVA_API_BASE_URL}${path}`, {
+  const response = await providerRequest(`${STRAVA_API_BASE_URL}${path}`, {
+    allowedHosts: STRAVA_HOSTS,
     method: 'GET',
     headers: {
       Accept: 'application/json',
@@ -275,7 +368,7 @@ async function fetchStravaJson(path, accessToken) {
     }
   });
   applyQuotaHeaders(response.headers, response.status);
-  const payload = await response.json().catch(() => ({}));
+  const payload = response.payload || {};
   if (!response.ok) {
     throw buildApiError(response, payload, 'Strava API request failed.');
   }
@@ -315,7 +408,8 @@ function assertProviderCapacity(now = Date.now()) {
 async function revokeToken(token, tokenType = 'refresh_token') {
   assertConfigured();
   const basic = Buffer.from(`${process.env.STRAVA_CLIENT_ID}:${process.env.STRAVA_CLIENT_SECRET}`).toString('base64');
-  const response = await fetch('https://www.strava.com/oauth/revoke', {
+  const response = await providerRequest('https://www.strava.com/oauth/revoke', {
+    allowedHosts: STRAVA_HOSTS,
     method: 'POST',
     headers: {
       Authorization: `Basic ${basic}`,
@@ -325,7 +419,7 @@ async function revokeToken(token, tokenType = 'refresh_token') {
     body: new URLSearchParams({ token, token_type_hint: tokenType }).toString()
   });
   if (!response.ok) {
-    const payload = await response.json().catch(() => ({}));
+    const payload = response.payload || {};
     throw buildApiError(response, payload, 'Strava token revocation failed.');
   }
   return true;
@@ -417,6 +511,22 @@ async function processRevocationJobs({
   return result;
 }
 
+/**
+ * MongoDB may expire a revocation job before the worker sees it, which would leave its
+ * receipt saying "queued" for ever. Every job is gone by the end of this window.
+ */
+async function closeStrandedReceipts({ now = new Date(), ReceiptModel = StravaDeletionReceipt } = {}) {
+  const result = await ReceiptModel.updateMany(
+    { remoteRevocationStatus: 'queued', createdAt: { $lte: new Date(now.getTime() - REVOCATION_JOB_TTL_MS - 60 * 60 * 1000) } },
+    { $set: { remoteRevocationStatus: 'exhausted', remoteRevocationLastErrorCode: 'retry_window_expired' } }
+  );
+  return Number(result.modifiedCount || 0);
+}
+
+function getProviderQuota(now = Date.now()) {
+  return { ...(lastQuota || {}), backoffUntil: providerBackoffUntil > now ? new Date(providerBackoffUntil) : null };
+}
+
 function normalizeActivityQuery(query = {}) {
   const params = new URLSearchParams();
   for (const key of ['after', 'before']) {
@@ -445,7 +555,9 @@ function buildApiError(response, payload, fallback) {
   const status = Number(response.status || 500);
   const retryAfter = response.headers?.get?.('retry-after');
   const code = status === 429 ? 'strava_rate_limited' : status === 401 ? 'strava_unauthorized' : 'strava_api_error';
-  return new StravaApiError(payload?.message || payload?.error || fallback, { status, code, retryAfter });
+  const rejectedResources = (Array.isArray(payload?.errors) ? payload.errors : [])
+    .map((item) => String(item?.resource || '').toLowerCase());
+  return new StravaApiError(payload?.message || payload?.error || fallback, { status, code, retryAfter, rejectedResources });
 }
 
 function createDeletionReceipt(userId, reason, remoteRevocationStatus) {
@@ -536,6 +648,9 @@ module.exports = {
   getConnectionSummary,
   disconnect,
   disconnectByAthleteId,
+  removeConnectionsForDeletedUsers,
+  closeStrandedReceipts,
+  getProviderQuota,
   fetchRecentActivities,
   normalizeActivitySummary,
   normalizeActivityDetail,
@@ -548,6 +663,7 @@ module.exports = {
     REVOCATION_JOB_MAX_ATTEMPTS,
     getValidAccessToken,
     refreshAccessToken,
+    isRefreshTokenRejected,
     normalizeAcceptedScopes,
     normalizeActivityQuery,
     buildApiError,

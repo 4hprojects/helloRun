@@ -19,7 +19,8 @@ function verifyChallenge(query = {}) {
   return challenge;
 }
 
-async function enqueueWebhookEvent(payload = {}, { JobModel = StravaWebhookEvent } = {}) {
+async function enqueueWebhookEvent(payload = {}, { JobModel = StravaWebhookEvent, env = process.env } = {}) {
+  assertExpectedSubscription(payload, env);
   const normalized = normalizeWebhookPayload(payload);
   const eventKey = crypto.createHash('sha256').update([
     normalized.objectType,
@@ -109,6 +110,18 @@ async function processWebhookEvents({
   return result;
 }
 
+/**
+ * Strava does not sign webhook posts. The subscription id is the only sender detail it
+ * gives us, so check it once the operator has recorded it. This is a filter, not proof.
+ */
+function assertExpectedSubscription(payload, env) {
+  const expected = String(env.STRAVA_WEBHOOK_SUBSCRIPTION_ID || '').trim();
+  if (!expected) return;
+  if (!safeEqual(String(payload.subscription_id ?? ''), expected)) {
+    throw new Error('Unexpected Strava webhook subscription.');
+  }
+}
+
 function normalizeWebhookPayload(payload) {
   const objectType = String(payload.object_type || '').trim().toLowerCase();
   const aspectType = String(payload.aspect_type || '').trim().toLowerCase();
@@ -122,7 +135,8 @@ function normalizeWebhookPayload(payload) {
     throw new Error('Invalid Strava webhook event.');
   }
   const authorized = objectType === 'athlete' && aspectType === 'update'
-    ? payload.updates?.authorized !== false
+    // Strava documents the value as the string "false".
+    ? String(payload.updates?.authorized ?? '').trim().toLowerCase() !== 'false'
     : null;
   return { objectType, aspectType, ownerId, objectId, eventTime, authorized };
 }
