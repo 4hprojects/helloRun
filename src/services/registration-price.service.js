@@ -1,4 +1,5 @@
 const { getActivePricingPeriod, parsePeriodAmount } = require('../utils/pricing-period');
+const { getSellablePackages } = require('../utils/package-shipping');
 
 const LEGACY_PRICING_MODE_MAP = Object.freeze({
   same_fee: 'customized_options',
@@ -73,7 +74,7 @@ function formatIncludedPackageItems(includedItems = {}) {
 }
 
 function getRegistrationPackageOptions(event = {}) {
-  return (Array.isArray(event.registrationPackages) ? event.registrationPackages : [])
+  return getSellablePackages(event)
     .map((packageOption, index) => {
       const id = String(packageOption?.packageId || packageOption?._id || packageOption?.id || '').trim();
       const name = String(packageOption?.name || '').trim();
@@ -81,15 +82,14 @@ function getRegistrationPackageOptions(event = {}) {
       return {
         id: id || `package-${index}`,
         name,
+        imageUrl: String(packageOption?.imageUrl || '').trim(),
         includedItems: formatIncludedPackageItems(packageOption?.includedItems),
         pricingPeriods,
-        isEnabled: packageOption?.isEnabled !== false,
         shirtSizes: Array.from(packageOption?.shirtSizes || []),
         shippingRule: String(packageOption?.shippingRule || '')
       };
     })
-    .filter((packageOption) => packageOption.name && packageOption.isEnabled)
-    .map(({ isEnabled, ...packageOption }) => packageOption);
+    .filter((packageOption) => packageOption.name);
 }
 
 /**

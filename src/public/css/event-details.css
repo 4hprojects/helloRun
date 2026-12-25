@@ -892,6 +892,10 @@
   grid-template-columns: 1fr;
 }
 
+.event-merch-media-count-3 > :first-child {
+  grid-column: 1 / -1;
+}
+
 .event-merch-media img {
   display: block;
   min-width: 0;
@@ -937,6 +941,12 @@
   font-weight: 700;
   line-height: 1;
   pointer-events: none;
+}
+
+/* The small photos show only the zoom icon, so the label does not cover the product. */
+.event-merch-media-count-3 > :not(:first-child) .event-merch-zoom-label {
+  gap: 0;
+  font-size: 0;
 }
 
 .event-merch-zoom-label svg {
@@ -1007,6 +1017,10 @@
 .event-merch-items strong {
   color: #7c2d12;
   font-size: 1.15rem;
+}
+
+.event-merch-content > .btn {
+  margin-top: 12px;
 }
 
 .event-merch-items p {

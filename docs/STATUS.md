@@ -224,9 +224,11 @@ production services.
   evening. Tracked as `EVT-CLARITY-01`.
 - **New 2027k challenge copy is published (December 25, 2026).** The live page was checked
   signed out. It says "join free" and must change before an entry fee starts.
-- **2027k "Coming soon" merch preview is repository-complete and not published.** It lists the
-  Challenger shirt, medal, and bundle with prices and shipping times, and removes the old
-  shirt photo. Deploy first, then run `src/scripts/update-2027k-copy.js`.
+- **2027k merch during registration is repository-complete and not deployed.** No packages or
+  payment methods are loaded in production. The artwork is approved. Test payments come first.
+- **2027k "Coming soon" merch preview is deployed and not published.** It lists the
+  Challenger shirt, medal, and bundle with prices and shipping times, and replaces the
+  old product photos. Publish it with `src/scripts/update-2027k-copy.js` after the next deploy.
 - **2027k campaign artwork is published; 2026k artwork is prepared, not published
   (December 24, 2026).** `src/scripts/update-challenge-media.js --only 2027k --apply`
   replaced the 2027k banner and poster, added its link preview, and repaired its guide line

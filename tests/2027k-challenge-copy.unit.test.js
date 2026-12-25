@@ -1,9 +1,12 @@
 'use strict';
 
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Event = require('../src/models/Event');
 const { buildPublicEventView, renderEventDetailsContent } = require('../src/utils/event-public-view');
+const { MERCHANDISE_PHOTOS } = require('../src/content/events/2027k-hellorun-challenge');
 const { NEW_COPY, planUpdate, assertExpected } = require('../src/scripts/update-2027k-copy');
 
 test('the 2027k copy gives no pace and mentions no price or merch sale', () => {
@@ -31,8 +34,8 @@ test('milestone distances match the badges runners earn', () => {
   }
 });
 
-const IMAGES = [{ url: 'https://cdn.example.test/1.webp', key: 'k1', alt: 'Bronze medal' }, { url: 'https://cdn.example.test/2.webp', key: 'k2', alt: 'Black finisher shirt' }];
-const live = (change = {}) => new Event({ ...NEW_COPY, 'finisherMerchandise.imageItems': [IMAGES[0]], ...change });
+const IMAGES = MERCHANDISE_PHOTOS.map(({ alt }, index) => ({ url: `https://cdn.example.test/${index}.webp`, key: `k${index}`, alt }));
+const live = (change = {}) => new Event({ ...NEW_COPY, 'finisherMerchandise.imageItems': IMAGES, ...change });
 
 test('the update lists only changed fields and stops when the live text moved', () => {
   const plan = planUpdate(live({ tagline: 'Old' }));
@@ -44,11 +47,13 @@ test('the update lists only changed fields and stops when the live text moved', 
   assert.deepEqual(planUpdate(live()).changes, {});
 });
 
-test('the update removes the old shirt photo only, and an older backup leaves merch alone', () => {
-  const event = live({ 'finisherMerchandise.imageItems': IMAGES });
-  assert.deepEqual(planUpdate(event).changes, { 'finisherMerchandise.imageItems': [IMAGES[0]] });
-  assert.throws(() => planUpdate(live({ 'finisherMerchandise.imageItems': [IMAGES[1]] })), /No merchandise photo/);
-  assert.deepEqual(planUpdate(event, { tagline: 'Before' }).changes, { tagline: 'Before' });
+test('the update publishes the approved photos once, and an older backup leaves merch alone', () => {
+  const event = live({ 'finisherMerchandise.imageItems': [{ url: 'https://cdn.example.test/old.webp', key: 'old', alt: 'Finisher medal' }] });
+  assert.deepEqual(planUpdate(event).photos, MERCHANDISE_PHOTOS);
+  assert.equal(planUpdate(live()).photos, null);
+  const restored = planUpdate(event, { tagline: 'Before' });
+  assert.deepEqual([restored.changes, restored.photos], [{ tagline: 'Before' }, null]);
+  for (const { file } of MERCHANDISE_PHOTOS) assert.ok(fs.existsSync(path.join(__dirname, '../docs/campaigns/2027k-merch', file)), file);
 });
 
 test('the merch preview says it cannot be ordered yet and matches the agreed prices', () => {
@@ -56,13 +61,13 @@ test('the merch preview says it cannot be ordered yet and matches the agreed pri
   event.finisherMerchandise.enabled = true;
   const offer = buildPublicEventView(event.toObject()).merchandiseOffer;
   assert.equal(offer.availabilityLabel, 'Coming soon');
-  assert.deepEqual(offer.previewItems.map((item) => [item.name, item.priceLabel]), [
-    ['Challenger shirt', '₱599'], ['Medal', '₱599'], ['Medal + finisher shirt', '₱1,099']
+  assert.deepEqual(offer.items.map((item) => [item.name, item.priceLabel]), [
+    ['Challenger shirt', '₱599'], ['Medal', '₱599'], ['Medal + 2027k shirt', '₱1,099']
   ]);
-  assert.match(offer.previewItems[1].shippingNote, /verified finish, or after January 14, 2028/);
+  assert.match(offer.items[1].shippingNote, /verified finish, or after January 14, 2028/);
   assert.match(offer.note, /cannot order yet/);
   assert.doesNotMatch(JSON.stringify(offer), /international|I covered|PayPal/i);
 
   event.finisherMerchandise.orderingState = 'open';
-  assert.deepEqual(buildPublicEventView(event.toObject()).merchandiseOffer.previewItems, []);
+  assert.deepEqual(buildPublicEventView(event.toObject()).merchandiseOffer.items, []);
 });

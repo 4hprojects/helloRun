@@ -48,22 +48,69 @@ const SHIPS_AFTER_FINISH = 'Ships after your verified finish, or after January 1
 const MERCHANDISE_PREVIEW_ITEMS = Object.freeze([
   { name: 'Challenger shirt', priceAmount: 599, description: 'For anyone taking on the challenge.', shippingNote: 'Ships when its batch is ready.' },
   { name: 'Medal', priceAmount: 599, description: 'Antique-bronze 2027k medal.', shippingNote: SHIPS_AFTER_FINISH },
-  { name: 'Medal + finisher shirt', priceAmount: 1099, description: 'The medal with a finisher shirt.', shippingNote: SHIPS_AFTER_FINISH }
+  { name: 'Medal + 2027k shirt', priceAmount: 1099, description: 'The medal with a 2027k shirt.', shippingNote: SHIPS_AFTER_FINISH }
+]);
+
+// Product photos in docs/campaigns/2027k-merch/, in page order. The alt text also links a
+// published photo to its registration package.
+const MERCHANDISE_PHOTOS = Object.freeze([
+  { packageId: '2027k-medal', file: '2027k-medal.webp', alt: 'Antique-bronze 2027k medal engraved 2,027 KM, Challenge 2027' },
+  { packageId: '2027k-challenger-shirt', file: '2027k-challenger-shirt.webp', alt: 'Black Challenger shirt, front and back, printed 2,027 KM in 2027' },
+  { packageId: '2027k-medal-shirt', file: '2027k-bundle-shirt.webp', alt: 'Blue 2027k shirt, front and back, printed Every Kilometer Counts' }
 ]);
 
 const FINISHER_MERCHANDISE = Object.freeze({
   enabled: true,
-  name: 'Medal + finisher shirt',
+  name: 'Medal + 2027k shirt',
   priceAmount: 1099,
   currency: 'PHP',
-  description: 'The optional bundle includes an antique-bronze medal and a finisher shirt.',
-  includedItems: ['Antique-bronze medal', 'Finisher shirt'],
+  description: 'The optional bundle includes an antique-bronze medal and a 2027k shirt.',
+  includedItems: ['Antique-bronze medal', '2027k shirt'],
   shippingNote: 'Shipping within the Philippines is included.',
   previewItems: MERCHANDISE_PREVIEW_ITEMS,
   orderingState: 'preview',
   previewNote: MERCHANDISE_PREVIEW_NOTE,
   openNote: MERCHANDISE_OPEN_NOTE
 });
+
+const SHIRT_SIZES = Object.freeze(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL']);
+const ENTRY_FEE_STARTS_AT = new Date('2027-02-01T00:00:00+08:00');
+const ENTRY_FEE = 250;
+
+/**
+ * Registration packages. Merch prices include shipping within the Philippines.
+ * Entry stays free until registration closes unless `withEntryFee` is set.
+ */
+function build2027kPackages({ withEntryFee = false } = {}) {
+  const startAt = new Date('2026-11-23T00:00:00+08:00');
+  const endAt = DATES.registrationCloseAt;
+  const period = (label, from, to, amount) => ({ label, code: 'custom', startAt: from, endAt: to, amount });
+  const merch = (packageId, item, options) => ({
+    packageId,
+    name: item.name,
+    pricingPeriods: [period('', startAt, endAt, item.priceAmount)],
+    notes: item.description,
+    shirtSizes: [],
+    ...options
+  });
+  const [shirt, medal, bundle] = MERCHANDISE_PREVIEW_ITEMS;
+  return [
+    {
+      packageId: '2027k-participation',
+      name: 'Participation',
+      includedItems: { otherItemNames: ['Digital certificate and badges'] },
+      pricingPeriods: withEntryFee
+        ? [period('Until January 31', startAt, new Date(ENTRY_FEE_STARTS_AT.getTime() - 1), 0), period('', ENTRY_FEE_STARTS_AT, endAt, ENTRY_FEE)]
+        : [period('', startAt, endAt, 0)],
+      notes: '',
+      shirtSizes: [],
+      shippingRule: ''
+    },
+    merch('2027k-challenger-shirt', shirt, { includedItems: { shirt: true }, shirtSizes: [...SHIRT_SIZES], shippingRule: 'when_ready' }),
+    merch('2027k-medal', medal, { includedItems: { medal: true }, shippingRule: 'after_finish_or_deadline' }),
+    merch('2027k-medal-shirt', bundle, { includedItems: { medal: true, shirt: true }, shirtSizes: [...SHIRT_SIZES], shippingRule: 'after_finish_or_deadline' })
+  ];
+}
 
 const FAQ_ITEMS = Object.freeze([
   {
@@ -258,6 +305,8 @@ module.exports = {
   FINISHER_MERCHANDISE,
   MERCHANDISE_PREVIEW_NOTE,
   MERCHANDISE_OPEN_NOTE,
+  MERCHANDISE_PHOTOS,
   EVENT_DETAILS_MARKDOWN,
+  build2027kPackages,
   build2027kChallengeEventPayload
 };

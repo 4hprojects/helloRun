@@ -3,6 +3,7 @@ const { sanitizeHtml, htmlToPlainText } = require('./sanitize');
 const { getCountryName } = require('./country');
 const { formatPlatformDate } = require('./platform-date');
 const { getActivePricingPeriod } = require('./pricing-period');
+const { SHIPPING_LABELS, isShippedPackage, getSellablePackages } = require('./package-shipping');
 const {
   isAccumulatedChallenge: isAccumulatedChallengeEvent,
   resolveChallengeConfig
@@ -72,10 +73,14 @@ function buildPublicEventView(event, options = {}) {
     ? options.eventBadges.length > 0
     : options.hasPublicBadges;
   const rewardItems = buildRewardItems(event, { hasPublicBadges });
-  const packageOptions = buildPackageOptions(event, now);
-  const merchandiseOffer = buildMerchandiseOffer(event);
-  const pricingOptions = buildPricingOptions(event, raceCategories, now);
-  const pricing = buildPricingSummary(event, packageOptions, pricingOptions);
+  const isFreeRegistration = isFreeToJoin(event, now);
+  const merchandiseOffer = buildMerchandiseOffer(event, now);
+  // Merch is optional while entry is free, so its prices are not shown as the cost of joining.
+  const hasMerchPackages = (event.registrationPackages || []).some(isShippedPackage);
+  // The merch card already lists these packages, so they are not repeated.
+  const packageOptions = hasMerchPackages && merchandiseOffer ? [] : buildPackageOptions(event, now);
+  const pricingOptions = hasMerchPackages && isFreeRegistration ? [] : buildPricingOptions(event, raceCategories, now);
+  const pricing = buildPricingSummary(event, packageOptions, pricingOptions, isFreeRegistration);
   const timeline = buildTimeline(event);
   const effectiveProofTypes = getEffectiveProofTypes(event.proofTypesAllowed, options);
   const virtualRules = buildVirtualRules(event, effectiveProofTypes);
@@ -95,7 +100,6 @@ function buildPublicEventView(event, options = {}) {
     : targetDistanceLabel;
   const eventEndAt = parseDate(event.eventEndAt);
   const isEnded = Boolean(eventEndAt && eventEndAt < now);
-  const isFreeRegistration = event.feeMode !== 'paid';
   const descriptionText = htmlToPlainText(event.description || '');
   const rewardLogistics = buildRewardLogistics(event, { packageOptions, pricing });
 
@@ -133,7 +137,7 @@ function buildPublicEventView(event, options = {}) {
     }),
     challengeDates: buildChallengeDates(event),
     keyDates: buildKeyDates(event, { location }),
-    participantEssentials: isAccumulatedChallenge ? buildParticipantEssentials(event, challengeConfig, effectiveProofTypes) : [],
+    participantEssentials: isAccumulatedChallenge ? buildParticipantEssentials(event, challengeConfig, effectiveProofTypes, isFreeRegistration) : [],
     registrationState,
     pricing,
     pricingOptions,
@@ -465,7 +469,7 @@ function buildProofEntryLabel(challengeConfig = {}) {
   return metrics.includes('distance') ? 'distance or steps' : 'steps';
 }
 
-function buildParticipantEssentials(event, challengeConfig = {}, effectiveProofTypes = []) {
+function buildParticipantEssentials(event, challengeConfig = {}, effectiveProofTypes = [], isFreeRegistration = false) {
   const description = htmlToPlainText(event.description || '');
   const sentences = description.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
   const audienceSummary = String(sentences[0] || '').trim();
@@ -480,7 +484,7 @@ function buildParticipantEssentials(event, challengeConfig = {}, effectiveProofT
   const items = [];
 
   if (AUDIENCE_PATTERN.test(audienceSummary)) items.push({ key: 'eligibility', label: 'Who can join', value: audienceSummary });
-  if (String(event.feeMode || '').trim() === 'free' || String(event.pricingMode || '').trim() === 'free') {
+  if (isFreeRegistration) {
     items.push({ key: 'cost', label: 'Registration fee', value: 'Free' });
   }
   if (String(event.eventType || '').trim() === 'virtual' || normalizeList(event.eventTypesAllowed).includes('virtual')) {
@@ -671,7 +675,7 @@ function buildRegistrationState(event, now) {
   };
 }
 
-function buildPricingSummary(event, packageOptions, pricingOptions = []) {
+function buildPricingSummary(event, packageOptions, pricingOptions = [], isFreeRegistration = false) {
   const currency = event.feeCurrency || 'PHP';
   const pricingMode = normalizePricingMode(event.pricingMode, event.feeMode);
   const registrationAmount = firstFiniteNumber(event.feeAmount);
@@ -680,7 +684,7 @@ function buildPricingSummary(event, packageOptions, pricingOptions = []) {
   const hasPackages = packageOptions.length > 0;
   const hasPricingOptions = pricingOptions.length > 0;
 
-  if (event.feeMode !== 'paid') {
+  if (event.feeMode !== 'paid' || (isFreeRegistration && !pricingOptions.length)) {
     return {
       label: 'Free registration',
       amountLabel: 'Free',
@@ -724,7 +728,9 @@ function buildPricingSummary(event, packageOptions, pricingOptions = []) {
       amountLabel,
       helper: isCustomizedPricing
         ? 'Choose your signup option during registration.'
-        : 'Price depends on the distance selected during registration.',
+        : pricingMode === 'package_period'
+          ? 'Price depends on the package selected during registration.'
+          : 'Price depends on the distance selected during registration.',
       currency,
       registrationAmount: minAmount,
       deliveryAmount,
@@ -814,7 +820,7 @@ function buildPricingOptions(event, raceCategories = [], now = new Date()) {
   }
 
   if (pricingMode === 'package_period') {
-    return (Array.isArray(event.registrationPackages) ? event.registrationPackages : [])
+    return getSellablePackages(event)
       .map((packageOption) => {
         const label = String(packageOption?.name || '').trim();
         const activePeriod = getActivePricingPeriod(packageOption?.pricingPeriods, now);
@@ -1070,8 +1076,15 @@ function parseLeadingDistanceKm(value) {
   return Number.isFinite(number) && number > 0 ? number : null;
 }
 
+/** Free now, including a paid event that currently offers a package for exactly zero. */
+function isFreeToJoin(event, now = new Date()) {
+  if (event.feeMode !== 'paid') return true;
+  return normalizePricingMode(event.pricingMode, event.feeMode) === 'package_period'
+    && getSellablePackages(event).some((item) => getActivePricingPeriod(item.pricingPeriods, now)?.amount === 0);
+}
+
 function buildPackageOptions(event, now = new Date()) {
-  return (Array.isArray(event.registrationPackages) ? event.registrationPackages : [])
+  return getSellablePackages(event)
     .map((packageOption) => {
       const name = String(packageOption.name || '').trim();
       if (!name) return null;
@@ -1103,7 +1116,7 @@ function buildPackageOptions(event, now = new Date()) {
  * the card carries the preview note and no order action; the order action itself lives in
  * the finisher's dashboard, not on the public page.
  */
-function buildMerchandiseOffer(event) {
+function buildMerchandiseOffer(event, now = new Date()) {
   const merchandise = event?.finisherMerchandise;
   if (!merchandise || merchandise.enabled !== true) return null;
   const name = String(merchandise.name || '').trim();
@@ -1117,15 +1130,27 @@ function buildMerchandiseOffer(event) {
     description: item.description || '',
     shippingNote: item.shippingNote || ''
   }));
+  // Once sales start, the card shows the packages themselves, so prices match registration.
+  const saleItems = getSellablePackages(event).filter(isShippedPackage).map((item) => {
+    const price = getActivePricingPeriod(item.pricingPeriods, now)?.amount ?? null;
+    return price === null ? null : {
+      name: String(item.name || '').trim(),
+      priceLabel: formatMoney(price, event.feeCurrency || currency, { symbol: true }),
+      description: String(item.notes || '').trim(),
+      shippingNote: `${SHIPPING_LABELS[item.shippingRule]}.`
+    };
+  }).filter(Boolean);
+  const isOnSale = saleItems.length > 0;
   return {
     name,
     priceLabel: formatMoney(amount, currency, { symbol: true }),
     description: String(merchandise.description || '').trim(),
     shippingNote: String(merchandise.shippingNote || '').trim(),
-    availabilityLabel: previewItems.length ? 'Coming soon' : 'Available after verified completion',
-    previewItems,
+    availabilityLabel: isOnSale ? 'Available now' : previewItems.length ? 'Coming soon' : 'Available after verified completion',
+    items: isOnSale ? saleItems : previewItems,
+    isOnSale,
     orderingOpen,
-    note: String((orderingOpen ? merchandise.openNote : merchandise.previewNote) || '').trim(),
+    note: String((orderingOpen || isOnSale ? merchandise.openNote : merchandise.previewNote) || '').trim(),
     images: (Array.isArray(merchandise.imageItems) ? merchandise.imageItems : [])
       .map((item) => ({
         url: String(item?.url || '').trim(),
