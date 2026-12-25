@@ -635,6 +635,10 @@
   gap: 0.65rem;
 }
 
+.run-proof-upload-preview[hidden] {
+  display: none;
+}
+
 .run-proof-upload-preview img {
   width: 100%;
   max-height: 220px;

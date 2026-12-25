@@ -113,3 +113,8 @@ test('loading events never relabels the date or proof step', () => {
   assert.match(script, /'This date fits ' \+ aligned\.length/);
   assert.doesNotMatch(script, /This run counts toward/);
 });
+
+test('the upload preview stays hidden until a screenshot is chosen', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '../src/public/css/run-proof-modal.css'), 'utf8');
+  assert.match(styles, /\.run-proof-upload-preview\[hidden\]\s*\{\s*display:\s*none;/);
+});
