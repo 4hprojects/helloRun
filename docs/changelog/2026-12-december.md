@@ -1,5 +1,20 @@
 # December 2026 Changelog
 
+## December 25 — Activity integration framework
+
+- One reviewed file now lists what each provider may do. Everything else is refused. Strava
+  keeps its private view, and COROS stays guidance only.
+- Strava fixes: deauthorization events are recognised, an outage no longer forces a
+  reconnect, parallel requests refresh once, and requests have time limits.
+- Deleting an account as an administrator now removes its Strava tokens and queues removal of
+  access at Strava. A refused removal is no longer recorded as completed.
+- A crafted return address can no longer send a runner to another site after connecting.
+- Runners whose access was refused see "Reconnect needed" and can delete the saved data.
+- Event pages no longer list "Strava activity import", which could never be used.
+- `/admin/integrations` shows connection and job counts without identities.
+- A COROS MCP test client was checked against mocks only. The server never loads it.
+- No flag was changed and no migration is needed. Not deployed.
+
 ## December 25 — Activity-file rollout preparation
 
 - `npm run activity-file:check -- <file>` prints what HelloRun reads from a `.FIT` or `.TCX`

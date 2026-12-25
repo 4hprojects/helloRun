@@ -71,7 +71,7 @@
             <% health.providers.forEach((provider) => { %>
               <tr>
                 <th scope="row"><%= provider.label %></th>
-                <td><code><%= provider.flag %></code> is <%= provider.flagOn ? 'on' : 'off' %></td>
+                <td><span><code><%= provider.flag %></code> is <%= provider.flagOn ? 'on' : 'off' %></span></td>
                 <td><%= provider.available.length ? provider.available.map((name) => ({ connect: 'Connect', privateView: 'Private view' }[name] || name)).join(', ') : 'Nothing' %></td>
               </tr>
             <% }) %>

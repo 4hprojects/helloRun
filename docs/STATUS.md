@@ -19,6 +19,11 @@ second-operator evidence was not accessed.
 The repository contains implementation and focused automated coverage for the
 core platform:
 
+- a deny-by-default provider policy with Strava connection fixes (December 25): lost
+  deauthorization events, needless reconnects, refresh races, and tokens left after account
+  deletion. An admin page shows connection counts. No integration was enabled, and COROS
+  remains disabled. It is not deployed or tested with a real provider account. See the
+  [tracker](implementation/hellorun-integration/15-IMPLEMENTATION-TRACKER.md);
 - activity-file import for run results (December 25), behind
   `ACTIVITY_FILE_IMPORT_ENABLED=false`: runners add a `.FIT` or `.TCX` export from COROS or
   another app, the server stores a summary only, and a person reviews every such entry. It
