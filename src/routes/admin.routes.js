@@ -155,6 +155,7 @@ router.get('/cases/user/:id', requireAdmin, adminController.userCaseView);
 router.get('/audit', requireAdmin, adminAuditController.listCriticalAudit);
 router.get('/audit/export.csv', requireAdmin, requireFullAdmin, adminExportLimiter, adminAuditController.exportCriticalAuditCsv);
 router.get('/audit/export.xlsx', requireAdmin, requireFullAdmin, adminExportLimiter, adminAuditController.exportCriticalAuditXlsx);
+router.get('/integrations', requireAdmin, adminController.renderIntegrations);
 router.get('/communications', requireAdmin, adminController.renderCommunications);
 router.get('/communications/logs', requireAdmin, adminController.renderCommunications);
 router.get('/communications/retries', requireAdmin, adminController.renderCommunicationRetries);

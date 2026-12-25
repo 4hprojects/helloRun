@@ -140,7 +140,8 @@
         </div>
       </div>
     </div>
-  <% } else if (stravaConnection.connected) { %>
+  <% } %>
+  <% if (stravaConnection.connected || stravaConnection.needsReconnect) { %>
     <div class="modal-backdrop" id="stravaDisconnectConfirmModal" hidden aria-hidden="true">
       <div class="modal-dialog strava-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="stravaDisconnectConfirmTitle" aria-describedby="stravaDisconnectConfirmDesc" tabindex="-1">
         <span class="strava-confirm-icon strava-confirm-icon-danger"><i data-lucide="unlink" aria-hidden="true"></i></span>

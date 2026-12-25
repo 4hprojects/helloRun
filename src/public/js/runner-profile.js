@@ -262,7 +262,11 @@
           credentials: 'same-origin'
         });
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok || payload.success !== true) throw new Error(payload.message || 'Unable to load activities.');
+        if (!response.ok || payload.success !== true) {
+          const failure = new Error(payload.message || 'Unable to load activities.');
+          failure.needsReconnect = payload.code === 'strava_reconnect_required';
+          throw failure;
+        }
         const activities = Array.isArray(payload.activities) ? payload.activities : [];
         status.textContent = activities.length
           ? 'Private view only. These activities are not saved by HelloRun and cannot be submitted to an event.'
@@ -284,6 +288,12 @@
         }
       } catch (error) {
         status.textContent = error.message || 'Unable to load activities.';
+        if (error.needsReconnect) {
+          const link = document.createElement('a');
+          link.href = '/integrations/strava/connect?returnTo=/runner/profile%23integrations';
+          link.textContent = 'Reconnect Strava';
+          status.append(' ', link);
+        }
       } finally {
         trigger.disabled = false;
       }
