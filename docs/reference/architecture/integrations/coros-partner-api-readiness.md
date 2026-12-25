@@ -39,13 +39,28 @@ approval gates below are complete.
 5. How long may a submitted summary be kept, and what must be deleted on disconnect?
 6. Are webhooks, deauthorization notices, and a test environment available?
 7. What are the rate limits and the activity-history window?
+8. Can access be limited to reading activities, without health data or account changes?
 
 ## COROS MCP alternative
 
-COROS's support site reportedly offers a self-service MCP route that needs no application.
-This is unverified: the support pages returned HTTP 403 to automated reading on December
-25, 2026. Before any prototype, open the page below in a browser and confirm that the terms
-allow a multi-user web service, event use, and storage of a summary.
+COROS offers a self-service MCP route. Its public metadata and
+[repository](https://github.com/coroslab/COROS-MCP) showed the following on December 25, 2026:
+
+- Self-registration of clients, PKCE with S256, a revocation endpoint, and the scopes
+  `openid`, `mcp.tools` and `offline_access`.
+- Access tokens last 30 days. Refresh tokens last 180 days and change on each use.
+- There are 39 tools, and 11 of them change the runner's COROS account. The one granted scope,
+  `mcp.tools`, does not separate reading from writing.
+- The documented examples for activity lists and summaries are display text, not structured
+  data. No request limit or notification of new activities is documented.
+- Metadata at `mcp.coros.com` names `mcpus.coros.com` as the resource.
+
+Whether COROS allows a multi-user web service, event use, or storage of a summary is still
+unknown. The support pages returned HTTP 403 to automated reading. Read them in a browser
+first (O7 in the
+[owner tasks](../../../implementation/hellorun-integration/14-OWNER-TASKS.md)).
+
+A local test client exists and has been checked against mocks only. The server never loads it.
 
 ## Approval gates
 
