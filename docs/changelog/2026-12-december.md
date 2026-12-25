@@ -1,5 +1,13 @@
 # December 2026 Changelog
 
+## December 25 — Collapsible events search
+
+- The search, filter, and sort card on `/events` now starts collapsed behind a "Search &
+  filter events" button, so event cards appear sooner.
+- The button shows the active filter count and any non-default sort. The card opens by
+  itself when a date validation error needs attention.
+- Search parameters and results are unchanged. No migration is needed. Not deployed.
+
 ## December 25 — Community badge on the runner dashboard
 
 - The social card now invites runners to visit the Instagram and Facebook pages, then claim
