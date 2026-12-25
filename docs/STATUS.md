@@ -229,6 +229,10 @@ production services.
 - **2027k "Coming soon" merch preview is deployed and not published.** It lists the
   Challenger shirt, medal, and bundle with prices and shipping times, and replaces the
   old product photos. Publish it with `src/scripts/update-2027k-copy.js` after the next deploy.
+- **2027k hero photo is repository-complete and not deployed.** The event page shows a
+  text-free sunrise photo, placed above the title on phones. After deploying,
+  `src/scripts/update-2027k-copy.js` uploads it and clears the saved short name, which hides
+  "Cover 2,027 km in 2027" on the live page. Other events keep the banner background.
 - **2027k campaign artwork is published; 2026k artwork is prepared, not published
   (December 24, 2026).** `src/scripts/update-challenge-media.js --only 2027k --apply`
   replaced the 2027k banner and poster, added its link preview, and repaired its guide line

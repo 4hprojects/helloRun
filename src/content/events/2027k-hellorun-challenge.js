@@ -59,6 +59,9 @@ const MERCHANDISE_PHOTOS = Object.freeze([
   { packageId: '2027k-medal-shirt', file: '2027k-bundle-shirt.webp', alt: 'Blue 2027k shirt, front and back, printed Every Kilometer Counts' }
 ]);
 
+// Text-free photo behind the page title, in docs/campaigns/2027k-launch/.
+const HERO_PHOTO_FILES = Object.freeze({ wide: '2027k-hero-wide.webp', phone: '2027k-hero-phone.webp' });
+
 const FINISHER_MERCHANDISE = Object.freeze({
   enabled: true,
   name: 'Medal + 2027k shirt',
@@ -306,6 +309,7 @@ module.exports = {
   MERCHANDISE_PREVIEW_NOTE,
   MERCHANDISE_OPEN_NOTE,
   MERCHANDISE_PHOTOS,
+  HERO_PHOTO_FILES,
   EVENT_DETAILS_MARKDOWN,
   build2027kPackages,
   build2027kChallengeEventPayload

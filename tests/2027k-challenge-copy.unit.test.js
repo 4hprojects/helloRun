@@ -6,7 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Event = require('../src/models/Event');
 const { buildPublicEventView, renderEventDetailsContent } = require('../src/utils/event-public-view');
-const { MERCHANDISE_PHOTOS } = require('../src/content/events/2027k-hellorun-challenge');
+const { MERCHANDISE_PHOTOS, HERO_PHOTO_FILES } = require('../src/content/events/2027k-hellorun-challenge');
 const { NEW_COPY, planUpdate, assertExpected } = require('../src/scripts/update-2027k-copy');
 
 test('the 2027k copy gives no pace and mentions no price or merch sale', () => {
@@ -35,7 +35,8 @@ test('milestone distances match the badges runners earn', () => {
 });
 
 const IMAGES = MERCHANDISE_PHOTOS.map(({ alt }, index) => ({ url: `https://cdn.example.test/${index}.webp`, key: `k${index}`, alt }));
-const live = (change = {}) => new Event({ ...NEW_COPY, 'finisherMerchandise.imageItems': IMAGES, ...change });
+const HERO = { wideUrl: 'https://cdn.example.test/wide.webp', phoneUrl: 'https://cdn.example.test/phone.webp' };
+const live = (change = {}) => new Event({ ...NEW_COPY, 'finisherMerchandise.imageItems': IMAGES, heroPhoto: HERO, ...change });
 
 test('the update lists only changed fields and stops when the live text moved', () => {
   const plan = planUpdate(live({ tagline: 'Old' }));
@@ -70,4 +71,24 @@ test('the merch preview says it cannot be ordered yet and matches the agreed pri
 
   event.finisherMerchandise.orderingState = 'open';
   assert.deepEqual(buildPublicEventView(event.toObject()).merchandiseOffer.items, []);
+});
+
+test('the update adds the hero photo once and clears the short name that hides the goal', () => {
+  const plan = planUpdate(live({ shortTitle: '2027k Challenge', heroPhoto: undefined }));
+  assert.deepEqual([plan.changes, plan.heroPhotos], [{ shortTitle: '' }, HERO_PHOTO_FILES]);
+  assert.equal(planUpdate(live()).heroPhotos, null);
+  assert.deepEqual(planUpdate(live(), plan.current).changes, { shortTitle: '2027k Challenge', heroPhoto: { wideUrl: '', phoneUrl: '' } });
+  for (const file of Object.values(HERO_PHOTO_FILES)) assert.ok(fs.existsSync(path.join(__dirname, '../docs/campaigns/2027k-launch', file)), file);
+});
+
+test('only an event with a hero photo leaves the banner background', () => {
+  const view = (heroPhoto) => buildPublicEventView({ title: 'Run', bannerImageUrl: 'https://cdn.example.test/b.webp', heroPhoto });
+  assert.equal(view().heroPhoto, null);
+  assert.equal(view({ wideUrl: '', phoneUrl: '' }).heroPhoto, null);
+  assert.equal(view().heroImageUrl, 'https://cdn.example.test/b.webp');
+  assert.deepEqual(view(HERO).heroPhoto, HERO);
+  assert.equal(view({ wideUrl: HERO.wideUrl }).heroPhoto.phoneUrl, HERO.wideUrl);
+  const source = fs.readFileSync(path.join(__dirname, '../src/views/pages/event-details.ejs'), 'utf8');
+  assert.match(source, /if \(!details\.heroPhoto\) \{ %> style="--event-hero-image/);
+  assert.match(source, /<img src="<%= details\.heroPhoto\.wideUrl %>" alt="" fetchpriority="high"/);
 });

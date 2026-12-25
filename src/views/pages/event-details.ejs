@@ -154,7 +154,13 @@
       <% } %>
     <% } %>
 
-    <section class="event-landing-hero<%= isDefaultHeroImage ? ' event-landing-hero--default-image' : '' %>" style="--event-hero-image: url('<%= heroImageUrl %>');">
+    <section class="event-landing-hero<%= details.heroPhoto ? ' event-landing-hero--photo' : isDefaultHeroImage ? ' event-landing-hero--default-image' : '' %>"<% if (!details.heroPhoto) { %> style="--event-hero-image: url('<%= heroImageUrl %>');"<% } %>>
+      <% if (details.heroPhoto) { %>
+        <picture class="event-hero-photo">
+          <source media="(max-width: 720px)" srcset="<%= details.heroPhoto.phoneUrl %>">
+          <img src="<%= details.heroPhoto.wideUrl %>" alt="" fetchpriority="high" decoding="async">
+        </picture>
+      <% } %>
       <div class="event-landing-hero-overlay"></div>
       <div class="event-landing-hero-inner">
         <div class="event-hero-copy">
