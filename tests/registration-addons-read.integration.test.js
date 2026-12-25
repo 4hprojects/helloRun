@@ -523,6 +523,7 @@ test('a shipped package collects a Philippine address and leads to a private pay
   await Event.updateOne({ _id: seed.packageEvent._id }, { $set: {
     'registrationPackages.0.shirtSizes': ['S', 'M'],
     'registrationPackages.0.shippingRule': 'after_finish_or_deadline',
+    merchOffersEnabled: true,
     paymentMethods: [{ code: 'bank', label: 'Test Bank', payeeName: 'Test Payee', accountNumber }]
   } });
   try {
@@ -590,7 +591,7 @@ test('a shipped package collects a Philippine address and leads to a private pay
   } finally {
     await Registration.deleteMany(filter);
     await Event.updateOne({ _id: seed.packageEvent._id }, {
-      $set: { 'registrationPackages.0.shirtSizes': [], 'registrationPackages.0.shippingRule': '' },
+      $set: { 'registrationPackages.0.shirtSizes': [], 'registrationPackages.0.shippingRule': '', merchOffersEnabled: false },
       $unset: { paymentMethods: 1 }
     });
   }

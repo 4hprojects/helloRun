@@ -1009,6 +1009,10 @@
   font-size: 1.15rem;
 }
 
+.event-merch-content > .btn {
+  margin-top: 12px;
+}
+
 .event-merch-items p {
   margin: 4px 0 0;
   color: #57677d;

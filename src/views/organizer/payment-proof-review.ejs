@@ -56,8 +56,8 @@
           <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
           <%- include('../partials/payment-return-fields') %>
           <input type="hidden" name="mode" value="<%= sellsMerch ? 'off' : 'on' %>">
-          <p><strong><%= sellsMerch ? 'Registered runners can add merch.' : 'Registered runners cannot add merch.' %></strong>
-            <%= sellsMerch ? 'New runners see it in their confirmation email and get one follow-up after 3 days.' : 'Turn this on to sell packages with physical items to registered runners and tell new ones by email.' %></p>
+          <p><strong><%= sellsMerch ? 'Merch is on sale.' : 'Merch is not on sale.' %></strong>
+            <%= sellsMerch ? 'Runners can choose it during registration or add it later. New runners who join without it get one follow-up email after 3 days.' : 'Turn this on to sell packages with physical items during registration and to registered runners.' %></p>
           <button type="submit" class="nav-login-btn"><%= sellsMerch ? 'Stop merch sales' : 'Start merch sales' %></button>
         </form>
       <% } %>

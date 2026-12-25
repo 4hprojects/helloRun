@@ -563,7 +563,7 @@
               <% const merch = details.merchandiseOffer; %>
               <div class="event-reward-group event-merchandise-group">
                 <div class="event-reward-group-heading">
-                  <% if ((merch.previewItems || []).length) { %>
+                  <% if ((merch.items || []).length) { %>
                   <h3>Optional merch</h3>
                   <p>You do not need merch to join or finish.</p>
                   <% } else { %>
@@ -571,7 +571,7 @@
                   <p>Available separately after your completion is verified.</p>
                   <% } %>
                 </div>
-                <article class="event-bundle-card event-merch-card<%= merch.images.length ? ' has-image' : '' %>" aria-label="<%= (merch.previewItems || []).length ? 'Merch coming soon' : merch.name %>">
+                <article class="event-bundle-card event-merch-card<%= merch.images.length ? ' has-image' : '' %>" aria-label="<%= merch.isOnSale ? 'Merch available now' : (merch.items || []).length ? 'Merch coming soon' : merch.name %>">
                   <% if (merch.images.length) { %>
                     <div class="event-bundle-image event-merch-media event-merch-media-count-<%= merch.images.length %>">
                       <% merch.images.forEach((image) => { %>
@@ -589,9 +589,9 @@
                   <% } %>
                   <div class="event-merch-content">
                     <p class="event-merch-availability"><%= merch.availabilityLabel %></p>
-                    <% if ((merch.previewItems || []).length) { %>
+                    <% if ((merch.items || []).length) { %>
                       <ul class="event-merch-items">
-                        <% merch.previewItems.forEach((item) => { %>
+                        <% merch.items.forEach((item) => { %>
                           <li>
                             <div><h4><%= item.name %></h4><strong><%= item.priceLabel %></strong></div>
                             <% if (item.description) { %><p><%= item.description %></p><% } %>
@@ -610,6 +610,9 @@
                     <% } %>
                     <% } %>
                     <% if (merch.note) { %><small><%= merch.note %></small><% } %>
+                    <% if (merch.isOnSale && !runnerState && !isPreviewMode && details.primaryCta && !details.primaryCta.disabled) { %>
+                      <a href="<%= details.primaryCta.href %>" class="btn btn-primary">Choose merch when you register</a>
+                    <% } %>
                   </div>
                 </article>
               </div>

@@ -1,0 +1,91 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Event = require('../src/models/Event');
+const { build2027kChallengeEventPayload, build2027kPackages } = require('../src/content/events/2027k-hellorun-challenge');
+const { planPackages, assertExpected } = require('../src/scripts/set-2027k-packages');
+const { getRegistrationPackageOptions, resolveRegistrationPrice } = require('../src/services/registration-price.service');
+const { buildPublicEventView } = require('../src/utils/event-public-view');
+
+const DECEMBER = new Date('2026-12-26T00:00:00Z');
+const LAST_FREE = new Date('2027-01-31T23:59:59.999+08:00');
+const FEE_START = new Date('2027-02-01T00:00:00+08:00');
+const base = build2027kChallengeEventPayload({
+  organizerId: '6b03f0e6828e10075486eb8a', referenceCode: 'HR-TEST', registrationOpenAt: new Date('2026-11-23T07:53:10Z')
+});
+const loaded = (options, change = {}) => {
+  const event = new Event(base);
+  event.set({ ...planPackages(event, options).next, ...change });
+  return event.toObject();
+};
+const names = (event) => getRegistrationPackageOptions(event).map((item) => item.name);
+const price = (event, registrationPackageId, now) => resolveRegistrationPrice(event, { registrationPackageId, raceDistance: '2027K' }, { now });
+
+test('loading the packages sells nothing until the owner starts merch sales', () => {
+  const off = loaded();
+  assert.deepEqual(names(off), ['Participation']);
+  for (const id of ['2027k-challenger-shirt', '2027k-medal', '2027k-medal-shirt']) assert.equal(price(off, id, DECEMBER).ok, false);
+
+  const on = loaded({}, { merchOffersEnabled: true });
+  assert.deepEqual(names(on), ['Participation', 'Challenger shirt', 'Medal', 'Medal + 2027k shirt']);
+  assert.deepEqual(build2027kPackages().map((item) => price(on, item.packageId, FEE_START).amount), [0, 599, 599, 1099]);
+  const options = getRegistrationPackageOptions(on);
+  assert.deepEqual(options.map((item) => [item.shippingRule, item.shirtSizes.length]), [
+    ['', 0], ['when_ready', 7], ['after_finish_or_deadline', 0], ['after_finish_or_deadline', 7]
+  ]);
+});
+
+test('entry stays free unless the fee is loaded, and the fee starts on February 1 in Manila', () => {
+  const entry = (event, now) => price(event, '2027k-participation', now).amount;
+  assert.equal(entry(loaded(), new Date('2027-11-30T15:59:59Z')), 0);
+  const withFee = loaded({ withEntryFee: true });
+  assert.equal(entry(withFee, LAST_FREE), 0);
+  assert.equal(entry(withFee, FEE_START), 250);
+});
+
+test('the public page says free while entry is free, with merch off or on', () => {
+  for (const merchOffersEnabled of [false, true]) {
+    const view = buildPublicEventView(loaded({ withEntryFee: true }, { merchOffersEnabled }), { now: DECEMBER });
+    assert.equal(view.primaryCta.label, 'Register for free');
+    assert.equal(view.pricing.amountLabel, 'Free');
+    assert.match(view.digitalRewardsLabel, /^Free digital/);
+    assert.deepEqual([view.pricingOptions, view.packageOptions], [[], []]);
+    assert.ok(view.participantEssentials.some((item) => item.value === 'Free'));
+    assert.equal(view.merchandiseOffer.availabilityLabel, merchOffersEnabled ? 'Available now' : 'Coming soon');
+    assert.equal(view.merchandiseOffer.items.length, 3);
+    assert.equal(/cannot order yet/.test(view.merchandiseOffer.note), !merchOffersEnabled);
+  }
+  const paid = buildPublicEventView(loaded({ withEntryFee: true }), { now: FEE_START });
+  assert.equal(paid.primaryCta.label, 'Register Now');
+  assert.match(paid.pricing.amountLabel, /250/);
+  assert.doesNotMatch(paid.digitalRewardsLabel, /Free/);
+});
+
+test('a paid event without shipped packages keeps its packages and prices', () => {
+  const event = loaded({}, {
+    finisherMerchandise: undefined,
+    registrationPackages: [{ packageId: 'kit', name: 'Race kit', pricingPeriods: [{ startAt: DECEMBER, endAt: FEE_START, amount: 500 }] }]
+  });
+  const view = buildPublicEventView(event, { now: DECEMBER });
+  assert.equal(view.primaryCta.label, 'Register Now');
+  assert.deepEqual([view.packageOptions.length, view.pricingOptions.length], [1, 1]);
+});
+
+test('the loader spots changes, refuses a stale fingerprint, and restores', () => {
+  const event = new Event(base);
+  const plan = planPackages(event);
+  assert.equal(plan.hasChanges, true);
+  assert.equal('merchOffersEnabled' in plan.next, false);
+  assert.doesNotThrow(() => assertExpected(plan.fingerprint, plan.fingerprint));
+  assert.throws(() => assertExpected(plan.fingerprint, ''), /do not match/);
+
+  event.set(plan.next);
+  event.registrationPackages[1].imageUrl = 'https://cdn.example.com/shirt.webp';
+  const again = planPackages(event);
+  assert.equal(again.hasChanges, false, 'a second run changes nothing and keeps the photo');
+  assert.throws(() => assertExpected(again.fingerprint, plan.fingerprint), /do not match/);
+
+  const restored = planPackages(event, { backup: plan.current }).next;
+  assert.deepEqual([restored.feeMode, restored.pricingMode, restored.registrationPackages.length], ['free', 'free', 0]);
+});

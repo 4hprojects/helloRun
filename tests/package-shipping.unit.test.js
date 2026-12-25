@@ -70,7 +70,7 @@ test('shipping waits for payment, then for a finish or the final deadline', () =
 
 const period = (startAt, endAt, amount) => ({ label: 'Entry', code: 'custom', startAt: new Date(startAt), endAt: new Date(endAt), amount });
 const event2027 = {
-  feeMode: 'paid', pricingMode: 'package_period', feeCurrency: 'PHP',
+  merchOffersEnabled: true, feeMode: 'paid', pricingMode: 'package_period', feeCurrency: 'PHP',
   registrationPackages: [
     { packageId: 'entry', name: 'Participation', pricingPeriods: [
       period('2026-12-01T00:00:00+08:00', '2027-01-31T23:59:59.999+08:00', 0),

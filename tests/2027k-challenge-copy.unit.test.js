@@ -56,13 +56,13 @@ test('the merch preview says it cannot be ordered yet and matches the agreed pri
   event.finisherMerchandise.enabled = true;
   const offer = buildPublicEventView(event.toObject()).merchandiseOffer;
   assert.equal(offer.availabilityLabel, 'Coming soon');
-  assert.deepEqual(offer.previewItems.map((item) => [item.name, item.priceLabel]), [
-    ['Challenger shirt', '₱599'], ['Medal', '₱599'], ['Medal + finisher shirt', '₱1,099']
+  assert.deepEqual(offer.items.map((item) => [item.name, item.priceLabel]), [
+    ['Challenger shirt', '₱599'], ['Medal', '₱599'], ['Medal + 2027k shirt', '₱1,099']
   ]);
-  assert.match(offer.previewItems[1].shippingNote, /verified finish, or after January 14, 2028/);
+  assert.match(offer.items[1].shippingNote, /verified finish, or after January 14, 2028/);
   assert.match(offer.note, /cannot order yet/);
   assert.doesNotMatch(JSON.stringify(offer), /international|I covered|PayPal/i);
 
   event.finisherMerchandise.orderingState = 'open';
-  assert.deepEqual(buildPublicEventView(event.toObject()).merchandiseOffer.previewItems, []);
+  assert.deepEqual(buildPublicEventView(event.toObject()).merchandiseOffer.items, []);
 });

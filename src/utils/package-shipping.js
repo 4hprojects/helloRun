@@ -18,6 +18,15 @@ function isShippedPackage(option) {
   return Object.hasOwn(SHIPPING_LABELS, String(option?.shippingRule || ''));
 }
 
+/**
+ * The packages runners can choose now. The owner's "Start merch sales" switch covers every
+ * package with physical items, both during registration and after it.
+ */
+function getSellablePackages(event) {
+  return (Array.isArray(event?.registrationPackages) ? event.registrationPackages : [])
+    .filter((item) => item?.isEnabled !== false && (event.merchOffersEnabled === true || !isShippedPackage(item)));
+}
+
 const clean = (value, max) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 function normalizePhilippineMobile(value) {
@@ -107,6 +116,7 @@ module.exports = {
   SHIPPING_RULES,
   SHIPPING_LABELS,
   isShippedPackage,
+  getSellablePackages,
   readShippingForm,
   validatePackageShipping,
   getPackageShippingState,

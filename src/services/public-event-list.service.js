@@ -100,7 +100,7 @@ async function buildPublicEventListPage(queryParams = {}, options = {}) {
   const currentPage = Math.min(page, totalPages);
   const skip = (currentPage - 1) * limit;
 
-  const eventSelect = 'title slug description organiserName eventType eventTypesAllowed raceDistances raceCategories eventStartAt eventEndAt venueName city country bannerImageUrl registrationCloseAt registrationOpenAt createdAt feeMode feeAmount feeCurrency pricingMode distancePricing pricingPeriods customizedOptions suggestedEventFee finalEventFee registrationPackages deliveryFeeEnabled deliveryFeeAmount virtualCompletionMode targetDistanceKm virtualWindow';
+  const eventSelect = 'title slug description organiserName eventType eventTypesAllowed raceDistances raceCategories eventStartAt eventEndAt venueName city country bannerImageUrl registrationCloseAt registrationOpenAt createdAt feeMode feeAmount feeCurrency pricingMode distancePricing pricingPeriods customizedOptions suggestedEventFee finalEventFee registrationPackages merchOffersEnabled deliveryFeeEnabled deliveryFeeAmount virtualCompletionMode targetDistanceKm virtualWindow';
   let events;
   if (filterValues.sort !== 'recommended') {
     const sortableEvents = await Event.find(query).select(eventSelect).lean();
