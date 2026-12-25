@@ -83,7 +83,7 @@ test('dashboard limits safe new-tab navigation to snapshots, certificates, and e
   const achievement = read('src/views/runner/partials/dashboard-latest-achievement.ejs');
 
   assert.equal((dashboard.match(/target="_blank"/g) || []).length, 2);
-  assert.match(dashboard, /instagram\.com\/hellorunonline" target="_blank" rel="noopener noreferrer"/);
+  assert.match(dashboard, /instagram\.com\/hellorunonline\/" target="_blank" rel="noopener noreferrer"/);
   assert.match(dashboard, /facebook\.com\/hellorunonline" target="_blank" rel="noopener noreferrer"/);
   assert.doesNotMatch(recent, /target="_blank"/);
   assert.equal((journey.match(/target="_blank"/g) || []).length, 1);

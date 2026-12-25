@@ -32,6 +32,70 @@ function setupSocialFollowCard() {
     card.hidden = true;
     try { window.localStorage?.setItem(key, '1'); } catch (_) { /* no-op */ }
   });
+  setupCommunityBadgeClaim(card, version);
+}
+
+function setupCommunityBadgeClaim(card, version) {
+  const links = Array.from(card.querySelectorAll('[data-community-visit]'));
+  const claimButton = card.querySelector('[data-claim-community-badge]');
+  const status = card.querySelector('[data-community-status]');
+  if (!links.length || !claimButton || !status) return;
+
+  const visited = new Set();
+  const storageKey = (name) => `hellorun.community-badge.visited.${name}.v${version}`;
+  const markVisited = (link) => {
+    visited.add(link.getAttribute('data-community-visit'));
+    const label = link.querySelector('[data-visited-label]');
+    if (label) label.hidden = false;
+    claimButton.disabled = visited.size < links.length;
+  };
+
+  links.forEach((link) => {
+    const name = link.getAttribute('data-community-visit');
+    try {
+      if (window.localStorage?.getItem(storageKey(name)) === '1') markVisited(link);
+    } catch (_) { /* Visits still count for this page view. */ }
+    const recordVisit = () => {
+      markVisited(link);
+      try { window.localStorage?.setItem(storageKey(name), '1'); } catch (_) { /* no-op */ }
+      status.textContent = claimButton.disabled
+        ? 'Page visited. Visit the other page to unlock your badge.'
+        : 'Both pages visited. You can claim your badge now.';
+    };
+    link.addEventListener('click', recordVisit);
+    // Middle-click opens the page without firing a click event.
+    link.addEventListener('auxclick', (event) => { if (event.button === 1) recordVisit(); });
+  });
+
+  claimButton.addEventListener('click', async () => {
+    claimButton.disabled = true;
+    status.textContent = 'Claiming your badge…';
+    try {
+      const response = await fetch('/runner/community-badge/claim', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json', 'x-csrf-token': card.getAttribute('data-csrf-token') || '' }
+      });
+      // Security and session failures can return HTML instead of JSON.
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'We could not claim your badge. Refresh the page and try again.');
+      }
+      card.querySelector('[data-community-offer]').hidden = true;
+      const title = card.querySelector('#dashboard-social-title');
+      title.textContent = 'Welcome to the community!';
+      status.textContent = 'Your HelloRun Community badge is in your collection.';
+      const badgeLink = card.querySelector('[data-community-badge-link]');
+      badgeLink.href = result.badgeUrl;
+      badgeLink.hidden = false;
+      title.focus();
+    } catch (error) {
+      status.textContent = error instanceof TypeError
+        ? 'We could not reach HelloRun. Check your connection and try again.'
+        : error.message;
+      claimButton.disabled = false;
+    }
+  });
 }
 
 function setupCertificateActions() {

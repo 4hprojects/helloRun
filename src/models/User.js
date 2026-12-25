@@ -323,6 +323,9 @@ const userSchema = new mongoose.Schema({
     at: { type: Date, default: null }
   },
 
+  // Set once the runner claims the dashboard community badge; hides the promotion for good.
+  communityBadgeClaimedAt: { type: Date, default: null },
+
   lastLoginAt: { type: Date, default: null },
 
   savedEvents: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Event' }],

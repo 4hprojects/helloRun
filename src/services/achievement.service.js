@@ -1784,5 +1784,6 @@ function getBadgeEvidenceLabel(row = {}) {
   if (requirementType === 'mode_completed') return 'Approved result in the required participation mode';
   if (requirementType === 'challenge_progress') return 'Verified accumulated challenge distance';
   if (requirementType === 'global_distance') return 'Verified lifetime HelloRun distance';
+  if (requirementType === 'community_joined') return 'Self-confirmed community participation';
   return 'Verified HelloRun achievement';
 }

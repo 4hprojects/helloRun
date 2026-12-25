@@ -1,5 +1,16 @@
 # December 2026 Changelog
 
+## December 25 — Community badge on the runner dashboard
+
+- The social card now invites runners to visit the Instagram and Facebook pages, then claim
+  a HelloRun Community badge. Claiming removes the card on every device and links to the
+  public badge page for sharing.
+- HelloRun cannot verify a follow, so the badge is self-confirmed and its public page says
+  so. It has no points and sends no email. Keep it free of monetary value, because Meta
+  restricts rewards for follows and likes.
+- Runners who dismissed the previous card see the new one once. No PostgreSQL migration is
+  needed. Not deployed.
+
 ## December 25 — 2027k hero photo
 
 - An event can have a text-free hero photo with a separate phone crop. On phones it sits

@@ -2941,11 +2941,19 @@ code {
 .dashboard-social-card[hidden] { display: none; }
 .dashboard-social-icon { display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#FA9A4B;color:#fff; }
 .dashboard-social-icon svg { width:21px;height:21px; }
-.dashboard-social-copy h2 { margin:0 0 .25rem;font-size:1rem;color:#0f172a; }
+.dashboard-social-copy h2::after { display:none; }
+.dashboard-social-copy h2:focus { outline:none; }
+.dashboard-social-copy h2 { margin:0 0 .25rem;padding:0;text-align:left;font-size:1rem;color:#0f172a; }
 .dashboard-social-copy p { margin:0 0 .65rem;font-size:.9rem;color:#64748b; }
-.dashboard-social-links { display:flex;gap:.65rem;flex-wrap:wrap; }
+.dashboard-social-links { display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap; }
 .dashboard-social-links a { display:inline-flex;align-items:center;gap:.35rem;font-weight:700;color:#9a3412;text-decoration:none; }
 .dashboard-social-links a:hover { text-decoration:underline; }
+.dashboard-social-visited { padding:.1rem .45rem;border-radius:999px;background:#dcfce7;color:#166534;font-size:.75rem; }
+.dashboard-social-visited[hidden],.dashboard-social-badge-link[hidden] { display:none; }
+.dashboard-social-copy .dashboard-social-status { margin:.65rem 0 0;color:#475569; }
+.dashboard-social-copy .dashboard-social-status:empty { margin:0; }
+.dashboard-social-badge-link { display:inline-block;margin-top:.5rem;font-weight:700;color:#9a3412; }
+.dashboard-social-sr-only { position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
 .dashboard-social-links svg { width:17px;height:17px; }
 .dashboard-social-dismiss { border:0;background:transparent;color:#64748b;padding:.25rem;cursor:pointer;border-radius:6px; }
 .dashboard-social-dismiss:hover,.dashboard-social-dismiss:focus-visible { background:#ffedd5;color:#9a3412; }

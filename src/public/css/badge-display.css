@@ -28,6 +28,7 @@
 .badge-placeholder[data-badge-type="top_rank"]           { --badge-color: #ca8a04; } /* yellow — leaderboard rank */
 .badge-placeholder[data-badge-type="distance_winner"]    { --badge-color: #0891b2; } /* cyan   — distance rank */
 .badge-placeholder[data-badge-type="mode_winner"]        { --badge-color: #4f46e5; } /* indigo — mode rank */
+.badge-placeholder[data-badge-type="community"]          { --badge-color: #c2410c; } /* orange — community participation */
 
 /* When the element has an img child, let the image render naturally */
 .badge-placeholder:has(img) {

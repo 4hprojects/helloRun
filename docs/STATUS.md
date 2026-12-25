@@ -19,6 +19,9 @@ second-operator evidence was not accessed.
 The repository contains implementation and focused automated coverage for the
 core platform:
 
+- a self-confirmed HelloRun Community badge, claimed from the runner dashboard after
+  visiting the Instagram and Facebook pages (December 25). The claim hides the card on
+  every device. It is not deployed, and no live claim has been made;
 - authentication, account recovery, role-aware access, abuse protection, and
   administrator permission tiers. Password, Google, and email-verification
   auto-login now regenerate the session ID before authenticated state is set;
