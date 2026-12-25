@@ -37,7 +37,8 @@ const BADGE_TYPE_ICONS = Object.freeze({
   category_winner: 'crown',
   top_rank: 'star',
   distance_winner: 'flag',
-  mode_winner: 'shield-check'
+  mode_winner: 'shield-check',
+  community: 'users'
 });
 
 const MISSING_FIELD_TARGETS = Object.freeze({

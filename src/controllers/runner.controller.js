@@ -67,6 +67,7 @@ const {
   setFeaturedRunnerBadge
 } = require('../services/achievement.service');
 const { getRunnerBadgeProgress, getRunnerNextMilestones } = require('../services/badge-progress.service');
+const communityBadgeService = require('../services/community-badge.service');
 const stravaService = require('../services/strava.service');
 const corosStravaBridgeService = require('../services/coros-strava-bridge.service');
 const { buildRunnerProfilePresentation } = require('../services/runner-profile-presentation.service');
@@ -103,6 +104,7 @@ exports.getDashboard = async (req, res) => {
       errors: {},
       message: getRunnerProfileMessage(req.query),
       isFirstLogin,
+      showCommunityCard: !user.communityBadgeClaimedAt,
       profileCompleteness,
       ...dashboardViewData
     });
@@ -113,6 +115,27 @@ exports.getDashboard = async (req, res) => {
       status: 500,
       message: 'An error occurred while loading your dashboard.'
     });
+  }
+};
+
+exports.claimCommunityBadge = async (req, res) => {
+  try {
+    const user = await getRunnerFromSession(req);
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Please log in again to claim your badge.' });
+    }
+
+    const result = await communityBadgeService.claimCommunityBadge(user._id);
+    if (result.status === 'unavailable') {
+      return res.status(409).json({ success: false, message: 'This badge is not available for your account.' });
+    }
+
+    // Only after the badge exists: this flag removes the card permanently.
+    await User.updateOne({ _id: user._id }, { $set: { communityBadgeClaimedAt: new Date() } });
+    return res.json({ success: true, badgeUrl: `/badges/${result.userBadgeId}` });
+  } catch (error) {
+    logger.error('Community badge claim error:', error);
+    return res.status(503).json({ success: false, message: 'We could not award your badge right now. Please try again later.' });
   }
 };
 

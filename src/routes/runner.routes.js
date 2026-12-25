@@ -23,6 +23,12 @@ const groupActionLimiter = createRateLimiter({
   message: 'Too many group actions. Please wait a few minutes and try again.'
 });
 
+const communityBadgeLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  maxRequests: 10,
+  message: 'Too many badge claims. Please wait a few minutes and try again.'
+});
+
 const groupCommunityLimiter = createRateLimiter({
   windowMs: 5 * 60 * 1000,
   maxRequests: 20,
@@ -96,6 +102,7 @@ router.post('/runner/profile/contact', requireAuth, profileUpdateLimiter, runner
 router.post('/runner/profile/location', requireAuth, profileUpdateLimiter, runnerController.updateProfileLocation);
 router.post('/runner/profile/emergency', requireAuth, profileUpdateLimiter, runnerController.updateProfileEmergency);
 router.post('/runner/profile/badges/featured', requireAuth, profileUpdateLimiter, runnerController.updateFeaturedBadge);
+router.post('/runner/community-badge/claim', requireAuth, communityBadgeLimiter, runnerController.claimCommunityBadge);
 router.post('/runner/security/password', requireAuth, profileUpdateLimiter, runnerController.updatePasswordSettings);
 router.post('/runner/profile/notifications', requireAuth, profileUpdateLimiter, runnerController.updateNotificationSettings);
 router.post('/runner/profile/ocr-training', requireAuth, profileUpdateLimiter, ocrConsentController.updateOcrTrainingPreference);
