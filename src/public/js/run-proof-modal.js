@@ -1379,6 +1379,8 @@
         syncStepOneAction();
         submitBtn.setAttribute('aria-busy', 'false');
         if (analyseHint) analyseHint.hidden = true;
+        // The pressed button is now hidden. Keep focus in the dialog so Tab and Escape still work.
+        dialog.focus({ preventScroll: true });
       } else {
         setFlowPhase(FLOW_PHASES.REVIEW);
         // Reading a screenshot resets the date prompt, so the file has the last word.
