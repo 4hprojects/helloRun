@@ -465,6 +465,10 @@
         datePreviewEl.textContent = 'Pick a date to see which of your events this run can count toward.';
         return;
       }
+      if (state.isFetchingOptions && !(state.options || []).length) {
+        datePreviewEl.textContent = 'Checking your events...';
+        return;
+      }
       const eventOptions = (state.options || []).filter((item) => item && !item.isPersonalRecord);
       const aligned = eventOptions.filter((item) => isOptionAligned(item));
       if (!eventOptions.length) {
@@ -477,7 +481,7 @@
       }
       const intro = document.createElement('p');
       intro.className = 'run-proof-date-preview-intro';
-      intro.textContent = 'This run counts toward ' + aligned.length + (aligned.length === 1 ? ' event:' : ' events:');
+      intro.textContent = 'This date fits ' + aligned.length + (aligned.length === 1 ? ' event:' : ' events:');
       datePreviewEl.appendChild(intro);
       const chips = document.createElement('div');
       chips.className = 'run-proof-date-preview-chips';
@@ -732,6 +736,9 @@
 
     const updateSubmitLabelForSelection = () => {
       if (state.isSubmitting) return;
+      // Date and proof steps own their button label. Writing the review label here while
+      // events load would leave "Loading..." behind, because step 1 never resets it.
+      if (state.currentStep === 1) return;
       const selectedPrimary = getSelectedPrimaryMeta();
       const baseLabel = String(state.modeConfig.submitLabel || submitBtn.dataset.defaultLabel || 'Submit Run Result').trim() || 'Submit Run Result';
       const selectedCount = state.selectedRegistrationIds.size;
@@ -1634,6 +1641,7 @@
     const loadEligibleOptions = async (preferredRegistrationId) => {
       state.isFetchingOptions = true;
       toggleSubmitState();
+      updateDatePreview();
       setMessage('', '');
       try {
         const items = await fetchEligibleOptions();
@@ -1646,6 +1654,7 @@
       } finally {
         state.isFetchingOptions = false;
         toggleSubmitState();
+        updateDatePreview();
       }
     };
 
@@ -1976,6 +1985,7 @@
         renderEventOptionsLoading();
         state.isFetchingOptions = true;
         toggleSubmitState();
+        updateDatePreview();
         try {
           const items = await fetchEligibleOptions();
           if (!items.length) {
@@ -1991,6 +2001,7 @@
         } finally {
           state.isFetchingOptions = false;
           toggleSubmitState();
+          updateDatePreview();
         }
       } else {
         showModalShell();

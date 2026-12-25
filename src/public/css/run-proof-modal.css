@@ -90,6 +90,11 @@
   flex-shrink: 0;
 }
 
+/* Every width: the .btn display rules below would otherwise override [hidden]. */
+.run-proof-header-actions #runProofSubmitBtn[hidden] {
+  display: none !important;
+}
+
 .run-proof-modal-header h2 {
   margin: 0;
   font-size: 1.06rem;
@@ -628,6 +633,10 @@
   width: 100%;
   display: grid;
   gap: 0.65rem;
+}
+
+.run-proof-upload-preview[hidden] {
+  display: none;
 }
 
 .run-proof-upload-preview img {
@@ -1188,10 +1197,6 @@
     text-transform: none;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-
-  .run-proof-header-actions #runProofSubmitBtn[hidden] {
-    display: none !important;
   }
 
   .run-proof-header-actions .btn[data-tooltip]::before,

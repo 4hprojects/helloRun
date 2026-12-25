@@ -96,3 +96,25 @@ test('mobile step three uses compact event rows and a two-column review action b
   assert.match(css, /\.run-proof-submit-review-actions \.btn \{[\s\S]*min-height: 2\.75rem;[\s\S]*white-space: normal;/);
   assert.match(script, /dismissSubmitReview\(\{ restoreFocus: true \}\)/);
 });
+
+test('header submit button stays hidden on the date step at every width', () => {
+  const css = read('src/public/css/run-proof-modal.css');
+  const rule = css.indexOf('.run-proof-header-actions #runProofSubmitBtn[hidden]');
+
+  assert.ok(rule > -1);
+  assert.ok(rule < css.indexOf('@media'), 'the hidden rule must not sit inside a media query');
+});
+
+test('loading events never relabels the date or proof step', () => {
+  const script = read('src/public/js/run-proof-modal.js');
+
+  assert.match(script, /const updateSubmitLabelForSelection = \(\) => \{[\s\S]{0,300}if \(state\.currentStep === 1\) return;/);
+  assert.match(script, /Checking your events\.\.\./);
+  assert.match(script, /'This date fits ' \+ aligned\.length/);
+  assert.doesNotMatch(script, /This run counts toward/);
+});
+
+test('the upload preview stays hidden until a screenshot is chosen', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '../src/public/css/run-proof-modal.css'), 'utf8');
+  assert.match(styles, /\.run-proof-upload-preview\[hidden\]\s*\{\s*display:\s*none;/);
+});
