@@ -15,9 +15,11 @@ const skip = !/^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(TEST_URI) ||
 
 const Submission = require('../src/models/Submission');
 const ActivityUrlVerification = require('../src/models/ActivityUrlVerification');
+const Event = require('../src/models/Event');
 const User = require('../src/models/User');
+const { reviewSubmission } = require('../src/services/submission.service');
 const jobs = require('../src/services/ocr/ocr-job.service');
-const { findProviderActivityDuplicates } = require('../src/services/ocr/activity-duplicate.service');
+const { findProviderActivityDuplicates, hasRunnerSubmittedActivityUrl } = require('../src/services/ocr/activity-duplicate.service');
 const { buildActivityEvidence } = require('../src/services/ocr/activity-evidence.service');
 const { recordManualUrlCheck } = require('../src/services/ocr/activity-url-verification.service');
 const { queueProofExtraction, processExtractionJob } = require('../src/services/ocr/server-ocr.service');
@@ -144,5 +146,40 @@ test.describe('activity evidence against local MongoDB', { skip }, () => {
     await assert.rejects(ActivityUrlVerification.updateOne({ _id: result.row._id }, { $set: { status: 'matched' } }), /append-only/);
     const noLink = await entry({ runnerId: runnerA, eventId: event });
     await assert.rejects(recordManualUrlCheck({ kind: 'run_submission', entryId: noLink._id, eventId: event, status: 'matched' }), { code: 'no_activity_url' });
+  });
+
+  test('a link reading is normalized, stored, compared, and required before approval', async () => {
+    const event = new mongoose.Types.ObjectId();
+    await Event.collection.insertOne({ _id: event, title: 'Link Event', slug: `link-${event}`, organizerId: runnerB, submissionReviewMode: 'automatic' });
+    const target = await entry({ runnerId: runnerA, eventId: event, url: 'https://www.strava.com/activities/555', extra: { proof: { url: '', key: '', hash: '' }, status: 'submitted' } });
+    const approve = (reviewNotes = '') => reviewSubmission({ submissionId: target._id, organizerId: runnerB, reviewerRole: 'admin', action: 'approve', reviewNotes });
+    const check = (input) => recordManualUrlCheck({ kind: 'run_submission', entryId: target._id, eventId: event, reviewerId: runnerB, ...input });
+
+    await assert.rejects(approve(), { code: 'activity_link_check_required' });
+    await check({ status: 'inaccessible' });
+    await assert.rejects(approve('looks fine'), /ask the runner for a screenshot/);
+    await assert.rejects(check({ reading: { distance: '', units: 'metric', time: '28:30', date: '2026-04-25' } }), { code: 'invalid_reading' });
+    assert.equal((await check({ reading: { distance: '9', units: 'metric', time: '28:30', date: '2026-04-25' } })).status, 'mismatched');
+    await assert.rejects(approve(), /does not match this entry/);
+    assert.equal((await Submission.findById(target._id).lean()).status, 'submitted');
+
+    const matched = await check({ reading: { distance: '3.12', units: 'imperial', time: '0:28:30', date: '2026-04-25' } });
+    assert.equal(matched.status, 'matched');
+    const stored = await Submission.findById(target._id).lean();
+    assert.equal(stored.activityUrlVerification.observed.distanceKm, 5.021);
+    assert.equal(stored.activityUrlVerification.observed.elapsedMs, 1_710_000);
+    assert.equal(await ActivityUrlVerification.countDocuments({ entryId: target._id }), 3);
+    await approve();
+    assert.equal((await Submission.findById(target._id).lean()).status, 'approved');
+  });
+
+  test('a runner reusing a link is found, except in the same attempt or after rejection', async () => {
+    const saved = await entry({ runnerId: runnerA, attempt: 'reuse-a', url: 'https://www.strava.com/activities/777' });
+    const reused = (runnerId, submissionAttemptId) => hasRunnerSubmittedActivityUrl({ provider: 'strava', providerActivityId: '777', runnerId, submissionAttemptId });
+    assert.equal(await reused(runnerA, 'reuse-b'), true);
+    assert.equal(await reused(runnerA, 'reuse-a'), false);
+    assert.equal(await reused(runnerB, 'reuse-b'), false);
+    await Submission.updateOne({ _id: saved._id }, { $set: { status: 'rejected' } });
+    assert.equal(await reused(runnerA, 'reuse-b'), false);
   });
 });

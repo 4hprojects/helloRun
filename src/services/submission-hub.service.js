@@ -4,6 +4,7 @@ const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubm
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
 const { hasActivityFileMismatch } = require('../utils/activity-file-evidence');
+const { isLinkOnlyEntry } = require('../utils/activity-link-check');
 const { buildSubmissionReviewSignal } = require('../utils/submission-review-labels');
 
 const VALID_STATUSES = new Set(['all', 'submitted', 'approved', 'rejected']);
@@ -280,7 +281,7 @@ function normalizeSubmissionRow(submission, submissionKind, viewerId) {
     suspiciousFlagReason: String(submission.suspiciousFlagReason || '').trim(),
     reviewSignal,
     quickApprovalEligible: submission.status === 'submitted' && !submission.suspiciousFlag && !reviewSignal.label
-      && !hasActivityFileMismatch(submission),
+      && !hasActivityFileMismatch(submission) && !isLinkOnlyEntry(submission),
     proofUrl: String(submission.proof?.url || '').trim(),
     proofMimeType: String(submission.proof?.mimeType || '').trim(),
     approveUrl: `/organizer/events/${String(event._id)}/submissions/${String(submission._id)}/approve`,
@@ -325,6 +326,7 @@ function getSubmissionSourceLabel(submission = {}) {
   if (source === 'strava') return 'Strava Activity';
   if (Number(submission.ocrData?.confidence || 0) > 0) return 'Activity Screenshot with OCR';
   if (submission.activityFile?.hash) return submission.proof?.url ? 'Activity Screenshot and File' : 'Activity File';
+  if (isLinkOnlyEntry(submission)) return 'Activity Link';
   return 'Activity Screenshot';
 }
 

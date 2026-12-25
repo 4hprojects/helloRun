@@ -59,6 +59,10 @@ function hasActivityFileMismatch(entry) {
 }
 
 module.exports = {
+  DISTANCE_TOLERANCE_KM,
+  DISTANCE_TOLERANCE_RATIO,
+  DURATION_TOLERANCE_MS,
+  toDateKey,
   hasActivityFileMismatch,
   eventRequiresScreenshot,
   sanitizeActivityFile,

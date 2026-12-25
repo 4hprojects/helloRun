@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const { REJECTION_REASONS } = require('../utils/rejection-reasons');
 const Submission = require('../models/Submission');
 const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
+const { isLinkOnlyEntry } = require('../utils/activity-link-check');
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -341,6 +342,7 @@ function formatSubmissionListItem(doc) {
     activityFile: doc.activityFile?.hash
       ? { device: doc.activityFile.device || '', distanceKm: doc.activityFile.distanceKm, runDate: doc.activityFile.runDate }
       : null,
+    activityLink: doc.activityUrl?.normalizedUrl || '',
     proofUrl: doc.proof?.url || '',
     ocrTrainingConsentGranted: Boolean(doc.ocrTrainingConsent?.granted && !doc.ocrTrainingConsent?.withdrawnAt),
     hasCertificate,
@@ -424,6 +426,9 @@ function buildProofCheckPresentation(doc = {}) {
   }
   if (currentProof && server.status === 'failed') {
     return { state: 'unreadable', title: 'Screenshot could not be read', text: 'An organizer will review the original screenshot.' };
+  }
+  if (isLinkOnlyEntry(doc)) {
+    return { state: 'review', title: 'Organizer review required', text: 'The organizer will open your activity link and compare it with your entry. Keep the activity viewable until then.' };
   }
   return { state: 'review', title: 'Organizer review required', text: 'Your screenshot was read and is waiting for an organizer decision.' };
 }

@@ -17,6 +17,8 @@ const calls = {};
 let registrations;
 let reused;
 let sharedSignals;
+let linkReused;
+let linkSignals;
 
 const chain = (value) => new Proxy({}, {
   get: (_target, key) => (key === 'then' ? (resolve, reject) => Promise.resolve(value).then(resolve, reject) : () => chain(value))
@@ -36,6 +38,8 @@ shared.getEligibleRunnerRegistration = async () => ({});
 shared.acquireSubmissionIdempotencyLock = async (key) => { calls.locks.push(key); return { release: async () => {} }; };
 shared.createSubmission = async (input) => { calls.created.push(input); return { _id: 'd'.repeat(24), ...input }; };
 uploads.uploadResultProofToR2 = async () => { calls.uploads += 1; return { url: 'https://r2.test/p.webp', key: 'p.webp' }; };
+duplicates.hasRunnerSubmittedActivityUrl = async (input) => { calls.linkReuse.push(input); return linkReused; };
+duplicates.findProviderActivityDuplicates = async () => linkSignals;
 duplicates.hasRunnerSubmittedActivityFile = async (input) => { calls.reuse.push(input); return reused; };
 duplicates.findSharedActivityFiles = async () => sharedSignals;
 serverOcr.queueProofExtraction = async () => ({ queued: false });
@@ -58,10 +62,13 @@ test.before(async () => {
   await new Promise((resolve) => { server = app.listen(0, '127.0.0.1', resolve); });
   base = `http://127.0.0.1:${server.address().port}`;
 });
-test.after(() => { server.closeAllConnections(); server.close(); delete process.env.ACTIVITY_FILE_IMPORT_ENABLED; });
+test.after(() => { server.closeAllConnections(); server.close(); delete process.env.ACTIVITY_FILE_IMPORT_ENABLED; delete process.env.ACTIVITY_URL_ENABLED; });
 test.beforeEach(() => {
   process.env.ACTIVITY_FILE_IMPORT_ENABLED = 'true';
-  Object.assign(calls, { proofLookups: [], locks: [], created: [], uploads: 0, reuse: [] });
+  Object.assign(calls, { proofLookups: [], locks: [], created: [], uploads: 0, reuse: [], linkReuse: [] });
+  delete process.env.ACTIVITY_URL_ENABLED;
+  linkReused = false;
+  linkSignals = [];
   registrations = [
     { _id: EVENT_REG, eventId: event() },
     { _id: PHOTO_REG, eventId: event({ title: 'Photo Event', requireActivityScreenshot: true }) }
@@ -158,4 +165,53 @@ test('flag off: screenshots work as before and files are refused', async () => {
   assert.equal(calls.created[0].activityEvidence, undefined);
   assert.equal((await submit({ file: TCX })).body.success, false);
   assert.equal(calls.created.length, 1);
+});
+
+const LINK = 'https://www.strava.com/activities/123456?utm=x';
+const submitLink = (activityUrl, targets) => {
+  process.env.ACTIVITY_URL_ENABLED = 'true';
+  return submit({ fields: { activityUrl } }, targets);
+};
+
+test('a link alone is enough, uploads nothing and stores the rebuilt link', async () => {
+  const { body } = await submitLink(LINK);
+  assert.equal(body.success, true, body.message);
+  const [created] = calls.created;
+  assert.equal(created.proofType, 'manual');
+  assert.equal(created.proof.url, '');
+  assert.equal(created.activityEvidence.parsed.normalizedUrl, 'https://www.strava.com/activities/123456');
+  assert.equal(calls.uploads + calls.proofLookups.length, 0);
+  assert.equal(calls.locks.length, 1);
+  assert.equal(calls.linkReuse[0].providerActivityId, '123456');
+  assert.equal(calls.linkReuse[0].submissionAttemptId, ATTEMPT);
+});
+
+test('a link does not replace a screenshot the event requires', async () => {
+  const { body } = await submitLink(LINK, [EVENT_REG, PHOTO_REG]);
+  assert.equal(body.code, 'SCREENSHOT_REQUIRED');
+  assert.equal(calls.created.length + calls.locks.length, 0);
+});
+
+test('bad and short links are refused with a field error', async () => {
+  const short = await submitLink('https://strava.app.link/abc');
+  assert.equal(short.body.code, 'INVALID_ACTIVITY_URL');
+  assert.match(short.body.fieldErrors.activityUrl, /address bar/);
+  assert.equal((await submitLink('https://evil.example/activities/1')).body.code, 'INVALID_ACTIVITY_URL');
+  assert.equal((await submitLink('   ')).body.code, 'PROOF_REQUIRED');
+  assert.equal(calls.created.length, 0);
+});
+
+test("a runner cannot reuse a link, and another runner's link is a review signal", async () => {
+  linkReused = true;
+  assert.equal((await submitLink(LINK)).body.code, 'DUPLICATE_ACTIVITY');
+  assert.equal(calls.created.length, 0);
+  linkReused = false;
+  linkSignals = [{ kind: 'provider_activity_id' }];
+  assert.equal((await submitLink(LINK)).body.success, true);
+  assert.deepEqual(calls.created[0].activityEvidence.duplicateSignals, linkSignals);
+});
+
+test('flag off: a link is not evidence', async () => {
+  const { body } = await submit({ fields: { activityUrl: LINK } });
+  assert.equal(body.code, 'PROOF_REQUIRED');
 });

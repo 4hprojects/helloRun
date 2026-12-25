@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { linkReadingSchema } = require('./activity-evidence.schema');
 const { URL_VERIFICATION_STATUSES, URL_VERIFICATION_METHODS } = require('../utils/ocr/activity-evidence');
 
 // One row per check of an entry's optional activity link (doc 02 "URLVerification"),
@@ -18,6 +19,7 @@ const activityUrlVerificationSchema = new mongoose.Schema(
       duration: { type: String, default: '', maxlength: 20 },
       date: { type: String, default: '', maxlength: 20 }
     },
+    observed: { type: linkReadingSchema, default: undefined },
     notes: { type: String, trim: true, default: '', maxlength: 500 },
     provenance: { type: String, trim: true, default: '', maxlength: 60 },
     checkedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },

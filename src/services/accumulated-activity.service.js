@@ -14,6 +14,7 @@ const { validateReviewChecklist } = require('../utils/run-proof-review');
 const { resolveEventAccess } = require('./event-access.service');
 const { isManualSubmissionReview } = require('../utils/submission-review-mode');
 const { buildOcrVerification } = require('../utils/ocr/reviewer-verification');
+const { assertLinkCheckedForApproval } = require('../utils/activity-link-check');
 const {
   refreshAccumulatedChallengeProgress,
   refreshGlobalDistanceMilestoneProgressInBackground
@@ -148,6 +149,7 @@ async function reviewAccumulatedActivitySubmission({
   }
 
   if (safeAction === 'approve') {
+    if (!linkedFrom) assertLinkCheckedForApproval(activity, safeReviewNotes);
     // The checklist was confirmed on the source entry of a linked decision.
     if (requireVerification && !linkedFrom) {
       const checklist = validateReviewChecklist({

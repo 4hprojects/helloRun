@@ -31,6 +31,7 @@ const { getReceiptFlags } = require('../../utils/payment-record');
 const { getClientIp, getClientIpKey } = require('../../utils/client-ip');
 const { parseBusinessDateTime, formatDateTimeInput } = require('../../utils/timezone');
 const { compareEntryWithActivityFile } = require('../../utils/activity-file-evidence');
+const { compareEntryWithLinkReading, isLinkOnlyEntry } = require('../../utils/activity-link-check');
 const { buildSubmissionReviewSignal, REVIEW_REASON_LABELS } = require('../../utils/submission-review-labels');
 const {
   buildPublicEventView,
@@ -839,6 +840,7 @@ function buildRunProofReviewRow(submission, event, filters, submissionKind, view
     proofUrl,
     isImageProof,
     hasActivityFile: Boolean(submission.activityFile?.hash),
+    isLinkOnly: isLinkOnlyEntry(submission),
     suspiciousFlag: mappedSubmission.suspiciousFlag,
     suspiciousFlagReason: mappedSubmission.suspiciousFlagReason,
     reviewSignal: mappedSubmission.reviewSignal,
@@ -1028,6 +1030,8 @@ function mapSubmissionForRegistrant(submission, options = {}) {
     suspiciousFlag: Boolean(submission.suspiciousFlag),
     suspiciousFlagReason: String(submission.suspiciousFlagReason || '').trim(),
     activityFileDiffers: compareEntryWithActivityFile(submission),
+    isLinkOnly: isLinkOnlyEntry(submission),
+    activityLinkDiffers: compareEntryWithLinkReading(submission),
     reviewSignal: buildSubmissionReviewSignal(submission)
   };
 }
@@ -1037,6 +1041,7 @@ function getSubmissionSourceLabel(submission = {}) {
   if (source === 'strava') return 'Strava Activity';
   if (Number(submission.ocrData?.confidence || 0) > 0) return 'Activity Screenshot with OCR';
   if (submission.activityFile?.hash) return submission.proof?.url ? 'Activity Screenshot and File' : 'Activity File';
+  if (isLinkOnlyEntry(submission)) return 'Activity Link';
   return 'Activity Screenshot';
 }
 

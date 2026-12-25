@@ -84,6 +84,12 @@
     const activityFileStatus = document.getElementById('runProofActivityFileStatus');
     const activityFileRemove = document.getElementById('runProofActivityFileRemove');
 
+    // Present only while activity links are enabled. Without them, Screenshot is the only method.
+    const methodTabs = Array.from(modal.querySelectorAll('[data-run-proof-method]'));
+    const activityUrlInput = document.getElementById('runProofActivityUrl');
+    const linkEventsNote = document.getElementById('runProofLinkEventsNote');
+    const trainingFields = form.querySelectorAll('[data-field-wrapper="ocrTrainingNotice"], [data-field-wrapper="ocrTrainingConsent"]');
+
     const ocrStatusEl = document.getElementById('runProofOcrStatus');
     const ocrResultsEl = document.getElementById('runProofOcrResults');
     const ocrSummaryEl = document.getElementById('runProofOcrSummary');
@@ -216,6 +222,8 @@
       preferredTargetApplied: false,
       manuallyDeselectedTargetIds: new Set(),
       ocrDateSuggestion: '',
+      method: 'screenshot',
+      pendingMethod: '',
       activityFile: null,
       activityFileLoading: false,
       activityFileRequestId: 0,
@@ -288,6 +296,10 @@
 
     const STEP_ONE_ANALYSE_LABEL = 'Analyse Activity Screenshot';
     const STEP_ONE_CONTINUE_LABEL = 'Continue to Details';
+    const LINK_FLOW_DESCRIPTION = 'Add a link to your activity, enter the run details, then submit to an eligible event or Personal Record.';
+    // Quick feedback only. The server decides (src/utils/ocr/activity-url.js).
+    const LINK_HOSTS = ['www.strava.com', 'strava.com', 'connect.garmin.com', 't.coros.com', 'training.coros.com'];
+    const LINK_SHORT_HOSTS = ['strava.app.link', 'gar.mn', 'bit.ly', 'tinyurl.com', 't.co', 'goo.gl'];
     const STEP_ONE_ANALYSING_LABEL = 'Analysing...';
     const OCR_ANALYSIS_TIMEOUT_MS = 75000;
     const OCR_WAITING_STATUS = 'Waiting for file upload.';
@@ -445,9 +457,12 @@
       return true;
     };
 
+    const needsScreenshotInstead = (item) => state.method === 'link' && item?.requiresScreenshot === true;
+
     const isOptionQualified = (item) => {
       if (!item || !isOptionAligned(item)) return false;
       if (item.isPersonalRecord) return true;
+      if (needsScreenshotInstead(item)) return false;
       const distanceKm = Number(distanceInput?.value || 0);
       const steps = Number(stepsInput?.value || 0);
       const runType = String(runTypeInput?.value || '').trim();
@@ -563,6 +578,8 @@
         let qualificationNote = '';
         if (!aligned && runKey) {
           qualificationNote = '<small class="run-proof-event-misaligned">Run date ' + escapeHtml(runKey) + ' is outside ' + escapeHtml(dateRange) + '</small>';
+        } else if (needsScreenshotInstead(item)) {
+          qualificationNote = '<small class="run-proof-event-misaligned">This event needs a screenshot. Go back and choose the Screenshot tab to submit to it.</small>';
         } else if (state.hasReachedTargetStep && !qualified && !item.isPersonalRecord) {
           qualificationNote = '<small class="run-proof-event-misaligned">This activity does not meet this event\'s distance or activity-type requirement.</small>';
         }
@@ -597,7 +614,9 @@
             : `${String(onlyOption?.eventTitle || 'Your eligible event')} is available. Select it to submit this run result.`
         );
       } else {
-        setEventsHelperText('For screenshot uploads, select each eligible event this activity should count toward.');
+        setEventsHelperText(state.method === 'link'
+          ? 'Select each eligible event this activity should count toward.'
+          : 'For screenshot uploads, select each eligible event this activity should count toward.');
       }
 
       if (state.selectedRegistrationIds.size > 1) {
@@ -615,6 +634,7 @@
       updateSubmitLabelForSelection();
       validateEvents();
       updateDatePreview();
+      updateLinkEventsNote();
     };
 
     const renderEventOptionsLoading = () => {
@@ -815,17 +835,101 @@
       }
     };
 
-    const hasScreenshot = () => Boolean(fileInput.files && fileInput.files[0]);
-    const hasEvidence = () => hasScreenshot() || Boolean(state.activityFile);
+    const hasScreenshot = () => state.method === 'screenshot' && Boolean(fileInput.files && fileInput.files[0]);
+    const hasActivityLink = () => state.method === 'link' && Boolean(String(activityUrlInput.value || '').trim());
+    const hasEvidence = () => hasScreenshot() || hasActivityLink()
+      || (state.method === 'screenshot' && Boolean(state.activityFile));
 
     // A screenshot still has to be read; an activity file already filled the form.
     const syncStepOneAction = () => {
       const blocked = !hasEvidence() || state.activityFileLoading;
       if (analyseBtn) analyseBtn.disabled = blocked;
       submitBtn.disabled = blocked;
-      setStepOneActionLabel(hasEvidence() && (!hasScreenshot() || state.ocrResult !== null)
+      setStepOneActionLabel(state.method === 'link' || hasEvidence() && (!hasScreenshot() || state.ocrResult !== null)
         ? STEP_ONE_CONTINUE_LABEL
         : STEP_ONE_ANALYSE_LABEL);
+    };
+
+    // Only the chosen method is sent: inputs of the other methods are disabled.
+    const updateMethodUi = () => {
+      if (!methodTabs.length) return;
+      methodTabs.forEach((tab) => {
+        const selected = tab.dataset.runProofMethod === state.method;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.tabIndex = selected ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+      });
+      const isScreenshot = state.method === 'screenshot';
+      const isLink = state.method === 'link';
+      fileInput.disabled = !isScreenshot;
+      if (activityFileInput) activityFileInput.disabled = !isScreenshot;
+      activityUrlInput.disabled = !isLink;
+      trainingFields.forEach((field) => { field.hidden = !isScreenshot; });
+      if (ocrTrainingConsentCheckbox) ocrTrainingConsentCheckbox.disabled = !isScreenshot;
+      if (analyseBtn) analyseBtn.hidden = state.method === 'sync';
+      if (analyseHint) analyseHint.hidden = true;
+      descEl.textContent = isLink ? LINK_FLOW_DESCRIPTION : state.modeConfig.description;
+      if (state.currentStep === 1 && !state.onDateStep) {
+        submitBtn.hidden = state.method === 'sync';
+        setStepIndicator(2, isLink ? 'Add activity link' : isScreenshot ? 'Add and analyze proof' : 'Choose how to submit');
+        syncStepOneAction();
+      }
+      updateLinkEventsNote();
+    };
+
+    const setMethod = (method) => {
+      if (method === state.method) return;
+      state.method = method;
+      updateMethodUi();
+      if (state.hasReachedTargetStep) recomputeAlignment();
+    };
+
+    const requestMethod = (method) => {
+      if (method === state.method) return;
+      state.pendingMethod = method;
+      if (requestOcrInterrupt('switch-method')) return;
+      setMethod(method);
+    };
+
+    const updateLinkEventsNote = () => {
+      if (!linkEventsNote) return;
+      const names = (state.options || [])
+        .filter((item) => item && !item.isPersonalRecord && item.requiresScreenshot === true && isOptionAligned(item))
+        .map((item) => String(item.eventTitle || 'Event'));
+      linkEventsNote.textContent = names.length
+        ? 'A link is not enough for: ' + names.join(', ') + '. Use the Screenshot tab to submit to ' + (names.length === 1 ? 'this event.' : 'these events.')
+        : '';
+    };
+
+    const validateActivityLink = () => {
+      const raw = String(activityUrlInput.value || '').trim();
+      let message = '';
+      let url = null;
+      try { url = new URL(raw); } catch (_error) { /* reported below */ }
+      if (!raw) message = 'Paste the link to your activity.';
+      else if (!url || url.protocol !== 'https:') message = 'Enter a full link starting with https://.';
+      else if (LINK_SHORT_HOSTS.includes(url.hostname)) message = 'Short links are not accepted. Follow the steps below to get the full link.';
+      else if (!LINK_HOSTS.includes(url.hostname)) message = 'Only Strava, Garmin Connect and COROS activity links are supported.';
+      else if (!/\/activit(?:y|ies)\/\d+/.test(url.pathname) && !url.searchParams.get('labelId')) message = 'This does not look like a link to a single activity.';
+      setFieldError('runProofActivityUrlError', 'activityUrl', message);
+      activityUrlInput.setAttribute('aria-invalid', message ? 'true' : 'false');
+      return !message;
+    };
+
+    const continueWithLink = () => {
+      if (!validateActivityLink()) {
+        activityUrlInput.focus();
+        return;
+      }
+      // Drop anything read from a screenshot or file, so it is not sent with the link.
+      if (state.activityFile || (fileInput.files && fileInput.files[0])) {
+        clearActivityFile();
+        fileInput.value = '';
+        clearFilePreview();
+        clearOcrState();
+        clearRunDetailFields();
+      }
+      goToStep(2);
     };
 
     const clearFilePreview = () => {
@@ -1378,6 +1482,7 @@
         submitBtn.hidden = false;
         syncStepOneAction();
         submitBtn.setAttribute('aria-busy', 'false');
+        updateMethodUi();
         if (analyseHint) analyseHint.hidden = true;
         // The pressed button is now hidden. Keep focus in the dialog so Tab and Escape still work.
         dialog.focus({ preventScroll: true });
@@ -1680,6 +1785,7 @@
     };
 
     const validateImage = () => {
+      if (state.method === 'link') return validateActivityLink();
       const selectedFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
       if (!selectedFile && state.activityFile) {
         // Events that still need an image are reported beside the event list.
@@ -1804,6 +1910,8 @@
       clearActivityFile();
       clearOcrState();
       clearRunDetailFields();
+      state.method = 'screenshot';
+      updateMethodUi();
       state.isSubmitting = false;
       state.currentSurface = '';
       state.emptyState = null;
@@ -1850,7 +1958,9 @@
       updateDatePreview();
       if (draftPrompt) draftPrompt.hidden = true;
       state.pendingDraft = null;
-      setMessage('Your saved run details were restored. Select the proof image again for privacy and browser security.', 'info');
+      setMessage(methodTabs.length
+        ? 'Your saved run details were restored. Add your screenshot or link again for privacy and browser security.'
+        : 'Your saved run details were restored. Select the proof image again for privacy and browser security.', 'info');
     };
     const offerRunProofDraft = () => {
       if (!canStoreRunProofDraft) return;
@@ -2054,13 +2164,14 @@
           elevationGain: [elevationInput, 'runProofElevationError', 'elevationGain'],
           trackingAppDevice: [trackingAppDeviceInput, 'runProofTrackingAppDeviceError', 'trackingAppDevice'],
           steps: [stepsInput, 'runProofStepsError', 'steps'],
-          activityUrl: [document.getElementById('runProofActivityUrl'), 'runProofActivityUrlError', 'activityUrl'],
+          activityUrl: [activityUrlInput, 'runProofActivityUrlError', 'activityUrl'],
           selectedRegistrationIds: [eventsList, 'runProofEventsError', 'events']
         };
         let firstInvalid = null;
         Object.entries(resultMessage.fieldErrors || {}).forEach(([key, value]) => {
           const target = serverFieldMap[key];
           if (!target) return;
+          if (key === 'activityUrl') goToStep(1);
           setFieldError(target[1], target[2], String(value || 'Check this field.'));
           if (!firstInvalid) firstInvalid = target[0];
         });
@@ -2179,13 +2290,14 @@
         String(locationInput.value || '').trim() ||
         String(runTypeInput.value || '').trim()
       );
-      return hasFile || Boolean(state.activityFile) || hasDetails || state.currentStep > 1;
+      return hasFile || Boolean(state.activityFile) || hasActivityLink() || hasDetails || state.currentStep > 1;
     };
 
     const setCloseConfirmCopy = (hasDraft, action = 'close') => {
       const isRefresh = action === 'refresh';
       const isUploadInterrupt = action === 'replace-image' || action === 'drop-image';
       const isRemoveInterrupt = action === 'remove-image';
+      const isMethodInterrupt = action === 'switch-method';
       if (closeConfirmTitle) {
         if (isRefresh) {
           closeConfirmTitle.textContent = 'Refresh page?';
@@ -2193,6 +2305,8 @@
           closeConfirmTitle.textContent = 'Upload a different screenshot?';
         } else if (isRemoveInterrupt) {
           closeConfirmTitle.textContent = 'Remove screenshot?';
+        } else if (isMethodInterrupt) {
+          closeConfirmTitle.textContent = 'Stop reading this screenshot?';
         } else {
           closeConfirmTitle.textContent = hasDraft ? 'Discard submission?' : 'Exit submission?';
         }
@@ -2206,6 +2320,8 @@
           closeConfirmDesc.textContent = "Image analysis is still running. Uploading a different screenshot will stop this analysis and clear any detected details from the current image.";
         } else if (isRemoveInterrupt) {
           closeConfirmDesc.textContent = "Image analysis is still running. Removing this screenshot will stop the analysis and clear any detected details from the current image.";
+        } else if (isMethodInterrupt) {
+          closeConfirmDesc.textContent = "Image analysis is still running. Switching tabs will stop it. Your screenshot stays selected.";
         } else {
           closeConfirmDesc.textContent = hasDraft
             ? "Your upload and any details you've entered will be lost."
@@ -2217,6 +2333,7 @@
           ? 'Refresh'
           : (isUploadInterrupt ? 'Upload again' : '')
             || (isRemoveInterrupt ? 'Remove' : '')
+            || (isMethodInterrupt ? 'Stop and switch' : '')
             || (hasDraft ? 'Discard and close' : 'Exit');
       }
     };
@@ -2289,6 +2406,12 @@
 
       if (action === 'replace-image') {
         openFilePicker();
+        return true;
+      }
+
+      if (action === 'switch-method') {
+        setMethod(state.pendingMethod);
+        methodTabs.find((tab) => tab.dataset.runProofMethod === state.method)?.focus();
         return true;
       }
 
@@ -2534,7 +2657,11 @@
 
     const triggerAnalyse = async () => {
       const selectedFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
-      if (state.ocrRunning || state.activityFileLoading) return;
+      if (state.ocrRunning || state.activityFileLoading || state.method === 'sync') return;
+      if (state.method === 'link') {
+        continueWithLink();
+        return;
+      }
       if (!selectedFile) {
         if (state.activityFile) goToStep(2);
         return;
@@ -2569,6 +2696,30 @@
 
     if (analyseBtn) {
       analyseBtn.addEventListener('click', triggerAnalyse);
+    }
+
+    methodTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => requestMethod(tab.dataset.runProofMethod));
+      tab.addEventListener('keydown', (event) => {
+        const last = methodTabs.length - 1;
+        const next = {
+          ArrowRight: index === last ? 0 : index + 1,
+          ArrowLeft: index === 0 ? last : index - 1,
+          Home: 0,
+          End: last
+        }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        methodTabs[next].focus();
+        requestMethod(methodTabs[next].dataset.runProofMethod);
+      });
+    });
+    if (activityUrlInput) {
+      activityUrlInput.addEventListener('input', () => {
+        setFieldError('runProofActivityUrlError', 'activityUrl', '');
+        activityUrlInput.removeAttribute('aria-invalid');
+        syncStepOneAction();
+      });
     }
 
     const openCloseConfirm = () => {
@@ -2861,10 +3012,11 @@
         submitReviewRows.appendChild(makeReviewRow('Target Type', targetLabels[state.targetKind]));
       }
 
-      state.source = 'screenshot';
+      state.source = state.method;
       submitReviewRows.appendChild(makeReviewRow('Proof Source', [
         hasScreenshot() ? 'Activity Screenshot' : '',
-        state.activityFile ? 'Activity File' : ''
+        state.activityFile ? 'Activity File' : '',
+        hasActivityLink() ? 'Activity Link' : ''
       ].filter(Boolean).join(' and ')));
 
       // Activity type
