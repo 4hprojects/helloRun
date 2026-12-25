@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('../layouts/head', { title: title || 'Connected Apps - HelloRun Admin' }) %>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <%- include('../layouts/nav') %>
+
+  <main class="admin-page">
+    <section class="section admin-shell">
+      <div class="admin-header-row">
+        <div>
+          <h1>Connected Apps</h1>
+          <p>Connection health only. Runner identities, activities and access tokens are never shown here.</p>
+        </div>
+        <div class="admin-user-header-actions">
+          <a href="/admin/dashboard" class="btn btn-secondary">Admin Dashboard</a>
+        </div>
+      </div>
+
+      <% if (health.needsAttention > 0) { %>
+        <div class="admin-alert admin-alert-error" role="status">
+          <strong><%= health.needsAttention %> access removal<%= health.needsAttention === 1 ? '' : 's' %> could not be confirmed with Strava.</strong>
+          HelloRun deleted its own copy each time. Follow “Unconfirmed access removal” in the release runbook.
+        </div>
+      <% } %>
+
+      <h2 class="dashboard-section-title">Strava connections</h2>
+      <div class="dashboard-grid">
+        <% [['Connected', health.connections.connected], ['Reconnect needed', health.connections.revoked], ['Removals waiting', health.receipts.queued], ['Removals unconfirmed', health.needsAttention]].forEach(([label, value]) => { %>
+          <article class="metric-card">
+            <p class="metric-label"><%= label %></p>
+            <p class="metric-value"><%= value %></p>
+          </article>
+        <% }) %>
+      </div>
+
+      <h2 class="dashboard-section-title">Background jobs</h2>
+      <div class="admin-users-table-wrap" tabindex="0" role="region" aria-label="Background jobs">
+        <table class="admin-table">
+          <thead><tr><th scope="col">Job</th><th scope="col">Waiting</th><th scope="col">Running</th><th scope="col">Retrying</th><th scope="col">Gave up</th><th scope="col">Oldest</th></tr></thead>
+          <tbody>
+            <% [['Remove access at Strava', health.revocations], ['Strava webhook events', health.webhooks]].forEach(([label, job]) => { %>
+              <tr>
+                <th scope="row"><%= label %></th>
+                <td><%= job.pending %></td>
+                <td><%= job.processing %></td>
+                <td><%= job.failed %></td>
+                <td><%= job.exhausted %></td>
+                <td><%= job.oldestAt ? formatDateTime(job.oldestAt) : 'None' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="dashboard-section-title">Strava request limits</h2>
+      <% if (health.quota.limits && health.quota.usage) { %>
+        <p>Used <%= health.quota.usage.short %> of <%= health.quota.limits.short %> requests in 15 minutes and <%= health.quota.usage.daily %> of <%= health.quota.limits.daily %> today, as of <%= formatDateTime(health.quota.observedAt) %>. This is what the current server process last saw.</p>
+      <% } else { %>
+        <p>No Strava requests since this server process started.</p>
+      <% } %>
+      <% if (health.quota.backoffUntil) { %><p>Requests are paused until <%= formatDateTime(health.quota.backoffUntil) %>.</p><% } %>
+
+      <h2 class="dashboard-section-title">What each provider may do</h2>
+      <div class="admin-users-table-wrap" tabindex="0" role="region" aria-label="Provider permissions">
+        <table class="admin-table">
+          <thead><tr><th scope="col">Provider</th><th scope="col">Setting</th><th scope="col">Available now</th></tr></thead>
+          <tbody>
+            <% health.providers.forEach((provider) => { %>
+              <tr>
+                <th scope="row"><%= provider.label %></th>
+                <td><span><code><%= provider.flag %></code> is <%= provider.flagOn ? 'on' : 'off' %></span></td>
+                <td><%= provider.available.length ? provider.available.map((name) => ({ connect: 'Connect', privateView: 'Private view' }[name] || name)).join(', ') : 'Nothing' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <p>Strava configuration: <%= health.readiness === 'ready' ? 'complete' : health.readiness === 'disabled' ? 'not checked while the setting is off' : 'incomplete' %>. Webhook subscription check: <%= health.subscriptionCheckOn ? 'on' : 'off' %>.</p>
+    </section>
+  </main>
+
+  <%- include('../layouts/footer') %>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>">if (window.lucide) lucide.createIcons();</script>
+</body>
+</html>

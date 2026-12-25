@@ -28,6 +28,7 @@ const { isAccumulatedChallenge, resolveChallengeConfig } = require('../utils/cha
 const { resolveEventAccess } = require('./event-access.service');
 const { recordReviewDecisionInBackground } = require('./review-decision.service');
 const { applyLinkedReview } = require('./linked-entry-review.service');
+const { assertSubmissionSourcePermitted } = require('./provider-policy.service');
 const { isManualSubmissionReview, normalizeSubmissionReviewMode } = require('../utils/submission-review-mode');
 const { buildOcrVerification } = require('../utils/ocr/reviewer-verification');
 
@@ -1032,12 +1033,8 @@ async function getEligibleRunnerRegistration({ registrationId, runnerId }) {
 }
 
 function assertPermittedSubmissionSource(source) {
-  if (String(source || '').trim().toLowerCase() === 'strava') {
-    const error = new Error('Connected Strava activities cannot be used as HelloRun event submissions.');
-    error.code = 'external_use_blocked';
-    error.status = 403;
-    throw error;
-  }
+  // Throws `external_use_blocked` for any connected provider without written permission.
+  assertSubmissionSourcePermitted(source);
 }
 
 async function claimRemediationGrant(grantId) {

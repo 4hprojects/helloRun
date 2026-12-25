@@ -50,7 +50,11 @@ test('service-level gates prevent Strava-derived writes outside the HTTP route',
   const accumulated = read('src/services/accumulated-activity.service.js');
 
   assert.match(submission, /assertPermittedSubmissionSource\(source\)/);
-  assert.match(submission, /error\.code = 'external_use_blocked'/);
+  const { assertPermittedSubmissionSource } = require('../src/services/submission.service');
+  assert.throws(() => assertPermittedSubmissionSource('Strava'), (error) => (
+    error.code === 'external_use_blocked' && error.status === 403 && /cannot be used/i.test(error.message)
+  ));
+  assert.doesNotThrow(() => assertPermittedSubmissionSource('manual_upload'));
   assert.match(accumulated, /assertPermittedSubmissionSource\(input\.source\)/);
 });
 

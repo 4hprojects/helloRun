@@ -95,7 +95,7 @@ function buildRunnerProfilePresentation(options = {}) {
     navigation: [
       { href: '#identity', label: 'Personal details', icon: 'contact' },
       { href: '#notifications', label: 'Preferences', icon: 'bell' },
-      ...(options.stravaPrivateViewerEnabled || options.stravaConnection?.connected
+      ...(options.stravaPrivateViewerEnabled || options.stravaConnection?.connected || options.stravaConnection?.needsReconnect
         ? [{ href: '#integrations', label: 'Connections', icon: 'plug' }]
         : []),
       { href: '#account', label: 'Security', icon: 'shield-check' },
@@ -115,6 +115,8 @@ function buildRunnerProfilePresentation(options = {}) {
     connection: {
       viewerEnabled: Boolean(options.stravaPrivateViewerEnabled),
       connected: Boolean(options.stravaConnection?.connected),
+      needsReconnect: Boolean(options.stravaConnection?.needsReconnect),
+      permissionLabel: describeStravaPermission(options.stravaConnection?.scope),
       athleteName: String(options.stravaConnection?.athleteName || '').trim(),
       athleteId: String(options.stravaConnection?.stravaAthleteId || '').trim(),
       lastSyncAt: options.stravaConnection?.lastSyncAt || null
@@ -204,6 +206,13 @@ function maskDateOfBirth(value) {
 
   const parsed = new Date(normalized);
   return Number.isNaN(parsed.getTime()) ? 'Protected' : `••/••/${parsed.getUTCFullYear()}`;
+}
+
+function describeStravaPermission(scope) {
+  const scopes = new Set(String(scope || '').split(',').map((item) => item.trim()));
+  if (scopes.has('activity:read_all')) return 'Read your Strava activities, including private ones';
+  if (scopes.has('activity:read')) return 'Read your Strava activities that are visible to Everyone or Followers';
+  return '';
 }
 
 module.exports = {

@@ -1201,9 +1201,9 @@
                   <label><input type="checkbox" name="proofTypesAllowed" value="running_app_sync" <%= hasRunningAppProof ? 'checked' : '' %>> Strava activity import</label>
                 <% } else if (hasRunningAppProof) { %>
                   <input type="hidden" name="proofTypesAllowed" value="running_app_sync">
-                  <p class="field-hint">Strava activity import is saved for this event but is not advertised while the integration is unavailable.</p>
+                  <p class="field-hint">Strava activity import is saved for this event but is not shown to runners because it is not available.</p>
                 <% } else { %>
-                  <p class="field-hint">Strava activity import is unavailable until the integration is configured.</p>
+                  <p class="field-hint">Strava activity import is not available for events. Runners can upload a screenshot instead.</p>
                 <% } %>
                 <label><input type="checkbox" name="proofTypesAllowed" value="photo" <%= selectedProofs.includes('photo') ? 'checked' : '' %>> Photo</label>
                 <label><input type="checkbox" name="proofTypesAllowed" value="manual" <%= selectedProofs.includes('manual') ? 'checked' : '' %>> Manual</label>

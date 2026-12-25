@@ -205,6 +205,7 @@
     "probe:cleanup:dry": "node src/scripts/probe-cleanup.js --dry-run",
     "strava:remediate:dry": "node src/scripts/remediate-strava-data.js --dry-run",
     "strava:remediate:apply": "node src/scripts/remediate-strava-data.js --apply",
+    "strava:audit:orphans": "node src/scripts/audit-strava-orphan-connections.js",
     "strava:webhook:list": "node src/scripts/manage-strava-webhook.js list",
     "strava:webhook:create": "node src/scripts/manage-strava-webhook.js create",
     "strava:webhook:verify": "node src/scripts/manage-strava-webhook.js verify",

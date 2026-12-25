@@ -374,16 +374,17 @@ test('buildPublicEventView does not describe an empty hybrid venue as Anywhere',
   assert.equal(publicEvent.location.publicLabel, 'Location details not listed');
 });
 
-test('running app proof is public only when the Strava integration is configured', () => {
+test('running app proof is never offered while Strava may not be used as event proof', () => {
   const unconfiguredEnv = {};
   const configuredEnv = {
+    STRAVA_PRIVATE_VIEWER_ENABLED: 'true',
     STRAVA_CLIENT_ID: 'client-id',
     STRAVA_CLIENT_SECRET: 'client-secret',
     STRAVA_REDIRECT_URI: 'https://example.test/integrations/strava/callback'
   };
 
   assert.equal(isRunningAppSyncAvailable(unconfiguredEnv), false);
-  assert.equal(isRunningAppSyncAvailable(configuredEnv), true);
+  assert.equal(isRunningAppSyncAvailable(configuredEnv), false);
   assert.deepEqual(
     getEffectiveProofTypes(['running_app_sync', 'photo', 'manual'], { env: unconfiguredEnv }),
     ['photo', 'manual']

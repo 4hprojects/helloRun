@@ -1,4 +1,5 @@
 const { markdownToHtml } = require('./markdown');
+const { isCapabilityAllowed } = require('../services/provider-policy.service');
 const { sanitizeHtml, htmlToPlainText } = require('./sanitize');
 const { getCountryName } = require('./country');
 const { formatPlatformDate } = require('./platform-date');
@@ -1361,8 +1362,9 @@ function formatProofTypeLabel(value) {
   return labels[value] || value;
 }
 
+// Credentials alone are not enough: Strava's terms must also permit event proof.
 function isRunningAppSyncAvailable(env = process.env) {
-  return ['STRAVA_CLIENT_ID', 'STRAVA_CLIENT_SECRET', 'STRAVA_REDIRECT_URI']
+  return isCapabilityAllowed('strava', 'eventProof', { env }) && ['STRAVA_CLIENT_ID', 'STRAVA_CLIENT_SECRET', 'STRAVA_REDIRECT_URI']
     .every((name) => String(env?.[name] || '').trim());
 }
 

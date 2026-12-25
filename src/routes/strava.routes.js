@@ -1,4 +1,3 @@
-const crypto = require('crypto');
 const express = require('express');
 const router = express.Router();
 const {
@@ -11,10 +10,19 @@ const { createRateLimiter } = require('../middleware/rate-limit.middleware');
 const stravaService = require('../services/strava.service');
 const stravaWebhookService = require('../services/strava-webhook.service');
 const corosStravaBridgeService = require('../services/coros-strava-bridge.service');
-const { isStravaPrivateViewerEnabled } = require('../utils/strava-private-viewer');
+const { isCapabilityAllowed } = require('../services/provider-policy.service');
 const { getClientIpKey } = require('../utils/client-ip');
+const {
+  OAUTH_STATE_TTL_MS,
+  beginFlow,
+  boundedString,
+  consumeFlow,
+  getSafeReturnTo,
+  safeEqual,
+  saveSession
+} = require('../utils/oauth-flow');
 
-const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
+const STRAVA_FLOW_KEY = 'stravaOAuth';
 
 const stravaActivityFetchLimiter = createRateLimiter({
   windowMs: 60 * 1000,
@@ -45,13 +53,11 @@ const corosStravaBridgeLimiter = createRateLimiter({
 
 router.get('/integrations/strava/connect', requireAuth, requireRunnerWorkspace, requireStravaViewerPage, (req, res) => {
   try {
-    const state = crypto.randomBytes(24).toString('hex');
-    req.session.stravaOAuth = {
-      state,
-      userId: String(req.session.userId),
-      createdAt: Date.now(),
-      returnTo: getSafeReturnTo(req.query.returnTo || req.get('referer') || '/runner/profile')
-    };
+    const { state } = beginFlow(req.session, STRAVA_FLOW_KEY, {
+      provider: 'strava',
+      userId: req.session.userId,
+      returnTo: req.query.returnTo || req.get('referer') || '/runner/profile'
+    });
     return res.redirect(stravaService.buildAuthorizationUrl(state));
   } catch (error) {
     return res.redirect(`/runner/profile?type=error&msg=${encodeURIComponent(error.message || 'Unable to start Strava connection.')}`);
@@ -59,23 +65,15 @@ router.get('/integrations/strava/connect', requireAuth, requireRunnerWorkspace, 
 });
 
 router.get('/integrations/strava/callback', requireAuth, requireRunnerWorkspace, requireStravaViewerPage, async (req, res) => {
-  const oauth = req.session?.stravaOAuth || {};
-  const returnTo = getSafeReturnTo(oauth.returnTo || '/runner/profile');
+  // Kept for the error redirect, because consuming the flow removes it.
+  const returnTo = getSafeReturnTo(req.session?.[STRAVA_FLOW_KEY]?.returnTo);
   try {
-    const expectedState = boundedString(oauth.state, 128);
-    const actualState = boundedString(req.query.state, 128);
-    delete req.session.stravaOAuth;
-
-    const stateAgeMs = Date.now() - Number(oauth.createdAt);
-    if (
-      !safeEqual(expectedState, actualState) ||
-      String(oauth.userId || '') !== String(req.session.userId || '') ||
-      !Number.isFinite(Number(oauth.createdAt)) ||
-      stateAgeMs < 0 ||
-      stateAgeMs > OAUTH_STATE_TTL_MS
-    ) {
-      throw new Error('Invalid Strava connection state. Please try again.');
-    }
+    consumeFlow(req.session, STRAVA_FLOW_KEY, {
+      provider: 'strava',
+      userId: req.session.userId,
+      state: req.query.state
+    });
+    await saveSession(req.session);
 
     const code = boundedString(req.query.code, 512).trim();
     if (!code) {
@@ -244,35 +242,17 @@ function requireAuthJson(req, res, next) {
 }
 
 function requireStravaViewerPage(req, res, next) {
-  if (isStravaPrivateViewerEnabled()) return next();
+  if (isCapabilityAllowed('strava', 'connect')) return next();
   return res.redirect('/runner/profile?type=error&msg=Private%20Strava%20viewing%20is%20currently%20unavailable.');
 }
 
 function requireStravaViewerJson(req, res, next) {
-  if (isStravaPrivateViewerEnabled()) return next();
+  if (isCapabilityAllowed('strava', 'privateView')) return next();
   return res.status(503).json({
     success: false,
     code: 'integration_disabled',
     message: 'Private Strava viewing is currently unavailable.'
   });
-}
-
-function getSafeReturnTo(value) {
-  const raw = String(value || '').trim();
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return '/runner/profile';
-  if (/^\/(?:runner|my-registrations|events)(?:\/|$|\?)/.test(raw)) return raw;
-  return '/runner/profile';
-}
-
-function safeEqual(left, right) {
-  const a = Buffer.from(boundedString(left, 128));
-  const b = Buffer.from(boundedString(right, 128));
-  return a.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
-function boundedString(value, maxLength) {
-  const text = typeof value === 'string' ? value : '';
-  return text.length <= maxLength ? text : '';
 }
 
 function deprecate(successor) {
