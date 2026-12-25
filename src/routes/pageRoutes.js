@@ -10,6 +10,7 @@ const { requireAuth, requireRunnerWorkspace } = require('../middleware/auth.midd
 const { requireCsrfProtection } = require('../middleware/csrf.middleware');
 const { createRateLimiter } = require('../middleware/rate-limit.middleware');
 const uploadService = require('../services/upload.service');
+const { isActivityFileImportEnabled } = require('../services/ocr/ocr-config');
 const raceBibController = require('../controllers/raceBib.controller');
 const { listPolicyDocuments } = require('../services/policy-registry.service');
 const { markdownToHtml } = require('../utils/markdown');
@@ -44,6 +45,17 @@ const resultSubmissionLimiter = createRateLimiter({
   message: 'Too many result submissions. Please wait a few minutes and try again.',
   keyFn: (req) => `result-submission|${req.session?.userId || getClientIpKey(req)}`
 });
+// Previewing saves nothing, and a runner may try several files before submitting one.
+const activityFilePreviewLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  maxRequests: 20,
+  message: 'Too many activity files. Please wait a few minutes and try again.',
+  keyFn: (req) => `activity-file-preview|${req.session?.userId || getClientIpKey(req)}`
+});
+function requireActivityFileImport(req, res, next) {
+  if (isActivityFileImportEnabled()) return next();
+  return res.status(404).json({ success: false, message: 'Activity file import is not available.' });
+}
 // Claiming moves a registration between owners, so it is worth bounding.
 const claimLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
@@ -162,6 +174,16 @@ router.post(
   uploadService.uploadPaymentProof,
   requireCsrfProtection,
   pageController.postUploadPaymentProof
+);
+router.post(
+  '/runner/submissions/activity-file/preview',
+  requireActivityFileImport,
+  requireAuth,
+  requireRunnerWorkspace,
+  activityFilePreviewLimiter,
+  uploadService.uploadActivityFilePreview,
+  requireCsrfProtection,
+  pageController.postActivityFilePreview
 );
 router.post(
   '/my-registrations/:registrationId/submit-result',

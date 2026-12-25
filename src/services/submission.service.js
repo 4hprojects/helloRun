@@ -48,6 +48,7 @@ const {
   getAutoApprovalReviewNote
 } = require('./submission-validation.service');
 const { sanitizeActivityEvidence, sanitizeTrainingConsent } = require('../utils/ocr/activity-evidence');
+const { eventRequiresScreenshot } = require('../utils/activity-file-evidence');
 const { RUN_TYPES } = require('../utils/activity-types');
 
 let runSubmissionBackgroundTasksInline = false;
@@ -394,6 +395,7 @@ async function resubmitSubmission({
   existing.activityUrl = payload.activityUrl;
   existing.activityUrlVerification = payload.activityUrlVerification;
   existing.duplicateSignals = payload.duplicateSignals;
+  existing.activityFile = payload.activityFile;
   existing.ocrTrainingConsent = payload.ocrTrainingConsent;
   existing.serverOcr = undefined;
   existing.ocrVerification = undefined;
@@ -892,7 +894,7 @@ async function getRunnerEligibleSubmissionRegistrationState(runnerId, options = 
     .sort({ registeredAt: -1 })
     .populate({
       path: 'eventId',
-      select: 'title slug status organizerId eventType eventTypesAllowed eventStartAt eventEndAt virtualWindow onsiteCheckinWindows venueName city country virtualCompletionMode challengeMetrics primaryChallengeMetric targetSteps raceCategories targetDistanceKm minimumActivityDistanceKm acceptedRunTypes finalSubmissionDeadlineAt submissionReviewMode requireTrackingAppDevice'
+      select: 'title slug status organizerId eventType eventTypesAllowed eventStartAt eventEndAt virtualWindow onsiteCheckinWindows venueName city country virtualCompletionMode challengeMetrics primaryChallengeMetric targetSteps raceCategories targetDistanceKm minimumActivityDistanceKm acceptedRunTypes finalSubmissionDeadlineAt submissionReviewMode requireTrackingAppDevice requireActivityScreenshot proofTypesAllowed'
     })
     .lean(), SubmissionRemediationGrant.find({
       userId: runnerId,
@@ -954,6 +956,7 @@ async function getRunnerEligibleSubmissionRegistrationState(runnerId, options = 
         requiresDistance: !challengeConfig.accumulated || (challengeConfig.tracksDistance && categoryTargetDistanceKm > 0),
         requiresSteps: challengeConfig.accumulated && challengeConfig.tracksSteps && categoryTargetSteps !== null,
         requiresTrackingDevice: Boolean(registration.eventId?.requireTrackingAppDevice),
+        requiresScreenshot: eventRequiresScreenshot(registration.eventId),
         targetSteps: categoryTargetSteps,
         minimumRequiredDistanceKm: minimumDistanceKm,
         minimumActivityDistanceKm: Number(registration.eventId?.minimumActivityDistanceKm || 0) || null,
@@ -1326,7 +1329,7 @@ function buildSubmissionPayload(registration, input, context = {}) {
     runDate: safeRunDate,
     runLocation: safeRunLocation,
     proofType: sanitizeProofType(input.proofType),
-    proof: sanitizeProof(input.proof),
+    proof: sanitizeProof(input.proof, { optional: Boolean(input.activityEvidence?.activityFile) }),
     proofNotes: String(input.proofNotes || '').trim().slice(0, 1200),
     honorSystemConfirmed: Boolean(input.honorSystemConfirmed),
     source: sanitizeSubmissionSource(input.source),
@@ -1428,11 +1431,13 @@ function sanitizeSteps(value) {
   return numeric;
 }
 
-function sanitizeProof(value) {
+function sanitizeProof(value, { optional = false } = {}) {
   if (!value || typeof value !== 'object') {
     throw new Error('Run result evidence is required.');
   }
   const url = String(value.url || '').trim();
+  // An entry backed by an activity file may have no image.
+  if (!url && optional) return { url: '', key: '', mimeType: '', size: 0, hash: '' };
   if (!url) {
     throw new Error('Run result evidence URL is required.');
   }

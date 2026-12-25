@@ -38,6 +38,8 @@ For single-result and accumulated-distance events, HelloRun may process activity
 
 Where an event offers it, a runner may also add an optional link to the same activity on a supported provider (currently Strava, Garmin Connect, or COROS). HelloRun keeps only a normalized link rebuilt from the provider's activity identifier, not the address as pasted, and does not fetch the link. Authorized reviewers may open it in their own browser and record whether it matched the entry. A link is supporting information only; it does not prove that the activity belongs to the runner, and private activities may not open for reviewers.
 
+Where HelloRun offers it, a runner may also upload an activity file (.FIT or .TCX) exported from a running app or watch, such as COROS or Garmin. HelloRun reads the file to obtain the activity's start time, distance, duration, elevation, steps where stated, activity type, and device name, and keeps only those details with a digital fingerprint used to detect duplicates. The file itself is not kept, and the route, location points, and heart-rate data in it are not saved. Authorized reviewers for the event can see the saved details. HelloRun does not connect to the app or watch provider to do this.
+
 Pending activity does not become an official result until approved. Approved accumulated distance may exceed a selected goal and may affect official standings. Recognition records may snapshot a selected goal and final verified total.
 
 ### 2.5 OCR and assisted review information

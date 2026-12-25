@@ -59,6 +59,36 @@ async function findProviderActivityDuplicates({ provider, providerActivityId, ru
   return signals.slice(0, 10);
 }
 
+/** The exact same .FIT/.TCX file on another runner's entry. A review flag, never a rejection. */
+async function findSharedActivityFiles({ hash, runnerId, eventIds = [] }) {
+  if (!hash) return [];
+  const signals = [];
+  for (const { kind, Model } of SOURCES) {
+    const rows = await Model.find({ 'activityFile.hash': hash, runnerId: { $ne: runnerId } })
+      .select('_id runnerId eventId')
+      .limit(10)
+      .lean();
+    for (const row of rows) signals.push(toSignal('activity_file', row, kind, { runnerId, eventIds }));
+  }
+  return signals.slice(0, 10);
+}
+
+/**
+ * Has this runner already submitted this activity from a file? Matching on start time catches
+ * the same run exported twice in different formats. Rejected entries do not count, so the
+ * runner can correct one, and neither do entries saved by the same submission attempt.
+ */
+async function hasRunnerSubmittedActivityFile({ activityFile, runnerId, submissionAttemptId = '' }) {
+  const query = {
+    runnerId,
+    status: { $ne: 'rejected' },
+    $or: [{ 'activityFile.hash': activityFile.hash }, { 'activityFile.startedAt': activityFile.startedAt }]
+  };
+  if (submissionAttemptId) query.submissionAttemptId = { $ne: submissionAttemptId };
+  const matches = await Promise.all(SOURCES.map(({ Model }) => Model.exists(query)));
+  return matches.some(Boolean);
+}
+
 /** Visually near-identical screenshots: same event (bounded scan) or exact hash anywhere. */
 async function findNearDuplicateScreenshots({ differenceHash, runnerId, submissionAttemptId = '', eventIds = [], excludeIds = [], now = new Date() }) {
   if (!/^[0-9a-f]{16}$/.test(String(differenceHash || ''))) return [];
@@ -94,5 +124,7 @@ async function findNearDuplicateScreenshots({ differenceHash, runnerId, submissi
 module.exports = {
   NEAR_DUPLICATE_MAX_DISTANCE,
   findProviderActivityDuplicates,
+  findSharedActivityFiles,
+  hasRunnerSubmittedActivityFile,
   findNearDuplicateScreenshots
 };

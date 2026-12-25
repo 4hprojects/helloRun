@@ -86,6 +86,11 @@
                     <i data-lucide="file-text" aria-hidden="true"></i>
                     <span>Proof file</span>
                   </a>
+                <% } else if (item.hasActivityFile) { %>
+                  <div class="rpr-media-fallback" role="img" aria-label="Activity file submitted, no screenshot">
+                    <i data-lucide="file-check-2" aria-hidden="true"></i>
+                    <span>Activity file</span>
+                  </div>
                 <% } else { %>
                   <div class="rpr-media-fallback rpr-media-missing" role="img" aria-label="No run proof file is available for this entry">
                     <i data-lucide="image-off" aria-hidden="true"></i>

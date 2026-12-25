@@ -658,6 +658,36 @@
   display: none !important;
 }
 
+.run-proof-activity-file {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+}
+
+.run-proof-activity-file label {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.run-proof-activity-file input[type="file"] {
+  width: 100%;
+  min-height: 2.75rem;
+}
+
+.run-proof-activity-file .btn[hidden] {
+  display: none !important;
+}
+
+.run-proof-activity-file-status {
+  margin: 0.4rem 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.run-proof-activity-file-status:empty {
+  display: none;
+}
+
 #runProofReplaceImageBtn {
   color: var(--run-proof-primary);
   border-color: var(--run-proof-primary);

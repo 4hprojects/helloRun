@@ -82,6 +82,7 @@
             <% if (submission.eventReferenceCode) { %><div><dt>Event code</dt><dd><code><%= submission.eventReferenceCode %></code></dd></div><% } %>
             <% if (submission.confirmationCode) { %><div><dt>Confirmation</dt><dd><code><%= submission.confirmationCode %></code></dd></div><% } %>
             <div><dt>Participation</dt><dd><%= submission.participationMode || 'Not listed' %></dd></div><div><dt>Proof type</dt><dd><%= submission.proofType.toUpperCase() %></dd></div><div><dt>Submitted</dt><dd><%= submission.submittedAtLabel %></dd></div>
+            <% if (submission.activityFile) { %><div><dt>Activity file</dt><dd><%= [submission.activityFile.device, `${Number(submission.activityFile.distanceKm).toFixed(2)} km`, submission.activityFile.runDate].filter(Boolean).join(' · ') %></dd></div><% } %>
             <% if (submission.reviewedAtLabel !== '–') { %><div><dt>Reviewed</dt><dd><%= submission.reviewedAtLabel %></dd></div><% } %>
           </dl>
         </details>

@@ -86,6 +86,9 @@ const { parseStatedPayment } = require('../../utils/payment-record');
 const { namesMatch } = require('../../utils/ocr/name-match');
 const { queueProofExtraction } = require('../../services/ocr/server-ocr.service');
 const { buildActivityEvidence } = require('../../services/ocr/activity-evidence.service');
+const { parseActivityFile, ActivityFileError } = require('../../services/activity-file.service');
+const { findSharedActivityFiles, hasRunnerSubmittedActivityFile } = require('../../services/ocr/activity-duplicate.service');
+const { eventRequiresScreenshot } = require('../../utils/activity-file-evidence');
 const { isTrainingConsentPromptEnabled, OCR_TRAINING_CONSENT_NOTICE_VERSION } = require('../../services/ocr/ocr-config');
 
 let { syncRegistrationPaymentShadow } = require('../../services/registration-payment-shadow.service');
@@ -482,7 +485,7 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
   const respond = (type, message, details = {}) => respondRunnerSubmission(req, res, type, message, details);
   try {
     const user = await User.findById(req.session.userId)
-      .select('email role firstName lastName emailVerified accountStatus');
+      .select('email role firstName lastName emailVerified accountStatus timezone');
     if (!user) {
       return res.redirect('/login');
     }
@@ -498,8 +501,10 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
       return respond('error', req.uploadError, { code: 'INVALID_PROOF' });
     }
 
-    const resultProofFile = req.file;
-    if (!resultProofFile) {
+    const resultProofFile = req.file || null;
+    // Only set while ACTIVITY_FILE_IMPORT_ENABLED is on (upload.service.js).
+    const activityUpload = req.activityFile || null;
+    if (!resultProofFile && !activityUpload) {
       return respond('error', 'Please select run result evidence before submitting.', { code: 'PROOF_REQUIRED', fieldErrors: { resultProofFile: 'Proof image is required.' } });
     }
 
@@ -546,12 +551,21 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
         _id: { $in: selectedEventRegistrationIds },
         userId: user._id
       })
-        .populate('eventId', 'organizerId virtualCompletionMode challengeMetrics primaryChallengeMetric targetSteps title targetDistanceKm eventStartAt eventEndAt requireTrackingAppDevice')
+        .populate('eventId', 'organizerId virtualCompletionMode challengeMetrics primaryChallengeMetric targetSteps title targetDistanceKm eventStartAt eventEndAt requireTrackingAppDevice requireActivityScreenshot proofTypesAllowed')
         .select('_id eventId')
         .lean()
       : [];
     if (selectedRegistrations.length !== selectedEventRegistrationIds.length) {
       return respond('error', 'One or more selected events is no longer available.', { code: 'STALE_ELIGIBILITY', retryable: true });
+    }
+    if (!resultProofFile) {
+      const imageOnly = selectedRegistrations.find((item) => eventRequiresScreenshot(item.eventId));
+      if (imageOnly) {
+        return respond('error', `${imageOnly.eventId.title || 'This event'} requires an activity screenshot.`, {
+          code: 'SCREENSHOT_REQUIRED',
+          fieldErrors: { resultProofFile: 'Add a screenshot of this activity.' }
+        });
+      }
     }
     const eventByRegistrationId = new Map(
       selectedRegistrations
@@ -632,7 +646,7 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
     const distanceKm = parseDistanceKm(req.body.distanceKm, requiresDistance);
     const elapsedMs = parseElapsedToMs(req.body.elapsedTime);
     const runLocation = parseRunLocation(req.body.runLocation);
-    const proofType = normalizeProofType(req.body.proofType);
+    const proofType = resultProofFile ? normalizeProofType(req.body.proofType) : 'gps';
     const proofNotes = String(req.body.proofNotes || '').trim().slice(0, 1200);
     const runType = parseRunType(req.body.runType);
     const elevationGain = parseElevationGain(req.body.elevationGain);
@@ -659,7 +673,33 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
         fieldErrors: { activityUrl: activityEvidenceResult.message }
       });
     }
-    const activityEvidence = activityEvidenceResult.evidence;
+    let activityEvidence = activityEvidenceResult.evidence;
+    // Read the uploaded file here. The preview the browser showed is never trusted.
+    let activityFile = null;
+    if (activityUpload) {
+      try {
+        activityFile = await parseActivityFile(activityUpload.buffer, { timeZone: user.timezone });
+      } catch (error) {
+        if (!(error instanceof ActivityFileError)) throw error;
+        return respond('error', error.message, {
+          code: 'INVALID_ACTIVITY_FILE',
+          fieldErrors: { activityFile: error.message }
+        });
+      }
+      if (await hasRunnerSubmittedActivityFile({ activityFile, runnerId: user._id, submissionAttemptId })) {
+        return respond('error', 'This activity has already been submitted.', { code: 'DUPLICATE_ACTIVITY' });
+      }
+      const sharedFiles = await findSharedActivityFiles({
+        hash: activityFile.hash,
+        runnerId: user._id,
+        eventIds: selectedRegistrations.map((item) => item.eventId?._id || item.eventId).filter(Boolean)
+      });
+      activityEvidence = {
+        ...(activityEvidence || {}),
+        activityFile,
+        duplicateSignals: [...sharedFiles, ...(activityEvidence?.duplicateSignals || [])]
+      };
+    }
     // Opt-in to model-improvement use of cropped text lines: flag-gated, unchecked by default,
     // recorded with the wording version shown. Not consenting changes nothing about review.
     const ocrTrainingConsent = isTrainingConsentPromptEnabled()
@@ -670,7 +710,9 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
       }
       : undefined;
 
-    const proofHash = crypto.createHash('sha256').update(resultProofFile.buffer).digest('hex');
+    const proofHash = resultProofFile
+      ? crypto.createHash('sha256').update(resultProofFile.buffer).digest('hex')
+      : activityFile.hash;
     let idempotencyLock = null;
 
     const targetExistingSubmissionIds = existingSubmissions.map((item) => item._id).filter(Boolean);
@@ -681,14 +723,18 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
     if (targetExistingSubmissionIds.length) {
       duplicateQuery._id = { $nin: targetExistingSubmissionIds };
     }
-    const duplicateSubmission = await Submission.findOne(duplicateQuery).select('_id').lean();
+    const duplicateSubmission = resultProofFile
+      ? await Submission.findOne(duplicateQuery).select('_id').lean()
+      : null;
     const priorAccumulatedIds = priorAttemptEntries.filter((item) => item.kind === 'accumulated').map((item) => item._id);
     const duplicateActivityQuery = {
       runnerId: user._id,
       'proof.hash': proofHash
     };
     if (priorAccumulatedIds.length) duplicateActivityQuery._id = { $nin: priorAccumulatedIds };
-    const duplicateActivity = await AccumulatedActivitySubmission.findOne(duplicateActivityQuery).select('_id').lean();
+    const duplicateActivity = resultProofFile
+      ? await AccumulatedActivitySubmission.findOne(duplicateActivityQuery).select('_id').lean()
+      : null;
     if (duplicateSubmission || duplicateActivity) {
       await uploadService.deleteObjects([uploadedProofKey]).catch(() => {});
       uploadedProofKey = '';
@@ -701,15 +747,26 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
         {
           scope: 'proof_submission',
           runnerId: user._id,
-          message: 'This screenshot submission is already being processed. Please wait a moment.'
+          message: 'This submission is already being processed. Please wait a moment.'
         }
       );
 
-      const uploadedProof = await uploadService.uploadResultProofToR2({
-        userId: user._id,
-        resultProofFile
-      });
-      uploadedProofKey = uploadedProof.key;
+      // An activity file is not stored, so without a screenshot there is nothing to upload.
+      let proof = { url: '', key: '', mimeType: '', size: 0, hash: '' };
+      if (resultProofFile) {
+        const uploadedProof = await uploadService.uploadResultProofToR2({
+          userId: user._id,
+          resultProofFile
+        });
+        uploadedProofKey = uploadedProof.key;
+        proof = {
+          url: uploadedProof.url,
+          key: uploadedProof.key,
+          mimeType: resultProofFile.mimetype || '',
+          size: Number(resultProofFile.size || 0),
+          hash: proofHash
+        };
+      }
 
       const completedAttemptRegistrationIds = new Set(priorAttemptEntries.map((item) => String(item.registrationId)));
       const writeResults = priorAttemptEntries.map((item) => ({
@@ -734,13 +791,7 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
             runDate,
             runLocation,
             proofType,
-            proof: {
-              url: uploadedProof.url,
-              key: uploadedProof.key,
-              mimeType: resultProofFile.mimetype || '',
-              size: Number(resultProofFile.size || 0),
-              hash: proofHash
-            },
+            proof,
             proofNotes,
             runType,
             elevationGain,
@@ -760,7 +811,7 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
             action = 'resubmitted';
             const previousKey = String(existingForTarget.proof?.key || '').trim();
             writeResults.push({
-              previousKey: previousKey && previousKey !== uploadedProof.key ? previousKey : null,
+              previousKey: previousKey && previousKey !== proof.key ? previousKey : null,
               submission: savedSubmission,
               targetId,
               action,
@@ -852,6 +903,24 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
     );
   }
 }
+
+/** Reads an activity file so the modal can fill the form. Nothing is saved. */
+exports.postActivityFilePreview = async (req, res) => {
+  const fail = (status, message) => res.status(status).json({ success: false, message });
+  try {
+    if (req.uploadError) return fail(422, req.uploadError);
+    if (!req.activityFile) return fail(422, 'Choose a .FIT or .TCX activity file.');
+    const user = await User.findById(req.session.userId).select('timezone').lean();
+    const { hash, startedAt, activeMs, format, ...activity } = await parseActivityFile(req.activityFile.buffer, {
+      timeZone: user?.timezone
+    });
+    return res.json({ success: true, activity });
+  } catch (error) {
+    if (error instanceof ActivityFileError) return fail(422, error.message);
+    logger.error('Activity file preview failed:', error);
+    return fail(500, 'We could not read this file right now. Please try again.');
+  }
+};
 
 function buildSubmissionFieldErrors(error) {
   const message = String(error?.message || '').toLowerCase();

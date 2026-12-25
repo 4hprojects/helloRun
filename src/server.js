@@ -353,6 +353,7 @@ function populatePublicPageLocals(req, res, next) {
   const pathname = req.path || '/';
   res.locals.renderRunProofModal = shouldRenderRunProofModal(pathname);
   res.locals.activityUrlEnabled = isActivityUrlEnabled();
+  res.locals.activityFileImportEnabled = isActivityFileImportEnabled();
   res.locals.ocrTrainingConsentPromptEnabled = isTrainingConsentPromptEnabled();
 
   if (shouldNoindexPath(pathname)) {
@@ -449,7 +450,7 @@ const { startStravaLifecycleWorker } = require('./workers/strava-lifecycle-worke
 const { startOcrExtractionWorker } = require('./workers/ocr-extraction-worker');
 const { startOcrMaintenanceWorker } = require('./workers/ocr-maintenance-worker');
 const { startActiveQuestSchedulerWorker } = require('./workers/active-quest-scheduler-worker');
-const { isActivityUrlEnabled, isTrainingConsentPromptEnabled } = require('./services/ocr/ocr-config');
+const { isActivityFileImportEnabled, isActivityUrlEnabled, isTrainingConsentPromptEnabled } = require('./services/ocr/ocr-config');
 
 async function startServer() {
   await connectToDatabase();

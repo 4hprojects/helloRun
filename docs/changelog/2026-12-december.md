@@ -1,5 +1,28 @@
 # December 2026 Changelog
 
+## December 25 — Activity-file import for run results
+
+- Runners can add a `.FIT` or `.TCX` file exported from COROS, Garmin, or another app in the
+  submit modal. It fills in the date, distance, time, activity type, and device. This is a
+  manual import, not automatic sync.
+- A file alone is enough for Personal Records and for events that do not require a
+  screenshot. Events that require an activity screenshot, or accept photos only, still need
+  the image.
+- The server reads the file again on submission and stores a summary only. The file, route,
+  and heart-rate data are never stored. Every entry with a file goes to a person for review.
+- `ACTIVITY_FILE_IMPORT_ENABLED` defaults to off. No PostgreSQL migration is needed. Not
+  deployed, and not yet tested with a real COROS export.
+- The COROS application packet now requests event evidence, and a permission request to
+  Strava is drafted. Neither has been sent. Strava remains disabled.
+
+## December 25 — Submit Run Result modal fixes
+
+- Desktop no longer shows a stuck "Loading..." button on the date step.
+- The date preview now says which events the date fits. Distance and activity type are
+  still checked in the last step.
+- The upload step no longer shows a broken preview image before a screenshot is chosen.
+  Not deployed.
+
 ## December 25 — Collapsible events search
 
 - The search, filter, and sort card on `/events` now starts collapsed behind a "Search &
