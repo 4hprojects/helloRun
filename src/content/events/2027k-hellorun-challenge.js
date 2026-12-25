@@ -51,6 +51,14 @@ const MERCHANDISE_PREVIEW_ITEMS = Object.freeze([
   { name: 'Medal + 2027k shirt', priceAmount: 1099, description: 'The medal with a 2027k shirt.', shippingNote: SHIPS_AFTER_FINISH }
 ]);
 
+// Product photos in docs/campaigns/2027k-merch/, in page order. The alt text also links a
+// published photo to its registration package.
+const MERCHANDISE_PHOTOS = Object.freeze([
+  { packageId: '2027k-medal', file: '2027k-medal.webp', alt: 'Antique-bronze 2027k medal engraved 2,027 KM, Challenge 2027' },
+  { packageId: '2027k-challenger-shirt', file: '2027k-challenger-shirt.webp', alt: 'Black Challenger shirt, front and back, printed 2,027 KM in 2027' },
+  { packageId: '2027k-medal-shirt', file: '2027k-bundle-shirt.webp', alt: 'Blue 2027k shirt, front and back, printed Every Kilometer Counts' }
+]);
+
 const FINISHER_MERCHANDISE = Object.freeze({
   enabled: true,
   name: 'Medal + 2027k shirt',
@@ -297,6 +305,7 @@ module.exports = {
   FINISHER_MERCHANDISE,
   MERCHANDISE_PREVIEW_NOTE,
   MERCHANDISE_OPEN_NOTE,
+  MERCHANDISE_PHOTOS,
   EVENT_DETAILS_MARKDOWN,
   build2027kPackages,
   build2027kChallengeEventPayload

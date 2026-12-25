@@ -21,7 +21,7 @@ const mongoose = require('mongoose');
 const Event = require('../models/Event');
 const { closePostgresClient } = require('../db/postgres');
 const { syncEventShadow } = require('../services/event-shadow.service');
-const { SLUG, build2027kPackages } = require('../content/events/2027k-hellorun-challenge');
+const { SLUG, MERCHANDISE_PHOTOS, build2027kPackages } = require('../content/events/2027k-hellorun-challenge');
 
 const ROOT = path.resolve(__dirname, '../..');
 
@@ -43,6 +43,12 @@ function readSettings(source) {
   }));
 }
 
+function getPublishedPhotoUrl(event, packageId) {
+  const photo = MERCHANDISE_PHOTOS.find((item) => item.packageId === packageId);
+  const images = event.finisherMerchandise?.imageItems || [];
+  return (photo && images.find((image) => image.alt === photo.alt)?.url) || '';
+}
+
 /** @returns {{current: Object, next: Object, fingerprint: string, hasChanges: boolean}} */
 function planPackages(event, { withEntryFee = false, backup = null } = {}) {
   const current = readSettings(event);
@@ -51,10 +57,11 @@ function planPackages(event, { withEntryFee = false, backup = null } = {}) {
     pricingMode: 'package_period',
     registrationPackages: build2027kPackages({ withEntryFee })
   });
-  // A product photo added in the event editor stays.
+  // A product photo added in the event editor stays. Otherwise use the published merch photo.
   if (!backup) {
     for (const item of next.registrationPackages) {
-      item.imageUrl = current.registrationPackages.find((saved) => saved.packageId === item.packageId)?.imageUrl || '';
+      const saved = current.registrationPackages.find(({ packageId }) => packageId === item.packageId);
+      item.imageUrl = saved?.imageUrl || getPublishedPhotoUrl(event, item.packageId);
     }
   }
   return {

@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Event = require('../src/models/Event');
-const { build2027kChallengeEventPayload, build2027kPackages } = require('../src/content/events/2027k-hellorun-challenge');
+const { MERCHANDISE_PHOTOS, build2027kChallengeEventPayload, build2027kPackages } = require('../src/content/events/2027k-hellorun-challenge');
 const { planPackages, assertExpected } = require('../src/scripts/set-2027k-packages');
 const { getRegistrationPackageOptions, resolveRegistrationPrice } = require('../src/services/registration-price.service');
 const { buildPublicEventView } = require('../src/utils/event-public-view');
@@ -70,6 +70,16 @@ test('a paid event without shipped packages keeps its packages and prices', () =
   const view = buildPublicEventView(event, { now: DECEMBER });
   assert.equal(view.primaryCta.label, 'Register Now');
   assert.deepEqual([view.packageOptions.length, view.pricingOptions.length], [1, 1]);
+});
+
+test('each merch package uses its published photo, and participation has none', () => {
+  const imageItems = MERCHANDISE_PHOTOS.map(({ packageId, alt }) => ({ url: `https://cdn.example.com/${packageId}.webp`, alt }));
+  const { next } = planPackages(new Event({ ...base, finisherMerchandise: { imageItems } }));
+  assert.deepEqual(next.registrationPackages.map((item) => item.imageUrl), [
+    '', ...next.registrationPackages.slice(1).map((item) => `https://cdn.example.com/${item.packageId}.webp`)
+  ]);
+  const offered = getRegistrationPackageOptions({ ...next, merchOffersEnabled: true });
+  assert.deepEqual(offered.map((item) => item.imageUrl), next.registrationPackages.map((item) => item.imageUrl), 'the form shows them');
 });
 
 test('the loader spots changes, refuses a stale fingerprint, and restores', () => {

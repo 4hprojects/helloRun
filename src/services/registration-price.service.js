@@ -82,6 +82,7 @@ function getRegistrationPackageOptions(event = {}) {
       return {
         id: id || `package-${index}`,
         name,
+        imageUrl: String(packageOption?.imageUrl || '').trim(),
         includedItems: formatIncludedPackageItems(packageOption?.includedItems),
         pricingPeriods,
         shirtSizes: Array.from(packageOption?.shirtSizes || []),

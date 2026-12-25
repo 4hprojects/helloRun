@@ -1,6 +1,6 @@
 # December 2026 Changelog
 
-## December 26 — 2027k merch during registration
+## December 25 — 2027k merch during registration
 
 - "Start merch sales" now also controls merch during registration. Until the owner turns it
   on, packages with physical items are hidden and refused.
@@ -8,8 +8,10 @@
   changes by itself when the free price ends.
 - `src/scripts/set-2027k-packages.js` loads the 2027k packages. Entry stays free unless
   `--with-entry-fee` is used.
-- The medal and shirt designs no longer say "finisher". Previews are in
-  `docs/campaigns/2027k-merch/` and wait for approval.
+- The medal and shirt designs no longer say "finisher". The approved photos are in
+  `docs/campaigns/2027k-merch/`. `src/scripts/update-2027k-copy.js` uploads them, and the
+  package loader reuses them on the registration form. Package photos now appear there;
+  before, only the merch page showed them.
 
 ## December 25 — 2027k merch preview
 

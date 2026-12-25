@@ -381,6 +381,17 @@
   align-content: start;
 }
 
+.registration-choice-image {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  max-height: 180px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  object-fit: contain;
+  object-position: left center;
+}
+
 .registration-choice-card strong,
 .registration-addon-card strong {
   color: var(--register-ink);
