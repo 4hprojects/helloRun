@@ -401,6 +401,20 @@ exports.uploadEventSocialImageToR2 = async ({ userId, slug, file }) => {
   });
 };
 
+exports.uploadEventHeroPhotosToR2 = async ({ userId, slug, wideFile, phoneFile }) => {
+  assertR2Configured();
+  const upload = (file, size) => uploadFileToR2({
+    userId, file, category: 'event-branding/hero', label: `${slug}-hero-${size}`, convertImagesToWebp: false
+  });
+  const wide = await upload(wideFile, 'wide');
+  try {
+    return { wide, phone: await upload(phoneFile, 'phone') };
+  } catch (error) {
+    await exports.deleteObjects([wide.key]).catch(() => {});
+    throw error;
+  }
+};
+
 exports.uploadEventBrandingToR2 = async ({
   userId,
   slug,

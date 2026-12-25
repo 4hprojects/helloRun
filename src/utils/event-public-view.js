@@ -161,6 +161,7 @@ function buildPublicEventView(event, options = {}) {
       effectiveProofTypes
     }),
     heroImageUrl,
+    heroPhoto: buildHeroPhoto(event),
     posterImageUrl,
     galleryImageUrls,
     logoUrl: event.logoUrl || '',
@@ -313,6 +314,12 @@ function buildKeyDates(event, options = {}) {
 // A short line under the title. An organiser-set short title wins; otherwise accumulated
 // challenges with one shared goal get "Cover 2,027 km in 2027". Nothing is invented for
 // other events, so the hero simply omits the line.
+function buildHeroPhoto(event) {
+  const wideUrl = String(event.heroPhoto?.wideUrl || '').trim();
+  if (!wideUrl) return null;
+  return { wideUrl, phoneUrl: String(event.heroPhoto.phoneUrl || '').trim() || wideUrl };
+}
+
 function buildHeroSubtitle(event, options = {}) {
   const shortTitle = String(event.shortTitle || '').trim();
   if (shortTitle && shortTitle.toLowerCase() !== String(event.title || '').trim().toLowerCase()) {

@@ -1,5 +1,11 @@
 # December 2026 Changelog
 
+## December 25 — 2027k hero photo
+
+- An event can have a text-free hero photo with a separate phone crop. On phones it sits
+  above the title and fades into it. Wider screens show it across the full hero.
+- 2027k uses its original sunrise photo. Events without a hero photo are unchanged.
+
 ## December 25 — 2027k merch during registration
 
 - "Start merch sales" now also controls merch during registration. Until the owner turns it

@@ -1,8 +1,8 @@
 require('dotenv').config({ path: process.env.DOTENV_CONFIG_PATH || '.env' });
 
 /*
- * Publishes the 2027k tagline, description, guide, FAQ, merch preview, and merch photos from
- * src/content/events. The merch preview needs a deployed build that can show it.
+ * Publishes the 2027k tagline, description, guide, FAQ, merch preview, merch photos, and
+ * hero photo from src/content/events. The live build must be able to show them.
  *
  *   node src/scripts/update-2027k-copy.js                                  # dry run
  *   node src/scripts/update-2027k-copy.js --apply --expected <fingerprint>
@@ -28,6 +28,7 @@ const content = require('../content/events/2027k-hellorun-challenge');
 
 const ROOT = path.resolve(__dirname, '../..');
 const PHOTO_DIR = path.join(ROOT, 'docs/campaigns/2027k-merch');
+const HERO_DIR = path.join(ROOT, 'docs/campaigns/2027k-launch');
 const pick = (keys) => (item) => Object.fromEntries(keys.map((key) => [key, item[key] ?? '']));
 const asText = (value) => value || '';
 const asIs = (value) => value ?? null;
@@ -35,6 +36,7 @@ const listOf = (...keys) => (value) => Array.from(value || [], pick(keys));
 
 // How to read each published field, so that Mongoose ids never count as a change.
 const FIELDS = Object.freeze({
+  shortTitle: asText,
   tagline: asText,
   description: asText,
   eventDetailsMarkdown: asText,
@@ -47,10 +49,13 @@ const FIELDS = Object.freeze({
   'finisherMerchandise.previewItems': listOf('name', 'priceAmount', 'description', 'shippingNote'),
   'finisherMerchandise.previewNote': asText,
   'finisherMerchandise.openNote': asText,
-  'finisherMerchandise.imageItems': listOf('url', 'key', 'alt')
+  'finisherMerchandise.imageItems': listOf('url', 'key', 'alt'),
+  heroPhoto: (value) => pick(['wideUrl', 'phoneUrl'])(value || {})
 });
 
 const NEW_COPY = Object.freeze({
+  // An empty short name lets the page show "Cover 2,027 km in 2027" under the title.
+  shortTitle: '',
   tagline: content.TAGLINE,
   description: content.EVENT_DESCRIPTION,
   eventDetailsMarkdown: content.EVENT_DETAILS_MARKDOWN,
@@ -67,7 +72,12 @@ function getPhotosToPublish(images) {
   return isPublished ? null : content.MERCHANDISE_PHOTOS;
 }
 
-const readPhoto = ({ file }) => ({ buffer: fs.readFileSync(path.join(PHOTO_DIR, file)), mimetype: 'image/webp', originalname: file });
+const readFile = (dir, file) => ({ buffer: fs.readFileSync(path.join(dir, file)), mimetype: 'image/webp', originalname: file });
+const readPhoto = ({ file }) => readFile(PHOTO_DIR, file);
+const readHeroPhotos = () => ({
+  wideFile: readFile(HERO_DIR, content.HERO_PHOTO_FILES.wide),
+  phoneFile: readFile(HERO_DIR, content.HERO_PHOTO_FILES.phone)
+});
 
 async function uploadPhotos(event, photos) {
   const { merchandiseImages } = await uploadService.uploadEventBrandingToR2({
@@ -78,15 +88,16 @@ async function uploadPhotos(event, photos) {
 
 const getFingerprint = (copy) => crypto.createHash('sha256').update(JSON.stringify(copy)).digest('hex').slice(0, 16);
 
-/** @returns {{current: Object, fingerprint: string, changes: Object, photos: Object[]|null}} */
+/** @returns {{current: Object, fingerprint: string, changes: Object, photos: Object[]|null, heroPhotos: Object|null}} */
 function planUpdate(event, backup = null) {
   const current = readCopy(event);
   // A backup may be older than some fields. Those keep their live value.
   const next = backup || NEW_COPY;
   const photos = backup ? null : getPhotosToPublish(current['finisherMerchandise.imageItems']);
+  const heroPhotos = backup || current.heroPhoto.wideUrl ? null : content.HERO_PHOTO_FILES;
   const changes = Object.fromEntries(Object.entries(next)
     .filter(([field, value]) => JSON.stringify(value) !== JSON.stringify(current[field])));
-  return { current, fingerprint: getFingerprint(current), changes, photos };
+  return { current, fingerprint: getFingerprint(current), changes, photos, heroPhotos };
 }
 
 function assertExpected(fingerprint, expected) {
@@ -106,12 +117,13 @@ async function main(argv = process.argv) {
   await mongoose.connect(process.env.MONGODB_URI);
   const event = await Event.findOne({ slug: content.SLUG, isDeleted: { $ne: true } });
   if (!event) throw new Error(`Event ${content.SLUG} was not found.`);
-  const { current, fingerprint, changes, photos } = planUpdate(event, backup);
+  const { current, fingerprint, changes, photos, heroPhotos } = planUpdate(event, backup);
   console.log(JSON.stringify({
-    mode: isApply ? 'apply' : 'dry-run', database: mongoose.connection.host, slug: content.SLUG, fingerprint, current, changes, photos
+    mode: isApply ? 'apply' : 'dry-run', database: mongoose.connection.host, slug: content.SLUG, fingerprint, current, changes, photos, heroPhotos
   }, null, 2));
-  if (!Object.keys(changes).length && !photos) return console.log('Nothing to change.');
+  if (!Object.keys(changes).length && !photos && !heroPhotos) return console.log('Nothing to change.');
   photos?.forEach(readPhoto); // Fails here, before any write, if a file is missing.
+  const heroFiles = heroPhotos && readHeroPhotos();
   event.set(changes);
   await event.validate();
   if (!isApply) return console.log('Dry run. Nothing was written.');
@@ -122,18 +134,27 @@ async function main(argv = process.argv) {
   fs.writeFileSync(backupFile, JSON.stringify({ slug: content.SLUG, before: current }, null, 2));
   console.log(`Backup: ${backupFile}`);
 
-  const uploaded = photos ? await uploadPhotos(event, photos) : [];
-  if (photos) event.set('finisherMerchandise.imageItems', uploaded);
+  const uploadedKeys = [];
   try {
+    if (photos) {
+      const uploaded = await uploadPhotos(event, photos);
+      uploadedKeys.push(...uploaded.map((image) => image.key));
+      event.set('finisherMerchandise.imageItems', uploaded);
+    }
+    if (heroFiles) {
+      const { wide, phone } = await uploadService.uploadEventHeroPhotosToR2({ userId: event.organizerId, slug: event.slug, ...heroFiles });
+      uploadedKeys.push(wide.key, phone.key);
+      event.set('heroPhoto', { wideUrl: wide.url, phoneUrl: phone.url });
+    }
     await event.save();
   } catch (error) {
-    await uploadService.deleteObjects(uploaded.map((image) => image.key)).catch(() => {});
+    await uploadService.deleteObjects(uploadedKeys).catch(() => {});
     throw error;
   }
   await syncEventShadow(event);
   // Event.save() also starts its own background shadow sync. Let it finish before closing.
   await new Promise((resolve) => { setTimeout(resolve, 3000); });
-  return console.log(`Updated: ${[...Object.keys(changes), ...(photos ? ['merch photos'] : [])].join(', ')}`);
+  return console.log(`Updated: ${[...Object.keys(changes), ...(photos ? ['merch photos'] : []), ...(heroPhotos ? ['hero photos'] : [])].join(', ')}`);
 }
 
 if (require.main === module) {

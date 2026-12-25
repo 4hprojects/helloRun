@@ -854,6 +854,11 @@ const eventSchema = new mongoose.Schema(
       type: String,
       trim: true
     },
+    // Photo without lettering behind the event page title. The phone crop is optional.
+    heroPhoto: {
+      wideUrl: { type: String, trim: true, maxlength: 1000, default: '' },
+      phoneUrl: { type: String, trim: true, maxlength: 1000, default: '' }
+    },
     galleryImageUrls: {
       type: [
         {
