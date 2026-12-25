@@ -136,6 +136,11 @@
                     <i data-lucide="file-check-2" aria-hidden="true"></i>
                     <span>Activity file</span>
                   </div>
+                <% } else if (item.isLinkOnly) { %>
+                  <div class="rpr-media-fallback" role="img" aria-label="Activity link submitted, no screenshot">
+                    <i data-lucide="link" aria-hidden="true"></i>
+                    <span>Activity link</span>
+                  </div>
                 <% } else { %>
                   <div class="rpr-media-fallback rpr-media-missing" role="img" aria-label="No run proof file is available for this submission">
                     <i data-lucide="image-off" aria-hidden="true"></i>

@@ -89,6 +89,22 @@ async function hasRunnerSubmittedActivityFile({ activityFile, runnerId, submissi
   return matches.some(Boolean);
 }
 
+/**
+ * Has this runner already submitted this linked activity? Same rule as an activity file:
+ * rejected entries and entries from the same submission attempt do not count.
+ */
+async function hasRunnerSubmittedActivityUrl({ provider, providerActivityId, runnerId, submissionAttemptId = '' }) {
+  const query = {
+    runnerId,
+    status: { $ne: 'rejected' },
+    'activityUrl.provider': provider,
+    'activityUrl.providerActivityId': String(providerActivityId)
+  };
+  if (submissionAttemptId) query.submissionAttemptId = { $ne: submissionAttemptId };
+  const matches = await Promise.all(SOURCES.map(({ Model }) => Model.exists(query)));
+  return matches.some(Boolean);
+}
+
 /** Visually near-identical screenshots: same event (bounded scan) or exact hash anywhere. */
 async function findNearDuplicateScreenshots({ differenceHash, runnerId, submissionAttemptId = '', eventIds = [], excludeIds = [], now = new Date() }) {
   if (!/^[0-9a-f]{16}$/.test(String(differenceHash || ''))) return [];
@@ -126,5 +142,6 @@ module.exports = {
   findProviderActivityDuplicates,
   findSharedActivityFiles,
   hasRunnerSubmittedActivityFile,
+  hasRunnerSubmittedActivityUrl,
   findNearDuplicateScreenshots
 };

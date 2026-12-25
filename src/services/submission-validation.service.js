@@ -1,6 +1,7 @@
 'use strict';
 
 const { isAccumulatedChallenge } = require('../utils/challenge-metrics');
+const { isLinkOnlyEntry } = require('../utils/activity-link-check');
 const { isServerOcrPipelineEnabled, isServerOcrAutoApprovalEnabled } = require('./ocr/ocr-config');
 
 // OCR parsing, distance-plausibility, and auto-approval decision logic —
@@ -417,6 +418,8 @@ function isAutoApprovableSubmission(submission) {
   if (Array.isArray(submission.duplicateSignals) && submission.duplicateSignals.length) return false;
   // Activity files can be edited before upload, so a person always decides.
   if (submission.activityFile?.hash) return false;
+  // Only a person can open an activity link.
+  if (isLinkOnlyEntry(submission)) return false;
   const isStrava = String(submission.source || '').trim().toLowerCase() === 'strava';
   if (!isStrava) {
     if (!isServerOcrAutoApprovalEnabled()) return false;

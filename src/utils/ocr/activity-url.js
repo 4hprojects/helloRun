@@ -62,8 +62,8 @@ const ERROR_MESSAGES = Object.freeze({
   unsupported_scheme: 'Only https:// links are accepted.',
   credentials_in_url: 'Links with a username or password are not accepted.',
   unsupported_port: 'Links with a custom port are not accepted.',
-  unsupported_shortlink: 'Short links cannot be checked. Open it and paste the full activity link instead.',
-  unsupported_provider: 'Only Strava, Garmin Connect and COROS activity links are supported. Leave the field empty otherwise.',
+  unsupported_shortlink: 'Short links are not accepted. Paste the short link into your browser\'s address bar, open it, then copy the full address of the activity page.',
+  unsupported_provider: 'Only Strava, Garmin Connect and COROS activity links are supported.',
   missing_activity_id: 'This does not look like a link to a single activity.'
 });
 
@@ -118,6 +118,7 @@ function listSupportedProviders() {
 
 module.exports = {
   MAX_URL_LENGTH,
+  SHORTLINK_HOSTS,
   ERROR_MESSAGES,
   parseActivityUrl,
   listSupportedProviders

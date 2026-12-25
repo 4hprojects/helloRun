@@ -658,6 +658,114 @@
   display: none !important;
 }
 
+.run-proof-method-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem;
+  border: 1px solid var(--run-proof-panel-border);
+  border-radius: 0.85rem;
+  background: var(--run-proof-input);
+}
+
+.run-proof-method-tabs button {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: var(--run-proof-muted);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.run-proof-method-tabs button:hover {
+  color: var(--run-proof-text);
+}
+
+.run-proof-method-tabs button:focus-visible,
+#runProofMethodSync:focus-visible,
+.run-proof-link-help summary:focus-visible {
+  outline: 3px solid var(--run-proof-primary);
+  outline-offset: 2px;
+}
+
+.run-proof-method-tabs button[aria-selected="true"] {
+  border-color: var(--run-proof-primary);
+  background: #fff;
+  color: var(--run-proof-primary);
+}
+
+.run-proof-method-tabs small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.run-proof-method-panel[hidden],
+#runProofAnalyseBtn[hidden],
+.run-proof-form [data-field-wrapper][hidden] {
+  display: none !important;
+}
+
+.run-proof-link-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.run-proof-link-field label,
+.run-proof-link-help summary {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.run-proof-link-field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--run-proof-panel-border);
+  border-radius: 0.65rem;
+  background: var(--run-proof-input);
+  color: var(--run-proof-text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.run-proof-link-field.is-invalid input {
+  border-color: var(--run-proof-danger);
+  background: var(--run-proof-danger-soft);
+}
+
+.run-proof-link-help {
+  margin: 0.5rem 0;
+}
+
+.run-proof-link-help summary {
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
+
+.run-proof-link-help ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.run-proof-link-note {
+  margin: 0.5rem 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.run-proof-link-note:empty {
+  display: none;
+}
+
 .run-proof-activity-file {
   display: grid;
   gap: 0.4rem;

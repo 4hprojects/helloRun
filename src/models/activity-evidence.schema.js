@@ -19,6 +19,19 @@ const activityUrlSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// What a reviewer read on the activity page, normalized to the entry's units
+// (utils/activity-link-check.js).
+const linkReadingSchema = new mongoose.Schema(
+  {
+    distanceKm: { type: Number, required: true, min: 0 },
+    elapsedMs: { type: Number, required: true, min: 0 },
+    runDate: { type: String, required: true, maxlength: 10 },
+    runType: { type: String, enum: ['run', 'walk', 'hike', 'trail_run', 'treadmill', ''], default: '' },
+    elevationGain: { type: Number, default: null }
+  },
+  { _id: false }
+);
+
 const activityUrlVerificationSchema = new mongoose.Schema(
   {
     status: { type: String, enum: URL_VERIFICATION_STATUSES, default: 'not_provided' },
@@ -26,6 +39,7 @@ const activityUrlVerificationSchema = new mongoose.Schema(
     checkedAt: { type: Date, default: null },
     checkedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     notes: { type: String, trim: true, default: '', maxlength: 500 },
+    observed: { type: linkReadingSchema, default: undefined },
     comparedFields: {
       distance: { type: String, enum: ['matched', 'mismatched', 'not_compared', ''], default: '' },
       duration: { type: String, enum: ['matched', 'mismatched', 'not_compared', ''], default: '' },
@@ -78,4 +92,4 @@ const activityFileSchema = new mongoose.Schema(
   { _id: false }
 );
 
-module.exports = { activityFileSchema, activityUrlSchema, activityUrlVerificationSchema, duplicateSignalSchema, ocrTrainingConsentSchema };
+module.exports = { activityFileSchema, activityUrlSchema, activityUrlVerificationSchema, duplicateSignalSchema, linkReadingSchema, ocrTrainingConsentSchema };

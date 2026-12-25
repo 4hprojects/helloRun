@@ -7,6 +7,8 @@ verification procedures. They do not prove that a procedure ran.
 - [`isolated-development.md`](isolated-development.md): guarded local services.
 - [`payment-verification.md`](payment-verification.md): checking and confirming manual
   payments.
+- [`activity-link-rollout.md`](activity-link-rollout.md): enabling activity links and the
+  Screenshot, Link and Sync tabs.
 - [`activity-file-import-rollout.md`](activity-file-import-rollout.md): enabling `.FIT` and
   `.TCX` import for run results.
 - [`active-quest/`](active-quest/README.md): Active Quest release and post-launch

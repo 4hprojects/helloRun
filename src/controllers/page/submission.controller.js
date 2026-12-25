@@ -87,9 +87,9 @@ const { namesMatch } = require('../../utils/ocr/name-match');
 const { queueProofExtraction } = require('../../services/ocr/server-ocr.service');
 const { buildActivityEvidence } = require('../../services/ocr/activity-evidence.service');
 const { parseActivityFile, ActivityFileError } = require('../../services/activity-file.service');
-const { findSharedActivityFiles, hasRunnerSubmittedActivityFile } = require('../../services/ocr/activity-duplicate.service');
+const { findSharedActivityFiles, hasRunnerSubmittedActivityFile, hasRunnerSubmittedActivityUrl } = require('../../services/ocr/activity-duplicate.service');
 const { eventRequiresScreenshot } = require('../../utils/activity-file-evidence');
-const { isTrainingConsentPromptEnabled, OCR_TRAINING_CONSENT_NOTICE_VERSION } = require('../../services/ocr/ocr-config');
+const { isActivityUrlEnabled, isTrainingConsentPromptEnabled, OCR_TRAINING_CONSENT_NOTICE_VERSION } = require('../../services/ocr/ocr-config');
 
 let { syncRegistrationPaymentShadow } = require('../../services/registration-payment-shadow.service');
 
@@ -504,7 +504,8 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
     const resultProofFile = req.file || null;
     // Only set while ACTIVITY_FILE_IMPORT_ENABLED is on (upload.service.js).
     const activityUpload = req.activityFile || null;
-    if (!resultProofFile && !activityUpload) {
+    const hasActivityLink = isActivityUrlEnabled() && Boolean(String(req.body.activityUrl || '').trim());
+    if (!resultProofFile && !activityUpload && !hasActivityLink) {
       return respond('error', 'Please select run result evidence before submitting.', { code: 'PROOF_REQUIRED', fieldErrors: { resultProofFile: 'Proof image is required.' } });
     }
 
@@ -646,7 +647,9 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
     const distanceKm = parseDistanceKm(req.body.distanceKm, requiresDistance);
     const elapsedMs = parseElapsedToMs(req.body.elapsedTime);
     const runLocation = parseRunLocation(req.body.runLocation);
-    const proofType = resultProofFile ? normalizeProofType(req.body.proofType) : 'gps';
+    const proofType = resultProofFile
+      ? normalizeProofType(req.body.proofType)
+      : (activityUpload ? 'gps' : 'manual');
     const proofNotes = String(req.body.proofNotes || '').trim().slice(0, 1200);
     const runType = parseRunType(req.body.runType);
     const elevationGain = parseElevationGain(req.body.elevationGain);
@@ -674,6 +677,10 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
       });
     }
     let activityEvidence = activityEvidenceResult.evidence;
+    const linkOnly = !resultProofFile && !activityUpload ? activityEvidence.parsed : null;
+    if (linkOnly && await hasRunnerSubmittedActivityUrl({ ...linkOnly, runnerId: user._id, submissionAttemptId })) {
+      return respond('error', 'This activity has already been submitted.', { code: 'DUPLICATE_ACTIVITY' });
+    }
     // Read the uploaded file here. The preview the browser showed is never trusted.
     let activityFile = null;
     if (activityUpload) {
@@ -710,9 +717,15 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
       }
       : undefined;
 
-    const proofHash = resultProofFile
-      ? crypto.createHash('sha256').update(resultProofFile.buffer).digest('hex')
-      : activityFile.hash;
+    // Without an image this value only keys the submission lock; it is not stored as a proof hash.
+    let proofHash;
+    if (resultProofFile) {
+      proofHash = crypto.createHash('sha256').update(resultProofFile.buffer).digest('hex');
+    } else if (activityFile) {
+      proofHash = activityFile.hash;
+    } else {
+      proofHash = crypto.createHash('sha256').update(`activity-link:${linkOnly.provider}:${linkOnly.providerActivityId}`).digest('hex');
+    }
     let idempotencyLock = null;
 
     const targetExistingSubmissionIds = existingSubmissions.map((item) => item._id).filter(Boolean);
@@ -751,7 +764,7 @@ async function handleRunnerSubmissionWrite(req, res, options = {}) {
         }
       );
 
-      // An activity file is not stored, so without a screenshot there is nothing to upload.
+      // Activity files and links are not uploaded, so without a screenshot there is nothing to upload.
       let proof = { url: '', key: '', mimeType: '', size: 0, hash: '' };
       if (resultProofFile) {
         const uploadedProof = await uploadService.uploadResultProofToR2({

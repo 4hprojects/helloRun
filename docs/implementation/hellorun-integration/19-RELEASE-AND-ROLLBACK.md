@@ -4,7 +4,9 @@
 **Last reconciled:** December 25, 2026
 **Priority owner:** `REL-04` in [ROADMAP.md](../../ROADMAP.md)
 
-Nothing here has been deployed. Releasing this code does not turn on any integration.
+PR #79 (`f411c71`) was deployed on December 25, 2026 with both flags `false`. Health,
+readiness, the admin page and O10 were checked. Step 5 was not recorded. Releasing this code
+does not turn on any integration.
 
 ## Settings
 

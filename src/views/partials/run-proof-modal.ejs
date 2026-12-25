@@ -138,6 +138,14 @@
         </div>
 
         <div id="runProofStep1" hidden>
+          <% if (locals.activityUrlEnabled) { %>
+            <div class="run-proof-method-tabs" role="tablist" aria-label="How to submit this run">
+              <button type="button" role="tab" id="runProofMethodTabScreenshot" data-run-proof-method="screenshot" aria-controls="runProofMethodScreenshot" aria-selected="true">Screenshot</button>
+              <button type="button" role="tab" id="runProofMethodTabLink" data-run-proof-method="link" aria-controls="runProofMethodLink" aria-selected="false" tabindex="-1">Link</button>
+              <button type="button" role="tab" id="runProofMethodTabSync" data-run-proof-method="sync" aria-controls="runProofMethodSync" aria-selected="false" tabindex="-1">Sync <small>Coming soon</small></button>
+            </div>
+          <% } %>
+          <div id="runProofMethodScreenshot" class="run-proof-method-panel"<% if (locals.activityUrlEnabled) { %> role="tabpanel" aria-labelledby="runProofMethodTabScreenshot"<% } %>>
           <section class="run-proof-section" aria-labelledby="runProofSectionMedia">
             <div class="run-proof-section-heading">
               <h3 id="runProofSectionMedia">Activity Screenshot</h3>
@@ -176,6 +184,36 @@
               <p class="run-proof-activity-file-status" id="runProofActivityFileStatus" role="status"></p>
               <p class="run-proof-field-error" id="runProofActivityFileError" aria-live="polite"></p>
               <p class="run-proof-helper">We save the date, distance, time and device from the file. We do not keep the file or your route.</p>
+            </section>
+          <% } %>
+          </div>
+          <% if (locals.activityUrlEnabled) { %>
+            <section id="runProofMethodLink" class="run-proof-section run-proof-method-panel" role="tabpanel" aria-labelledby="runProofMethodTabLink" hidden>
+              <div class="run-proof-section-heading">
+                <h3>Activity Link</h3>
+              </div>
+              <div class="run-proof-link-field" data-field-wrapper="activityUrl">
+                <label for="runProofActivityUrl">Link to this activity</label>
+                <input id="runProofActivityUrl" name="activityUrl" type="url" inputmode="url" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.strava.com/activities/…" aria-describedby="runProofActivityUrlHelp runProofActivityUrlError" disabled>
+                <p class="run-proof-field-error" id="runProofActivityUrlError" aria-live="polite"></p>
+                <p class="run-proof-helper" id="runProofActivityUrlHelp">Use a full Strava, Garmin Connect or COROS link. The organizer must be able to open it, so check the activity's privacy setting first. If you prefer to keep it private, use a screenshot.</p>
+              </div>
+              <details class="run-proof-link-help">
+                <summary>My app only gives a short link</summary>
+                <ol>
+                  <li>Copy the short link from your app.</li>
+                  <li>Paste it into your browser's address bar and open it.</li>
+                  <li>When the activity page appears, copy the full address and paste it here. For Strava, it starts with https://www.strava.com/activities/</li>
+                </ol>
+              </details>
+              <p class="run-proof-link-note" id="runProofLinkEventsNote" role="status"></p>
+              <p class="run-proof-helper">You enter the distance and time next. HelloRun does not read them from the link. The organizer opens it to check them.</p>
+            </section>
+            <section id="runProofMethodSync" class="run-proof-section run-proof-method-panel" role="tabpanel" aria-labelledby="runProofMethodTabSync" tabindex="0" hidden>
+              <div class="run-proof-section-heading">
+                <h3>Automatic sync is coming soon</h3>
+              </div>
+              <p class="run-proof-helper">You cannot import runs from your running app yet. Use the Screenshot or Link tab to submit this run.</p>
             </section>
           <% } %>
           <div class="run-proof-analyse-row">
@@ -306,17 +344,6 @@
                 <p class="run-proof-field-error" id="runProofTrackingAppDeviceError" aria-live="polite"></p>
               </div>
             </div>
-
-            <% if (locals.activityUrlEnabled) { %>
-              <div class="run-proof-field run-proof-field-row" data-field-wrapper="activityUrl">
-                <label for="runProofActivityUrl">Activity link</label>
-                <div class="run-proof-field-row-input">
-                  <input id="runProofActivityUrl" name="activityUrl" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="Optional: https://www.strava.com/activities/…" aria-describedby="runProofActivityUrlHelp runProofActivityUrlError">
-                  <p class="run-proof-field-help" id="runProofActivityUrlHelp">Optional. A Strava, Garmin Connect or COROS link to this activity helps reviewers compare details. Private activities may not open for them, and you do not need to make yours public.</p>
-                  <p class="run-proof-field-error" id="runProofActivityUrlError" aria-live="polite"></p>
-                </div>
-              </div>
-            <% } %>
 
             <% if (locals.ocrTrainingBasis === 'notice_opt_out') { %>
               <p class="run-proof-field-help" data-field-wrapper="ocrTrainingNotice">Cropped text lines (distance, time, pace) from screenshots may be used to improve how HelloRun reads screenshots. Names, maps and photos are not used. You can object any time in your <a href="/runner/profile#ocr-training">profile</a>; it does not affect your review.</p>

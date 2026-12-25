@@ -50,6 +50,7 @@ const {
 } = require('./submission-validation.service');
 const { sanitizeActivityEvidence, sanitizeTrainingConsent } = require('../utils/ocr/activity-evidence');
 const { eventRequiresScreenshot } = require('../utils/activity-file-evidence');
+const { assertLinkCheckedForApproval } = require('../utils/activity-link-check');
 const { RUN_TYPES } = require('../utils/activity-types');
 
 let runSubmissionBackgroundTasksInline = false;
@@ -503,6 +504,7 @@ async function reviewSubmission({
   }
 
   if (safeAction === 'approve') {
+    if (!linkedFrom) assertLinkCheckedForApproval(submission, safeReviewNotes);
     // The checklist was confirmed on the source entry of a linked decision.
     if (requireVerification && !linkedFrom) {
       const checklist = validateReviewChecklist({
@@ -1326,7 +1328,9 @@ function buildSubmissionPayload(registration, input, context = {}) {
     runDate: safeRunDate,
     runLocation: safeRunLocation,
     proofType: sanitizeProofType(input.proofType),
-    proof: sanitizeProof(input.proof, { optional: Boolean(input.activityEvidence?.activityFile) }),
+    proof: sanitizeProof(input.proof, {
+      optional: Boolean(input.activityEvidence?.activityFile || input.activityEvidence?.parsed?.provided)
+    }),
     proofNotes: String(input.proofNotes || '').trim().slice(0, 1200),
     honorSystemConfirmed: Boolean(input.honorSystemConfirmed),
     source: sanitizeSubmissionSource(input.source),
@@ -1433,7 +1437,7 @@ function sanitizeProof(value, { optional = false } = {}) {
     throw new Error('Run result evidence is required.');
   }
   const url = String(value.url || '').trim();
-  // An entry backed by an activity file may have no image.
+  // An entry backed by an activity file or link may have no image.
   if (!url && optional) return { url: '', key: '', mimeType: '', size: 0, hash: '' };
   if (!url) {
     throw new Error('Run result evidence URL is required.');

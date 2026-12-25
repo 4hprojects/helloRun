@@ -43,7 +43,7 @@
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/design-system.css">
 <% if (locals.renderRunProofModal) { %>
-  <link rel="stylesheet" href="/css/run-proof-modal.css">
+  <link rel="stylesheet" href="/css/run-proof-modal.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
 <% } %>
 <link rel="stylesheet" href="/css/project-buttons.css">
 <link rel="stylesheet" href="/css/ads.css">

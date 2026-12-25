@@ -22,6 +22,7 @@ const { describeLinkedEntries, formatLinkedReviewMessage } = require('../../serv
 const { resolveChallengeConfig } = require('../../utils/challenge-metrics');
 const { normalizeSubmissionReviewMode, getSubmissionReviewModeLabel, isManualSubmissionReview } = require('../../utils/submission-review-mode');
 const { resolveOcrSource } = require('../../utils/ocr/reviewer-verification');
+const { isLinkOnlyEntry } = require('../../utils/activity-link-check');
 const {
   REVIEW_CHECKLIST_VERSION,
   buildRunProofVerificationCriteria,
@@ -724,7 +725,7 @@ async function approveCleanSubmission({ submissionId, eventIds, user, reviewNote
     throw new Error('This event requires individual review with the verification checklist.');
   }
   const reviewSignal = buildSubmissionReviewSignal(submission);
-  if (submission.suspiciousFlag || reviewSignal.label || resolveOcrSource(submission)) {
+  if (submission.suspiciousFlag || reviewSignal.label || resolveOcrSource(submission) || isLinkOnlyEntry(submission)) {
     throw new Error('This submission requires individual review.');
   }
 

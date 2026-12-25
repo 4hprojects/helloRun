@@ -22,8 +22,15 @@ core platform:
 - a deny-by-default provider policy with Strava connection fixes (December 25): lost
   deauthorization events, needless reconnects, refresh races, and tokens left after account
   deletion. An admin page shows connection counts. No integration was enabled, and COROS
-  remains disabled. It is not deployed or tested with a real provider account. See the
+  remains disabled. PR #79 was merged and deployed on December 25 with both provider flags
+  off. It has not been tested with a real provider account. See the
   [tracker](implementation/hellorun-integration/15-IMPLEMENTATION-TRACKER.md);
+- Screenshot, Link and Sync tabs in Submit Run Result (December 25), behind
+  `ACTIVITY_URL_ENABLED=false`. A runner may submit a Strava, Garmin Connect or COROS
+  activity link instead of a screenshot, except where the event requires a screenshot. The
+  server never opens the link. An organizer opens it and records what it shows, and approval
+  is refused until then. Sync is a "Coming soon" placeholder. It is on a local branch, not
+  deployed, and no real link from a phone app has been tested;
 - activity-file import for run results (December 25), behind
   `ACTIVITY_FILE_IMPORT_ENABLED=false`: runners add a `.FIT` or `.TCX` export from COROS or
   another app, the server stores a summary only, and a person reviews every such entry. It

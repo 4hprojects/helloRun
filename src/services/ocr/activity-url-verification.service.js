@@ -5,7 +5,8 @@
  *
  * Methods (doc 02 "URLVerification"):
  *   format_only     — recorded automatically on submission: host/route allowlisted, id parsed.
- *   manual_open     — a reviewer opened the link in their own browser and compared values.
+ *   manual_open     — a reviewer opened the link in their own browser and entered the values
+ *                     shown there. They are normalized, stored and compared with the entry.
  *   authorized_api  — not available: no provider API access is authorised for HelloRun
  *                     (Strava use is blocked by policy; no Garmin/COROS partner access).
  *                     getAuthorizedApiAvailability() reports this; nothing is fetched.
@@ -17,6 +18,7 @@ const mongoose = require('mongoose');
 const ActivityUrlVerification = require('../../models/ActivityUrlVerification');
 const Submission = require('../../models/Submission');
 const AccumulatedActivitySubmission = require('../../models/AccumulatedActivitySubmission');
+const { compareEntryWithLinkReading, normalizeLinkReading } = require('../../utils/activity-link-check');
 
 const MANUAL_STATUSES = Object.freeze(['matched', 'mismatched', 'inaccessible', 'needs_review']);
 const FIELD_RESULTS = Object.freeze(['matched', 'mismatched', 'not_compared']);
@@ -41,21 +43,22 @@ function cleanFieldResult(value) {
 
 /**
  * Record a reviewer's manual check. Caller must already have authorised the reviewer for
- * the entry's event.
+ * the entry's event. With `reading`, the status and per-field results come from comparing the
+ * entered values with the entry, so the reviewer does not judge the match.
  */
-async function recordManualUrlCheck({ kind, entryId, eventId, status, comparedFields = {}, notes = '', reviewerId }) {
+async function recordManualUrlCheck({ kind, entryId, eventId, status, reading = null, comparedFields = {}, notes = '', reviewerId }) {
   if (!mongoose.isValidObjectId(entryId)) {
     const error = new Error('Entry not found.');
     error.code = 'not_found';
     throw error;
   }
-  if (!MANUAL_STATUSES.includes(status)) {
+  if (!reading && !MANUAL_STATUSES.includes(status)) {
     const error = new Error('Choose what you found when you opened the link.');
     error.code = 'invalid_status';
     throw error;
   }
   const Model = modelForKind(kind);
-  const entry = await Model.findOne({ _id: entryId, eventId }).select('_id eventId activityUrl').lean();
+  const entry = await Model.findOne({ _id: entryId, eventId }).select('_id eventId activityUrl distanceKm elapsedMs runDate runType').lean();
   if (!entry) {
     const error = new Error('Entry not found.');
     error.code = 'not_found';
@@ -66,14 +69,16 @@ async function recordManualUrlCheck({ kind, entryId, eventId, status, comparedFi
     error.code = 'no_activity_url';
     throw error;
   }
-  const fields = {
-    distance: cleanFieldResult(comparedFields.distance),
-    duration: cleanFieldResult(comparedFields.duration),
-    date: cleanFieldResult(comparedFields.date)
-  };
-  const anyMismatch = Object.values(fields).includes('mismatched');
+  const observed = reading ? normalizeLinkReading(reading) : undefined;
+  const differs = observed ? compareEntryWithLinkReading(entry, observed) : null;
+  const fieldResult = (name) => (differs
+    ? (differs[name] ? 'mismatched' : 'matched')
+    : cleanFieldResult(comparedFields[name]));
+  const fields = { distance: fieldResult('distance'), duration: fieldResult('duration'), date: fieldResult('date') };
+  const anyMismatch = Object.values(differs || {}).some(Boolean) || Object.values(fields).includes('mismatched');
   // A field-level mismatch is never recorded as an overall match.
-  const finalStatus = status === 'matched' && anyMismatch ? 'mismatched' : status;
+  const reportedStatus = observed ? 'matched' : status;
+  const finalStatus = reportedStatus === 'matched' && anyMismatch ? 'mismatched' : reportedStatus;
   const safeNotes = String(notes || '').trim().slice(0, 500);
   const checkedAt = new Date();
   const row = await ActivityUrlVerification.create({
@@ -85,6 +90,7 @@ async function recordManualUrlCheck({ kind, entryId, eventId, status, comparedFi
     method: 'manual_open',
     status: finalStatus,
     comparedFields: fields,
+    observed,
     notes: safeNotes,
     provenance: 'reviewer_browser',
     checkedBy: reviewerId || null,
@@ -100,12 +106,13 @@ async function recordManualUrlCheck({ kind, entryId, eventId, status, comparedFi
           checkedAt,
           checkedBy: reviewerId || null,
           notes: safeNotes,
-          comparedFields: fields
+          comparedFields: fields,
+          ...(observed ? { observed } : {})
         }
       }
     }
   );
-  return { row, status: finalStatus };
+  return { row, status: finalStatus, observed };
 }
 
 async function listUrlChecks(entryId, limit = 10) {

@@ -15,7 +15,7 @@ Never paste passwords, tokens or client secrets into chat, documents or the repo
 | O7 | Read the COROS MCP and Partner API pages | O1 | None | Pending |
 | O8 | Confirm the Strava tier and ask about section 6.1 | Strava release, O4 | None | Pending |
 | O9 | Record the Strava webhook subscription id | Webhook check | `REL-04` | Pending |
-| O10 | Count connections left by deleted accounts | Cleanup decision | None | Pending |
+| O10 | Count connections left by deleted accounts | Cleanup decision | None | Done December 25, 2026: 0 orphaned |
 
 ## O1. Live COROS MCP test
 
