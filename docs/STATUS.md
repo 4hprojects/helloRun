@@ -36,6 +36,9 @@ core platform:
   another app, the server stores a summary only, and a person reviews every such entry. It
   is not deployed and has not been tested with a real COROS file. No direct COROS or Strava
   activity sync is available;
+- Garmin Connect privacy and data-use wording (December 26), prepared for the Garmin developer
+  application. It is not published, the application has not been sent, and no Garmin
+  integration exists. See `GARMIN-01` in the [roadmap](ROADMAP.md);
 - a self-confirmed HelloRun Community badge, claimed from the runner dashboard after
   visiting the Instagram and Facebook pages (December 25). The claim hides the card on
   every device. It is not deployed, and no live claim has been made;
