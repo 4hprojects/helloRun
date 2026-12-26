@@ -112,7 +112,9 @@ A runner may authorize HelloRun to fetch a private, on-demand list of that runne
 
 HelloRun may also guide the runner through COROS's native connection to Strava. HelloRun does not receive COROS credentials, broker the provider authorization, call a COROS activity API, verify the native link, or infer activity origin. It stores only the runner's setup state, guide version, and start or confirmation timestamps. This HelloRun-owned record may be reset and is deleted when the HelloRun Strava connection is removed; neither action changes the provider-to-provider connection.
 
-Connected activities remain visible only to the authenticated runner. Event participation continues through permitted manual screenshot evidence and the normal event validation rules.
+A Garmin Connect connection is planned but not yet available. If offered, it will be optional. HelloRun will use Garmin activity data to show runners their own running activities and to verify the activities they choose to submit to an event. Organizers will see only submitted activities. HelloRun will not sell Garmin data, use it for advertising, process it with AI systems, or use it to train, evaluate, or improve AI models.
+
+Connected Strava activities remain visible only to the authenticated runner. Event participation continues through permitted manual screenshot evidence and the normal event validation rules.
 
 ## 9. Organizer access and exported participant records
 

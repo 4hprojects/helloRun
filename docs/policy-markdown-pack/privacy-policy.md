@@ -73,6 +73,12 @@ Disconnecting revokes provider access where available, deletes the local connect
 
 HelloRun may guide a runner through COROS's native connection to Strava. This guided bridge does not receive COROS credentials, call a COROS activity API, verify the provider-to-provider connection, or infer which device created an activity. HelloRun stores only whether the runner started or personally confirmed the guide, the guide version, and the related timestamps. The runner may reset this record, and disconnecting Strava from HelloRun deletes it. Resetting or disconnecting in HelloRun does not change any native connection maintained by COROS or Strava.
 
+**Garmin Connect (planned; not yet available).** If HelloRun offers a Garmin connection, it will be optional and will start only after you authorize it with Garmin. HelloRun will use your Garmin activity data to show you your running activities and, when you choose to submit one, to verify and record it for your event. This data may include activity type, date, distance, duration, pace, and elevation. Organizers will see only activities you submit to their event. Approved results may appear publicly as described in section 6.
+
+MongoDB, Supabase, Cloudflare, and HelloRun's hosting providers may store or process this data for HelloRun. HelloRun will not sell Garmin data, use it for advertising, process it with AI systems, or use it to train, evaluate, or improve AI models.
+
+You will be able to disconnect Garmin at any time, which stops new data access. You may ask to access, correct, export, or delete your Garmin data, or withdraw consent, as described in section 10.
+
 ### 2.7 Community, publishing, and moderation information
 
 HelloRun may process blog posts, images, comments, replies, running-group contributions, edits, public revision history, deletion state, reports, moderation outcomes, and safety-analysis results.
@@ -133,7 +139,7 @@ Public certificates and results can form part of event history and integrity. Co
 
 ## 7. Service providers and international processing
 
-HelloRun uses configured infrastructure and providers that may include MongoDB or database services, Supabase data services, hosting and file storage, Resend email delivery, Cloudflare Turnstile, Google sign-in, Google Analytics, Google AdSense, Google-hosted resources, and Strava when those services are enabled or requested.
+HelloRun uses configured infrastructure and providers that may include MongoDB or database services, Supabase data services, hosting and file storage, Resend email delivery, Cloudflare Turnstile, Google sign-in, Google Analytics, Google AdSense, Google-hosted resources, Strava, and Garmin Connect when those services are enabled or requested.
 
 Providers process information under their own terms, locations, and security practices. Where processing or storage occurs outside the Philippines, HelloRun will use reasonable contractual, technical, and organizational measures appropriate to the information and applicable requirements. HelloRun remains accountable for selecting and governing processors used for its platform responsibilities.
 
