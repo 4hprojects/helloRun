@@ -35,6 +35,7 @@ const { sendJsonServerError } = require('./utils/json-error-response');
 const { sendHttpError } = require('./utils/http-error-response');
 const { getLifecycleStatus } = require('./utils/lifecycle-status');
 const { resolveServiceWorkerVersion } = require('./utils/service-worker');
+const { createVersionedEjsEngine } = require('./utils/versioned-assets');
 
 const app = express();
 app.locals.getLifecycleStatus = getLifecycleStatus;
@@ -220,6 +221,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
 
 // ===== STEP 2: VIEW ENGINE =====
 app.set('view engine', 'ejs');
+app.engine('ejs', createVersionedEjsEngine(app.locals.assetVersion));
 app.set('views', path.join(__dirname, 'views'));
 
 // ===== STEP 3: DATABASE CONNECTION =====
