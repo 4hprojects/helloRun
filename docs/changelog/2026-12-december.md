@@ -1,5 +1,11 @@
 # December 2026 Changelog
 
+## December 27 — Shirt size sits under the merch item
+
+- On the registration form, the shirt size dropdown is directly below the item's photo and
+  description. The size chart stays beside them, or below the dropdown on phones.
+- No migration or package change is needed. Browser-checked locally. Not deployed.
+
 ## December 27 — One share menu everywhere, with Instagram
 
 - Badges, badge collections, runner profiles, certificates, events, and articles use one share menu:

@@ -18,10 +18,10 @@ const merch = (id, name, extra = {}) => ({
 const SHIRT = merch('shirt', 'Participant shirt');
 const MEDAL = merch('medal', 'Medal');
 
-async function open(packages, registrationPackageId = 'entry') {
+async function open(packages, registrationPackageId = 'entry', errors = {}) {
   const window = new Window({ url: 'https://hellorun.test/' });
   window.document.body.innerHTML = await ejs.renderFile(PARTIAL, {
-    packages, errors: {}, isClosed: false, shirtSizeChart: CHART, formData: { registrationPackageId }
+    packages, errors, isClosed: false, shirtSizeChart: CHART, formData: { registrationPackageId }
   });
   return window;
 }
@@ -35,6 +35,23 @@ test('each item has its photo, description, and price in one row with the size',
   assert.equal(links[0].getAttribute('target'), '_blank');
   assert.match(document.querySelector('[data-merch-details="shirt"]').textContent, /Participant shirt\s+PHP 599\.00\s+Participant shirt notes\s+Ships later\./);
   assert.ok(document.querySelector('.registration-merch-item [data-package-size] .registration-size-chart').hasAttribute('open'));
+});
+
+test('the size and its error stay together below the item, apart from the chart', async () => {
+  const { document } = await open([entry, SHIRT, MEDAL], 'shirt', { packageShirtSize: 'Choose a shirt size.' });
+  const choice = document.querySelector('[data-package-size] > .registration-size-choice');
+  // The form script adds its own message to the closest .form-group.
+  assert.equal(choice.querySelector('#packageShirtSize').closest('.form-group'), choice);
+  assert.ok(choice.querySelector('label[for="packageShirtSize"]'));
+  assert.ok(choice.querySelector('#packageShirtSize'));
+  assert.equal(choice.querySelector('.error-text').textContent, 'Choose a shirt size.');
+  assert.equal(choice.querySelector('.registration-size-chart'), null);
+  assert.ok(document.querySelector('[data-package-size] > .registration-size-chart'));
+
+  const css = fs.readFileSync(path.join(ROOT, 'src/public/css/event-register.css'), 'utf8');
+  assert.match(css, /\.registration-package-size:not\(\[hidden\]\) \{\s*display: contents;/);
+  assert.match(css, /\.registration-size-choice \{\s*grid-area: 2 \/ 1;/);
+  assert.match(css, /\.registration-size-chart \{\s*grid-area: 1 \/ 2 \/ span 2;/);
 });
 
 test('the size field appears once in both layouts, and only when it is needed', async () => {
