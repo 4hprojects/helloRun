@@ -2,6 +2,11 @@
   const selectedPackage = packages.find((option) => option.id === formData.registrationPackageId) || {};
   const shipping = formData.packageShippingForm || {};
   const hasShippedPackages = packages.some((option) => option.isShipped);
+  // One entry package plus merch: merch is an optional extra step instead of more cards.
+  const merchPackages = packages.filter((option) => option.isShipped);
+  const entryPackages = packages.filter((option) => !option.isShipped);
+  const entryPackage = merchPackages.length && entryPackages.length === 1 && entryPackages[0].isAvailableNow ? entryPackages[0] : null;
+  const isMerchOrdered = Boolean(formData.orderMerch || selectedPackage.isShipped);
   const allShirtSizes = Array.from(new Set(packages.flatMap((option) => option.shirtSizes || [])));
   const shippingFields = [
     { name: 'shippingName', label: 'Recipient name', max: 120, autocomplete: 'shipping name' },
@@ -13,6 +18,46 @@
     { name: 'shippingPostalCode', label: 'Postal code', max: 4, autocomplete: 'shipping postal-code', inputmode: 'numeric' }
   ];
 %>
+<% if (entryPackage) { %>
+<fieldset class="registration-choice-group registration-merch-choice" id="registrationPackageGroup">
+  <legend><%= locals.packageLegend || 'Registration package' %></legend>
+  <input type="hidden" name="registrationPackageId" value="<%= entryPackage.id %>">
+  <div class="registration-choice-cards">
+    <div class="registration-choice-card is-included">
+      <i data-lucide="circle-check" aria-hidden="true"></i>
+      <span>
+        <strong><%= entryPackage.name %></strong>
+        <% if (entryPackage.currentAmountLabel) { %><small class="registration-choice-price"><%= entryPackage.currentAmountLabel %><%= entryPackage.currentPricingPeriodLabel ? ` · ${entryPackage.currentPricingPeriodLabel}` : '' %></small><% } %>
+        <small><%= (entryPackage.includedItems || []).length ? entryPackage.includedItems.join(', ') : 'Package registration' %></small>
+      </span>
+    </div>
+    <label class="registration-choice-card" for="orderMerch">
+      <input type="checkbox" id="orderMerch" name="orderMerch" value="1" aria-controls="merchChoice" aria-expanded="<%= isMerchOrdered ? 'true' : 'false' %>" aria-describedby="orderMerchHint" <%= isMerchOrdered ? 'checked' : '' %> <%= isClosed ? 'disabled' : '' %>>
+      <span>
+        <strong>I want to order event merch</strong>
+        <small id="orderMerchHint">Optional. Your entry and shipping within the Philippines are included in the merch price.</small>
+      </span>
+    </label>
+  </div>
+  <div class="registration-merch-fields" id="merchChoice">
+    <div class="form-group <%= errors.registrationPackageId ? 'has-error' : '' %>">
+      <label for="merchPackageId">Merch item <span aria-hidden="true">*</span></label>
+      <select id="merchPackageId" name="merchPackageId" <%= isClosed ? 'disabled' : '' %> aria-invalid="<%= errors.registrationPackageId ? 'true' : 'false' %>" aria-describedby="<%= errors.registrationPackageId ? 'merchPackageIdError' : '' %>">
+        <option value="">Select an item</option>
+        <% merchPackages.forEach((option) => { %><option value="<%= option.id %>" <%= selectedPackage.id === option.id ? 'selected' : '' %> <%= option.isAvailableNow ? '' : 'disabled' %>><%= option.name %><%= option.isAvailableNow ? (option.currentAmountLabel ? ` — ${option.currentAmountLabel}` : '') : ' — not available now' %></option><% }) %>
+      </select>
+      <% if (errors.registrationPackageId) { %><small class="error-text" id="merchPackageIdError"><%= errors.registrationPackageId %></small><% } %>
+    </div>
+    <% merchPackages.forEach((option) => { %>
+      <div class="registration-merch-details" data-merch-details="<%= option.id %>" <%= selectedPackage.id === option.id ? '' : 'hidden' %>>
+        <% if (option.imageUrl) { %><img class="registration-choice-image" src="<%= option.imageUrl %>" alt="<%= option.name %>" loading="lazy"><% } %>
+        <% if (option.notes) { %><p><%= option.notes %></p><% } %>
+        <% if (option.shippingLabel) { %><p><%= option.shippingLabel %>.</p><% } %>
+      </div>
+    <% }) %>
+  </div>
+</fieldset>
+<% } else { %>
 <fieldset class="registration-choice-group <%= errors.registrationPackageId ? 'has-error' : '' %>" id="registrationPackageGroup">
   <legend><%= locals.packageLegend || 'Registration package' %> <span aria-hidden="true">*</span></legend>
   <div class="registration-choice-cards">
@@ -33,6 +78,7 @@
   </div>
   <% if (errors.registrationPackageId) { %><small class="error-text"><%= errors.registrationPackageId %></small><% } %>
 </fieldset>
+<% } %>
 
 <% if (allShirtSizes.length) { %>
   <div class="form-group registration-package-size <%= errors.packageShirtSize ? 'has-error' : '' %>" data-package-size <%= (selectedPackage.shirtSizes || []).length ? '' : 'hidden' %>>
