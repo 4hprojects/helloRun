@@ -36,6 +36,21 @@ function isSubmissionWindowOpen({ registration, event, now = new Date() }) {
   return isWithinRange(now, parseDateSafe(event.eventStartAt), parseDateSafe(event.eventEndAt));
 }
 
+/** When a runner can first submit. An onsite event uses its earliest check-in window. */
+function getSubmissionWindowStartAt(registration, event) {
+  if (!event) return null;
+  const mode = String(registration?.participationMode || '').trim().toLowerCase();
+  if (mode === 'virtual' && event.virtualWindow?.startAt) return event.virtualWindow.startAt;
+  if (mode === 'onsite') {
+    const starts = (Array.isArray(event.onsiteCheckinWindows) ? event.onsiteCheckinWindows : [])
+      .map((windowItem) => parseDateSafe(windowItem?.startAt))
+      .filter(Boolean)
+      .sort((a, b) => a.getTime() - b.getTime());
+    if (starts.length) return starts[0];
+  }
+  return event.eventStartAt || null;
+}
+
 function isWithinRange(now, startAt, endAt) {
   if (!(startAt instanceof Date) && !(endAt instanceof Date)) return false;
   const nowMs = Number(now?.getTime?.() || Date.now());
@@ -88,6 +103,7 @@ function isRunDateAlignedWithEvent({ event, runDate }) {
 }
 
 module.exports = {
+  getSubmissionWindowStartAt,
   isSubmissionWindowOpen,
   getEventActivityWindow,
   isRunDateAlignedWithEvent

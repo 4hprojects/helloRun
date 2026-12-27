@@ -80,21 +80,22 @@ test('createSubmission stores initial submission for paid registration', async (
   assert.equal(new Date(submission.runDate).toISOString().slice(0, 10), runDate.toISOString().slice(0, 10));
 });
 
-test('createSubmission blocks unpaid registrations', async () => {
+test('an unpaid registration can submit, but its result cannot be approved until it is paid', async () => {
   const seed = await seedSubmissionFixture('unpaid', { paymentStatus: 'unpaid' });
+  const submission = await createSubmission({
+    registrationId: seed.registration._id,
+    runnerId: seed.runner._id,
+    distanceKm: 5,
+    elapsedMs: 1500000,
+    proofType: 'gps',
+    proof: { url: 'https://example.com/proof/unpaid.gpx', size: 1200 }
+  });
+  assert.equal(submission.status, 'submitted');
 
-  await assert.rejects(
-    () =>
-      createSubmission({
-        registrationId: seed.registration._id,
-        runnerId: seed.runner._id,
-        distanceKm: 5,
-        elapsedMs: 1500000,
-        proofType: 'gps',
-        proof: { url: 'https://example.com/proof/unpaid.gpx', size: 1200 }
-      }),
-    /requires a paid registration/i
-  );
+  const approve = () => reviewSubmission({ submissionId: submission._id, organizerId: seed.organizer._id, action: 'approve' });
+  await assert.rejects(approve, { code: 'payment_pending' });
+  await Registration.updateOne({ _id: seed.registration._id }, { $set: { paymentStatus: 'paid' } });
+  assert.equal((await approve()).status, 'approved');
 });
 
 test('createSubmission blocks events outside submission window', async () => {
@@ -529,7 +530,7 @@ test('runner performance snapshot includes accumulated activities and completes 
   assert.equal(completed.recentCertificates.some((item) => item.isAccumulatedActivity), false);
 });
 
-test('getRunnerEligibleSubmissionRegistrations returns only paid confirmed active entries', async () => {
+test('getRunnerEligibleSubmissionRegistrations returns confirmed active entries, including unpaid ones', async () => {
   const seed = await seedSubmissionFixture('eligible-list');
 
   const draftEvent = await createEvent(seed.organizer, 'eligible-draft');
@@ -571,7 +572,7 @@ test('getRunnerEligibleSubmissionRegistrations returns only paid confirmed activ
   assert.equal(options.length >= 1, true);
   assert.equal(options.some((item) => item.registrationId === String(seed.registration._id)), true);
   assert.equal(options.some((item) => item.eventId === String(draftEvent._id)), false);
-  assert.equal(options.some((item) => item.eventId === String(unpaidEvent._id)), false);
+  assert.equal(options.some((item) => item.eventId === String(unpaidEvent._id) && item.paymentPending), true);
 });
 
 test('getRunnerEligibleSubmissionRegistrations falls back to personal record when no event registration is eligible', async () => {

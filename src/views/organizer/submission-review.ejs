@@ -28,6 +28,7 @@
       (submission.serverOcr && ['complete', 'partial', 'failed'].includes(submission.serverOcr.status)) ||
       Number(ocr.confidence || 0) > 0 || ocr.extractedDistanceKm != null || ocr.extractedTimeMs != null || String(ocr.rawText || '').trim()
     );
+    const heldForPayment = ['unpaid', 'proof_submitted', 'proof_rejected'].includes(registration?.paymentStatus);
     const isActionable = status === 'submitted' || status === 'needs_clarification' || status === 'rejected';
     const canClarify = submissionKind === 'accumulated' && status === 'submitted';
     const canReject = status === 'submitted' || (submissionKind === 'accumulated' && status === 'needs_clarification');
@@ -191,6 +192,12 @@
             </div>
 
             <section id="decision-approve" role="tabpanel" aria-labelledby="decision-tab-approve" data-decision-panel="approve">
+              <% if (heldForPayment) { %>
+              <p class="submission-review-self-notice" role="note">
+                <strong>Approve the payment first.</strong>
+                This runner’s registration is not paid yet. <a href="/organizer/events/<%= event._id %>/payment-proofs/review?q=<%= encodeURIComponent(registration.confirmationCode || '') %>">Open payment review</a>
+              </p>
+              <% } else { %>
               <form method="POST" action="<%= reviewActionBase %>/approve" class="submission-review-action-form js-review-decision-form" data-decision="approve">
                 <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>"><input type="hidden" name="checklistVersion" value="<%= reviewChecklistVersion %>">
                 <% Object.entries(queueContext || {}).forEach(([key, value]) => { %><input type="hidden" name="<%= key %>" value="<%= value %>"><% }) %>
@@ -201,6 +208,7 @@
                 <label for="approve-notes-<%= submissionId %>">Review note <span>(optional, visible to runner)</span></label><textarea id="approve-notes-<%= submissionId %>" name="reviewNotes" rows="3" maxlength="1200"></textarea>
                 <button type="submit" class="btn-success table-action-btn js-decision-submit"><i data-lucide="check-circle"></i> Approve proof</button>
               </form>
+              <% } %>
             </section>
 
             <% if (canClarify) { %><section id="decision-clarify" role="tabpanel" aria-labelledby="decision-tab-clarify" data-decision-panel="clarify" hidden>

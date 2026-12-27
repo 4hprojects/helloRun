@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Submission = require('../models/Submission');
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
+const { getHeldRegistrationIds } = require('./payment-hold.service');
 const User = require('../models/User');
 const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
 const { getAccumulatedLeaderboardRows } = require('./accumulated-activity.service');
@@ -1322,9 +1323,11 @@ async function getPendingEventEntries(event, settings) {
   if (settings.type === 'accumulated_challenge') {
     return getPendingAccumulatedEventEntries(event, settings);
   }
+  const heldRegistrationIds = await getHeldRegistrationIds(event._id);
   const rows = await Submission.find({
     eventId: event._id,
     status: 'submitted',
+    registrationId: { $nin: heldRegistrationIds },
     isPersonalRecord: { $ne: true },
     ...(settings.hideFlagged ? { suspiciousFlag: { $ne: true } } : {})
   })
@@ -1339,11 +1342,13 @@ async function getPendingEventEntries(event, settings) {
 }
 
 async function getPendingAccumulatedEventEntries(event, settings) {
+  const heldRegistrationIds = await getHeldRegistrationIds(event._id);
   const rows = await AccumulatedActivitySubmission.aggregate([
     {
       $match: {
         eventId: event._id,
         status: 'submitted',
+        registrationId: { $nin: heldRegistrationIds },
         ...(settings.hideFlagged ? { suspiciousFlag: { $ne: true } } : {})
       }
     },
@@ -1564,12 +1569,14 @@ async function getLeaderboardEvents() {
 
 async function getSubmissionDiscoveryStats(eventIds = []) {
   if (!eventIds.length) return new Map();
+  const heldRegistrationIds = await getHeldRegistrationIds(eventIds);
   const rows = await Submission.aggregate([
     {
       $match: {
         eventId: { $in: eventIds },
         isPersonalRecord: { $ne: true },
         status: { $in: ['approved', 'submitted'] },
+        $nor: [{ status: 'submitted', registrationId: { $in: heldRegistrationIds } }],
         suspiciousFlag: { $ne: true }
       }
     },
@@ -1596,11 +1603,13 @@ async function getSubmissionDiscoveryStats(eventIds = []) {
 
 async function getAccumulatedDiscoveryStats(eventIds = []) {
   if (!eventIds.length) return new Map();
+  const heldRegistrationIds = await getHeldRegistrationIds(eventIds);
   const rows = await AccumulatedActivitySubmission.aggregate([
     {
       $match: {
         eventId: { $in: eventIds },
         status: { $in: ['approved', 'submitted'] },
+        $nor: [{ status: 'submitted', registrationId: { $in: heldRegistrationIds } }],
         suspiciousFlag: { $ne: true }
       }
     },

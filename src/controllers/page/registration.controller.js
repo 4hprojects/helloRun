@@ -92,7 +92,6 @@ const { getBibAssignmentsForRegistrations, issueVirtualBib } = require('../../se
 const { reserveCategorySlot, releaseCategorySlot } = require('../../services/category-capacity.service');
 const { isTrackingSizes, isOfferedSize } = require('../../services/kit-inventory.service');
 const { validateAnswers } = require('../../services/custom-questions.service');
-const { requestCancellation } = require('../../services/registration-cancellation.service');
 const {
   getClaimEligibilityError,
   findClaimableRegistrations,
@@ -737,8 +736,6 @@ exports.getMyRegistrations = async (req, res) => {
       leaderboardStateLabel: describeLeaderboardState,
       leaderboardDisplayOptions: LEADERBOARD_DISPLAY_OPTIONS,
       countryName: getCountryName,
-      genderLabel: formatGenderLabel,
-      ageLabel: formatAgeFromDob
     });
   } catch (error) {
     logger.error('Error loading my registrations:', error);
@@ -791,27 +788,6 @@ exports.postClaimRegistration = async (req, res) => {
   } catch (error) {
     return res.redirect(
       `/my-registrations/claim?type=error&msg=${encodeURIComponent(error.message || 'Could not claim that registration.')}`
-    );
-  }
-};
-
-/**
- * A runner asking to cancel. Records the ask and tells the organiser; it does not
- * cancel, because cancelling a paid registration decides what happens to the money.
- */
-exports.postRequestCancellation = async (req, res) => {
-  try {
-    await requestCancellation({
-      registrationId: req.params.registrationId,
-      userId: req.session.userId,
-      reason: req.body?.reason
-    });
-    return res.redirect(
-      `/my-registrations?msg=${encodeURIComponent('We let the organizer know. They will be in touch about anything owed back.')}`
-    );
-  } catch (error) {
-    return res.redirect(
-      `/my-registrations?type=error&msg=${encodeURIComponent(error.message || 'Could not send that request.')}`
     );
   }
 };
@@ -1664,37 +1640,6 @@ function normalizePersonName(value) {
     .trim()
     .replace(/\s+/g, ' ')
     .toLowerCase();
-}
-
-function formatGenderLabel(value) {
-  const normalized = String(value || '').trim();
-  if (!normalized) return 'N/A';
-  if (normalized === 'prefer_not_to_say') return 'Prefer not to say';
-  if (normalized === 'non_binary') return 'Non-binary';
-  if (normalized === 'male') return 'Male';
-  if (normalized === 'female') return 'Female';
-  return normalized;
-}
-
-function formatAgeFromDob(value) {
-  if (!value) return 'N/A';
-  const dob = new Date(value);
-  if (Number.isNaN(dob.getTime())) return 'N/A';
-
-  const today = new Date();
-  let age = today.getFullYear() - dob.getFullYear();
-  const monthDiff = today.getMonth() - dob.getMonth();
-  const dayDiff = today.getDate() - dob.getDate();
-
-  if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
-    age -= 1;
-  }
-
-  if (!Number.isInteger(age) || age < 0 || age > 120) {
-    return 'N/A';
-  }
-
-  return `${age} years old`;
 }
 
 function getUserRegistrationEligibilityError(user) {

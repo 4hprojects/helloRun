@@ -19,6 +19,9 @@ second-operator evidence was not accessed.
 The repository contains implementation and focused automated coverage for the
 core platform:
 
+- activities before payment is approved (December 27): runners with a pending payment may add
+  them, but they cannot be approved and stay off public leaderboards until it is approved.
+  Payment methods are tabs, and runners can no longer send a cancel request. Not deployed;
 - a deny-by-default provider policy with Strava connection fixes (December 25): lost
   deauthorization events, needless reconnects, refresh races, and tokens left after account
   deletion. An admin page shows connection counts. No integration was enabled, and COROS

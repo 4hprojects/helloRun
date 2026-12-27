@@ -596,6 +596,7 @@
                 '</span>' +
                 (targetRequirements ? '<small class="run-proof-event-requirements">' + escapeHtml(targetRequirements) + '</small>' : '') +
               '</span>' +
+              (item.paymentPending ? '<small class="run-proof-event-requirements">Counts after your payment is approved</small>' : '') +
               qualificationNote +
             '</span>' +
           '</span>' +

@@ -6,6 +6,8 @@ const { resolveAccumulatedTargetDistanceKm, resolveAccumulatedTargetSteps } = re
 const { getPlatformDateKey } = require('../utils/platform-date');
 const { isAccumulatedChallenge, resolveChallengeConfig } = require('../utils/challenge-metrics');
 const { canRegisterAgain } = require('../utils/re-registration');
+const { canRunnerSubmitActivity } = require('../utils/payment-workflow');
+const { isSubmissionWindowOpen, getSubmissionWindowStartAt } = require('../utils/submission-window');
 const { canSubmitLateReceipt } = require('../utils/registration-order');
 const { getPackageShippingState } = require('../utils/package-shipping');
 
@@ -178,16 +180,21 @@ function buildRunnerEventProgressCards(registrations = [], sources = {}, options
       };
 
       if (!paymentReady) {
+        const entries = isAccumulated
+          ? accumulatedByRegistration.get(registrationId) || []
+          : [standardByRegistration.get(registrationId)].filter(Boolean);
         return {
           ...base,
+          heldActivityCount: entries.filter((entry) => ['submitted', 'needs_clarification'].includes(entry.status)).length,
+          pendingPaymentActivity: buildPendingPaymentActivity({ registration, event, entries, isAccumulated, now }),
           state: 'payment_required',
           stateLabel: paymentStatus === 'proof_submitted' ? 'Payment Under Review' : paymentStatus === 'proof_rejected' ? 'Payment Changes Needed' : 'Payment Needed',
           stateTone: paymentStatus === 'proof_submitted' ? 'submitted' : paymentStatus === 'proof_rejected' ? 'rejected' : 'warning',
           helperText: paymentStatus === 'proof_submitted'
-            ? 'Your payment proof is waiting for review before run proof can be submitted.'
+            ? 'Your receipt is being checked. Activities you add count after your payment is approved.'
             : paymentStatus === 'proof_rejected'
               ? (registration.paymentRejectionReason || 'Your payment proof needs an update before registration can continue.')
-              : 'Complete payment to unlock activity submission for this event.',
+              : 'Pay and upload your receipt. Activities you add count after your payment is approved.',
           nextAction: { href: '/my-registrations', label: paymentStatus === 'proof_submitted' ? 'View Registration' : paymentStatus === 'proof_rejected' ? 'Fix Payment Proof' : 'Pay or Upload Proof' }
         };
       }
@@ -238,6 +245,22 @@ function buildRunnerEventProgressCards(registrations = [], sources = {}, options
       return buildStandardProgressCard(base, standardSubmission);
     })
     .sort((a, b) => sortProgressCards(a, b));
+}
+
+/**
+ * The Add Activity button for a registration that is not paid yet. Activities sent now are
+ * held until the payment is approved (see payment-hold.service.js).
+ * @returns {{type: string, label: string, opensAt?: *}|null} null when nothing can be added
+ */
+function buildPendingPaymentActivity({ registration, event, entries, isAccumulated, now }) {
+  if (!canRunnerSubmitActivity(registration)) return null;
+  const latest = entries[0];
+  if (!isAccumulated && latest && latest.status !== 'rejected') return null;
+  const isFix = !isAccumulated && Boolean(latest);
+  const action = { type: isFix ? 'resubmit' : 'submit', label: isFix ? 'Fix Submission' : 'Add Activity' };
+  if (isSubmissionWindowOpen({ registration, event, now })) return action;
+  const opensAt = parseDateSafe(getSubmissionWindowStartAt(registration, event));
+  return event.status === 'published' && opensAt > now ? { ...action, type: 'upcoming', opensAt } : null;
 }
 
 function buildMyRegistrationsPresentation(registrations = [], sources = {}, options = {}) {
@@ -310,7 +333,17 @@ function buildMyRegistrationItem(registration = {}, card = {}, now = new Date(),
     helperText: card.helperText || (event ? 'Review this registration for current details.' : 'The event is no longer publicly available. Your registration record remains here.'),
     paymentStatus,
     paymentStatusLabel: card.payment?.statusLabel || getPaymentStatusLabel(paymentStatus),
-    activityStatusLabel: state === 'payment_required' ? 'Waiting for payment' : (card.stateLabel || 'Not submitted'),
+    activityStatusLabel: state === 'payment_required'
+      ? (card.heldActivityCount
+        ? `${card.heldActivityCount} waiting for payment`
+        : (['submit', 'resubmit'].includes(card.pendingPaymentActivity?.type) ? 'None added yet' : 'Waiting for payment'))
+      : (card.stateLabel || 'Not submitted'),
+    pendingPaymentActivity: card.pendingPaymentActivity ? {
+      ...card.pendingPaymentActivity,
+      opensAtLabel: card.pendingPaymentActivity.opensAt
+        ? formatInTimeZone(card.pendingPaymentActivity.opensAt, displayTimeZone, { month: 'long', hour: undefined, minute: undefined })
+        : ''
+    } : null,
     paymentRequired: eventFeeMode === 'paid' || ['unpaid', 'proof_submitted', 'proof_rejected', 'failed', 'refunded'].includes(paymentStatus),
     packageShippingLabel: SHIPPING_STATE_LABELS[getPackageShippingState({
       registration,

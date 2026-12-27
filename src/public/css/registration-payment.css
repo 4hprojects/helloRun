@@ -34,9 +34,15 @@
 
 .reg-pay-methods { display: grid; gap: 10px; }
 .reg-pay-method { border: 1px solid #dfe7e2; border-radius: 10px; }
-.reg-pay-method[open] { border-color: #176b45; }
-.reg-pay-method summary { min-height: 48px; padding: 12px 16px; font-weight: 700; cursor: pointer; }
-.reg-pay-method summary:focus-visible { outline: 3px solid #176b45; outline-offset: 2px; border-radius: 10px; }
+.reg-pay-method[hidden], .reg-pay-tabs[hidden] { display: none; }
+.reg-pay-method h3 { margin: 0; padding: 12px 16px; font-size: 1rem; text-align: left; }
+.reg-pay-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.reg-pay-tabs [role="tab"] { flex: 1 1 88px; min-height: 48px; padding: 10px 12px; border: 1px solid #b8c7be; border-radius: 10px; color: #17241e; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.reg-pay-tabs [role="tab"]:hover { background: #f2f6f3; }
+.reg-pay-tabs [aria-selected="true"], .reg-pay-tabs [aria-selected="true"]:hover { border-color: #176b45; color: #fff; background: #176b45; }
+.reg-pay-tabs [role="tab"]:focus-visible, .reg-pay-method:focus-visible { outline: 3px solid #176b45; outline-offset: 2px; }
+.reg-pay-methods.is-tabbed h3 { display: none; }
+.reg-pay-methods.is-tabbed .reg-pay-method-body { padding-top: 16px; }
 .reg-pay-method-body { padding: 0 16px 16px; text-align: center; }
 /* Kept large and on plain white: smaller codes are harder for phone cameras to read. */
 .reg-pay-method-body img { display: block; width: min(320px, 100%); height: auto; margin: 0 auto 12px; background: #fff; }

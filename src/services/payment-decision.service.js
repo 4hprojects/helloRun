@@ -27,6 +27,7 @@ const { recordReviewDecisionInBackground } = require('./review-decision.service'
 const { recordCriticalAuditEventInBackground } = require('./critical-audit.service');
 const { evaluateRegistrationAchievementsInBackground } = require('./achievement.service');
 const { reserveCategorySlot, releaseCategorySlot } = require('./category-capacity.service');
+const { releaseHeldActivitiesInBackground } = require('./payment-hold.service');
 const { issueVirtualBib } = require('./race-bib-assignment.service');
 const { notifyWithRetry } = require('./reliable-communication.service');
 const communicationService = require('./communication.service');
@@ -59,6 +60,7 @@ const defaults = {
   audit: recordCriticalAuditEventInBackground,
   recordDecision: recordReviewDecisionInBackground,
   evaluateAchievements: evaluateRegistrationAchievementsInBackground,
+  releaseActivities: releaseHeldActivitiesInBackground,
   issueBib: issueVirtualBib,
   reserveSlot: reserveCategorySlot,
   releaseSlot: releaseCategorySlot,
@@ -485,6 +487,7 @@ function createPaymentDecisionService(overrides = {}) {
       });
     }
     deps.evaluateAchievements(updated, { performedBy: actor._id });
+    deps.releaseActivities(updated._id);
     const summary = `${money(toCentavos(confirmation.amount))} by ${getPaymentMethodLabel(confirmation.method)}`
       + `, ${confirmation.reference ? `reference ${confirmation.reference}` : `no reference: ${confirmation.noReferenceReason}`}`;
     writeAudit({

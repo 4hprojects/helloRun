@@ -67,7 +67,7 @@ function setup({ registrations } = {}) {
     packageShipping: { shippedAt: null }, ...change
   }));
   const records = [];
-  const calls = { audit: [], decisions: [], orders: [], notices: [], badges: 0, slots: { taken: 0, returned: 0, answer: { reserved: true, limited: true } } };
+  const calls = { audit: [], decisions: [], orders: [], notices: [], badges: 0, released: [], slots: { taken: 0, returned: 0, answer: { reserved: true, limited: true } } };
   const service = createPaymentDecisionService({
     Registration: fakeModel(rows),
     PaymentRecord: fakeModel(records, 'confirmed.uniqueKey'),
@@ -76,6 +76,7 @@ function setup({ registrations } = {}) {
     recordDecision: (entry) => calls.decisions.push(entry),
     evaluateAchievements: () => { calls.badges += 1; },
     issueBib: async () => {},
+    releaseActivities: (id) => calls.released.push(id),
     notify: async (key, payload) => calls.notices.push({ key, ...payload }),
     updateOrder: async (entry) => calls.orders.push(entry),
     syncShadow: () => {},
@@ -143,6 +144,7 @@ test('an approval records the money, updates the linked order, and notifies the 
   assert.equal(calls.notices[0].key, 'payment.approved');
   assert.equal(calls.decisions[0].decision, 'approved');
   assert.equal(calls.badges, 1);
+  assert.deepEqual(calls.released, ['reg-1']);
 });
 
 test('nothing changes when a required detail is missing', async () => {
@@ -206,6 +208,7 @@ test('a short payment is recorded and only the difference is due next', async ()
   assert.match(rows[0].paymentRejectionReason, /received PHP 500\.00.*remaining PHP 99\.00/);
   assert.equal(await service.getReceivedTotal('reg-1'), 500);
   assert.equal(calls.badges, 0);
+  assert.deepEqual(calls.released, []);
 
   Object.assign(rows[0], { paymentStatus: 'proof_submitted', paymentProof: { url: '/payment-receipts/second', key: 'second' } });
   await service.recordReceipt({ registration: rows[0], event: EVENT, receiptHash: 'x', stated: {} });

@@ -1,5 +1,18 @@
 # December 2026 Changelog
 
+## December 27 — Payment tabs, and activities before payment is approved
+
+- The payment page shows each way to pay as a tab. Without JavaScript, every method is listed.
+- My Registrations has an Add Activity button while payment is pending. Before the activity period
+  opens, it is disabled and shows the opening date.
+- Activities added before payment are held: nobody can approve them, and public leaderboards leave
+  them out. After the payment is approved, they are reviewed as usual. The rule is in
+  `src/services/payment-hold.service.js`. Certificates, badges, bibs, and shipping stay paid-only.
+- Runners can no longer send a cancel request from My Registrations. They contact the organizer, who
+  can still cancel. Earlier requests stay visible. The read-only registration summary is gone;
+  "Leaderboard and contact details" stays.
+- No migration, environment variable, or package was added. Browser-checked locally. Not deployed.
+
 ## December 27 — Deploys no longer show old styles
 
 - Every page adds the deployed version to its local CSS and JavaScript addresses. Cloudflare and
