@@ -2026,13 +2026,23 @@
 @container (min-width: 560px) {
   .registration-merch-item:has([data-package-size]:not([hidden])) {
     grid-template-columns: minmax(0, 3fr) minmax(285px, 2fr);
+    grid-template-rows: auto 1fr;
   }
 
-  .registration-merch-item .registration-package-size {
-    margin-top: 0.75rem;
+  /* The size goes under the photo and description. The chart fills the column beside both. */
+  .registration-merch-item .registration-package-size:not([hidden]) {
+    display: contents;
   }
+
+  .registration-merch-item .registration-size-choice {
+    grid-area: 2 / 1;
+  }
+
 
   .registration-merch-item .registration-size-chart {
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
+    margin-top: 0.75rem;
     font-size: 0.76rem;
   }
 
@@ -2200,7 +2210,14 @@
 }
 
 .registration-package-size {
-  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.75rem 0 1.5rem;
+}
+
+.registration-size-choice {
+  align-content: start;
+  margin-bottom: 0;
 }
 
 .registration-size-chart {
