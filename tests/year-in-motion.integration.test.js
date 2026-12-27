@@ -175,6 +175,9 @@ test('new identity metadata is additive and deterministic across event siblings'
   await doc.validate();
   assert.equal(doc.canonicalActivityId, identityFields(input).canonicalActivityId);
   assert.equal(doc.activityAttribution.strategy, 'calendar_date');
+  const instant = new Submission({ ...input, _id: oid(), raceDistance: '7K', activityAttribution: { version: 1, strategy: 'instant', localDate: '' } });
+  await instant.validate();
+  assert.equal(instant.activityAttribution.strategy, 'instant');
 });
 test('identity migration dry-run preserves authority and apply/rerun preserve unknown legacy timing', async () => {
   const { spawn } = require('node:child_process');

@@ -68,14 +68,17 @@ function applyYearInMotionIdentity(schema) {
   schema.index({ runnerId: 1, status: 1, runDate: 1 });
   schema.index({ runnerId: 1, _id: 1 });
   schema.pre('validate', function assignIdentity(next) {
-    if (this.isNew || this.isModified('proof.key') || this.isModified('proof.hash') || this.isModified('activityFile.hash')) Object.assign(this, identityFields(this));
-    else if (this.isModified('runDate')) this.activityAttribution = identityFields(this).activityAttribution;
+    if (this.isNew || this.isModified('proof.key') || this.isModified('proof.hash') || this.isModified('activityFile.hash')) {
+      const fields = identityFields(this);
+      if (this.activityAttribution?.strategy === 'instant' || this.isNew && this.activityAttribution?.strategy) delete fields.activityAttribution;
+      Object.assign(this, fields);
+    } else if (this.isModified('runDate') && this.activityAttribution?.strategy !== 'instant') this.activityAttribution = identityFields(this).activityAttribution;
     next();
   });
   schema.pre('findOneAndUpdate', function refreshAttribution(next) {
     const update = this.getUpdate() || {};
     const runDate = update.$set?.runDate;
-    if (runDate) update.$set.activityAttribution = identityFields({ runDate }).activityAttribution;
+    if (runDate && !update.$set.activityAttribution?.strategy) update.$set.activityAttribution = identityFields({ runDate }).activityAttribution;
     next();
   });
 }
