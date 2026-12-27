@@ -1,5 +1,43 @@
 # December 2026 Changelog
 
+## December 27 — One share menu everywhere, with Instagram
+
+- Badges, badge collections, runner profiles, certificates, events, and articles use one share menu:
+  Instagram, Facebook, X, LinkedIn, WhatsApp, Email, and Copy link. It replaces seven separate ones.
+- Instagram has no web address that accepts a link. On a phone, the menu passes a ready-made image
+  to the phone's share sheet. On a computer, a window offers the image to download.
+- Each shared page has a 1080 x 1350 `share-image.jpg` that shows only what the public page shows.
+  Revoked badges and certificates, and unpublished events and articles, have none.
+- Badge pages now offer social sites this JPEG as the preview, not an SVG. Old SVG addresses still work.
+- The public runner profile now loads its own styles. It had none, so badge pictures filled the page.
+- No migration, environment variable, or package was added. Browser-checked locally with a simulated
+  phone share sheet; not tested with the Instagram app. Not deployed.
+
+## December 27 — Artwork for HelloRun's own badges
+
+- The 16 badges HelloRun itself awards now have artwork: HelloRun Community, five distance
+  milestones, five Active Quest series badges, and five organizer badges. They showed only an icon.
+- Badges already earned show it too. An event's own image, or one set on the badge, still wins.
+- Badge images on the public collection are larger and no longer cropped.
+- See the [achievement badges reference](../reference/features/achievement-badges.md) for adding one.
+- No migration or production data change is needed. Browser-checked locally. Not deployed.
+
+## December 27 — Screenshot reader setting asks for the password
+
+- Changing "Screenshot reader improvement" on the runner profile, in either direction, needs the
+  account password. Accounts that only sign in with Google have no password, so they change it
+  directly.
+- Wrong passwords share the existing limit of five attempts in 15 minutes with the password form.
+- The button is smaller. It opens a password field with Cancel and Confirm.
+- No migration is needed. Browser-checked locally. Not deployed.
+
+## December 27 — Badge images fit their cards on the runner profile
+
+- Badge artwork on the profile's Achievements section showed at its full file size and covered the
+  page. It now shows at 72px, or 64px on phones, without cropping.
+- Badges without artwork keep their icon, which also shows when an image fails to load.
+- No migration is needed. Browser-checked locally. Not deployed.
+
 ## December 27 — Three-column merch item with a photo viewer
 
 - On the registration form, a chosen merch item shows its photo, its description and price, and

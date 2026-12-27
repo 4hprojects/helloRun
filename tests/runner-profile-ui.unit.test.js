@@ -258,6 +258,17 @@ test('badge actions render balanced footers for every available action state', (
   assert.doesNotMatch(featuredNone, /profile-badge-card-actions|Feature badge/);
 });
 
+test('badge artwork stays inside its box at every width', () => {
+  const css = read('src/public/css/runner-profile.css');
+  const image = css.match(/\.profile-badge-icon img\s*\{([^}]*)\}/)?.[1] || '';
+  assert.match(image, /position: absolute/);
+  assert.match(image, /width: 100%/);
+  assert.match(image, /height: 100%/);
+  assert.match(image, /object-fit: contain/);
+  const box = /\.profile-badge-icon\.badge-placeholder:has\(img:not\(\[hidden\]\)\)\s*\{\s*width: ([\d.]+rem);\s*height: ([\d.]+rem)/g;
+  assert.deepEqual(Array.from(css.matchAll(box), ([, width, height]) => [width, height]), [['4.5rem', '4.5rem'], ['4rem', '4rem']]);
+});
+
 test('profile CSS supports compact desktop, disclosed mobile navigation, zoom, and reduced motion', () => {
   const css = read('src/public/css/runner-profile.css');
   assert.match(css, /\.runner-profile-hero\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(230px, 300px\) auto/);

@@ -440,7 +440,6 @@
 
 .badge-filter-btn:focus-visible,
 .badge-share-btn:focus-visible,
-.badge-share-copy:focus-visible,
 .badge-collection-featured a:focus-visible,
 .badge-collection-card-foot a:focus-visible {
   outline: 3px solid #fb923c;
@@ -486,9 +485,15 @@
   width: 48px;
 }
 
+.badge-collection-icon.badge-placeholder:has(img) {
+  flex-basis: 72px;
+  height: 72px;
+  width: 72px;
+}
+
 .badge-collection-icon img {
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   width: 100%;
 }
 
@@ -599,40 +604,6 @@
   box-shadow: none;
 }
 
-.badge-share-copy {
-  align-items: center;
-  background: #ffffff;
-  border: 1px solid #94a3b8;
-  border-radius: 8px;
-  color: #0f172a;
-  cursor: pointer;
-  display: inline-flex;
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 800;
-  gap: 7px;
-  min-height: 44px;
-  padding: 8px 12px;
-}
-
-.badge-share-copy:hover {
-  border-color: #0f749e;
-  color: #075985;
-}
-
-.badge-share-copy svg {
-  height: 17px;
-  width: 17px;
-}
-
-.badge-share-feedback {
-  color: #166534;
-  flex-basis: 100%;
-  font-size: 0.78rem;
-  min-height: 1.1em;
-  text-align: right;
-}
-
 @media (max-width: 960px) {
   .badge-collection-hero-grid.has-featured {
     grid-template-columns: 1fr;
@@ -659,14 +630,19 @@
     width: 100%;
   }
 
-  .badge-share-link,
-  .badge-share-feedback {
+  .badge-share-link {
     max-width: 100%;
     text-align: left;
   }
 }
 
 @media (max-width: 700px) {
+  .badge-collection-icon.badge-placeholder:has(img) {
+    flex-basis: 64px;
+    height: 64px;
+    width: 64px;
+  }
+
   .badge-collection-section-head {
     align-items: flex-start;
     flex-direction: column;
@@ -740,11 +716,6 @@
     padding-right: 10px;
   }
 
-  .badge-share-copy {
-    flex: 1 1 130px;
-    justify-content: center;
-  }
-
   .badge-verify-mark {
     width: 86px;
   }
@@ -768,8 +739,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .badge-filter-btn,
-  .badge-share-btn,
-  .badge-share-copy {
+.badge-share-btn {
     transition: none;
   }
 }

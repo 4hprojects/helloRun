@@ -131,11 +131,26 @@
           <% } else { %>
             <p>HelloRun may use cropped text lines (distance, time, pace) from your activity screenshots to improve how it reads screenshots, as explained in the <a href="/privacy">Privacy Policy</a>. Names, maps and photos are not used. Objecting does not affect your entries or results.</p>
           <% } %>
-          <form method="POST" action="/runner/profile/ocr-training" class="inline-form">
-            <input type="hidden" name="_csrf" value="<%= _csrfToken %>">
-            <input type="hidden" name="optedOut" value="<%= locals.ocrTrainingOptedOut ? '0' : '1' %>">
-            <button type="submit" class="btn <%= locals.ocrTrainingOptedOut ? 'btn-outline' : 'btn-outline-danger' %>"><%= locals.ocrTrainingOptedOut ? 'Allow use again' : 'Don’t use my screenshots' %></button>
-          </form>
+          <% const _ocrAction = locals.ocrTrainingOptedOut ? 'Allow use again' : 'Don’t use my screenshots'; %>
+          <% const _ocrButton = locals.ocrTrainingOptedOut ? 'btn-outline' : 'btn-outline-danger'; %>
+          <% if (locals.user?.passwordHash) { %>
+            <details class="profile-edit-disclosure" data-profile-editor <%= locals.ocrPasswordError ? 'open' : '' %>>
+              <summary class="btn btn-sm <%= _ocrButton %>"><%= _ocrAction %></summary>
+              <form method="POST" action="/runner/profile/ocr-training" class="runner-profile-form profile-password-confirm" data-profile-edit-form>
+                <input type="hidden" name="_csrf" value="<%= _csrfToken %>">
+                <input type="hidden" name="optedOut" value="<%= locals.ocrTrainingOptedOut ? '0' : '1' %>">
+                <label class="profile-form-field"><span>Enter your password to confirm</span><input type="password" name="currentPassword" autocomplete="current-password" required<% if (locals.ocrPasswordError) { %> aria-invalid="true" aria-describedby="ocr-password-error"<% } %>></label>
+                <% if (locals.ocrPasswordError) { %><p class="profile-field-error" id="ocr-password-error" role="alert"><%= locals.ocrPasswordError %></p><% } %>
+                <div class="runner-profile-form-actions"><button type="button" class="btn btn-sm btn-outline" data-cancel-profile-edit>Cancel</button><button type="submit" class="btn btn-sm btn-primary" data-save-btn>Confirm</button></div>
+              </form>
+            </details>
+          <% } else { %>
+            <form method="POST" action="/runner/profile/ocr-training" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= _csrfToken %>">
+              <input type="hidden" name="optedOut" value="<%= locals.ocrTrainingOptedOut ? '0' : '1' %>">
+              <button type="submit" class="btn btn-sm <%= _ocrButton %>"><%= _ocrAction %></button>
+            </form>
+          <% } %>
         </article>
       </section>
 

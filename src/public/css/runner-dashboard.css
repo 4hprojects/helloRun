@@ -1742,7 +1742,6 @@ code {
   color: #b45309;
 }
 
-
 .btn-icon-only {
   position: relative;
   display: inline-flex;
@@ -2793,15 +2792,8 @@ code {
 .latest-achievement-action--primary { justify-self: start; }
 .latest-achievement-actions--certificate .latest-achievement-action--primary { justify-self: stretch; width: 100%; }
 .latest-achievement-action i, .latest-achievement-action svg { width: 1rem; height: 1rem; }
-.latest-achievement-action[data-action-label] { position: relative; }
-.latest-achievement-action[data-action-label]::after { content: attr(data-action-label); position: absolute; right: 0; bottom: calc(100% + .45rem); z-index: 20; width: max-content; padding: .3rem .5rem; border-radius: .4rem; color: #fff; background: #0f172a; font-size: .72rem; font-weight: 700; line-height: 1.2; box-shadow: 0 4px 12px rgba(15, 23, 42, .18); pointer-events: none; }
-.latest-achievement-share { position: relative; min-width: 0; }
+.latest-achievement-share { min-width: 0; }
 .latest-achievement-share > .latest-achievement-action { width: 100%; }
-.latest-achievement-share-menu { position: absolute; top: calc(100% + .5rem); right: 0; z-index: 50; display: grid; width: min(14rem, calc(100vw - 2rem)); max-height: min(22rem, calc(100vh - 2rem)); overflow-y: auto; overscroll-behavior: contain; padding: .4rem; border: 1px solid #dbe3ec; border-radius: .75rem; background: #fff; box-shadow: 0 16px 40px rgba(15, 23, 42, .22); }
-.latest-achievement-share-menu[hidden] { display: none; }
-.latest-achievement-share-menu a, .latest-achievement-share-menu button { display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; width: 100%; padding: .55rem .7rem; border: 0; border-radius: .5rem; color: #1e293b; background: transparent; font: inherit; font-weight: 650; text-align: left; text-decoration: none; cursor: pointer; }
-.latest-achievement-share-menu a:hover, .latest-achievement-share-menu a:focus-visible, .latest-achievement-share-menu button:hover, .latest-achievement-share-menu button:focus-visible { outline: none; color: #9a3412; background: #fff7ed; }
-.latest-achievement-share-menu i, .latest-achievement-share-menu svg { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; }
 .latest-achievement-empty { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; min-width: 0; padding: 1.1rem; }
 .latest-achievement-empty-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: #fff7ed; color: #c2410c; }
 .latest-achievement-empty-icon svg { width: 1.5rem; height: 1.5rem; }
@@ -2826,7 +2818,7 @@ code {
   .latest-achievement-actions--certificate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .latest-achievement-actions--certificate .latest-achievement-action--primary { grid-column: 1 / -1; }
   .latest-achievement-action { width: 100%; white-space: normal; }
-  .latest-achievement-share-menu { top: auto; right: 0; bottom: calc(100% + .5rem); }
+  .latest-achievement-share .share-menu-options { top: auto; bottom: calc(100% + .5rem); }
   .latest-achievement-empty { grid-template-columns: auto minmax(0, 1fr); padding: 1rem; }
   .latest-achievement-empty .btn { grid-column: 1 / -1; width: 100%; }
 }
@@ -2891,7 +2883,7 @@ code {
 .dashboard-support-grid > .runner-dashboard-zone { min-width: 0; display: flex; flex-direction: column; }
 .dashboard-support-grid .card { flex: 1; }
 .dashboard-support-grid .dashboard-achievement { margin-bottom: 1.1rem; }
-.dashboard-achievement.is-share-open { position: relative; z-index: 40; }
+.dashboard-achievement:has(.share-menu[open]) { position: relative; z-index: 40; }
 .dashboard-tools .dashboard-secondary-links { grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; }
 .dashboard-tools .dashboard-secondary-links a { min-width: 0; }
 .dashboard-tools .dashboard-secondary-links strong,

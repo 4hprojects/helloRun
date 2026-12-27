@@ -220,7 +220,7 @@ test('runner badge endpoints return own badges and featured badge update is owne
   const publicBadgeHtml = await publicBadgePage.text();
   assert.match(publicBadgeHtml, /Verified Badge/);
   assert.match(publicBadgeHtml, /Share This Badge/);
-  assert.match(publicBadgeHtml, new RegExp(`/badges/${targetBadge.userBadgeId}/share-image\\.svg`));
+  assert.match(publicBadgeHtml, new RegExp(`/badges/${targetBadge.userBadgeId}/share-image\\.jpg`));
   assert.match(publicBadgeHtml, new RegExp(`/badges/${targetBadge.userBadgeId}/open-badge\\.json`));
   assert.match(publicBadgeHtml, /application\/ld\+json/);
   assert.match(publicBadgeHtml, /og:image:width/);
@@ -259,7 +259,7 @@ test('runner badge endpoints return own badges and featured badge update is owne
   assert.match(publicCollectionHtml, /Share this collection/);
   assert.match(publicCollectionHtml, /data-copy-collection-link/);
   assert.doesNotMatch(publicCollectionHtml, /Collection Summary/);
-  assert.match(publicCollectionHtml, new RegExp(`/runners/${seed.runner.userId}/badges/share-image\\.svg`));
+  assert.match(publicCollectionHtml, new RegExp(`/runners/${seed.runner.userId}/badges/share-image\\.jpg`));
   assert.match(publicCollectionHtml, new RegExp(targetBadge.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.doesNotMatch(publicCollectionHtml, new RegExp(seed.runner.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 

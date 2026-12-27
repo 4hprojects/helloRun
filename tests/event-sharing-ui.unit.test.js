@@ -5,15 +5,17 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ejs = require('ejs');
+const { buildShareMenu } = require('../src/utils/share-links');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (relativePath) => fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
-const partialPath = path.join(ROOT, 'src/views/partials/event-share-menu.ejs');
+const partialPath = path.join(ROOT, 'src/views/partials/share-menu.ejs');
 const partial = fs.readFileSync(partialPath, 'utf8');
 const listing = read('src/views/pages/events.ejs');
 const detail = read('src/views/pages/event-details.ejs');
-const sharingClient = read('src/public/js/event-share.js');
+const sharingClient = read('src/public/js/share-menu.js');
 const eventsCss = read('src/public/css/events.css');
+const shareCss = read('src/public/css/share-menu.css');
 const listService = read('src/services/public-event-list.service.js');
 const homeController = read('src/controllers/page/home.controller.js');
 
@@ -21,6 +23,7 @@ test('event share partial renders one accessible disclosure with encoded destina
   assert.doesNotThrow(() => ejs.compile(partial, { filename: partialPath }));
 
   const html = ejs.render(partial, {
+    buildShareMenu,
     instanceId: 'event-card-example',
     url: 'https://hellorun.online/events/example?ref=running&mode=virtual',
     title: 'Run & Walk 2026',
@@ -28,11 +31,11 @@ test('event share partial renders one accessible disclosure with encoded destina
     ariaLabel: 'Share Run and Walk 2026'
   }, { filename: partialPath });
 
-  assert.match(html, /<details[\s\S]*data-event-share/);
+  assert.match(html, /<details[\s\S]*data-share/);
   assert.match(html, /aria-haspopup="menu"/);
   assert.match(html, /aria-controls="event-card-exampleOptions"/);
-  assert.equal((html.match(/role="menuitem"/g) || []).length, 6);
-  for (const label of ['Copy link', 'Facebook', 'X', 'LinkedIn', 'WhatsApp', 'Email']) {
+  assert.equal((html.match(/role="menuitem"/g) || []).length, 7);
+  for (const label of ['Instagram', 'Copy link', 'Facebook', 'X', 'LinkedIn', 'WhatsApp', 'Email']) {
     assert.match(html, new RegExp(`>${label}<`));
   }
   assert.match(html, /https%3A%2F%2Fhellorun\.online%2Fevents%2Fexample%3Fref%3Drunning%26mode%3Dvirtual/);
@@ -46,11 +49,12 @@ test('event discovery exposes listing and per-card sharing to every visitor', ()
   assert.match(listing, /url: event\.share\.url/);
   assert.match(listing, /showTriggerText: false/);
   assert.match(listing, /instanceId: `eventCardShare-\$\{event\.slug\}`[\s\S]*?<% if \(locals\.isAuthenticated\) \{ %>/);
-  assert.match(listing, /<script nonce="<%= locals\.cspNonce \|\| String\(\) %>" src="\/js\/event-share\.js"><\/script>/);
+  assert.match(listing, /<script nonce="<%= locals\.cspNonce \|\| String\(\) %>" src="\/js\/share-menu\.js/);
 });
 
 test('event-card share trigger is icon-only while keeping its accessible name', () => {
   const html = ejs.render(partial, {
+    buildShareMenu,
     instanceId: 'event-card-icon-only',
     url: 'https://hellorun.online/events/example',
     title: 'Example Event',
@@ -75,8 +79,8 @@ test('event detail sharing uses the public URL and stays out of organizer previe
   assert.ok(detail.indexOf('instanceId: `eventBottomShare-${details.slug}`') < detail.indexOf('event-related-section'));
   assert.match(detail, /url: share\.url/);
   assert.match(detail, /triggerLabel: 'Share event'/);
-  assert.match(detail, /if \(!isPreviewMode\) \{ %><script nonce="<%= locals\.cspNonce \|\| String\(\) %>" src="\/js\/event-share\.js"><\/script>/);
-  assert.match(eventsCss, /\.event-share-options[\s\S]*z-index:\s*1001/);
+  assert.match(detail, /if \(!isPreviewMode\) \{ %><script nonce="<%= locals\.cspNonce \|\| String\(\) %>" src="\/js\/share-menu\.js/);
+  assert.match(shareCss, /\.share-menu-options[\s\S]*z-index:\s*1001/);
   assert.match(read('src/public/css/event-details.css'), /@media \(max-width: 900px\)[\s\S]*\.event-bottom-share[\s\S]*flex-direction:\s*column/);
 });
 
@@ -92,11 +96,10 @@ test('listing shares preserve the selected discovery URL while cards stay canoni
 test('event share menus close accessibly and provide copy feedback', () => {
   assert.match(sharingClient, /navigator\.clipboard/);
   assert.match(sharingClient, /Link copied\./);
-  assert.match(sharingClient, /event\.key !== 'Escape'/);
-  assert.match(sharingClient, /closeWidget\(openWidget, true\)/);
-  assert.match(sharingClient, /if \(!widget\.contains\(event\.target\)\)/);
-  assert.match(eventsCss, /\.event-share-trigger[\s\S]*min-height:\s*44px/);
-  assert.match(eventsCss, /\.event-card-share \.event-share-trigger[\s\S]*width:\s*44px[\s\S]*height:\s*44px[\s\S]*aspect-ratio:\s*1/);
-  assert.match(eventsCss, /\.event-share-options[\s\S]*z-index:\s*1001/);
-  assert.match(eventsCss, /\.event-card:has\(\.event-share-menu\[open\]\)/);
+  assert.match(sharingClient, /event\.key === 'Escape'/);
+  assert.match(sharingClient, /closeMenu\(menu, true\)/);
+  assert.match(shareCss, /\.share-menu-trigger[\s\S]*min-height:\s*44px/);
+  assert.match(eventsCss, /\.event-card-share \.share-menu-trigger[\s\S]*width:\s*44px[\s\S]*height:\s*44px[\s\S]*aspect-ratio:\s*1/);
+  assert.match(shareCss, /\.share-menu-options[\s\S]*z-index:\s*1001/);
+  assert.match(eventsCss, /\.event-card:has\(\.share-menu\[open\]\)/);
 });

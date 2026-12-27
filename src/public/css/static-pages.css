@@ -672,34 +672,8 @@
 .cert-share-block h2 { margin: 0; color: #0f172a; font-size: 1.3rem; }
 .cert-share-intro { margin: 0.5rem 0 1rem; color: #64748b; font-size: 0.88rem; line-height: 1.55; }
 
-.cert-share-buttons { display: flex; flex-wrap: wrap; gap: 0.55rem; }
-
-.cert-share-btn {
-  display: inline-flex;
-  gap: 0.45rem;
-  align-items: center;
-  justify-content: center;
-  min-height: 42px;
-  padding: 0.58rem 0.85rem;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-}
-
-.cert-share-btn svg { flex: 0 0 auto; width: 17px; height: 17px; }
-.cert-share-btn:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 5px 13px rgba(15, 23, 42, 0.14); }
-.cert-share-btn:focus-visible, .certificate-primary-action:focus-visible, .certificate-discover-card a:focus-visible { outline: 3px solid rgba(14, 165, 233, 0.35); outline-offset: 3px; }
-.cert-share-facebook { color: #fff; background: #1877f2; }
-.cert-share-x { color: #fff; background: #0f172a; }
-.cert-share-linkedin { color: #fff; background: #0a66c2; }
-.cert-share-email, .cert-share-copy { color: #0f172a; border-color: #cbd5e1; background: #fff; }
-.cert-copy-status { min-height: 1.3em; margin: 0.65rem 0 0; color: #0369a1; font-size: 0.78rem; }
+.certificate-primary-action:focus-visible,
+.certificate-discover-card a:focus-visible { outline: 3px solid rgba(14, 165, 233, 0.35); outline-offset: 3px; }
 
 .certificate-discover-card {
   display: flex;
@@ -768,8 +742,6 @@
   .certificate-card-body { padding: 1rem; }
   .certificate-authenticity-details div, .certificate-state-details div { grid-template-columns: 1fr; gap: 0.2rem; }
   .certificate-authenticity-details dd, .certificate-state-details dd { text-align: left; }
-  .cert-share-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cert-share-btn { width: 100%; }
 }
 
 /* ── Public runner profile (/runners/:userId) ── */
@@ -798,14 +770,14 @@
 .runner-profile-badge-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 0.75rem; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; transition: border-color 0.15s; }
 .runner-profile-badge-card:hover { border-color: #2563eb; }
 .runner-profile-badge-art { width: 48px; height: 48px; border-radius: 8px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-.runner-profile-badge-art img { width: 100%; height: 100%; object-fit: cover; }
+.runner-profile-badge-art:has(img) { width: 72px; height: 72px; background: transparent; }
+.runner-profile-badge-art img { width: 100%; height: 100%; object-fit: contain; }
 .runner-profile-badge-art i { color: #94a3b8; }
 .runner-profile-badge-name { font-size: 0.78rem; font-weight: 600; color: #0f172a; }
 .runner-profile-badge-event { font-size: 0.7rem; color: #94a3b8; }
 
 .runner-profile-share { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; }
 .runner-profile-share-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin: 0 0 0.5rem; }
-.runner-profile-share-btns { display: flex; gap: 0.4rem; }
 
 /* ── Contact organiser form ── */
 .contact-organiser-form { display: flex; flex-direction: column; gap: 0.5rem; }

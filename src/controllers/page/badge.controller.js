@@ -115,17 +115,16 @@ exports.getPublicBadgePage = async (req, res) => {
         ogType: 'article',
         ogTitle: `${badge.name} - Verified HelloRun Badge`,
         twitterTitle: `${badge.name} - Verified HelloRun Badge`,
-        ogImage: badgeShareImageUrl
+        ogImage: `${badgeUrl}/share-image.jpg`,
+        ogImageWidth: 1080,
+        ogImageHeight: 1350,
+        ogImageType: 'image/jpeg'
       },
       badge,
       badgeUrl,
       openBadgeUrl,
       openBadgeMetadata,
-      shareText,
-      facebookShareUrl: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(badgeUrl)}`,
-      xShareUrl: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(badgeUrl)}`,
-      linkedInShareUrl: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(badgeUrl)}`,
-      mailShareUrl: `mailto:?subject=${encodeURIComponent(`${badge.name} - Verified HelloRun Badge`)}&body=${encodeURIComponent(`${shareText}\n\n${badgeUrl}`)}`,
+      share: { url: badgeUrl, title: `${badge.name} - Verified HelloRun Badge`, text: shareText },
       formatDateOnly
     });
   } catch (error) {
@@ -242,7 +241,6 @@ exports.getPublicRunnerBadgeCollection = async (req, res) => {
     const totalPoints = badges.reduce((sum, b) => sum + (b.points || 0), 0);
     const baseUrl = getSitemapBaseUrl(req);
     const collectionUrl = `${baseUrl}/runners/${encodeURIComponent(runner.userId)}/badges`;
-    const collectionShareImageUrl = `${baseUrl}/runners/${encodeURIComponent(runner.userId)}/badges/share-image.svg`;
     const runnerName = [runner.firstName, runner.lastName].filter(Boolean).join(' ') || 'HelloRun Runner';
     const featuredBadge = badges.find((badge) => badge.isFeatured) || badges[0] || null;
     const badgesByScope = buildBadgeCollectionScopeSummary(badges);
@@ -263,7 +261,10 @@ exports.getPublicRunnerBadgeCollection = async (req, res) => {
         ogType: 'profile',
         ogTitle: collectionSeoTitle,
         twitterTitle: collectionSeoTitle,
-        ogImage: collectionShareImageUrl
+        ogImage: `${collectionUrl}/share-image.jpg`,
+        ogImageWidth: 1080,
+        ogImageHeight: 1350,
+        ogImageType: 'image/jpeg'
       },
       runner: {
         userId: runner.userId,
@@ -275,11 +276,7 @@ exports.getPublicRunnerBadgeCollection = async (req, res) => {
       featuredBadge,
       badgesByScope,
       collectionUrl,
-      shareText: collectionDescription,
-      facebookShareUrl: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(collectionUrl)}`,
-      xShareUrl: `https://twitter.com/intent/tweet?text=${encodeURIComponent(collectionDescription)}&url=${encodeURIComponent(collectionUrl)}`,
-      linkedInShareUrl: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(collectionUrl)}`,
-      mailShareUrl: `mailto:?subject=${encodeURIComponent(`${runnerName} - HelloRun Badge Collection`)}&body=${encodeURIComponent(`${collectionDescription}\n\n${collectionUrl}`)}`,
+      share: { url: collectionUrl, title: `${runnerName} - HelloRun Badge Collection`, text: collectionDescription },
       formatDateOnly
     });
   } catch (error) {
@@ -342,10 +339,7 @@ exports.getPublicRunnerProfile = async (req, res) => {
       } : null,
       recentBadges,
       profileUrl,
-      shareText: `Check out ${runnerName}'s running profile on HelloRun!`,
-      facebookShareUrl: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(profileUrl)}`,
-      xShareUrl: `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Check out ${runnerName}'s running profile on HelloRun!`)}&url=${encodeURIComponent(profileUrl)}`,
-      linkedInShareUrl: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(profileUrl)}`
+      share: { url: profileUrl, title: `${runnerName} - HelloRun Runner Profile`, text: `Check out ${runnerName}'s running profile on HelloRun!` }
     });
   } catch (error) {
     logger.error('Public runner profile error:', error);

@@ -49,7 +49,7 @@ async function getVerificationResult(req, res, next) {
       certificateNumber,
       result,
       canonicalUrl,
-      shareUrls: presentation.shareUrls
+      share: presentation.share
     });
   } catch (error) {
     return next(error);
@@ -61,7 +61,7 @@ function buildVerificationPagePresentation(result, canonicalUrl) {
     robots: 'noindex, nofollow',
     canonicalUrl
   };
-  let shareUrls = null;
+  let share = null;
   let title = 'Certificate Verification - HelloRun';
 
   if (result.found && result.certificate.status === 'valid') {
@@ -82,15 +82,10 @@ function buildVerificationPagePresentation(result, canonicalUrl) {
       ogImage: cert.eventLogoUrl || '',
       twitterCard: 'summary_large_image'
     };
-    shareUrls = {
-      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonicalUrl)}`,
-      x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(canonicalUrl)}`,
-      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(canonicalUrl)}`,
-      mail: `mailto:?subject=${encodeURIComponent(ogTitle)}&body=${encodeURIComponent(`${shareText}\n\n${canonicalUrl}`)}`
-    };
+    share = { url: canonicalUrl, title: ogTitle, text: shareText };
   }
 
-  return { title, seo, shareUrls };
+  return { title, seo, share };
 }
 
 function getRequestIpAddress(req) {

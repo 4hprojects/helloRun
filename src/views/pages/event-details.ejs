@@ -58,6 +58,7 @@
   <%- include('../layouts/head', { title: title, seo: typeof seo !== 'undefined' ? seo : null }) %>
   <link rel="stylesheet" href="/css/events.css">
   <link rel="stylesheet" href="/css/event-details.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
+  <link rel="stylesheet" href="/css/share-menu.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
   <% if (!isPreviewMode && typeof seo !== 'undefined' && seo?.structuredDataJson) { %>
     <script nonce="<%= locals.cspNonce || String() %>" type="application/ld+json"><%- seo.structuredDataJson %></script>
   <% } %>
@@ -190,7 +191,7 @@
             <% if (isPreviewMode) { %>
               <a href="<%= previewReturnHref %>" class="btn btn-outline btn-hero-secondary"><i data-lucide="arrow-left"></i><span>Back to Editor</span></a>
             <% } else { %>
-              <%- include('../partials/event-share-menu', {
+              <%- include('../partials/share-menu', {
                 instanceId: `eventHeroShare-${details.slug}`,
                 url: share.url,
                 title: share.title,
@@ -1183,7 +1184,7 @@
           <h2 id="eventBottomShareTitle">Know someone who would enjoy this event?</h2>
           <p>Share the official event page so they can review the dates, rules, and registration details.</p>
         </div>
-        <%- include('../partials/event-share-menu', {
+        <%- include('../partials/share-menu', {
           instanceId: `eventBottomShare-${details.slug}`,
           url: share.url,
           title: share.title,
@@ -1230,7 +1231,7 @@
 
   <%- include('../layouts/footer') %>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
-  <% if (!isPreviewMode) { %><script nonce="<%= locals.cspNonce || String() %>" src="/js/event-share.js"></script><% } %>
+  <% if (!isPreviewMode) { %><script nonce="<%= locals.cspNonce || String() %>" src="/js/share-menu.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script><% } %>
   <% if (locals.isAuthenticated) { %><script nonce="<%= locals.cspNonce || String() %>" src="/js/event-save.js"></script><% } %>
   <script nonce="<%= locals.cspNonce || String() %>">
     if (window.lucide) lucide.createIcons();
