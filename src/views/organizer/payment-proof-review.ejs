@@ -112,7 +112,7 @@
                   <% if (stated.amount || stated.reference || stated.method) { %>
                     <div>
                       <dt>Runner says they paid</dt>
-                      <dd><%= stated.amount ? Number(stated.amount).toFixed(2) : 'No amount' %> by <%= methodLabel(stated.method) || 'unknown method' %><%= stated.paidOn ? ` on ${stated.paidOn}` : '' %></dd>
+                      <dd><%= stated.amount ? Number(stated.amount).toFixed(2) : 'No amount' %> by <%= methodLabel(stated.method) || 'unknown method' %><%= stated.paidOn ? ` on ${stated.paidOn}` : '' %><%= stated.paidTime ? ` at ${stated.paidTime} (Manila time)` : '' %></dd>
                     </div>
                     <div>
                       <dt>Runner’s reference</dt>

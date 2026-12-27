@@ -95,7 +95,7 @@ test('amounts, references, and runner details are read strictly', () => {
   assert.equal(normalizeReference(' 1234-567 abC '), '1234567ABC');
 
   const now = new Date('2027-02-01T17:00:00Z'); // February 2 in Manila
-  assert.equal(parseStatedPayment({ paidOn: '2027-02-02' }, now).stated.paidOn, '2027-02-02');
+  assert.equal(parseStatedPayment({ paidOn: '2027-02-02', paidTime: '00:30' }, now).stated.paidOn, '2027-02-02');
   assert.match(parseStatedPayment({ paidOn: '2027-02-03' }, now).error, /future/);
   assert.match(parseStatedPayment({ paidOn: '2027-02-30' }, now).error, /date/);
   assert.match(parseStatedPayment({ paidAmount: 'five' }).error, /number/);
