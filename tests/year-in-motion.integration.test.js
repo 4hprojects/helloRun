@@ -89,7 +89,7 @@ test('current manual-file siblings count once and Strava link residues fail clos
   const file = { hash: 'e'.repeat(64), elapsedMs: 2400000 };
   const entry = baseRow(first, ids.first, '', { activityFile: file, activityTiming: 'unknown', submissionAttemptId: 'synthetic-file-attempt' });
   try {
-    await Submission.collection.insertOne(entry);
+    await Activity.collection.insertOne(entry);
     await Activity.collection.insertOne({ ...entry, _id: second, registrationId: ids.second, eventId: ids.event2, canonicalActivityId: legacyIdentityId(entry) });
     const result = await getSummary(owner._id, 2026);
     assert.equal(result.metrics.runs, 3);
@@ -98,7 +98,7 @@ test('current manual-file siblings count once and Strava link residues fail clos
     await Submission.collection.updateOne({ _id: ids.c }, { $set: { activityUrl: { provider: 'strava', providerActivityId: 'synthetic-restricted' } } });
     assert.equal((await getSummary(owner._id, 2026)).metrics.distanceMeters, 14000);
   } finally {
-    await Submission.collection.deleteOne({ _id: first });
+    await Activity.collection.deleteOne({ _id: first });
     await Activity.collection.deleteOne({ _id: second });
     await Submission.collection.updateOne({ _id: ids.c }, { $unset: { activityUrl: '' } });
   }
