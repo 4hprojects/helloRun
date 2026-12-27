@@ -226,7 +226,7 @@ test('bounded synthetic database benchmark records latency and indexed query pla
       times.push(performance.now() - start);
     }
     times.sort((a, b) => a - b);
-    const explain = await Activity.find({ runnerId: owner._id }).sort({ _id: 1 }).limit(10001).hint({ runnerId: 1, _id: 1 }).explain('executionStats');
+    const explain = await Activity.find({ runnerId: owner._id }).sort({ _id: 1 }).limit(10001).explain('executionStats');
     const stages = [];
     const inspect = (value) => { if (!value || typeof value !== 'object') return; if (value.stage) stages.push(value.stage); Object.values(value).forEach(inspect); };
     inspect(explain.queryPlanner.winningPlan);
