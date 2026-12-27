@@ -15,6 +15,9 @@ const Registration = require('../models/Registration');
 const { reserveCategorySlot, releaseCategorySlot } = require('./category-capacity.service');
 const { generateToken, hashToken } = require('./token.service');
 const communicationService = require('./communication.service');
+const { getRegistrationClosedBlock } = require('./guest-registration.service');
+const { getGuestPricingBlock } = require('./guest-registration-form.service');
+const { findAnyExistingRegistration, describeExistingRegistration } = require('./walk-in-registration.service');
 const logger = require('../utils/logger');
 
 const DEFAULT_OFFER_HOURS = 48;
@@ -115,6 +118,17 @@ function getWaitlistBlock(event, categoryId) {
 }
 
 /**
+ * Why an offer for this event could not be claimed, or null when it can.
+ *
+ * Checked before offering as well as when claiming: an offer nobody can take holds a slot
+ * until it expires. The guest-entry setting is left out on purpose, because it governs
+ * registering yourself, not taking a slot the event has offered you.
+ */
+function getOfferBlock(event) {
+  return getRegistrationClosedBlock(event) || getGuestPricingBlock(event);
+}
+
+/**
  * Check the details needed to register this person later.
  *
  * Deliberately lighter than validateGuestForm: joining a queue is not registering. The
@@ -171,6 +185,16 @@ async function joinWaitlist({ event, form, userId = null }) {
     const error = new Error('You are already registered for this event.');
     error.code = 'ALREADY_REGISTERED';
     error.confirmationCode = registered.confirmationCode;
+    throw error;
+  }
+
+  // A cancelled registration with money attached cannot be replaced yet, so an offer to this
+  // person could never be claimed. Say so now rather than after they have waited.
+  const unsettled = await findAnyExistingRegistration(event._id, email);
+  if (unsettled) {
+    const error = new Error(describeExistingRegistration(unsettled));
+    error.code = 'ALREADY_REGISTERED';
+    error.confirmationCode = unsettled.confirmationCode;
     throw error;
   }
 
@@ -250,6 +274,9 @@ async function getQueue(eventId, { categoryId = null, includeResolved = false } 
  * @returns {Promise<{offered: boolean, reason?: string, entry?: Object, token?: string}>}
  */
 async function offerNextSlot({ event, categoryId = '', actedByUserId = null }) {
+  const block = getOfferBlock(event);
+  if (block) return { offered: false, reason: 'not_claimable', message: block };
+
   const next = await WaitlistEntry.findOne({
     eventId: event._id,
     categoryId: categoryId || '',
@@ -501,6 +528,7 @@ module.exports = {
   joinWaitlist,
   validateWaitlistForm,
   getWaitlistBlock,
+  getOfferBlock,
   categoryIsFull,
   getQueue,
   positionOf,

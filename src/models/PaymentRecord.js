@@ -43,7 +43,8 @@ const confirmedSchema = new mongoose.Schema({
 const paymentRecordSchema = new mongoose.Schema({
   eventId: { type: mongoose.Schema.Types.ObjectId, ref: 'Event', required: true },
   registrationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Registration', required: true },
-  runnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  // Empty for a guest, who has no account.
+  runnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   // Set when the receipt pays for merch added after registering.
   upgradeId: { type: mongoose.Schema.Types.ObjectId, ref: 'PackageUpgrade', default: null },
   purpose: { type: String, enum: ['registration', 'upgrade'], default: 'registration' },

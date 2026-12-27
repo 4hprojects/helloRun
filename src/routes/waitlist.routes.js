@@ -24,15 +24,16 @@ const {
   joinWaitlist,
   validateWaitlistForm,
   getWaitlistBlock,
+  getOfferBlock,
   resolveOfferToken,
   markPromoted,
   positionOf
 } = require('../services/waitlist.service');
 const {
   validateGuestForm,
-  createGuestRegistration,
-  getGuestRegistrationBlock
+  createGuestRegistration
 } = require('../services/guest-registration.service');
+const { getGuestFormChoices, validateGuestChoices } = require('../services/guest-registration-form.service');
 const { getPublicEventVisibilityQuery } = require('../utils/public-event-visibility');
 
 const waitlistJoinLimiter = createRateLimiter({
@@ -188,9 +189,9 @@ router.get('/waitlist/offers/:token', waitlistLookupLimiter, async (req, res, ne
     if (!event) return unavailable(res, 'Event not found.', 404);
 
     // The event's own rules still apply. An offer window runs up to 336 hours, so
-    // registration can close — or the organiser can turn guest entry off — while the link
-    // sits unread. Without this the waitlist was a way around both.
-    const block = getGuestRegistrationBlock(event);
+    // registration can close while the link sits unread. Guest entry being off does not
+    // refuse an offer: the event chose this person, as it does for a walk-in.
+    const block = getOfferBlock(event);
     if (block) return unavailable(res, block, 410);
 
     return res.render('pages/waitlist-offer', {
@@ -199,7 +200,8 @@ router.get('/waitlist/offers/:token', waitlistLookupLimiter, async (req, res, ne
       entry: resolved.entry,
       token: req.params.token,
       form: {},
-      errors: {}
+      errors: {},
+      choices: getGuestFormChoices(event)
     });
   } catch (error) {
     return next(error);
@@ -214,6 +216,7 @@ router.post(
   async (req, res, next) => {
     let resolved;
     let event;
+    let claimForm = {};
     try {
       resolved = await resolveOfferToken(req.params.token);
       if (!resolved.ok) return unavailable(res, offerRejectionMessage(resolved.reason), 410);
@@ -221,7 +224,7 @@ router.post(
       event = await Event.findById(resolved.entry.eventId).lean();
       if (!event) return unavailable(res, 'Event not found.', 404);
 
-      const block = getGuestRegistrationBlock(event);
+      const block = getOfferBlock(event);
       if (block) return unavailable(res, block, 410);
 
       // The waitlist collected only enough to reach the person; a registration needs the
@@ -239,6 +242,10 @@ router.post(
         event
       );
 
+      form.answers = req.body;
+      claimForm = form;
+      Object.assign(errors, validateGuestChoices(event, form));
+
       if (Object.keys(errors).length > 0) {
         return res.status(400).render('pages/waitlist-offer', {
           title: `A slot is available - ${event.title}`,
@@ -246,11 +253,12 @@ router.post(
           entry: resolved.entry,
           token: req.params.token,
           form,
-          errors
+          errors,
+          choices: getGuestFormChoices(event)
         });
       }
 
-      const { registration, manageToken, hasAccount } = await createGuestRegistration({
+      const { registration, manageToken, hasAccount, amountDueText } = await createGuestRegistration({
         event,
         form,
         requestMeta: { ipAddress: getClientIp(req), userAgent: req.get('user-agent') },
@@ -276,7 +284,8 @@ router.post(
         event,
         registration,
         manageToken,
-        hasAccount
+        hasAccount,
+        amountDueText
       });
     } catch (error) {
       // A duplicate, a category that filled, or a distance with no price are all things the
@@ -288,8 +297,9 @@ router.post(
           event,
           entry: resolved.entry,
           token: req.params.token,
-          form: {},
-          errors: { form: error.message }
+          form: claimForm,
+          errors: { form: error.message },
+          choices: getGuestFormChoices(event)
         });
       }
       logger.error('Waitlist offer claim failed:', error);

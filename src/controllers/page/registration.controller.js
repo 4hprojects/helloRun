@@ -520,6 +520,8 @@ exports.postEventRegistration = async (req, res) => {
     registration.paymentDeadlineAt = isPaymentDue(registration) ? getPaymentDeadline(event) : null;
 
     await registration.save();
+    // The registration now occupies the slot, so a later error must not give it away.
+    reservedCategoryId = '';
     if (previousCancellation) {
       // The earlier order has the earlier price, so it must not be reused.
       await cancelRegistrationOrder(registration._id).catch((error) => {

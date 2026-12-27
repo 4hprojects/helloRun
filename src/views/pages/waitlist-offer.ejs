@@ -47,12 +47,7 @@
         </label>
         <% if (errors.mobile) { %><p class="guest-error"><%= errors.mobile %></p><% } %>
 
-        <label for="participationMode">Participation
-          <select id="participationMode" name="participationMode">
-            <option value="onsite" <%= form.participationMode === 'onsite' ? 'selected' : '' %>>Onsite</option>
-            <option value="virtual" <%= form.participationMode === 'virtual' ? 'selected' : '' %>>Virtual</option>
-          </select>
-        </label>
+        <%- include('partials/guest-entry-choices', { event, form, errors, choices }) %>
 
         <% if (entry.categoryId) { %>
           <label for="offeredCategory">Category
@@ -61,6 +56,8 @@
           <p class="race-pass-hint">
             The slot being held for you is in this category, so it cannot be changed here.
           </p>
+          <% var offered = choices.categories.find(function (category) { return category.value === String(entry.categoryLabel).toUpperCase(); }); %>
+          <% if (offered && offered.priceLabel) { %><p class="guest-fixed-choice">Entry fee: <strong><%= offered.priceLabel %></strong></p><% } %>
         <% } else if ((event.raceDistances || []).length) { %>
           <%# A legacy entry with no category. It holds no slot, so the claim reserves one
               normally and the choice is genuinely open. %>
@@ -72,8 +69,8 @@
               <% }); %>
             </select>
           </label>
-          <% if (errors.raceDistance) { %><p class="guest-error"><%= errors.raceDistance %></p><% } %>
         <% } %>
+        <% if (errors.raceDistance) { %><p class="guest-error"><%= errors.raceDistance %></p><% } %>
 
 
         <% if ((event.kitInventory || []).length) { %>
@@ -99,29 +96,7 @@
         <% if (errors.emergencyContactNumber) { %><p class="guest-error"><%= errors.emergencyContactNumber %></p><% } %>
 
 
-        <% (event.customQuestions || []).forEach(function (question) { %>
-          <% if (question.type === 'checkbox_agreement') { %>
-            <label class="guest-check">
-              <input type="checkbox" name="custom_<%= question.questionId %>">
-              <span><%= question.label %><%= question.required ? ' *' : '' %></span>
-            </label>
-          <% } else if (question.type === 'dropdown' || question.type === 'single_choice') { %>
-            <label for="custom_<%= question.questionId %>"><%= question.label %><%= question.required ? ' *' : '' %>
-              <select id="custom_<%= question.questionId %>" name="custom_<%= question.questionId %>" <%= question.required ? 'required' : '' %>>
-                <option value=""><%= question.required ? 'Select an answer' : 'No answer' %></option>
-                <% (question.options || []).forEach(function (option) { %>
-                  <option value="<%= option %>"><%= option %></option>
-                <% }); %>
-              </select>
-            </label>
-          <% } else { %>
-            <label for="custom_<%= question.questionId %>"><%= question.label %><%= question.required ? ' *' : '' %>
-              <input id="custom_<%= question.questionId %>" name="custom_<%= question.questionId %>" maxlength="300" <%= question.required ? 'required' : '' %>>
-            </label>
-          <% } %>
-          <% if (question.helpText) { %><p class="race-pass-hint"><%= question.helpText %></p><% } %>
-          <% if (errors['custom_' + question.questionId]) { %><p class="guest-error"><%= errors['custom_' + question.questionId] %></p><% } %>
-        <% }); %>
+        <%- include('partials/guest-custom-questions', { event, errors, answers: form.answers || {} }) %>
 
         <fieldset class="guest-waiver">
           <legend>Waiver</legend>

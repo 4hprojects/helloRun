@@ -772,7 +772,8 @@ async function sendEventEmail(eventKey, payload = {}) {
       email.eventTitle,
       email.confirmationCode,
       email.rejectionReason,
-      email.reviewNotes
+      email.reviewNotes,
+      { isGuest: email.isGuest, paymentUrl: email.paymentUrl }
     );
   }
   if (eventKey === 'result.approved') {

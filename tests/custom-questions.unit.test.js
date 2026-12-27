@@ -204,16 +204,18 @@ test('every registration path asks the questions and stores the answers', () => 
 
   for (const view of [
     'src/views/pages/event-register.ejs',
-    'src/views/pages/guest-register.ejs',
-    'src/views/pages/waitlist-offer.ejs',
+    'src/views/pages/partials/guest-custom-questions.ejs',
     'src/views/pages/transfer-accept.ejs'
   ]) {
     assert.match(read(view), /custom_<%= question\.questionId %>/, view);
   }
+  for (const view of ['src/views/pages/guest-register.ejs', 'src/views/pages/waitlist-offer.ejs']) {
+    assert.match(read(view), /include\('partials\/guest-custom-questions'/, view);
+  }
 });
 
 test('answers are escaped, being organiser and participant text on a public page', () => {
-  for (const view of ['src/views/pages/guest-register.ejs', 'src/views/pages/event-register.ejs']) {
+  for (const view of ['src/views/pages/partials/guest-custom-questions.ejs', 'src/views/pages/event-register.ejs']) {
     const source = read(view);
     assert.match(source, /<%= question\.label %>/, view);
     assert.doesNotMatch(source, /<%-\s*question\./, `${view} must never raw-render a question`);

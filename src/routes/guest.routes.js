@@ -23,8 +23,16 @@ const {
 const {
   validateGuestForm,
   getGuestRegistrationBlock,
+  getAmountDueText,
   createGuestRegistration
 } = require('../services/guest-registration.service');
+const {
+  getGuestFormChoices,
+  getGuestPricingBlock,
+  validateGuestChoices
+} = require('../services/guest-registration-form.service');
+const { getGuestPaymentPage, getGuestPaymentQrKey, submitGuestReceipt } = require('../services/guest-payment.service');
+const uploadService = require('../services/upload.service');
 const {
   resolveToken,
   touchLastUsed
@@ -52,6 +60,15 @@ const guestLookupLimiter = createRateLimiter({
   keyFn: (req) => `guest-lookup|${getClientIpKey(req)}`
 });
 
+const guestReceiptLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 10,
+  message: 'Too many receipt uploads. Please wait a few minutes and try again.',
+  keyFn: (req) => `guest-receipt|${getClientIpKey(req)}`
+});
+
+const getEntryBlock = (event) => getGuestRegistrationBlock(event) || getGuestPricingBlock(event);
+
 async function loadPublicEvent(slug) {
   return Event.findOne({ slug, ...getPublicEventVisibilityQuery() }).lean();
 }
@@ -62,6 +79,7 @@ function renderForm(res, { event, form = {}, errors = {}, status = 200 }) {
     event,
     form,
     errors,
+    choices: getGuestFormChoices(event),
     turnstileSiteKey: isTurnstileConfigured() ? getTurnstileSiteKey() : ''
   });
 }
@@ -69,7 +87,7 @@ function renderForm(res, { event, form = {}, errors = {}, status = 200 }) {
 router.get('/events/:slug/register/guest', guestLookupLimiter, async (req, res, next) => {
   try {
     const event = await loadPublicEvent(req.params.slug);
-    const block = getGuestRegistrationBlock(event);
+    const block = getEntryBlock(event);
     if (block) {
       return res.status(404).render('error', {
         title: 'Guest registration unavailable',
@@ -90,7 +108,7 @@ router.post(
   async (req, res, next) => {
     try {
       const event = await loadPublicEvent(req.params.slug);
-      const block = getGuestRegistrationBlock(event);
+      const block = getEntryBlock(event);
       if (block) {
         return res.status(403).render('error', {
           title: 'Guest registration unavailable',
@@ -100,6 +118,8 @@ router.post(
       }
 
       const { form, errors } = validateGuestForm(req.body, event);
+      form.answers = req.body;
+      Object.assign(errors, validateGuestChoices(event, form));
 
       if (isTurnstileConfigured()) {
         const verified = await verifyTurnstileToken({
@@ -115,9 +135,10 @@ router.post(
         return renderForm(res, { event, form, errors, status: 400 });
       }
 
-      const { registration, manageToken, hasAccount } = await createGuestRegistration({
+      const { registration, manageToken, hasAccount, amountDueText } = await createGuestRegistration({
         event,
         form,
+        accountMustSignIn: true,
         requestMeta: { ipAddress: getClientIp(req), userAgent: req.get('user-agent') }
       });
 
@@ -128,12 +149,15 @@ router.post(
         event,
         registration,
         manageToken,
-        hasAccount
+        hasAccount,
+        amountDueText
       });
     } catch (error) {
       if (error.code === 'DUPLICATE_GUEST' || error.code === 'CAPACITY' || error.code === 'PRICING') {
         const event = await loadPublicEvent(req.params.slug);
+        if (!event) return next(error);
         const { form } = validateGuestForm(req.body, event);
+        form.answers = req.body;
         return renderForm(res, {
           event,
           form,
@@ -208,12 +232,85 @@ router.get('/guest/registrations/:token', guestLookupLimiter, async (req, res, n
       registration,
       onsite,
       qrDataUrl,
+      amountDueText: getAmountDueText(registration),
       guestToken: req.params.token
     });
   } catch (error) {
     return next(error);
   }
 });
+
+async function renderGuestPayment(req, res, { registrationId, status = 200, receiptError = '' }) {
+  const payment = await getGuestPaymentPage({ registrationId, token: req.params.token });
+  // Nothing to pay, or already paid: back to the private page. Relative, so the credential
+  // is not written into a Location header.
+  if (!payment?.isDue) return res.redirect('.');
+  return res.status(status).render('pages/registration-payment', {
+    title: `Pay for ${payment.event.title} - HelloRun`,
+    payment,
+    deadlineText: '',
+    justRegistered: false,
+    receiptError
+  });
+}
+
+function renderInvalidLink(res) {
+  return res.status(404).render('error', {
+    title: 'Link not valid',
+    status: 404,
+    message: 'That link is not valid. Ask the organizer to send a new one.'
+  });
+}
+
+router.get('/guest/registrations/:token/payment', guestLookupLimiter, async (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'private, no-store');
+    const resolved = await resolveToken(req.params.token, 'manage');
+    if (!resolved.ok) return renderInvalidLink(res);
+    touchLastUsed(resolved.record._id);
+    return await renderGuestPayment(req, res, { registrationId: resolved.registrationId });
+  } catch (error) { return next(error); }
+});
+
+router.get('/guest/registrations/:token/payment-qr/:code([a-z0-9_]{2,30})', guestLookupLimiter, async (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'private, no-store');
+    const { code } = req.params;
+    const resolved = await resolveToken(req.params.token, 'manage');
+    const key = resolved.ok ? await getGuestPaymentQrKey({ registrationId: resolved.registrationId, code }) : '';
+    if (!key) return res.status(404).send('Payment code not found.');
+    const image = await uploadService.readPaymentMethodQr(key);
+    res.set({
+      'Content-Type': 'image/png',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Disposition': `${req.query.download === '1' ? 'attachment' : 'inline'}; filename="hellorun-${code}-qr.png"`
+    });
+    return res.send(image);
+  } catch (error) { return next(error); }
+});
+
+router.post(
+  '/guest/registrations/:token/payment-proof',
+  guestReceiptLimiter,
+  uploadService.uploadPaymentProof,
+  requireCsrfProtection,
+  async (req, res, next) => {
+    try {
+      res.set('Cache-Control', 'private, no-store');
+      const resolved = await resolveToken(req.params.token, 'manage');
+      if (!resolved.ok) return renderInvalidLink(res);
+      const result = await submitGuestReceipt({
+        registrationId: resolved.registrationId,
+        file: req.file,
+        uploadError: req.uploadError,
+        body: req.body,
+        context: { ipAddress: getClientIp(req), userAgent: req.get('user-agent') }
+      });
+      if (result.ok) return res.redirect('.');
+      return await renderGuestPayment(req, res, { registrationId: resolved.registrationId, status: 400, receiptError: result.error });
+    } catch (error) { return next(error); }
+  }
+);
 
 async function resolveGuestBib(req) {
   const resolved = await resolveToken(req.params.token, 'manage');

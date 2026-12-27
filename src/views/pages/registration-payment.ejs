@@ -26,6 +26,9 @@
     <% } else if (registration.paymentDeadlineAt) { %>
       <p class="reg-pay-note"><strong>Pay and upload your receipt by <%= deadlineText %>.</strong> After that, this order closes.</p>
     <% } %>
+    <% if (locals.receiptError) { %>
+      <div class="reg-pay-alert" role="alert"><strong>Your receipt was not sent.</strong> <%= receiptError %></div>
+    <% } %>
     <% if (registration.paymentRejectionReason) { %>
       <div class="reg-pay-alert" role="alert"><strong>Your last receipt needs a change.</strong> <%= registration.paymentRejectionReason %></div>
     <% } %>
@@ -85,7 +88,8 @@
         <%- include('../partials/payment-receipt-fields', { fieldId: 'page' }) %>
         <button type="submit" class="btn btn-primary">Submit receipt</button>
       </form>
-      <p><a href="/my-registrations"><%= payment.isClosed ? 'Back to' : 'Pay later from' %> My Registrations</a></p>
+      <% if (payment.isGuest) { %><p><a href="<%= payment.basePath %>">Pay later from your registration page</a></p>
+      <% } else { %><p><a href="/my-registrations"><%= payment.isClosed ? 'Back to' : 'Pay later from' %> My Registrations</a></p><% } %>
       <% if (payment.isMerch && !payment.isClosed && registration.paymentStatus === 'unpaid') { %>
         <form method="POST" action="<%= payment.basePath %>/cancel" class="reg-pay-cancel">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">

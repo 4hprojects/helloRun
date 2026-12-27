@@ -234,8 +234,8 @@
                 <% if (event.waitlistEnabled && distanceControl.items.some(function (item) { return item.isFull; })) { %>
                   <small id="raceDistanceFullHelp">
                     A category marked full has no slots left.
-                    <a href="/events/<%= event.slug %>/waitlist">Join its waitlist</a> and you will be
-                    emailed if one opens.
+                    Join a waitlist and you will be emailed if one opens:
+                    <% distanceControl.items.filter(function (item) { return item.isFull; }).forEach(function (item, index) { %><%= index ? ', ' : '' %><a href="/events/<%= event.slug %>/waitlist?category=<%= encodeURIComponent(item.categoryId) %>"><%= item.title %></a><% }) %>.
                   </small>
                 <% } %>
                 <% if (errors.raceDistance) { %><small class="error-text" id="raceDistanceError"><%= errors.raceDistance %></small><% } %>

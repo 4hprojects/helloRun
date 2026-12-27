@@ -140,6 +140,7 @@
   border-radius: 0.5rem;
 }
 .guest-form button { align-self: flex-start; min-height: 2.75rem; }
+.guest-fixed-choice { margin: 0; font-size: 0.9rem; }
 .guest-error { margin: 0; color: #b91c1c; font-size: 0.85rem; font-weight: 600; }
 .guest-waiver { border: 1px solid rgba(128,128,128,0.3); border-radius: 0.5rem; padding: 0.75rem; margin: 0; }
 .guest-waiver legend { padding: 0 0.35rem; font-size: 0.9rem; }

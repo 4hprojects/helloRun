@@ -29,6 +29,8 @@ const { evaluateRegistrationAchievementsInBackground } = require('./achievement.
 const { reserveCategorySlot, releaseCategorySlot } = require('./category-capacity.service');
 const { issueVirtualBib } = require('./race-bib-assignment.service');
 const { notifyWithRetry } = require('./reliable-communication.service');
+const communicationService = require('./communication.service');
+const { issueToken } = require('./guest-registration-token.service');
 const { syncRegistrationPaymentShadow } = require('./registration-payment-shadow.service');
 const { recordSyncFailureInBackground } = require('./sync-failure.service');
 const { updateRegistrationOrderPayment } = require('./shop/payment-review.service');
@@ -80,6 +82,12 @@ const defaults = {
     return async () => {};
   },
   notify: notifyWithRetry,
+  // For a message that carries a private link: a retry job would store the link in the open.
+  notifyOnce: (eventKey, payload) => communicationService.notify(eventKey, { ...payload, throwOnEmailFailure: true }),
+  async createGuestPaymentUrl(registration) {
+    const { token } = await issueToken(registration._id, registration.eventId, 'manage');
+    return `${String(process.env.APP_URL || '').replace(/\/$/, '')}/guest/registrations/${token}/payment`;
+  },
   updateOrder: updateRegistrationOrderPayment,
   syncShadow(registration) {
     if (!process.env.DATABASE_URL) return;
@@ -216,10 +224,12 @@ function createPaymentDecisionService(overrides = {}) {
 
   async function notifyRunner(eventKey, { registration, event, type, title, message, email, source }) {
     try {
-      const runner = email ? await deps.findRunner(registration.userId) : null;
+      const isGuest = !registration.userId;
+      let runner = null;
+      if (email) runner = isGuest ? registration.participant : await deps.findRunner(registration.userId);
       const registrationId = String(deps.registrationIdOf(registration));
       const metadata = { registrationId, eventId: String(event._id) };
-      await deps.notify(eventKey, {
+      const payload = {
         notification: {
           userId: registration.userId,
           type,
@@ -234,11 +244,23 @@ function createPaymentDecisionService(overrides = {}) {
           eventTitle: event.title || 'Event',
           confirmationCode: registration.confirmationCode || '',
           recipientUserId: registration.userId,
+          isGuest,
           metadata,
           ...deps.emailDetails,
           ...email
         } : null
-      }, { source });
+      };
+      if (isGuest && payload.email && eventKey === 'payment.rejected') {
+        try {
+          // The first link cannot be shown again, so a guest who lost it needs a new one here.
+          const paymentUrl = await deps.createGuestPaymentUrl(registration);
+          await deps.notifyOnce(eventKey, { ...payload, email: { ...payload.email, paymentUrl } });
+          return;
+        } catch (error) {
+          logger.error('Guest rejection email will be sent without a link:', { registrationId, error: error.message });
+        }
+      }
+      await deps.notify(eventKey, payload, { source });
     } catch (error) {
       logger.error('Payment decision communication failed:', { registrationId: String(registration._id), error: error.message });
     }
