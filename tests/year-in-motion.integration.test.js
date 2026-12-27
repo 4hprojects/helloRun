@@ -79,6 +79,8 @@ test('real adapter deduplicates cross-model activity and excludes provider resid
   assert.equal(result.metrics.distanceMeters, 14000);
   assert.equal(result.metrics.runs, 2);
   assert.equal(result.metrics.completedEvents, 3);
+  await Submission.collection.updateOne({ _id: ids.restricted }, { $set: { stravaActivity: { name: 'Synthetic API residue with stripped identifiers' } } });
+  assert.equal((await getSummary(owner._id, 2026)).metrics.distanceMeters, 14000);
   await Submission.collection.updateOne({ _id: ids.c }, { $set: { deletedAt: new Date() } });
   assert.equal((await getSummary(owner._id, 2026)).metrics.distanceMeters, 7000);
   await Submission.collection.updateOne({ _id: ids.c }, { $unset: { deletedAt: '' } });

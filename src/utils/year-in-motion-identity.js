@@ -14,7 +14,9 @@ function legacyIdentityId(row) {
 }
 
 function hasRestrictedResidue(row = {}) {
-  return isConnectedProviderSource(row.source) || row.validation?.method === 'strava'
+  const payload = row.stravaActivity?.toObject?.() || row.stravaActivity || {};
+  return row.yimRestrictedProviderResidue === true || Object.values(payload).some((value) => value !== null && value !== undefined && value !== '')
+    || isConnectedProviderSource(row.source) || row.validation?.method === 'strava'
     || row.activityUrl?.provider === 'strava' || /strava\.com/i.test(row.activityUrl?.normalizedUrl || '')
     || row.activityUrlVerification?.method === 'authorized_api'
     || Boolean(row.stravaActivity?.id || row.stravaActivity?.importedAt)
@@ -24,7 +26,8 @@ function hasRestrictedResidue(row = {}) {
 }
 
 function identityFields(row) {
-  if (hasRestrictedResidue(row) || row.source && row.source !== 'manual_upload') return {};
+  if (hasRestrictedResidue(row) || row.source && row.source !== 'manual_upload'
+    || row.activityProvenance?.origin && row.activityProvenance.origin !== 'first_party_submission') return {};
   const proofKey = String(row.proof?.key || '');
   const proofHash = String(row.proof?.hash || '');
   const runner = String(row.runnerId || '');

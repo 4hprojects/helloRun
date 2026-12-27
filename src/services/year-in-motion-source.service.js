@@ -9,6 +9,12 @@ const { resolveAccumulatedTargetDistanceKm, resolveAccumulatedTargetSteps } = re
 const { exclusionReason } = require('./year-in-motion-aggregate.service');
 const LIMIT = 10000;
 const FIELDS = '_id runnerId registrationId eventId canonicalActivityId activityIdentityReview activityAttribution activityTiming activityProvenance distanceKm elapsedMs runDate runType status source stravaActivity.id stravaActivity.importedAt validation.method validation.reviewRequired proof.key proof.hash proof.url activityFile.hash activityFile.elapsedMs activityUrl.provider activityUrl.providerActivityId activityUrl.normalizedUrl activityUrlVerification.method submissionAttemptId reviewedAt submittedAt suspiciousFlag duplicateSignals isPersonalRecord isSmokeTest isTestData isDeleted deletedAt testRunId createdByTest updatedAt';
+// Return only a residue boolean, never legacy provider metric/name payloads.
+const SOURCE_PROJECTION = { ...Object.fromEntries(FIELDS.split(' ').map((field) => [field, 1])), steps: 1,
+  yimRestrictedProviderResidue: { $cond: [{ $eq: [{ $type: '$stravaActivity' }, 'object'] }, { $gt: [{ $size: { $filter: {
+    input: { $objectToArray: '$stravaActivity' },
+    as: 'entry', cond: { $not: [{ $in: ['$$entry.v', [null, '']] }] }
+  } } }, 0] }, { $not: [{ $in: [{ $type: '$stravaActivity' }, ['missing', 'null']] }] }] } };
 
 function registrationContext(registration) {
   const event = registration?.eventId;
@@ -73,8 +79,8 @@ async function readAwards(owner, rows, registrations, timezone) {
 
 async function loadSources(owner, timezone) {
   const [standard, accumulated, registrations] = await Promise.all([
-    Submission.find({ runnerId: owner }).select(`${FIELDS} steps`).sort({ _id: 1 }).limit(LIMIT + 1).maxTimeMS(3000).lean(),
-    Activity.find({ runnerId: owner }).select(`${FIELDS} steps`).sort({ _id: 1 }).limit(LIMIT + 1).maxTimeMS(3000).lean(),
+    Submission.find({ runnerId: owner }).select(SOURCE_PROJECTION).sort({ _id: 1 }).limit(LIMIT + 1).maxTimeMS(3000).lean(),
+    Activity.find({ runnerId: owner }).select(SOURCE_PROJECTION).sort({ _id: 1 }).limit(LIMIT + 1).maxTimeMS(3000).lean(),
     Registration.find({ userId: owner }).select('_id eventId status isSmokeTest updatedAt pricingSnapshot raceDistance').populate({ path: 'eventId', select: 'isDeleted isTestData isSmokeTest isPersonalRecord virtualCompletionMode challengeMetrics primaryChallengeMetric targetDistanceKm targetSteps raceCategories updatedAt' }).limit(LIMIT + 1).maxTimeMS(3000).lean()
   ]);
   if ([standard, accumulated, registrations].some((items) => items.length > LIMIT)) {

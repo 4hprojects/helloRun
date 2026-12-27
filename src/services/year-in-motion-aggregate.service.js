@@ -26,6 +26,7 @@ function exclusionReason(row, owner, context = {}) {
   if (String(row.runnerId || '') !== String(owner)) return 'ownership';
   if (context.eventId && String(row.eventId || '') !== context.eventId) return 'event_scope';
   if (hasRestrictedResidue(row)) return 'restricted_provider';
+  if (row.activityProvenance?.origin && row.activityProvenance.origin !== 'first_party_submission') return 'unknown_provenance';
   if (row.activityUrl?.providerActivityId && !row.proof?.key && !row.activityFile?.hash) return 'unknown_provenance';
   if (row.source !== 'manual_upload' && row.activityProvenance?.origin !== 'first_party_submission') return 'unknown_provenance';
   if (row.isSmokeTest || row.testRunId || row.createdByTest || row.isTestData || context.fixture) return 'fixture';

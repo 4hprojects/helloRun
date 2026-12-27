@@ -16,7 +16,8 @@ test('one physical run credited twice plus distinct same-day run is 14 km', () =
 });
 test('provenance residues, other owners and unapproved/flagged/non-running data cannot contribute', () => {
   const result = summary([run('a', { distanceKm: 5 }), run('b', { status: 'submitted' }), run('c', { source: 'strava' }),
-    run('d', { stravaActivity: { id: 123 } }), run('e', { runnerId: 'other' }), run('f', { runType: 'walk' }), run('g', { suspiciousFlag: true })]);
+    run('d', { stravaActivity: { id: 123 } }), run('e', { runnerId: 'other' }), run('f', { runType: 'walk' }), run('g', { suspiciousFlag: true }),
+    run('stripped-id', { stravaActivity: { distanceMeters: 7000 } }), run('copied-origin', { activityProvenance: { origin: 'provider_api' } })]);
   assert.equal(result.metrics.distanceMeters, 5000);
 });
 test('conflicts and suspected reuse produce incomplete summaries and block export', () => {
