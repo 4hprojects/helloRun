@@ -1,0 +1,163 @@
+{
+  "synthetic": true,
+  "browser": "Installed Chromium via CDP",
+  "results": [
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "overflow": false,
+      "title": "Year in Motion",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "dashboard",
+      "zoom": 1
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": false,
+      "title": "Year in Motion",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "dashboard",
+      "zoom": 1
+    },
+    {
+      "width": 768,
+      "scrollWidth": 753,
+      "overflow": false,
+      "title": "Year in Motion",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "dashboard",
+      "zoom": 1
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1425,
+      "overflow": false,
+      "title": "Year in Motion",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "dashboard",
+      "zoom": 1
+    },
+    {
+      "width": 320,
+      "scrollWidth": 305,
+      "overflow": false,
+      "title": "Year in Motion",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "dashboard",
+      "zoom": 2
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "overflow": false,
+      "title": "Your 2026 in motion",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "recap",
+      "zoom": 1,
+      "keyboardNext": "Card 2 of 7"
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": false,
+      "title": "Your 2026 in motion",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "recap",
+      "zoom": 1,
+      "keyboardNext": "Card 2 of 7"
+    },
+    {
+      "width": 768,
+      "scrollWidth": 753,
+      "overflow": false,
+      "title": "Your 2026 in motion",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "recap",
+      "zoom": 1,
+      "keyboardNext": "Card 2 of 7"
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1425,
+      "overflow": false,
+      "title": "Your 2026 in motion",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "recap",
+      "zoom": 1,
+      "keyboardNext": "Card 2 of 7"
+    },
+    {
+      "width": 320,
+      "scrollWidth": 305,
+      "overflow": false,
+      "title": "Your 2026 in motion",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "recap",
+      "zoom": 2,
+      "keyboardNext": "Card 2 of 7"
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "overflow": false,
+      "title": "Summary Studio",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "studio",
+      "zoom": 1
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": false,
+      "title": "Summary Studio",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "studio",
+      "zoom": 1
+    },
+    {
+      "width": 768,
+      "scrollWidth": 753,
+      "overflow": false,
+      "title": "Summary Studio",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "studio",
+      "zoom": 1
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1425,
+      "overflow": false,
+      "title": "Summary Studio",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "studio",
+      "zoom": 1,
+      "hideNamePreview": true
+    },
+    {
+      "width": 320,
+      "scrollWidth": 305,
+      "overflow": false,
+      "title": "Summary Studio",
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "studio",
+      "zoom": 2
+    }
+  ],
+  "limitation": "Automated local fixtures; screen-reader and physical-device checks remain owner staging gates."
+}

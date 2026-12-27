@@ -1,6 +1,8 @@
 # Year in Motion repository reconciliation
 
-Reconciled: 2026-12-24. Owner: ROADMAP YIM-01. Status: Not implemented.
+Reconciled: 2026-12-24. Owner: ROADMAP YIM-01.
+Status: **Implemented; production/live verification pending**.
+See [evidence](evidence/README.md) and the [operational runbook](operational-runbook.md).
 
 ## Baseline
 

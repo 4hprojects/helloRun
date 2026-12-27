@@ -1,0 +1,43 @@
+{
+  "node": "v22.23.1",
+  "baseCommit": "f377c0cceeaf51a5bf076fbb86a32b1ea92696dd",
+  "results": [
+    {
+      "route": "/healthz",
+      "samples": 30,
+      "baseline": {
+        "p50Ms": 2.210182000000259,
+        "p95Ms": 4.027646000000004
+      },
+      "featureDisabled": {
+        "p50Ms": 2.217023000000154,
+        "p95Ms": 4.1857890000001134
+      }
+    },
+    {
+      "route": "/",
+      "samples": 30,
+      "baseline": {
+        "p50Ms": 21.239958999999544,
+        "p95Ms": 46.68016799999987
+      },
+      "featureDisabled": {
+        "p50Ms": 22.184465000000273,
+        "p95Ms": 37.69209400000045
+      }
+    },
+    {
+      "route": "/events",
+      "samples": 30,
+      "baseline": {
+        "p50Ms": 18.37554899999941,
+        "p95Ms": 33.61598599999979
+      },
+      "featureDisabled": {
+        "p50Ms": 17.57183299999997,
+        "p95Ms": 31.237382000000252
+      }
+    }
+  ],
+  "scope": "Alternating local HTTP reads, five warmups, local Mongo, PostgreSQL/Redis disabled, feature off. Shared-host noise; not staging capacity."
+}

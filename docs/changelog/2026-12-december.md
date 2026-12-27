@@ -1,5 +1,18 @@
 # December 2026 Changelog
 
+## December 27 — Year in Motion v1.1 review preparation
+
+Implemented private annual summaries, dashboard, manual recap, saved Studio designs,
+direct PNG exports, independent annual goals, consent-aware campaigns and full-admin
+controls. Identity and attribution are additive; source metrics and event credit
+retain their existing authority. Connected provider content remains excluded.
+
+Local fixtures cover ownership, CSRF, provenance, migration reruns, rollback controls,
+responsive layouts, four export formats, QR decoding and query performance. Switches
+default off. Staging, production migration, merge, deployment and activation remain
+owner gates under YIM-01. See [evidence](../plans/year-in-motion/evidence/README.md)
+and [runbook](../plans/year-in-motion/operational-runbook.md).
+
 ## December 25 — Screenshot, Link and Sync tabs
 
 - Submit Run Result can offer three tabs: Screenshot (default), Link, and a Sync placeholder.
