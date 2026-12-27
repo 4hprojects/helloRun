@@ -98,8 +98,9 @@ function getShirtSizeChart(event, packages = []) {
 
 /**
  * Whether a paid package can be sent. Payment and shipping stay separate: this reads the
- * payment status and never changes it. A runner who does not finish still receives the
- * items once the final deadline has passed.
+ * payment status and never changes it. A runner who does not finish still receives a
+ * package once the final deadline has passed. The event decides what it holds: for 2027k it
+ * is the participant shirt, never the finisher items.
  */
 function getPackageShippingState({ registration, event, isFinished = false, now = new Date() }) {
   const shipping = registration?.packageShipping || {};

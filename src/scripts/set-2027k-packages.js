@@ -46,6 +46,9 @@ function readSettings(source) {
   }));
 }
 
+// Photos added in the event editor use event-branding/package/ instead.
+const isMerchPhoto = (url) => String(url || '').includes('/event-branding/merchandise/');
+
 function getPublishedPhotoUrl(event, packageId) {
   const photo = MERCHANDISE_PHOTOS.find((item) => item.packageId === packageId);
   const images = event.finisherMerchandise?.imageItems || [];
@@ -61,11 +64,13 @@ function planPackages(event, { withEntryFee = false, backup = null, sizeChart = 
     registrationPackages: build2027kPackages({ withEntryFee }),
     shirtSizeChart: sizeChart
   });
-  // A product photo added in the event editor stays. Otherwise use the published merch photo.
+  // A product photo added in the event editor stays. Otherwise use the published merch photo,
+  // which also replaces an earlier merch photo after new artwork is published.
   if (!backup) {
     for (const item of next.registrationPackages) {
       const saved = current.registrationPackages.find(({ packageId }) => packageId === item.packageId);
-      item.imageUrl = saved?.imageUrl || getPublishedPhotoUrl(event, item.packageId);
+      const published = getPublishedPhotoUrl(event, item.packageId);
+      item.imageUrl = saved?.imageUrl && !(published && isMerchPhoto(saved.imageUrl)) ? saved.imageUrl : published;
     }
   }
   return {

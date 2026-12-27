@@ -44,20 +44,22 @@ const RACE_CATEGORIES = Object.freeze([{
 
 const MERCHANDISE_PREVIEW_NOTE = 'You cannot order yet. Prices include shipping within the Philippines, and we deliver to Philippine addresses only. Designs may change before orders open.';
 const MERCHANDISE_OPEN_NOTE = 'Prices include shipping within the Philippines, and we deliver to Philippine addresses only.';
-const SHIPS_AFTER_FINISH = 'Ships after your verified finish, or after January 14, 2028.';
+const SHIPS_AFTER_FINISH = 'Ships after your verified finish. If you do not finish, the participant shirt ships after January 14, 2028.';
+// Finisher items go only to verified finishers, so every medal buyer gives a shirt size.
+const NON_FINISHER_ITEM = 'If you do not finish, you receive the participant shirt instead';
 
 const MERCHANDISE_PREVIEW_ITEMS = Object.freeze([
-  { name: 'Challenger shirt', priceAmount: 599, description: 'For anyone taking on the challenge.', shippingNote: 'Ships when its batch is ready.' },
-  { name: 'Medal', priceAmount: 599, description: 'Antique-bronze 2027k medal.', shippingNote: SHIPS_AFTER_FINISH },
-  { name: 'Medal + 2027k shirt', priceAmount: 1099, description: 'The medal with a 2027k shirt.', shippingNote: SHIPS_AFTER_FINISH }
+  { name: 'Participant shirt', priceAmount: 599, description: 'For anyone taking on the challenge.', shippingNote: 'Ships when its batch is ready.' },
+  { name: 'Medal', priceAmount: 599, description: `Antique-bronze finisher medal for verified finishers. ${NON_FINISHER_ITEM}, so choose a shirt size.`, shippingNote: SHIPS_AFTER_FINISH },
+  { name: 'Medal + finisher shirt', priceAmount: 1099, description: `Finisher medal and finisher shirt for verified finishers. ${NON_FINISHER_ITEM} of both items.`, shippingNote: SHIPS_AFTER_FINISH }
 ]);
 
 // Product photos in docs/campaigns/2027k-merch/, in page order. The alt text also links a
 // published photo to its registration package.
 const MERCHANDISE_PHOTOS = Object.freeze([
-  { packageId: '2027k-medal', file: '2027k-medal.webp', alt: 'Antique-bronze 2027k medal engraved 2,027 KM, Challenge 2027' },
-  { packageId: '2027k-challenger-shirt', file: '2027k-challenger-shirt.webp', alt: 'Black Challenger shirt, front and back, printed 2,027 KM in 2027' },
-  { packageId: '2027k-medal-shirt', file: '2027k-bundle-shirt.webp', alt: 'Blue 2027k shirt, front and back, printed Every Kilometer Counts' }
+  { packageId: '2027k-medal', file: '2027k-medal.webp', alt: 'Antique-bronze 2027k medal, front and back, engraved 2,027 KM Finisher, on a black and gold ribbon' },
+  { packageId: '2027k-challenger-shirt', file: '2027k-participant-shirt.webp', alt: 'Teal participant shirt, front and back, printed 2,027 KM Challenge 2027 Participant in gold' },
+  { packageId: '2027k-medal-shirt', file: '2027k-finisher-shirt.webp', alt: 'Teal finisher shirt, front and back, printed 2,027 KM Challenge 2027 Finisher in gold' }
 ]);
 
 // Text-free photo behind the page title, in docs/campaigns/2027k-launch/.
@@ -65,11 +67,11 @@ const HERO_PHOTO_FILES = Object.freeze({ wide: '2027k-hero-wide.webp', phone: '2
 
 const FINISHER_MERCHANDISE = Object.freeze({
   enabled: true,
-  name: 'Medal + 2027k shirt',
+  name: 'Medal + finisher shirt',
   priceAmount: 1099,
   currency: 'PHP',
-  description: 'The optional bundle includes an antique-bronze medal and a 2027k shirt.',
-  includedItems: ['Antique-bronze medal', '2027k shirt'],
+  description: `The optional bundle includes an antique-bronze medal and the finisher shirt, for verified finishers. ${NON_FINISHER_ITEM} of both items.`,
+  includedItems: ['Antique-bronze medal', 'Finisher shirt'],
   shippingNote: 'Shipping within the Philippines is included.',
   previewItems: MERCHANDISE_PREVIEW_ITEMS,
   orderingState: 'preview',
@@ -110,7 +112,7 @@ function build2027kPackages({ withEntryFee = false } = {}) {
       shippingRule: ''
     },
     merch('2027k-challenger-shirt', shirt, { includedItems: { shirt: true }, shirtSizes: [...SHIRT_SIZES], shippingRule: 'when_ready' }),
-    merch('2027k-medal', medal, { includedItems: { medal: true }, shippingRule: 'after_finish_or_deadline' }),
+    merch('2027k-medal', medal, { includedItems: { medal: true }, shirtSizes: [...SHIRT_SIZES], shippingRule: 'after_finish_or_deadline' }),
     merch('2027k-medal-shirt', bundle, { includedItems: { medal: true, shirt: true }, shirtSizes: [...SHIRT_SIZES], shippingRule: 'after_finish_or_deadline' })
   ];
 }
