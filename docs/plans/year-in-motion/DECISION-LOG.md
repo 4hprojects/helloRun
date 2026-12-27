@@ -20,4 +20,5 @@ HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 | D14 | 2026-12-24: image text uses outlines from existing licensed font files | Avoids host-font substitution; preview and PNG share the same renderer. Unsupported alias characters return an actionable error. |
 | D15 | 2026-12-24: full-admin identity correction requires Mongo transactions and the existing audit ledger | Atomic references only; source metrics, proof and event credit stay unchanged. Ambiguous groups fail closed. |
 | D16 | 2026-12-24: generic campaign HTML uses no-store | Existing authenticated navigation and consent-aware session attribution make shared HTML caching inappropriate. |
+| D17 | 2026-12-24: migration and live fallback share one legacy identity function | Partial migration cannot double-count proven siblings. Legacy non-midnight dates remain unattributed; migration never infers an instant. |
 Append decisions: ID, date, options compared, final choice, rationale, tests/impact, owner action if required. Do not silently change approved scope.
