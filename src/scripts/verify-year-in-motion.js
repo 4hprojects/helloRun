@@ -63,6 +63,7 @@ async function verify() {
     });
     app.get('/fixture/:view', async (req, res) => {
       if (!['dashboard', 'recap', 'studio'].includes(req.params.view)) return res.sendStatus(404);
+      res.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'");
       const html = await ejs.renderFile(path.resolve(__dirname, `../views/runner/year-in-motion/${req.params.view}.ejs`), {
         title: 'Synthetic fixture | Year in Motion', summary, user: { firstName: 'Synthetic Runner' },
         isAuthenticated: true, isRunnerWorkspace: true, activeWorkspace: 'runner', canUseRunnerWorkspace: true, yearInMotionEnabled: true,
