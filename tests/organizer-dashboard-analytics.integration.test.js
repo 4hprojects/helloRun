@@ -58,7 +58,7 @@ test('organizer dashboard renders range analytics and queue links', async () => 
   assert.match(html, /class="organizer-dashboard-card organizer-utilities"/i);
   assert.match(html, /Organizer tools &amp; account/i);
   assert.match(html, /id="gettingStartedChecklist"/i);
-  assert.match(html, /src="\/js\/organizer-dashboard\.js"/i);
+  assert.match(html, /src="\/js\/organizer-dashboard\.js\?v=[^"]+"/i);
   assert.match(html, /href="\/contact\?source=organizer-dashboard"/i);
   assert.match(
     html,

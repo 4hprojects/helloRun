@@ -247,6 +247,9 @@ production services.
 - **2027k merch is on sale (December 27, 2026).** The four packages and the payment methods were
   loaded into production on December 25, and the owner started sales on December 27. The merch
   checkbox on the registration form is deployed. No test payment is recorded yet.
+- **Versioned CSS and JavaScript addresses are repository-complete and not deployed.** (December 27)
+  After the December 27 deploy, Cloudflare kept serving old stylesheets, which showed badge images at
+  full size on the runner profile. Until this is deployed, purge the Cloudflare cache after a deploy.
 - **One share menu with Instagram is repository-complete and not deployed.** (December 27)
   Badges, collections, runner profiles, certificates, events, and articles share the same seven
   options and a ready-made image. It was browser-checked locally. Sharing into the Instagram app

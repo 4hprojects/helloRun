@@ -1,5 +1,13 @@
 # December 2026 Changelog
 
+## December 27 — Deploys no longer show old styles
+
+- Every page adds the deployed version to its local CSS and JavaScript addresses. Cloudflare and
+  browsers keep these files for a day, so new pages could show with yesterday's styles.
+- It is added when a page is rendered (`src/utils/versioned-assets.js`), so views need no `?v=`.
+- Images replaced under the same name, and the comments component, can still take a day.
+- No migration or environment variable is needed. Browser-checked locally. Not deployed.
+
 ## December 27 — Shirt size sits under the merch item
 
 - On the registration form, the shirt size dropdown is directly below the item's photo and
