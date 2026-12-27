@@ -713,16 +713,6 @@ async function sendEventEmail(eventKey, payload = {}) {
   if (eventKey === 'organiser.direct_message') {
     return emailService.sendOrganizerDirectMessageEmail(email.to, email);
   }
-  if (eventKey === 'registration.cancellation_requested') {
-    return emailService.sendCancellationRequestedEmailToOrganizer(
-      email.to,
-      email.firstName,
-      email.runnerName,
-      email.eventTitle,
-      email.confirmationCode,
-      email.cancellationReason
-    );
-  }
   if (eventKey === 'registration.guest_confirmed') {
     return emailService.sendGuestRegistrationConfirmationEmail(email.to, email);
   }
@@ -860,7 +850,6 @@ function getSubjectForEvent(eventKey, payload = {}) {
     'result.submission_reminder': `24 hours left to submit your run: ${eventTitle}`,
     'registration.cancelled': `Registration Cancelled: ${eventTitle}`,
     'registration.guest_confirmed': `You are registered for ${eventTitle}`,
-    'registration.cancellation_requested': `Cancellation Requested: ${eventTitle}`,
     'registration.updated_by_organiser': `Registration Updated: ${eventTitle}`,
     'organiser.runner_contact': `Message about ${eventTitle}`,
     'organiser.direct_message': `Message about ${eventTitle}`,

@@ -9,7 +9,7 @@ const { issueSubmissionCertificate } = require('./certificate.service');
 const { buildVerificationUrl } = require('./certificateNumber.service');
 const communicationService = require('./communication.service');
 const { notifyWithRetry } = require('./reliable-communication.service');
-const { isSubmissionWindowOpen, isRunDateAlignedWithEvent } = require('../utils/submission-window');
+const { isSubmissionWindowOpen, getSubmissionWindowStartAt, isRunDateAlignedWithEvent } = require('../utils/submission-window');
 const SubmissionRemediationGrant = require('../models/SubmissionRemediationGrant');
 const { resolveAccumulatedTargetDistanceKm, resolveAccumulatedTargetSteps } = require('./accumulated-target.service');
 const { DEFAULT_WAIVER_TEMPLATE } = require('../utils/waiver');
@@ -30,6 +30,8 @@ const { recordReviewDecisionInBackground } = require('./review-decision.service'
 const { applyLinkedReview } = require('./linked-entry-review.service');
 const { assertSubmissionSourcePermitted } = require('./provider-policy.service');
 const { isManualSubmissionReview, normalizeSubmissionReviewMode } = require('../utils/submission-review-mode');
+const { PENDING_PAYMENT_STATUSES, canRunnerSubmitActivity, isHeldForPayment } = require('../utils/payment-workflow');
+const { assertEntryNotHeldForPayment, isEntryHeldForPayment } = require('./payment-hold.service');
 const { buildOcrVerification } = require('../utils/ocr/reviewer-verification');
 
 const APPROVABLE_STATUS = new Set(['submitted', 'rejected']);
@@ -504,6 +506,7 @@ async function reviewSubmission({
   }
 
   if (safeAction === 'approve') {
+    await assertEntryNotHeldForPayment(submission);
     if (!linkedFrom) assertLinkCheckedForApproval(submission, safeReviewNotes);
     // The checklist was confirmed on the source entry of a linked decision.
     if (requireVerification && !linkedFrom) {
@@ -891,7 +894,7 @@ async function getRunnerEligibleSubmissionRegistrationState(runnerId, options = 
 
   const [registrations, recoveryGrants] = await Promise.all([Registration.find({
     userId: runnerId,
-    paymentStatus: 'paid',
+    paymentStatus: { $in: ['paid', ...PENDING_PAYMENT_STATUSES] },
     status: 'confirmed'
   })
     .sort({ registeredAt: -1 })
@@ -973,7 +976,8 @@ async function getRunnerEligibleSubmissionRegistrationState(runnerId, options = 
         city: registration.eventId?.city || '',
         country: registration.eventId?.country || '',
         existingSubmissionStatus: submission?.status || '',
-        canResubmit: submission?.status === 'rejected'
+        canResubmit: submission?.status === 'rejected',
+        paymentPending: isHeldForPayment(registration)
       };
     });
   const context = buildSubmissionEligibilityContext(registrations, eligibleRegistrations, now);
@@ -1003,8 +1007,8 @@ async function getEligibleRunnerRegistration({ registrationId, runnerId }) {
   if (registration.status !== 'confirmed') {
     throw new Error('Run result submission requires a confirmed registration.');
   }
-  if (registration.paymentStatus !== 'paid') {
-    throw new Error('Run result submission requires a paid registration.');
+  if (!canRunnerSubmitActivity(registration)) {
+    throw new Error('Run result submission requires an active registration that was not refunded.');
   }
   if (registration.status === 'cancelled' || registration.status === 'refunded') {
     throw new Error('Cannot submit results for cancelled or refunded registrations.');
@@ -1202,7 +1206,7 @@ function buildPersonalRecordEligibleOption() {
 function buildSubmissionEligibilityContext(registrations, eligibleRegistrations, now) {
   const context = {
     eligibleEventCount: eligibleRegistrations.length,
-    paidConfirmedRegistrationCount: 0,
+    confirmedRegistrationCount: 0,
     closedSubmissionWindowCount: 0,
     upcomingSubmissionWindowCount: 0,
     latestClosedSubmissionDeadlineAt: null,
@@ -1213,7 +1217,7 @@ function buildSubmissionEligibilityContext(registrations, eligibleRegistrations,
   for (const registration of registrations) {
     const event = registration?.eventId;
     if (!event) continue;
-    context.paidConfirmedRegistrationCount += 1;
+    context.confirmedRegistrationCount += 1;
     if (eligibleRegistrations.some((item) => item.registrationId === String(registration._id))) {
       continue;
     }
@@ -1227,7 +1231,7 @@ function buildSubmissionEligibilityContext(registrations, eligibleRegistrations,
       continue;
     }
 
-    const opensAt = parseDateSafe(getSubmissionWindowStartAtForOption(registration, event));
+    const opensAt = parseDateSafe(getSubmissionWindowStartAt(registration, event));
     if (opensAt && now.getTime() < opensAt.getTime()) {
       context.upcomingSubmissionWindowCount += 1;
       if (!context.nextSubmissionWindowOpensAt || opensAt.getTime() < new Date(context.nextSubmissionWindowOpensAt).getTime()) {
@@ -1242,12 +1246,12 @@ function buildSubmissionEligibilityContext(registrations, eligibleRegistrations,
 
   if (context.closedSubmissionWindowCount > 0) {
     context.fallbackMessage = context.closedSubmissionWindowCount === 1
-      ? 'Your paid event registration is no longer accepting run result uploads. You can still save this activity as a Personal Record.'
-      : 'Your paid event registrations are no longer accepting run result uploads. You can still save this activity as a Personal Record.';
+      ? 'Your event registration is no longer accepting run result uploads. You can still save this activity as a Personal Record.'
+      : 'Your event registrations are no longer accepting run result uploads. You can still save this activity as a Personal Record.';
   } else if (context.upcomingSubmissionWindowCount > 0) {
     context.fallbackMessage = context.upcomingSubmissionWindowCount === 1
-      ? 'Your paid event registration is not accepting run result uploads yet. You can save this activity as a Personal Record for now.'
-      : 'Your paid event registrations are not accepting run result uploads yet. You can save this activity as a Personal Record for now.';
+      ? 'Your event registration is not accepting run result uploads yet. You can save this activity as a Personal Record for now.'
+      : 'Your event registrations are not accepting run result uploads yet. You can save this activity as a Personal Record for now.';
   } else {
     context.fallbackMessage = 'No eligible event is accepting submissions right now. You can still save this activity as a Personal Record.';
   }
@@ -1714,7 +1718,7 @@ function attachCertAndNotifyInBackground(submission, action, knownEventTitle) {
 }
 
 async function applyAutoApprovalIfEligible(submission) {
-  if (!isAutoApprovableSubmission(submission)) {
+  if (!isAutoApprovableSubmission(submission) || await isEntryHeldForPayment(submission)) {
     return submission;
   }
 
@@ -2069,23 +2073,6 @@ function getSubmissionDeadlineAtForOption(registration, event) {
     return event.virtualWindow.endAt;
   }
   return event.eventEndAt || null;
-}
-
-function getSubmissionWindowStartAtForOption(registration, event) {
-  if (!event) return null;
-  const participationMode = String(registration?.participationMode || '').trim().toLowerCase();
-  if (participationMode === 'virtual' && event.virtualWindow?.startAt) {
-    return event.virtualWindow.startAt;
-  }
-  if (participationMode === 'onsite') {
-    const windows = Array.isArray(event.onsiteCheckinWindows) ? event.onsiteCheckinWindows : [];
-    const starts = windows
-      .map((windowItem) => parseDateSafe(windowItem?.startAt))
-      .filter(Boolean)
-      .sort((a, b) => a.getTime() - b.getTime());
-    if (starts.length) return starts[0];
-  }
-  return event.eventStartAt || null;
 }
 
 function parseDateSafe(value) {

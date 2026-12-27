@@ -52,10 +52,18 @@
       <h2 id="payMethodTitle">2. Choose one way to pay</h2>
       <% if (payment.methods.length) { %>
         <p>Scan the code with your bank or e-wallet app, or save it and open it from the app. Enter the exact amount and check the payee name before you send. Your app may charge a transfer fee.</p>
-        <div class="reg-pay-methods">
+        <%# Without JavaScript the tab row stays hidden and every method is listed. %>
+        <div class="reg-pay-methods" data-payment-tabs>
+          <% if (payment.methods.length > 1) { %>
+            <div class="reg-pay-tabs" role="tablist" aria-label="Ways to pay" hidden>
+              <% payment.methods.forEach((method, index) => { %>
+                <button type="button" role="tab" id="payTab-<%= index %>" aria-controls="payMethod-<%= index %>" aria-selected="<%= index === 0 %>" <%= index === 0 ? '' : 'tabindex=-1' %>><%= method.label %></button>
+              <% }) %>
+            </div>
+          <% } %>
           <% payment.methods.forEach((method, index) => { %>
-            <details class="reg-pay-method" name="payment-method" <%= index === 0 ? 'open' : '' %>>
-              <summary><%= method.label %></summary>
+            <div class="reg-pay-method" id="payMethod-<%= index %>">
+              <h3><%= method.label %></h3>
               <div class="reg-pay-method-body">
                 <% if (method.qrUrl) { %>
                   <img src="<%= method.qrUrl %>" alt="<%= method.label %> payment QR code" width="320" height="320" <%= index === 0 ? '' : 'loading=lazy' %>>
@@ -68,7 +76,7 @@
                   <% } %>
                 </dl>
               </div>
-            </details>
+            </div>
           <% }) %>
         </div>
       <% } else { %>

@@ -233,7 +233,9 @@ const merchPayments = createPaymentDecisionService({
   updateOrder: async () => {},
   syncShadow: () => {},
   issueBib: async () => {},
-  evaluateAchievements: () => {}
+  evaluateAchievements: () => {},
+  // The registration itself was already paid, so none of its activities are held.
+  releaseActivities: () => {}
 });
 
 const merchPaymentPage = {

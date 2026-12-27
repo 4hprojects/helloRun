@@ -46,7 +46,7 @@
             </header>
             <div class="my-reg-list">
               <% registrationGroups.nextActions.forEach((item) => { %>
-                <%- include('../partials/my-registration-card', { item, _csrfToken, countryName, genderLabel, ageLabel }) %>
+                <%- include('../partials/my-registration-card', { item, _csrfToken }) %>
               <% }) %>
             </div>
           </section>
@@ -63,7 +63,7 @@
             </header>
             <div class="my-reg-list">
               <% registrationGroups.active.forEach((item) => { %>
-                <%- include('../partials/my-registration-card', { item, _csrfToken, countryName, genderLabel, ageLabel }) %>
+                <%- include('../partials/my-registration-card', { item, _csrfToken }) %>
               <% }) %>
             </div>
           </section>
@@ -84,7 +84,7 @@
             </summary>
             <div class="my-reg-list">
               <% registrationGroups.history.forEach((item) => { %>
-                <%- include('../partials/my-registration-card', { item, _csrfToken, countryName, genderLabel, ageLabel }) %>
+                <%- include('../partials/my-registration-card', { item, _csrfToken }) %>
               <% }) %>
             </div>
           </details>
