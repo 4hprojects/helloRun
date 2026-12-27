@@ -1,0 +1,133 @@
+{
+  "synthetic": true,
+  "browser": "firefox",
+  "version": "161.0.1",
+  "results": [
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "dashboard",
+      "zoom": 1
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "dashboard",
+      "zoom": 1
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "dashboard",
+      "zoom": 1
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "dashboard",
+      "zoom": 1
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "dashboard",
+      "zoom": 2
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "recap",
+      "zoom": 1,
+      "keyboardNext": "Card 2 of 7"
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "recap",
+      "zoom": 1,
+      "keyboardNext": "Card 2 of 7"
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "recap",
+      "zoom": 1,
+      "keyboardNext": "Card 2 of 7"
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "recap",
+      "zoom": 1,
+      "keyboardNext": "Card 2 of 7"
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "recap",
+      "zoom": 2,
+      "keyboardNext": "Card 2 of 7"
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "studio",
+      "zoom": 1
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "studio",
+      "zoom": 1
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "studio",
+      "zoom": 1
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "studio",
+      "zoom": 1
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "previewReady": true,
+      "view": "studio",
+      "zoom": 2
+    }
+  ],
+  "limitation": "Local Linux Firefox; physical-device, Safari and assistive-technology checks remain staging gates."
+}

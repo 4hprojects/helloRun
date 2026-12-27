@@ -4,9 +4,25 @@ Reconciled: 2026-12-24. Owner: ROADMAP YIM-01.
 Status: **Implemented; production/live verification pending**.
 See [evidence](evidence/README.md) and the [operational runbook](operational-runbook.md).
 
-## Baseline
+Reconciled again December 27 against main
+`996a208668ae900925aa1726402e3ca8512f9855` (merged PRs #77–80). The original
+workspace gained unrelated waiver/policy edits while development was paused.
+Review work moved to `/tmp/hellorun-yim-review`, branch
+`feat/year-in-motion-v1-1-review`; those unrelated edits remain in place and are
+excluded from this branch. Documentation conflicts retained current main history.
 
-Remote and local main: `f377c0cceeaf51a5bf076fbb86a32b1ea92696dd`.
+Current main adds manual FIT/TCX summaries, activity-link review and a provider
+policy registry. The adapter now reads only the minimal file/link provenance
+fields. Server-parsed manual file hashes support canonical identity; legacy file
+siblings still require a shared attempt. Unknown active/elapsed semantics remain
+untimed. Link-only provenance is incomplete; Strava links, authorized-API copies
+and connected provider sources fail closed. No connected activity service is read.
+New pure and real-adapter fixtures cover these seams. Full regression is rerun
+against this main revision; December 24 results remain historical baseline evidence.
+
+## Original December 24 baseline
+
+At branch creation, remote and local main: `f377c0cceeaf51a5bf076fbb86a32b1ea92696dd`.
 No tracked modifications at branch creation. Preserve unrelated untracked files.
 Package was already extracted; imported intact into this directory.
 

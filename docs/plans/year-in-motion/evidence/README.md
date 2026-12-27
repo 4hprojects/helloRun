@@ -1,5 +1,7 @@
 # Year in Motion review evidence
 
+Exact commands, results and corrected failures: [verification record](validation.md).
+
 All artifacts use invented fixtures and local services. No production runner data,
 connected provider activity, credentials, or persistent personal recap is included.
 The supplied reference PNG remains design-only.
@@ -20,7 +22,14 @@ The supplied reference PNG remains design-only.
 reduced-motion preference, keyboard recap navigation/replay and ready Studio previews.
 An early run exposed Studio grid/table minimum widths and footer link wrapping at
 200% text; scoped CSS fixes passed the rerun. Screenshots are viewport captures.
-Physical devices, other browser engines and assistive technology remain staging gates.
+Safari, physical devices and assistive technology remain staging gates.
+
+[Firefox results](firefox-checks.json) add 15 native WebDriver BiDi scenarios with
+the same widths and text resizing, reduced motion, ready previews and keyboard
+navigation. Example captures: [dashboard](firefox-dashboard-320.png),
+[recap](firefox-recap-320.png), [Studio](firefox-studio-1440.png).
+Safari, physical devices, browser UI zoom and assistive technology remain staging
+gates. Both local drivers use only invented loopback fixtures.
 
 ## Fixtures and security
 
@@ -51,7 +60,7 @@ p50/p95, process memory and eight independent QR decodes across all formats at
 record an IXSCAN query plan. Redis is disabled, so this includes source validation
 and recomputation rather than a synthetic cache-only hit.
 [Core route comparison](core-route-benchmarks.json) compares audited main
-`f377c0cceeaf51a5bf076fbb86a32b1ea92696dd` with the feature disabled: 30 alternating
+`996a208668ae900925aa1726402e3ca8512f9855` with the feature disabled: 30 alternating
 samples after five warmups per route. No material slowdown was observed locally.
 These measurements do not establish staging capacity or release SLOs.
 

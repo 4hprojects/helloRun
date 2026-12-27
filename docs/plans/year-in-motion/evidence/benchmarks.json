@@ -2,7 +2,7 @@
   "synthetic": true,
   "node": "v22.23.1",
   "platform": "linux",
-  "baseCommit": "f377c0cceeaf51a5bf076fbb86a32b1ea92696dd",
+  "baseCommit": "996a208668ae900925aa1726402e3ca8512f9855",
   "fixture": {
     "runs": 120,
     "distanceMeters": 1140000
@@ -10,20 +10,20 @@
   "aggregate": {
     "records": 10000,
     "samples": 25,
-    "p50Ms": 122.17805899999985,
-    "p95Ms": 205.66183300000012
+    "p50Ms": 93.61755700000003,
+    "p95Ms": 145.78655400000002
   },
   "render": {
     "samples": 4,
-    "p50Ms": 145.89982899999995,
-    "p95Ms": 364.6392329999999
+    "p50Ms": 107.07112000000006,
+    "p95Ms": 347.3261229999998
   },
   "memory": {
-    "rss": 407887872,
-    "heapTotal": 80826368,
-    "heapUsed": 50551904,
-    "external": 47857048,
-    "arrayBuffers": 35547231
+    "rss": 352702464,
+    "heapTotal": 80564224,
+    "heapUsed": 50627080,
+    "external": 30358633,
+    "arrayBuffers": 22828112
   },
   "qrResults": [
     {

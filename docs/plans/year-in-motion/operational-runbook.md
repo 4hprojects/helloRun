@@ -136,6 +136,7 @@ npm run test:unit
 DOTENV_CONFIG_PATH=.env.development npm run test:isolated
 node src/scripts/verify-year-in-motion.js --serve
 node src/scripts/check-year-in-motion-browser.js
+node src/scripts/check-year-in-motion-firefox.js
 ```
 
 The fixture server binds only `127.0.0.1:34194`. Its endpoints serve invented data and
@@ -144,3 +145,9 @@ temporary `jsqr@1.4.0` decoder with `--qr-module=/absolute/path/to/jsqr`; no app
 dependency or lockfile changed. Browser checks use installed Chromium/CDP, exact phone
 viewports, 200% text in desktop emulation, reduced motion, keyboard recap and live
 Studio preview. Physical-device and screen-reader verification remain owner gates.
+Firefox uses installed WebDriver BiDi, a temporary profile under the user's home
+directory for Snap compatibility, native keyboard actions and reduced-motion
+preferences. It checks the same 15 viewport/text-size scenarios. The fixture server
+must report its loopback listening address before browser checks begin. Its CSP
+blocks remote assets. Safari, real device zoom and screen-reader checks remain
+staging gates.
