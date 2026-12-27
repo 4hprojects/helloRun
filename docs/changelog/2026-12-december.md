@@ -1,5 +1,17 @@
 # December 2026 Changelog
 
+## December 28 — Register again after a paid registration is cancelled
+
+- The cancelled page now has a Register again button when the registration had a fee, a paid
+  add-on, or a receipt. Before, the runner could only contact the organizer.
+- The runner gets a new registration at the current price. Earlier payments and activities do not
+  carry over, and the page says so before the form opens.
+- The cancelled record keeps its code, receipt, payment status, and order for the organizer. It is
+  taken off the account, so it no longer shows in the runner's My Registrations.
+- The button is hidden when registration is closed, and when an order closed as unpaid has a late
+  receipt. Approving that receipt reopens the earlier registration.
+- No migration, environment variable, or package was added. Not deployed.
+
 ## December 28 — Receipt reading and exact payment time
 
 - Choosing a JPG or PNG receipt fills how the runner paid, the amount, date, time, and reference.

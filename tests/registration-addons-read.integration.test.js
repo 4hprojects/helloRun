@@ -180,6 +180,69 @@ test('a runner whose free registration was cancelled can register again, once', 
   }
 });
 
+test('a runner whose paid registration was cancelled can start a new one, once', async () => {
+  const cookie = await login(seed.noEmergencyRunner.email, seed.password);
+  const url = `${BASE_URL}/events/${seed.event.slug}/register`;
+  const filter = { eventId: seed.event._id, userId: seed.noEmergencyRunner._id };
+  const receiptUrl = '/payment-receipts/earlier.png';
+  const old = await Registration.findOneAndUpdate(filter, {
+    $set: {
+      status: 'cancelled', cancelledAt: new Date(), paymentStatus: 'paid', paymentAmountDue: 380,
+      paymentProof: { url: receiptUrl, uploadedAt: new Date() }
+    }
+  }, { new: true }).lean();
+
+  const statePage = await (await fetch(url, { headers: { Cookie: cookie } })).text();
+  assert.match(statePage, /register\?again=1"[^>]*>Register again</);
+
+  const { csrfToken, html } = await getCsrfFromAuthedPage(`/events/${seed.event.slug}/register?again=1`, cookie);
+  assert.match(html, /name="registerAgain" value="1"/);
+  assert.match(html, /do not carry over/);
+  const submit = (extra = {}) => fetch(url, {
+    method: 'POST',
+    headers: { Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      _csrf: csrfToken,
+      registerAgain: '1',
+      participationMode: 'virtual',
+      raceDistance: '5K',
+      waiverAccepted: 'on',
+      waiverSignature: `${seed.noEmergencyRunner.firstName} ${seed.noEmergencyRunner.lastName}`,
+      ...extra
+    }),
+    redirect: 'manual'
+  });
+
+  const invalid = await submit({ waiverSignature: '' });
+  assert.equal(invalid.status, 400);
+  assert.match(await invalid.text(), /name="registerAgain" value="1"/);
+  assert.equal(String((await Registration.findOne(filter).lean())._id), String(old._id));
+
+  await Promise.all([submit(), submit()]);
+  const rows = await Registration.find(filter).lean();
+  assert.equal(rows.length, 1);
+  assert.notEqual(String(rows[0]._id), String(old._id));
+  assert.equal(rows[0].status, 'confirmed');
+  assert.equal(rows[0].paymentProof.url, '');
+
+  const kept = await Registration.findById(old._id).lean();
+  assert.equal(kept.userId, null);
+  assert.equal(kept.status, 'cancelled');
+  assert.equal(kept.paymentStatus, 'paid');
+  assert.equal(kept.paymentProof.url, receiptUrl);
+  assert.equal(kept.confirmationCode, old.confirmationCode);
+
+  let shadow;
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    [shadow] = await getPostgresClient()`
+      select mongo_user_id from registrations where mongo_registration_id = ${String(rows[0]._id)}
+    `;
+    if (shadow) break;
+    await sleep(100);
+  }
+  assert.equal(shadow?.mongo_user_id, String(seed.noEmergencyRunner._id));
+});
+
 test('registration submit rejects tampered add-on ids and does not create registration', async () => {
   const cookie = await login(seed.runner.email, seed.password);
   await waitForSessionReady('/runner/dashboard', cookie);

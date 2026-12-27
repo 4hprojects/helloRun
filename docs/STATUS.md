@@ -19,6 +19,9 @@ second-operator evidence was not accessed.
 The repository contains implementation and focused automated coverage for the
 core platform:
 
+- a Register again button after a paid registration is cancelled (December 28). It creates a new
+  registration at the current price and keeps the cancelled record and its receipt for the
+  organizer. Not deployed;
 - receipt reading and exact payment time (December 28): choosing a receipt picture fills the
   method, amount, date, time, and reference on the runner's device. The time is required unless
   the runner ticks that the receipt shows none. Organizers see the time and a flag when the

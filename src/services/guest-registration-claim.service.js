@@ -98,6 +98,8 @@ async function findClaimableRegistrations(user) {
  */
 async function detachCancelledRegistration(cancelled, userId) {
   const moveTo = async (owner, participantType) => {
+    // Save only while nobody else has moved it, so a double submit cannot detach it twice.
+    cancelled.$where = { userId: cancelled.userId, status: 'cancelled' };
     cancelled.userId = owner;
     cancelled.participantType = participantType;
     await cancelled.save();
@@ -203,5 +205,6 @@ async function claimRegistration({ registrationId, user }) {
 module.exports = {
   getClaimEligibilityError,
   findClaimableRegistrations,
-  claimRegistration
+  claimRegistration,
+  detachCancelledRegistration
 };
