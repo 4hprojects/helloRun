@@ -1,5 +1,17 @@
 # December 2026 Changelog
 
+## December 27 — New 2027k medal and shirt artwork
+
+- New photos replace the 2027k medal and both shirts. The Challenger shirt is now the
+  Participant shirt, and the bundle is now Medal + finisher shirt. Package ids and prices are
+  unchanged. The medal and finisher shirt say "Finisher".
+- `src/scripts/set-2027k-packages.js` now replaces an earlier merch photo on a package. Before,
+  the registration form would have kept the old one. Photos added in the event editor stay.
+- Finisher items go only to verified finishers. A medal or bundle buyer who does not finish
+  receives the participant shirt after January 14, 2028. Medal buyers now choose a shirt
+  size, and the event page and order form state the rule before payment.
+- Not published. Run `src/scripts/update-2027k-copy.js` first, then the package loader.
+
 ## December 27 — Shirt size chart
 
 - The registration and add-merch forms can show a "Size chart" below the shirt size, with chest

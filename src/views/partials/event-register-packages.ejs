@@ -24,6 +24,7 @@
           <strong><%= packageOption.name %></strong>
           <% if (packageOption.currentAmountLabel) { %><small class="registration-choice-price"><%= packageOption.currentAmountLabel %><%= packageOption.currentPricingPeriodLabel ? ` · ${packageOption.currentPricingPeriodLabel}` : '' %></small><% } %>
           <small><%= (packageOption.includedItems || []).length ? packageOption.includedItems.join(', ') : 'Package registration' %></small>
+          <% if (packageOption.isShipped && packageOption.notes) { %><small><%= packageOption.notes %></small><% } %>
           <% if (packageOption.isShipped) { %><small><%= packageOption.shippingLabel %>. Shipping within the Philippines is included.</small><% } %>
           <% if (packageOption.availabilityMessage) { %><small class="registration-option-warning"><%= packageOption.availabilityMessage %></small><% } %>
         </span>
