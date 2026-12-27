@@ -1942,6 +1942,28 @@
   margin-top: 0.6rem;
 }
 
+.registration-merch-details:has(img) {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 0.85rem;
+}
+
+.registration-merch-details[hidden] {
+  display: none;
+}
+
+.registration-merch-details .registration-choice-image {
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+
+@media (max-width: 420px) {
+  .registration-merch-details:has(img) {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+}
+
 .registration-merch-details p {
   margin: 0 0 0.35rem;
   color: var(--register-muted);
@@ -1959,6 +1981,8 @@
 }
 
 .registration-shipping-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem 0.75rem;
   margin-top: 0.5rem;
   padding-top: 0;
   border-top: 0;
@@ -1966,6 +1990,44 @@
 
 .registration-shipping-grid .form-group {
   align-content: start;
+  grid-column: span 3;
+  margin: 0;
+}
+
+.registration-shipping-grid .form-group.is-third {
+  grid-column: span 2;
+}
+
+/* The shared green "valid" border would mark only the text fields, beside plain dropdowns. */
+.registration-shipping-grid input:valid:not(:placeholder-shown):not(:focus):not([aria-invalid="true"]) {
+  border-color: #b8c1ce;
+}
+
+.registration-shipping-grid select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.registration-shipping-status {
+  margin: 0.4rem 0 0;
+  color: var(--register-muted);
+  font-size: 0.82rem;
+}
+
+.registration-shipping-status:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .registration-shipping-grid .form-group,
+  .registration-shipping-grid .form-group.is-third {
+    grid-column: 1 / -1;
+  }
+
+  .registration-shipping-grid .form-group:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
 }
 
 .registration-package-size {

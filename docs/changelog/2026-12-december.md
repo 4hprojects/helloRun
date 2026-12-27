@@ -1,5 +1,17 @@
 # December 2026 Changelog
 
+## December 27 — Compact shipping form with postal code lookup
+
+- The merch shipping form starts with the postal code, which fills or narrows the province and
+  city. The city then lists its barangays. House number, recipient, and mobile number follow.
+- The fields take three rows on wide screens instead of four taller ones. The merch photo sits
+  beside its details. Empty fields no longer show a green border.
+- The same form serves registration and adding merch later.
+- Places that are not listed can be typed, and the form still works if the lists cannot load.
+- Sources and corrections are in the
+  [Philippine address data reference](../reference/features/philippine-address-data.md).
+- No migration is needed. Browser-checked on local databases. Not deployed.
+
 ## December 27 — Merch sales card on the event's Manage page
 
 - The Manage page has a Merch sales card with the status, each item and its current price, and

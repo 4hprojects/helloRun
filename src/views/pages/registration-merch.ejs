@@ -32,5 +32,6 @@
   <%- include('../layouts/footer') %>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/registration-merch.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/ph-address-fields.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script>
 </body>
 </html>

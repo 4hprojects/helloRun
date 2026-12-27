@@ -8,14 +8,15 @@
   const entryPackage = merchPackages.length && entryPackages.length === 1 && entryPackages[0].isAvailableNow ? entryPackages[0] : null;
   const isMerchOrdered = Boolean(formData.orderMerch || selectedPackage.isShipped);
   const allShirtSizes = Array.from(new Set(packages.flatMap((option) => option.shirtSizes || [])));
+  // In the order the address lookup fills them: public/js/ph-address-fields.js.
   const shippingFields = [
-    { name: 'shippingName', label: 'Recipient name', max: 120, autocomplete: 'shipping name' },
-    { name: 'shippingMobile', label: 'Philippine mobile number', max: 25, autocomplete: 'shipping tel', type: 'tel', hint: 'The courier uses this number.' },
-    { name: 'shippingStreet', label: 'House number and street', max: 200, autocomplete: 'shipping street-address' },
-    { name: 'shippingBarangay', label: 'Barangay', max: 100 },
-    { name: 'shippingCity', label: 'City or municipality', max: 100, autocomplete: 'shipping address-level2' },
-    { name: 'shippingProvince', label: 'Province or Metro Manila', max: 100, autocomplete: 'shipping address-level1' },
-    { name: 'shippingPostalCode', label: 'Postal code', max: 4, autocomplete: 'shipping postal-code', inputmode: 'numeric' }
+    { name: 'shippingPostalCode', label: 'Postal code', max: 4, size: 'third', autocomplete: 'shipping postal-code', inputmode: 'numeric', isZip: true },
+    { name: 'shippingProvince', label: 'Province', max: 100, size: 'third', autocomplete: 'shipping address-level1', part: 'province' },
+    { name: 'shippingCity', label: 'City or municipality', max: 100, size: 'third', autocomplete: 'shipping address-level2', part: 'city' },
+    { name: 'shippingBarangay', label: 'Barangay', max: 100, size: 'half', part: 'barangay' },
+    { name: 'shippingStreet', label: 'House number and street', max: 200, size: 'half', autocomplete: 'shipping street-address' },
+    { name: 'shippingName', label: 'Recipient name', max: 120, size: 'half', autocomplete: 'shipping name' },
+    { name: 'shippingMobile', label: 'Mobile number for the courier', max: 25, size: 'half', autocomplete: 'shipping tel', type: 'tel' }
   ];
 %>
 <% if (entryPackage) { %>
@@ -93,18 +94,18 @@
 <% } %>
 
 <% if (hasShippedPackages) { %>
-  <fieldset class="registration-choice-group" id="packageShippingGroup" data-package-shipping <%= selectedPackage.isShipped ? '' : 'hidden' %>>
+  <fieldset class="registration-choice-group" id="packageShippingGroup" data-package-shipping data-ph-address data-version="<%= locals.assetVersion || 'dev' %>" <%= selectedPackage.isShipped ? '' : 'hidden' %>>
     <legend>Where should we ship it?</legend>
-    <p class="choice-helper">Philippine addresses only. The organizer uses these details to send your package.</p>
+    <p class="choice-helper">Philippine addresses only. Enter the postal code first to fill in the province and city.</p>
     <div class="register-field-grid registration-shipping-grid">
       <% shippingFields.forEach((field) => { %>
-        <div class="form-group <%= errors[field.name] ? 'has-error' : '' %>">
+        <div class="form-group is-<%= field.size %> <%= errors[field.name] ? 'has-error' : '' %>">
           <label for="<%= field.name %>"><%= field.label %> <span aria-hidden="true">*</span></label>
-          <input id="<%= field.name %>" name="<%= field.name %>" type="<%= field.type || 'text' %>" value="<%= shipping[field.name] || '' %>" maxlength="<%= field.max %>" autocomplete="<%= field.autocomplete || 'off' %>" inputmode="<%= field.inputmode || (field.type === 'tel' ? 'tel' : 'text') %>" <%= isClosed ? 'disabled' : '' %> aria-invalid="<%= errors[field.name] ? 'true' : 'false' %>" aria-describedby="<%= errors[field.name] ? `${field.name}Error` : field.hint ? `${field.name}Hint` : '' %>">
-          <% if (field.hint) { %><small id="<%= field.name %>Hint"><%= field.hint %></small><% } %>
+          <input id="<%= field.name %>" name="<%= field.name %>" type="<%= field.type || 'text' %>" value="<%= shipping[field.name] || '' %>" maxlength="<%= field.max %>" placeholder=" " <%= field.isZip ? 'data-ph-zip' : '' %> <% if (field.part) { %>data-ph-part="<%= field.part %>"<% } %> autocomplete="<%= field.autocomplete || 'off' %>" inputmode="<%= field.inputmode || (field.type === 'tel' ? 'tel' : 'text') %>" <%= isClosed ? 'disabled' : '' %> aria-invalid="<%= errors[field.name] ? 'true' : 'false' %>" <% if (errors[field.name]) { %>aria-describedby="<%= field.name %>Error"<% } %>>
           <% if (errors[field.name]) { %><small class="error-text" id="<%= field.name %>Error"><%= errors[field.name] %></small><% } %>
         </div>
       <% }) %>
     </div>
+    <p class="registration-shipping-status" data-ph-status role="status"></p>
   </fieldset>
 <% } %>

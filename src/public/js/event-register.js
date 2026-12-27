@@ -3,13 +3,13 @@
 
   // Mirrors the server checks in src/utils/package-shipping.js, which decide.
   const SHIPPING_FIELDS = [
-    ['shippingName', 'Enter the name of the person receiving the package.'],
-    ['shippingMobile', 'Enter a Philippine mobile number, such as 0917 123 4567.', /^(\+?63|0)9\d{9}$/],
-    ['shippingStreet', 'Enter the house number and street.'],
-    ['shippingBarangay', 'Enter the barangay.'],
-    ['shippingCity', 'Enter the city or municipality.'],
+    ['shippingPostalCode', 'Enter a 4-digit Philippine postal code.', /^\d{4}$/],
     ['shippingProvince', 'Enter the province, or Metro Manila.'],
-    ['shippingPostalCode', 'Enter a 4-digit Philippine postal code.', /^\d{4}$/]
+    ['shippingCity', 'Enter the city or municipality.'],
+    ['shippingBarangay', 'Enter the barangay.'],
+    ['shippingStreet', 'Enter the house number and street.'],
+    ['shippingName', 'Enter the name of the person receiving the package.'],
+    ['shippingMobile', 'Enter a Philippine mobile number, such as 0917 123 4567.', /^(\+?63|0)9\d{9}$/]
   ];
 
   const onReady = () => {
