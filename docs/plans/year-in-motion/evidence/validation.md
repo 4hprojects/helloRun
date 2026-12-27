@@ -19,7 +19,7 @@ The final integration run uses a dedicated database, preserving shared developme
 | `NODE_ENV=test MONGODB_URI=mongodb://127.0.0.1:27017/hellorun_ci_unreachable DATABASE_URL= REDIS_URL= SESSION_SECRET=ci-only-not-a-production-secret npm run test:unit` | 2,948 pass on the final merged tree; zero failures/skips |
 | `node --test tests/year-in-motion-*.unit.test.js` | 22 pass; zero failures/skips; repeated after final recognition links |
 | `DOTENV_CONFIG_PATH=.env.development MONGODB_URI='mongodb://127.0.0.1:27018/hellorun_yim_review_test?replicaSet=rs0&directConnection=true' node src/scripts/run-test-group.js tests/year-in-motion.integration.test.js` | 17 pass; zero failures/skips |
-| `DOTENV_CONFIG_PATH=.env.development MONGODB_URI='mongodb://127.0.0.1:27018/hellorun_yim_review_test?replicaSet=rs0&directConnection=true' npm run test:isolated` | 584 pass; zero failures/skips; 499 seconds |
+| `DOTENV_CONFIG_PATH=.env.development MONGODB_URI='mongodb://127.0.0.1:27018/hellorun_yim_review_test?replicaSet=rs0&directConnection=true' npm run test:isolated` | 584 pass; zero failures/skips |
 | `DOTENV_CONFIG_PATH=.env.development MONGODB_URI='mongodb://127.0.0.1:27018/hellorun_yim_smoke_test?replicaSet=rs0&directConnection=true' node src/scripts/run-test-group.js tests/*.smoke.test.js` | 61 pass across six suites; zero failures/skips |
 | `node src/scripts/verify-year-in-motion.js --qr-module=/tmp/hellorun-yim-qa.r8CIcE/node_modules/jsqr --serve` | Four PNG sizes and eight independent QR decodes pass; compute/render/memory evidence recorded |
 | `node src/scripts/check-year-in-motion-browser.js` | 15 Chromium scenarios pass |
@@ -46,7 +46,7 @@ Mixed cold/warm sampling previously showed a 1.2-second tail; the warm p95 rerun
 - Closed stripped-ID API residue detection with a database-computed boolean. Provider
   metric/name payloads stay outside the adapter projection; explicit foreign origins fail closed.
 - Preserved current main's optional env convention, supported Git worktree metadata, and aligned
-  the stale package fixture with its existing `imageUrl` contract. Payment behavior is unchanged.
+  the stale package fixture with its existing `imageUrl` and `notes` contract. Payment behavior is unchanged.
 - A shared-development admin queue failure did not reproduce in the dedicated database;
   all 12 admin cases passed there. No shared data was deleted to clear the failure.
 - Corrected the manual-file fixture's violation of one-time registration uniqueness.
