@@ -1,5 +1,13 @@
 # December 2026 Changelog
 
+## December 28 — Main through PR #93 deployed
+
+- Production was rebuilt at 00:01 Manila time. All 27 CSS and JavaScript files changed since
+  `8a7da8e` match `e890eb9` on the live site. `/healthz` still reports the commit as `unknown`.
+- Badge images filled the runner profile because Cloudflare served the December 25 stylesheet. Pages
+  now request versioned addresses, so they load the corrected file. No code was changed.
+- Signed-in pages, payments, uploads, and email were not exercised.
+
 ## December 27 — Payment tabs, and activities before payment is approved
 
 - The payment page shows each way to pay as a tab. Without JavaScript, every method is listed.

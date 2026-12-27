@@ -21,7 +21,8 @@ core platform:
 
 - activities before payment is approved (December 27): runners with a pending payment may add
   them, but they cannot be approved and stay off public leaderboards until it is approved.
-  Payment methods are tabs, and runners can no longer send a cancel request. Not deployed;
+  Payment methods are tabs, and runners can no longer send a cancel request. Deployed
+  December 28, not yet exercised in production;
 - a deny-by-default provider policy with Strava connection fixes (December 25): lost
   deauthorization events, needless reconnects, refresh races, and tokens left after account
   deletion. An admin page shows connection counts. No integration was enabled, and COROS
@@ -32,16 +33,16 @@ core platform:
   `ACTIVITY_URL_ENABLED=false`. A runner may submit a Strava, Garmin Connect or COROS
   activity link instead of a screenshot, except where the event requires a screenshot. The
   server never opens the link. An organizer opens it and records what it shows, and approval
-  is refused until then. Sync is a "Coming soon" placeholder. It is on a local branch, not
-  deployed, and no real link from a phone app has been tested;
+  is refused until then. Sync is a "Coming soon" placeholder. PR #80 is
+  merged and deployed with the flag off by default. No real link from a phone app has been tested;
 - activity-file import for run results (December 25), behind
   `ACTIVITY_FILE_IMPORT_ENABLED=false`: runners add a `.FIT` or `.TCX` export from COROS or
   another app, the server stores a summary only, and a person reviews every such entry. It
-  is not deployed and has not been tested with a real COROS file. No direct COROS or Strava
+  is deployed with the flag off by default and has not been tested with a real COROS file. No direct COROS or Strava
   activity sync is available;
 - a self-confirmed HelloRun Community badge, claimed from the runner dashboard after
   visiting the Instagram and Facebook pages (December 25). The claim hides the card on
-  every device. It is not deployed, and no live claim has been made;
+  every device. It is deployed; no live claim has been confirmed;
 - authentication, account recovery, role-aware access, abuse protection, and
   administrator permission tiers. Password, Google, and email-verification
   auto-login now regenerate the session ID before authenticated state is set;
@@ -250,23 +251,29 @@ production services.
 - **2027k merch is on sale (December 27, 2026).** The four packages and the payment methods were
   loaded into production on December 25, and the owner started sales on December 27. The merch
   checkbox on the registration form is deployed. No test payment is recorded yet.
-- **Versioned CSS and JavaScript addresses are repository-complete and not deployed.** (December 27)
-  After the December 27 deploy, Cloudflare kept serving old stylesheets, which showed badge images at
-  full size on the runner profile. Until this is deployed, purge the Cloudflare cache after a deploy.
-- **One share menu with Instagram is repository-complete and not deployed.** (December 27)
+- **Main through PR #93 is deployed (December 28, 2026, 00:01 Manila build).** `/healthz` reports
+  the commit as `unknown`, so this rests on file comparison: all 27 CSS and JavaScript files changed
+  since `8a7da8e` match `e890eb9` on the live site. Signed-in pages, payments, uploads, and
+  email were not exercised. Flags and settings that default to off were not checked.
+- **Versioned CSS and JavaScript addresses are deployed (December 28, 2026).** Cloudflare had kept
+  serving old stylesheets, which showed badge images at full size on the runner profile. Live pages
+  now request versioned addresses, and the versioned profile stylesheet has the image size rule. A
+  Cloudflare purge is no longer needed for CSS or JavaScript after a deploy. The owner has not yet
+  confirmed the signed-in profile page.
+- **One share menu with Instagram is deployed (December 28, 2026).** (December 27)
   Badges, collections, runner profiles, certificates, events, and articles share the same seven
   options and a ready-made image. It was browser-checked locally. Sharing into the Instagram app
-  must be checked on a real phone after deployment.
-- **Artwork for the 16 badges HelloRun itself awards is repository-complete and not deployed.**
+  must still be checked on a real phone.
+- **Artwork for the 16 badges HelloRun itself awards is deployed (December 28, 2026).**
 - **The badge image size fix and the password step for the screenshot reader setting, both on the
-  runner profile, are repository-complete and not deployed.**
-- **The three-column merch item with a photo viewer is repository-complete and not deployed.** It
+  runner profile, are deployed (December 28, 2026).**
+- **The three-column merch item with a photo viewer is deployed (December 28, 2026).** It
   covers the merch choice on the registration form.
-- **The compact shipping form with postal code lookup is repository-complete and not deployed.**
+- **The compact shipping form with postal code lookup is deployed (December 28, 2026).**
   It covers merch at registration and merch added later.
-- **The Merch sales card on the event's Manage page is repository-complete and not deployed.** It
+- **The Merch sales card on the event's Manage page is deployed (December 28, 2026).** It
   replaces the switch in Payment Proof Review.
-- **The shirt size chart is repository-complete and not deployed.** It covers XS to XL with the
+- **The shirt size chart is deployed (December 28, 2026).** It covers XS to XL with the
   owner's proposed measurements, which the supplier has not confirmed.
 - **2027k "Coming soon" merch preview is deployed and not published.** It lists the
   Challenger shirt, medal, and bundle with prices and shipping times, and replaces the
@@ -279,8 +286,8 @@ production services.
   (December 27, 2026).** Finisher items go only to verified finishers; other
   medal and bundle buyers receive the participant shirt. The owner approved the photos as
   they are; the printed shirts must read "ONE YEAR", not "DNE YEAR". The organizer shipping list must follow this rule.
-- **2027k hero photo is repository-complete and not deployed.** The event page shows a
-  text-free sunrise photo, placed above the title on phones. After deploying,
+- **2027k hero photo code is deployed; publication is not confirmed.** The event page shows a
+  text-free sunrise photo, placed above the title on phones.
   `src/scripts/update-2027k-copy.js` uploads it and clears the saved short name, which hides
   "Cover 2,027 km in 2027" on the live page. Other events keep the banner background.
 - **2027k campaign artwork is published; 2026k artwork is prepared, not published
@@ -299,16 +306,16 @@ production services.
 - **Registration packages and the runner payment page (`PRICE-01`, Phase 2) are
   deployed.** Runners can choose a package, size, and Philippine address, then pay from a
   private page. 2027k uses them.
-- **Registration emails and unpaid orders (`PRICE-01`, Phase 3b) are repository-complete and
-  not deployed.** A runner who owes a payment gets payment steps instead of a confirmation.
+- **Registration emails and unpaid orders (`PRICE-01`, Phase 3b) are deployed
+  and not exercised in production.** A runner who owes a payment gets payment steps instead of a confirmation.
   Events can remind runners after 24 hours and close unpaid orders after 72 hours; this is
   off by default. The saved live settings keep the confirmation and payment-approved emails
   off until an administrator turns them on. No real email was sent in testing.
-- **Merch after registering and merch offers (`PRICE-01`, Phase 3c) are repository-complete
-  and not deployed.** A registered runner can add a shipped package and pay the difference.
+- **Merch after registering and merch offers (`PRICE-01`, Phase 3c) are deployed
+  and not exercised in production.** A registered runner can add a shipped package and pay the difference.
   The offer appears in the confirmation email, with one follow-up after three days. It is off
   for every event. Real email delivery is not tested.
-- **Payment verification (`PRICE-01`, Phase 3a) is repository-complete and not deployed.**
+- **Payment verification (`PRICE-01`, Phase 3a) is deployed and not exercised in production.**
   Approving any registration payment now requires the amount and reference seen in the
   receiving account. One transfer reference cannot confirm two payments, bulk approval is
   removed, and an event can let co-organizers check receipts while only the owner confirms
@@ -327,8 +334,8 @@ production services.
   BUG-SRB-01 is fixed. Production publication and the live registration check are
   tracked as `EVT-2027K`. Bundle ordering is `SHOP-FIN-01`.
 
-- **The event page landing layout (Phases A and B) is repository-complete and
-  not deployed.** Phase B adds organiser-editable fields: a hero tagline,
+- **The event page landing layout (Phases A and B) is deployed
+  and not exercised in production.** Phase B adds organiser-editable fields: a hero tagline,
   authored FAQs, and one photo per registration package. The Phase B upload
   route needs a supervised check with R2 configured. The November 22 isolated
   verification passed: integration 547/547 on this change set, and a browser
