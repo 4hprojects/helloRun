@@ -29,6 +29,12 @@ test('weighted timed cohort and rounding match contract; unknown time is unavail
   assert.equal(formatMetric(result.metrics.paceSecondsPerKm, 'paceSecondsPerKm'), '6:40/km');
   assert.equal(formatMetric(359.8, 'paceSecondsPerKm'), '6:00/km');
   assert.equal(summary([run('a', { activityTiming: 'unknown' })]).metrics.timeSeconds, null);
+  for (const distanceKm of [0, -1, NaN, Infinity, '7']) assert.equal(summary([run('invalid-distance', { distanceKm })]).metrics.runs, 0);
+  for (const elapsedMs of [null, 0, -1, NaN, Infinity]) {
+    const partial = summary([run('invalid-time', { elapsedMs })]);
+    assert.equal(partial.metrics.distanceMeters, 7000);
+    assert.equal(partial.metrics.timeSeconds, null);
+  }
 });
 test('date-only dates never shift; explicit instants use runner timezone and leap days work', () => {
   assert.equal(calendarDate(run('a', { runDate: '2026-01-01T00:00:00.000Z' }), 'America/Los_Angeles'), '2026-01-01');
