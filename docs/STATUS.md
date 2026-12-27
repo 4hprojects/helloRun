@@ -246,8 +246,8 @@ production services.
   signed out. It says "join free" and must change before an entry fee starts.
 - **2027k merch during registration is repository-complete and not deployed.** No packages or
   payment methods are loaded in production. The artwork is approved. Test payments come first.
-- **The shirt size chart is repository-complete and not deployed.** It stays hidden because the
-  supplier's measurements for XS to 3XL are still needed.
+- **The shirt size chart is repository-complete and not deployed.** It covers XS to XL with the
+  owner's proposed measurements, which the supplier has not confirmed.
 - **2027k "Coming soon" merch preview is deployed and not published.** It lists the
   Challenger shirt, medal, and bundle with prices and shipping times, and replaces the
   old product photos. Publish it with `src/scripts/update-2027k-copy.js` after the next deploy.

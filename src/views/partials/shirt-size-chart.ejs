@@ -1,0 +1,13 @@
+<% const inchesAndCm = (inches) => `${inches} in (${(inches * 2.54).toFixed(2)} cm)`; %>
+<% if (sizeChart.length) { %>
+<details class="registration-size-chart">
+  <summary>Size chart</summary>
+  <p>Unisex regular fit. Measure a shirt that fits you, laid flat, and compare.</p>
+  <table>
+    <thead><tr><th scope="col">Size</th><th scope="col">Chest width</th><th scope="col">Body length</th></tr></thead>
+    <tbody>
+      <% sizeChart.forEach((row) => { %><tr><th scope="row"><%= row.size %></th><td><%= inchesAndCm(row.chestInches) %></td><td><%= inchesAndCm(row.lengthInches) %></td></tr><% }) %>
+    </tbody>
+  </table>
+</details>
+<% } %>

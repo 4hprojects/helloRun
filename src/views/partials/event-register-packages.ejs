@@ -3,7 +3,6 @@
   const shipping = formData.packageShippingForm || {};
   const hasShippedPackages = packages.some((option) => option.isShipped);
   const allShirtSizes = Array.from(new Set(packages.flatMap((option) => option.shirtSizes || [])));
-  const sizeChart = locals.shirtSizeChart || [];
   const shippingFields = [
     { name: 'shippingName', label: 'Recipient name', max: 120, autocomplete: 'shipping name' },
     { name: 'shippingMobile', label: 'Philippine mobile number', max: 25, autocomplete: 'shipping tel', type: 'tel', hint: 'The courier uses this number.' },
@@ -42,18 +41,7 @@
       <% allShirtSizes.forEach((size) => { %><option value="<%= size %>" <%= shipping.shirtSize === size ? 'selected' : '' %>><%= size %></option><% }) %>
     </select>
     <% if (errors.packageShirtSize) { %><small class="error-text"><%= errors.packageShirtSize %></small><% } %>
-    <% if (sizeChart.length) { %>
-      <details class="registration-size-chart">
-        <summary>Size chart</summary>
-        <p>Measure a shirt that fits you, laid flat, and compare.</p>
-        <table>
-          <thead><tr><th scope="col">Size</th><th scope="col">Chest width (in)</th><th scope="col">Body length (in)</th></tr></thead>
-          <tbody>
-            <% sizeChart.forEach((row) => { %><tr><th scope="row"><%= row.size %></th><td><%= row.chestInches %></td><td><%= row.lengthInches %></td></tr><% }) %>
-          </tbody>
-        </table>
-      </details>
-    <% } %>
+    <%- include('shirt-size-chart', { sizeChart: locals.shirtSizeChart || [] }) %>
   </div>
 <% } %>
 

@@ -21,7 +21,8 @@ const mongoose = require('mongoose');
 const Event = require('../models/Event');
 const { closePostgresClient } = require('../db/postgres');
 const { syncEventShadow } = require('../services/event-shadow.service');
-const { SLUG, MERCHANDISE_PHOTOS, SHIRT_SIZE_CHART, build2027kPackages } = require('../content/events/2027k-hellorun-challenge');
+const { SLUG, MERCHANDISE_PHOTOS, build2027kPackages } = require('../content/events/2027k-hellorun-challenge');
+const { SHIRT_SIZE_CHART } = require('../content/shirt-sizes');
 
 const ROOT = path.resolve(__dirname, '../..');
 

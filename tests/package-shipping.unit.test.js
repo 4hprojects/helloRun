@@ -135,6 +135,6 @@ test('the form shows the size chart only when it has rows', async () => {
   });
   const shown = await render([{ size: 'S', chestInches: 1, lengthInches: 2.5 }]);
   assert.match(shown, /<summary>Size chart<\/summary>/);
-  assert.match(shown, /<th scope="row">S<\/th><td>1<\/td><td>2\.5<\/td>/);
+  assert.match(shown, /<th scope="row">S<\/th><td>1 in \(2\.54 cm\)<\/td><td>2\.5 in \(6\.35 cm\)<\/td>/);
   for (const rows of [[], undefined]) assert.doesNotMatch(await render(rows), /Size chart/);
 });
