@@ -1,10 +1,12 @@
 {
   "synthetic": true,
   "node": "v22.23.1",
+  "warmups": 5,
+  "coldFirstMs": 505.9640300000001,
   "samples": 20,
   "activityRows": 9001,
-  "p50Ms": 353.461949999999,
-  "p95Ms": 1215.6549960000011,
+  "p50Ms": 321.81845599999906,
+  "p95Ms": 411.6075839999994,
   "queryStages": [
     "LIMIT",
     "FETCH",
@@ -12,5 +14,5 @@
   ],
   "examined": 9001,
   "returned": 9001,
-  "scope": "Local loopback Mongo, source validation plus compute; Redis disabled. Not staging."
+  "scope": "Local warm source validation plus compute; Redis disabled. Not staging."
 }

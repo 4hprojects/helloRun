@@ -220,6 +220,12 @@ test('bounded synthetic database benchmark records latency and indexed query pla
   await Activity.collection.insertMany(extra);
   try {
     await Activity.createIndexes();
+    const warmups = [];
+    for (let index = 0; index < 5; index += 1) {
+      const start = performance.now();
+      await getSummary(owner._id, 2026);
+      warmups.push(performance.now() - start);
+    }
     const times = [];
     for (let index = 0; index < 20; index += 1) {
       const start = performance.now();
@@ -235,7 +241,7 @@ test('bounded synthetic database benchmark records latency and indexed query pla
     assert.ok(stages.includes('IXSCAN'));
     const output = path.resolve(__dirname, '../docs/plans/year-in-motion/evidence/database-benchmarks.json');
     fs.mkdirSync(path.dirname(output), { recursive: true });
-    fs.writeFileSync(output, `${JSON.stringify({ synthetic: true, node: process.version, samples: 20, activityRows: 9001, p50Ms: times[9], p95Ms: times[18], queryStages: [...new Set(stages)], examined: explain.executionStats.totalDocsExamined, returned: explain.executionStats.nReturned, scope: 'Local loopback Mongo, source validation plus compute; Redis disabled. Not staging.' }, null, 2)}\n`);
+    fs.writeFileSync(output, `${JSON.stringify({ synthetic: true, node: process.version, warmups: warmups.length, coldFirstMs: warmups[0], samples: 20, activityRows: 9001, p50Ms: times[9], p95Ms: times[18], queryStages: [...new Set(stages)], examined: explain.executionStats.totalDocsExamined, returned: explain.executionStats.nReturned, scope: 'Local warm source validation plus compute; Redis disabled. Not staging.' }, null, 2)}\n`);
   } finally { await Activity.collection.deleteMany({ runnerId: owner._id, _id: { $in: extra.map((row) => row._id) } }); }
 });
 test('audited identity review links and separates only same-owner matching records', async (t) => {
