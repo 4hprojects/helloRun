@@ -3,6 +3,7 @@ const eventPackageImages = require('../../services/event-package-images.service'
 const express = require('express');
 const router = express.Router();
 const CertificateTemplate = require('../../models/CertificateTemplate');
+const { getMerchSalesSetup } = require('../../utils/merch-options');
 const { isAccumulatedChallenge } = require('../../utils/challenge-metrics');
 const {
   logger,
@@ -154,6 +155,11 @@ router.get('/events/:id', requireOrganizerWorkspace, async (req, res) => {
       publishReadinessErrors,
       canManageTeam
     });
+    let merchSales = getMerchSalesSetup(event);
+    if (merchSales) {
+      const { paymentMethods } = await Event.findById(event._id).select('+paymentMethods').lean();
+      merchSales = getMerchSalesSetup({ ...event.toObject(), paymentMethods });
+    }
     const teamMembers = canManageTeam
       ? rawTeamMembers
       : rawTeamMembers
@@ -168,6 +174,7 @@ router.get('/events/:id', requireOrganizerWorkspace, async (req, res) => {
       primaryOrganizer,
       teamMembers,
       canManageTeam,
+      merchSales,
       eventDetailsHtml: renderEventDetailsMarkdown(event.eventDetailsMarkdown),
       message: getPageMessage(req.query)
     });

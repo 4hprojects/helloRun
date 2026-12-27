@@ -13,7 +13,7 @@ const paymentDecisionService = require('../../services/payment-decision.service'
 const PackageUpgrade = require('../../models/PackageUpgrade');
 const PaymentRecord = require('../../models/PaymentRecord');
 const { merchPayments } = require('../../services/package-upgrade.service');
-const { isShippedPackage } = require('../../utils/package-shipping');
+const { getMerchSalesSetup } = require('../../utils/merch-options');
 const { PAYMENT_METHODS, PAYMENT_REVERSAL_REASONS } = require('../../utils/payment-record');
 const { redirectWithFlash } = require('../../utils/session-flash');
 const { normalizeSubmissionHubFilters } = require('../../services/submission-hub.service');
@@ -1063,7 +1063,7 @@ router.get('/events/:eventId/payment-proofs/review', protectEventReviewRead, asy
       message: getPageMessage(req.query),
       isTwoStep: event.paymentApprovalMode === 'two_step',
       closesUnpaidOrders: event.closeUnpaidOrders === true,
-      sellsMerch: event.merchOffersEnabled === true,
+      merchSales: getMerchSalesSetup(event),
       canConfirm: paymentDecisionService.canConfirmPayments(event, accessLevel),
       canChangeApprovalMode: accessLevel === 'owner' || accessLevel === 'admin',
       paymentMethodOptions: PAYMENT_METHODS,
@@ -1326,7 +1326,9 @@ function paymentDecisionRoute(run) {
       page: req.body.returnPage
     });
     const finish = (type, message) => {
-      const path = buildPaymentProofReviewPath(event._id, returnFilters);
+      const path = req.body.returnTo === 'event-detail'
+        ? `/organizer/events/${event._id}`
+        : buildPaymentProofReviewPath(event._id, returnFilters);
       const query = new URLSearchParams({ type, msg: message });
       return res.redirect(`${path}${path.includes('?') ? '&' : '?'}${query.toString()}`);
     };
@@ -1462,13 +1464,9 @@ router.post('/events/:id/merch-offers', paymentDecisionGuards, paymentDecisionRo
     const isOn = body.mode === 'on';
     if (isOn) {
       const { paymentMethods } = await Event.findById(event._id).select('+paymentMethods').lean();
-      if (event.feeMode !== 'paid' || event.pricingMode !== 'package_period'
-        || !event.registrationPackages.some((item) => item.isEnabled !== false && isShippedPackage(item))) {
-        refuse('Add at least one package with physical items first.');
-      }
-      if (!(paymentMethods || []).some((method) => method.isEnabled !== false) && !event.paymentQrImageUrl) {
-        refuse('Add the payment details first, so runners can pay.');
-      }
+      const setup = getMerchSalesSetup({ ...(event.toObject?.() || event), paymentMethods });
+      if (!setup) refuse('Add at least one package with physical items first.');
+      if (setup.missing.length) refuse(setup.missing[0]);
     }
     await Event.updateOne({ _id: event._id }, {
       $set: { merchOffersEnabled: isOn, ...(isOn && !event.merchOffersEnabledAt ? { merchOffersEnabledAt: new Date() } : {}) }

@@ -1,0 +1,31 @@
+<%# Starts and stops merch sales for the event. Every organizer sees it; only the owner or an admin can switch it. %>
+<section class="organizer-event-detail-section organizer-event-merch-sales" id="merch-sales" aria-labelledby="merchSalesTitle">
+  <div class="organizer-event-detail-section-heading">
+    <div><span>Registration packages</span><h2 id="merchSalesTitle">Merch sales</h2></div>
+    <span class="organizer-event-team-status <%= merchSales.isOnSale ? 'is-active' : '' %>"><%= merchSales.statusLabel %></span>
+  </div>
+  <p class="organizer-event-detail-helper"><%= merchSales.detail %></p>
+  <ul class="organizer-event-merch-items">
+    <% merchSales.items.forEach((item) => { %>
+      <li><span><%= item.name %></span><strong><%= item.priceLabel || 'No price today' %></strong></li>
+    <% }); %>
+  </ul>
+  <% if (!merchSales.isOn && merchSales.missing.length) { %>
+    <div class="organizer-event-merch-missing">
+      <strong>Before you can start</strong>
+      <ul><% merchSales.missing.forEach((text) => { %><li><%= text %></li><% }); %></ul>
+      <% if (canEdit) { %><a href="/organizer/events/<%= event._id %>/edit#payment-setup-step">Open payment setup</a><% } %>
+    </div>
+  <% } %>
+  <% if (!canSwitch) { %>
+    <p class="organizer-event-detail-helper">Only the primary organizer can start or stop merch sales.</p>
+  <% } else if (merchSales.isOn || !merchSales.missing.length) { %>
+    <form method="POST" action="/organizer/events/<%= event._id %>/merch-offers"
+      <% if (!merchSales.isOn) { %>data-high-risk-confirm data-confirm-title="Start merch sales" data-confirm-target="<%= event.title %>" data-confirm-impact="Runners can order and pay as soon as the event is open to them. New runners who join without merch get one email after 3 days." data-confirm-reversibility="You can stop sales at any time. Orders already placed can still be paid." data-confirm-privilege="Primary event owner" data-confirm-warning="Check that the prices and payment details are correct." data-confirm-button="Start merch sales"<% } %>>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="returnTo" value="event-detail">
+      <input type="hidden" name="mode" value="<%= merchSales.isOn ? 'off' : 'on' %>">
+      <button type="submit" class="<%= merchSales.isOn ? 'nav-login-btn' : 'nav-signup-btn' %>"><%= merchSales.isOn ? 'Stop merch sales' : 'Start merch sales' %></button>
+    </form>
+  <% } %>
+</section>

@@ -3,7 +3,7 @@
 <head>
   <%- include('../layouts/head', { title }) %>
   <link rel="stylesheet" href="/css/event-manage.css">
-  <link rel="stylesheet" href="/css/organizer-event-detail.css">
+  <link rel="stylesheet" href="/css/organizer-event-detail.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
 </head>
 <body>
   <%- include('../layouts/nav') %>
@@ -88,6 +88,8 @@
           <% }); %>
         </div>
       </section>
+
+      <% if (locals.merchSales) { %><%- include('partials/merch-sales-card', { merchSales, event, canSwitch: canManageEventTeam, canEdit: p.canEdit, csrfToken }) %><% } %>
 
       <div class="organizer-event-detail-layout">
         <div class="organizer-event-detail-main">
