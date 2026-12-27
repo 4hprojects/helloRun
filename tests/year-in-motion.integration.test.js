@@ -56,7 +56,7 @@ test.before(async () => {
   await Submission.collection.insertMany([baseRow(ids.a, ids.first, 'physical-one'), baseRow(ids.c, ids.third, 'physical-two', { eventId: ids.event3 }), baseRow(ids.restricted, ids.fourth, 'restricted', { eventId: ids.event4, source: 'manual_upload', stravaActivity: { id: 123 }, distanceKm: 99 })]);
   await Activity.collection.insertOne(baseRow(ids.b, ids.second, 'physical-one', { eventId: ids.event2 }));
   await Settings.create({ key: 'year-in-motion', enabled: true, exportEnabled: true, campaignEnabled: true, analyticsEnabled: true });
-  server = await startTestServer({ port: 3193, env: { YEAR_IN_MOTION_ENABLED: 'true', CSRF_PROTECTION: '1', DATABASE_URL: '', REDIS_URL: '', TEST_UPLOAD_STORAGE: 'memory' } });
+  server = await startTestServer({ port: 3193, env: { YEAR_IN_MOTION_ENABLED: 'true', CSRF_PROTECTION: '1', DATABASE_URL: '', REDIS_URL: '', TEST_UPLOAD_STORAGE: 'memory', SIGNUP_MIN_FORM_AGE_MS: '0', TURNSTILE_SITE_KEY: '', TURNSTILE_SECRET_KEY: '', RESEND_API_KEY: '' } });
   session = await login(owner);
   otherSession = await login(other);
 });
@@ -257,6 +257,46 @@ test('audited identity review links and separates only same-owner matching recor
   await Submission.collection.updateOne({ _id: ids.c }, { $set: { runnerId: other._id } });
   await assert.rejects(() => reviewIdentity({ firstId, secondId, decision: 'linked', actor: String(administrator._id), reason: 'Synthetic cross-owner negative test' }), /same runner/);
   await Submission.collection.updateOne({ _id: ids.c }, { $set: { runnerId: owner._id } });
+});
+test('campaign signup counts persisted accounts once and never counts rejected signup', async () => {
+  const cookies = new Map();
+  const email = `yim-signup-${Date.now()}@year-in-motion.test`;
+  const before = new Set((await Telemetry.find().select('_id').lean()).map((row) => String(row._id)));
+  const anonymous = async (url, body) => {
+    const response = await fetch(`${server.baseUrl}${url}`, { redirect: 'manual', method: body ? 'POST' : 'GET', headers: { Cookie: [...cookies].map(([key, value]) => `${key}=${value}`).join('; '), 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'YearInMotionFixtureBrowser' }, body: body ? new URLSearchParams(body) : undefined });
+    for (const cookie of response.headers.getSetCookie()) {
+      const pair = cookie.split(';')[0]; const separator = pair.indexOf('=');
+      cookies.set(pair.slice(0, separator), pair.slice(separator + 1));
+    }
+    return response;
+  };
+  const form = async () => {
+    const html = await (await anonymous('/signup')).text();
+    return Object.fromEntries(['_csrf', 'signupStartedAt', 'signupFormToken'].map((name) => [name, new RegExp(`name="${name}"\\s+value="([^"]+)"`).exec(html)?.[1]]));
+  };
+  try {
+    const initial = await form();
+    assert.equal((await anonymous('/cookie-preferences', { _csrf: initial._csrf, action: 'accept_all' })).status, 302);
+    assert.equal((await anonymous('/year-in-motion/c/yim-2026')).status, 302);
+    const count = () => Telemetry.countDocuments({ event: 'signup_completed' });
+    const previous = await count();
+    const details = { firstName: 'Synthetic', lastName: 'Signup', email, password, confirmPassword: password, role: 'runner' };
+    await anonymous('/signup', { ...await form(), ...details });
+    assert.equal(await User.countDocuments({ email }), 0);
+    assert.equal(await count(), previous);
+    const created = await anonymous('/signup', { ...await form(), ...details, agreeTerms: 'on' });
+    assert.equal(created.status, 302);
+    assert.match(created.headers.get('location'), /verify-email-sent/);
+    assert.equal(await User.countDocuments({ email }), 1);
+    assert.equal(await count(), previous + 1);
+    await anonymous('/signup', { ...await form(), ...details, agreeTerms: 'on' });
+    assert.equal(await User.countDocuments({ email }), 1);
+    assert.equal(await count(), previous + 1);
+  } finally {
+    await User.deleteMany({ email });
+    const added = (await Telemetry.find().select('_id').lean()).filter((row) => !before.has(String(row._id)));
+    await Telemetry.deleteMany({ _id: { $in: added.map((row) => row._id) } });
+  }
 });
 test('kill switch closes private routes while public QR destination remains useful', async () => {
   await Settings.updateOne({ key: 'year-in-motion' }, { $set: { enabled: false } });
