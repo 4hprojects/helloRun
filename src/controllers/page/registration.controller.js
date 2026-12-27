@@ -83,7 +83,7 @@ const { attachMerchStatuses, getRunnerMerchStatus } = require('../../services/pa
 const { getPaymentDeadline } = require('../../utils/registration-order');
 const { isPaymentDue, sendRegistrationMessage } = require('../../services/registration-email.service');
 const { cancelRegistrationOrder } = require('../../services/shop/payment-review.service');
-const { SHIPPING_LABELS, isShippedPackage, readShippingForm, validatePackageShipping } = require('../../utils/package-shipping');
+const { SHIPPING_LABELS, getShirtSizeChart, isShippedPackage, readShippingForm, validatePackageShipping } = require('../../utils/package-shipping');
 const { getAmountDue } = require('../../services/registration-payment.service');
 
 const { buildRegistrationPagePresentation } = require('../../services/registration-page-presentation.service');
@@ -221,6 +221,7 @@ exports.getEventRegistrationForm = async (req, res) => {
       showRaceDistancePricePreview: isDistancePricingMode(event),
       customizedRegistrationOptions,
       registrationPackageOptions,
+      shirtSizeChart: getShirtSizeChart(event, registrationPackageOptions),
       registrationPresentation,
       merchStatus: existing ? await getRunnerMerchStatus({ event, userId: user._id }) : null,
       justRegistered: req.query.registered === '1'
@@ -428,6 +429,7 @@ exports.postEventRegistration = async (req, res) => {
         showRaceDistancePricePreview: isDistancePricingMode(event),
         customizedRegistrationOptions,
         registrationPackageOptions,
+        shirtSizeChart: getShirtSizeChart(event, registrationPackageOptions),
         registrationPresentation,
         justRegistered: false
       });

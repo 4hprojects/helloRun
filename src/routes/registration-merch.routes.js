@@ -16,7 +16,7 @@ const { recordCriticalAuditEventInBackground } = require('../services/critical-a
 const { isProofReferencedByReviewDecision } = require('../services/review-decision.service');
 const { parseStatedPayment } = require('../utils/payment-record');
 const { canRunnerSubmitPaymentProof } = require('../utils/payment-workflow');
-const { readShippingForm } = require('../utils/package-shipping');
+const { getShirtSizeChart, readShippingForm } = require('../utils/package-shipping');
 const logger = require('../utils/logger');
 const { createPaymentHandlers } = require('./registration-payment.routes');
 
@@ -39,6 +39,7 @@ function renderChoices(res, page, { status = 200, errors = {}, form = {}, select
     event: page.event,
     registration: page.registration,
     options: page.options,
+    shirtSizeChart: getShirtSizeChart(page.event, page.options),
     errors,
     formData: { registrationPackageId: selectedId || (page.options.length === 1 ? page.options[0].id : ''), packageShippingForm: form }
   });

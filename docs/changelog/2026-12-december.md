@@ -1,5 +1,17 @@
 # December 2026 Changelog
 
+## December 27 — Shirt size chart
+
+- The registration and add-merch forms can show a "Size chart" below the shirt size, with chest
+  width and body length. One chart covers both 2027k shirts.
+- It uses the owner's proposed unisex regular-fit standard, XS to XL, shown in inches and
+  centimeters. 2XL and 3XL are no longer offered. It stays hidden for an event that has
+  not measured every offered size.
+- The sizes and measurements are shared by all events in `src/content/shirt-sizes.js`, and any
+  page can show them with the `shirt-size-chart` partial.
+- `src/scripts/set-2027k-packages.js` loads the chart with the packages, using the same dry run,
+  backup, and restore. No PostgreSQL migration is needed. Not deployed.
+
 ## December 25 — Screenshot, Link and Sync tabs
 
 - Submit Run Result can offer three tabs: Screenshot (default), Link, and a Sync placeholder.

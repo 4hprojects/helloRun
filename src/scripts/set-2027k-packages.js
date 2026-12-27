@@ -1,7 +1,7 @@
 require('dotenv').config({ path: process.env.DOTENV_CONFIG_PATH || '.env' });
 
 /*
- * Loads the 2027k registration packages. The event editor cannot set shirt sizes or
+ * Loads the 2027k registration packages and shirt size chart. The event editor cannot set shirt sizes or
  * shipping rules. This never starts merch sales: the owner does that in Payment Proof Review.
  *
  *   node src/scripts/set-2027k-packages.js                                  # dry run
@@ -22,6 +22,7 @@ const Event = require('../models/Event');
 const { closePostgresClient } = require('../db/postgres');
 const { syncEventShadow } = require('../services/event-shadow.service');
 const { SLUG, MERCHANDISE_PHOTOS, build2027kPackages } = require('../content/events/2027k-hellorun-challenge');
+const { SHIRT_SIZE_CHART } = require('../content/shirt-sizes');
 
 const ROOT = path.resolve(__dirname, '../..');
 
@@ -30,7 +31,8 @@ function readSettings(source) {
   const event = new Event({
     feeMode: source.feeMode,
     pricingMode: source.pricingMode,
-    registrationPackages: source.registrationPackages
+    registrationPackages: source.registrationPackages,
+    shirtSizeChart: source.shirtSizeChart || []
   }).toObject();
   const withoutId = ({ _id, ...rest }) => rest;
   return JSON.parse(JSON.stringify({
@@ -39,7 +41,8 @@ function readSettings(source) {
     registrationPackages: event.registrationPackages.map((item) => ({
       ...withoutId(item),
       pricingPeriods: item.pricingPeriods.map(withoutId)
-    }))
+    })),
+    shirtSizeChart: event.shirtSizeChart
   }));
 }
 
@@ -50,12 +53,13 @@ function getPublishedPhotoUrl(event, packageId) {
 }
 
 /** @returns {{current: Object, next: Object, fingerprint: string, hasChanges: boolean}} */
-function planPackages(event, { withEntryFee = false, backup = null } = {}) {
+function planPackages(event, { withEntryFee = false, backup = null, sizeChart = SHIRT_SIZE_CHART } = {}) {
   const current = readSettings(event);
   const next = readSettings(backup || {
     feeMode: 'paid',
     pricingMode: 'package_period',
-    registrationPackages: build2027kPackages({ withEntryFee })
+    registrationPackages: build2027kPackages({ withEntryFee }),
+    shirtSizeChart: sizeChart
   });
   // A product photo added in the event editor stays. Otherwise use the published merch photo.
   if (!backup) {

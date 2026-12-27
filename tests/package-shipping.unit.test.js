@@ -5,9 +5,11 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const ejs = require('ejs');
 const {
   readShippingForm,
   validatePackageShipping,
+  getShirtSizeChart,
   getPackageShippingState,
   keepPackageShippingSettings
 } = require('../src/utils/package-shipping');
@@ -111,4 +113,28 @@ test('the browser address checks list the same fields as the server', () => {
   const fields = vm.runInNewContext(`${/const SHIPPING_FIELDS = (\[[\s\S]*?\n {2}\]);/.exec(source)[1]}`);
   const names = Array.from(fields, ([name]) => name);
   assert.deepEqual(['packageShirtSize', ...names].sort(), Object.keys(body).sort());
+});
+
+test('the size chart follows the offered sizes and is empty unless every size is measured', () => {
+  const packages = [{ shirtSizes: [] }, { shirtSizes: ['S', 'M'] }, { shirtSizes: ['S', 'M'] }];
+  const small = { size: 'S', chestInches: 1, lengthInches: 2 };
+  const medium = { size: 'M', chestInches: 3, lengthInches: 4.5 };
+  const chart = (shirtSizeChart, options = packages) => getShirtSizeChart(new Event({ shirtSizeChart }), options);
+  assert.deepEqual(chart([medium, small, { ...medium, size: 'XL' }]), [small, medium]);
+  for (const rows of [[], [small], [small, { ...medium, chestInches: 0 }], [small, { size: 'M', chestInches: 3 }]]) {
+    assert.deepEqual(chart(rows), []);
+  }
+  assert.deepEqual(chart([small, medium], [{ shirtSizes: [] }]), []);
+  assert.deepEqual(getShirtSizeChart({}, packages), [], 'events saved before the field existed');
+});
+
+test('the form shows the size chart only when it has rows', async () => {
+  const render = (shirtSizeChart) => ejs.renderFile(path.join(__dirname, '../src/views/partials/event-register-packages.ejs'), {
+    packages: [{ id: 'shirt', name: 'Shirt', isShipped: true, isAvailableNow: true, shirtSizes: ['S'] }],
+    formData: { registrationPackageId: 'shirt' }, errors: {}, isClosed: false, shirtSizeChart
+  });
+  const shown = await render([{ size: 'S', chestInches: 1, lengthInches: 2.5 }]);
+  assert.match(shown, /<summary>Size chart<\/summary>/);
+  assert.match(shown, /<th scope="row">S<\/th><td>1 in \(2\.54 cm\)<\/td><td>2\.5 in \(6\.35 cm\)<\/td>/);
+  for (const rows of [[], undefined]) assert.doesNotMatch(await render(rows), /Size chart/);
 });

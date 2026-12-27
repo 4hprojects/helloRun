@@ -1,4 +1,5 @@
 const { DEFAULT_WAIVER_TEMPLATE } = require('../../utils/waiver');
+const { SHIRT_SIZES } = require('../shirt-sizes');
 
 /*
  * 2027k HelloRun Challenge: free, worldwide, individual accumulated-distance challenge.
@@ -76,7 +77,6 @@ const FINISHER_MERCHANDISE = Object.freeze({
   openNote: MERCHANDISE_OPEN_NOTE
 });
 
-const SHIRT_SIZES = Object.freeze(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL']);
 const ENTRY_FEE_STARTS_AT = new Date('2027-02-01T00:00:00+08:00');
 const ENTRY_FEE = 250;
 

@@ -82,6 +82,21 @@ function validatePackageShipping(option, form = {}) {
 }
 
 /**
+ * Measurements for the sizes these packages offer, in the order offered. Empty unless every
+ * size has both numbers, so runners never choose from a partial chart.
+ */
+function getShirtSizeChart(event, packages = []) {
+  const sizes = Array.from(new Set((packages || []).flatMap((item) => Array.from(item.shirtSizes || []))));
+  const rowsBySize = new Map((event?.shirtSizeChart || []).map((row) => [row.size, row]));
+  const rows = sizes.map((size) => ({
+    size,
+    chestInches: Number(rowsBySize.get(size)?.chestInches),
+    lengthInches: Number(rowsBySize.get(size)?.lengthInches)
+  }));
+  return rows.every((row) => row.chestInches > 0 && row.lengthInches > 0) ? rows : [];
+}
+
+/**
  * Whether a paid package can be sent. Payment and shipping stay separate: this reads the
  * payment status and never changes it. A runner who does not finish still receives the
  * items once the final deadline has passed.
@@ -119,6 +134,7 @@ module.exports = {
   getSellablePackages,
   readShippingForm,
   validatePackageShipping,
+  getShirtSizeChart,
   getPackageShippingState,
   keepPackageShippingSettings
 };

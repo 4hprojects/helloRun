@@ -41,6 +41,7 @@
       <% allShirtSizes.forEach((size) => { %><option value="<%= size %>" <%= shipping.shirtSize === size ? 'selected' : '' %>><%= size %></option><% }) %>
     </select>
     <% if (errors.packageShirtSize) { %><small class="error-text"><%= errors.packageShirtSize %></small><% } %>
+    <%- include('shirt-size-chart', { sizeChart: locals.shirtSizeChart || [] }) %>
   </div>
 <% } %>
 

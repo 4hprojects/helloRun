@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Event = require('../src/models/Event');
 const { MERCHANDISE_PHOTOS, build2027kChallengeEventPayload, build2027kPackages } = require('../src/content/events/2027k-hellorun-challenge');
+const { SHIRT_SIZES, SHIRT_SIZE_CHART } = require('../src/content/shirt-sizes');
 const { planPackages, assertExpected } = require('../src/scripts/set-2027k-packages');
 const { getRegistrationPackageOptions, resolveRegistrationPrice } = require('../src/services/registration-price.service');
 const { buildPublicEventView } = require('../src/utils/event-public-view');
@@ -32,7 +33,7 @@ test('loading the packages sells nothing until the owner starts merch sales', ()
   assert.deepEqual(build2027kPackages().map((item) => price(on, item.packageId, FEE_START).amount), [0, 599, 599, 1099]);
   const options = getRegistrationPackageOptions(on);
   assert.deepEqual(options.map((item) => [item.shippingRule, item.shirtSizes.length]), [
-    ['', 0], ['when_ready', 7], ['after_finish_or_deadline', 0], ['after_finish_or_deadline', 7]
+    ['', 0], ['when_ready', 5], ['after_finish_or_deadline', 0], ['after_finish_or_deadline', 5]
   ]);
 });
 
@@ -98,4 +99,20 @@ test('the loader spots changes, refuses a stale fingerprint, and restores', () =
 
   const restored = planPackages(event, { backup: plan.current }).next;
   assert.deepEqual([restored.feeMode, restored.pricingMode, restored.registrationPackages.length], ['free', 'free', 0]);
+});
+
+test('the size chart is complete, and loads and restores with the packages', () => {
+  assert.deepEqual(SHIRT_SIZES, ['XS', 'S', 'M', 'L', 'XL']);
+  assert.ok(SHIRT_SIZE_CHART.every((row) => row.chestInches > 0 && row.lengthInches > 0));
+
+  const sizeChart = SHIRT_SIZES.map((size, index) => ({ size, chestInches: index + 1, lengthInches: index + 2 }));
+  const event = new Event(base);
+  const plan = planPackages(event, { sizeChart });
+  assert.deepEqual(plan.next.shirtSizeChart, sizeChart);
+  event.set(plan.next);
+  assert.equal(planPackages(event, { sizeChart }).hasChanges, false);
+
+  const { shirtSizeChart, ...olderBackup } = plan.current;
+  assert.deepEqual(shirtSizeChart, []);
+  for (const backup of [plan.current, olderBackup]) assert.deepEqual(planPackages(event, { backup }).next.shirtSizeChart, []);
 });

@@ -503,6 +503,18 @@ const eventSchema = new mongoose.Schema(
     merchOffersEnabled: { type: Boolean, default: false },
     // Runners who registered before this are offered merch by send-merch-offer.js only.
     merchOffersEnabledAt: { type: Date, default: null },
+    // Garment measurements for every shirt package. Shown only when complete; see getShirtSizeChart.
+    shirtSizeChart: {
+      type: [
+        {
+          _id: false,
+          size: { type: String, trim: true, uppercase: true, maxlength: 12, required: true },
+          chestInches: { type: Number, min: 0, default: null },
+          lengthInches: { type: Number, min: 0, default: null }
+        }
+      ],
+      default: []
+    },
     submissionReviewMode: {
       type: String,
       enum: ['system', 'manual'],
