@@ -255,9 +255,17 @@ production services.
   signed out. It says "join free" and must change before an entry fee starts.
 - **2027k merch during registration is repository-complete and not deployed.** No packages or
   payment methods are loaded in production. The artwork is approved. Test payments come first.
+- **The merch checkbox on the registration form is repository-complete and not deployed.** It
+  shows beside the entry package only after the owner starts merch sales.
+- **The shirt size chart is repository-complete and not deployed.** It covers XS to XL with the
+  owner's proposed measurements, which the supplier has not confirmed.
 - **2027k "Coming soon" merch preview is deployed and not published.** It lists the
   Challenger shirt, medal, and bundle with prices and shipping times, and replaces the
   old product photos. Publish it with `src/scripts/update-2027k-copy.js` after the next deploy.
+- **New 2027k medal, participant shirt, and finisher shirt artwork is prepared, not published
+  (December 27, 2026).** Finisher items go only to verified finishers; other
+  medal and bundle buyers receive the participant shirt. The owner approved the photos as
+  they are; the printed shirts must read "ONE YEAR", not "DNE YEAR". The organizer shipping list must follow this rule.
 - **2027k hero photo is repository-complete and not deployed.** The event page shows a
   text-free sunrise photo, placed above the title on phones. After deploying,
   `src/scripts/update-2027k-copy.js` uploads it and clears the saved short name, which hides

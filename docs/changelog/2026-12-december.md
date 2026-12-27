@@ -13,6 +13,42 @@ default off. Staging, production migration, merge, deployment and activation rem
 owner gates under YIM-01. See [evidence](../plans/year-in-motion/evidence/README.md)
 and [runbook](../plans/year-in-motion/operational-runbook.md).
 
+## December 27 — Merch checkbox on the registration form
+
+- When an event has one entry package and merch is on sale, the registration form shows the
+  entry package with an "I want to order event merch" checkbox beside it. Ticking it opens a
+  dropdown of the merch items, then the photo, details, shirt size, and address for the choice.
+- It replaces the extra merch cards. Prices, payment, and shipping rules are unchanged, and a
+  merch package still includes the entry. Other package setups and the add-merch page keep cards.
+- A ticked box with no item is refused, so nobody who wanted merch is registered without it.
+- The box follows "Start merch sales", so it stays hidden until the owner starts them.
+- Browser-checked on the local database at 320, 390, 768, and 1280px, through to the payment
+  page. Not deployed.
+
+## December 27 — New 2027k medal and shirt artwork
+
+- New photos replace the 2027k medal and both shirts. The Challenger shirt is now the
+  Participant shirt, and the bundle is now Medal + finisher shirt. Package ids and prices are
+  unchanged. The medal and finisher shirt say "Finisher".
+- `src/scripts/set-2027k-packages.js` now replaces an earlier merch photo on a package. Before,
+  the registration form would have kept the old one. Photos added in the event editor stay.
+- Finisher items go only to verified finishers. A medal or bundle buyer who does not finish
+  receives the participant shirt after January 14, 2028. Medal buyers now choose a shirt
+  size, and the event page and order form state the rule before payment.
+- Not published. Run `src/scripts/update-2027k-copy.js` first, then the package loader.
+
+## December 27 — Shirt size chart
+
+- The registration and add-merch forms can show a "Size chart" below the shirt size, with chest
+  width and body length. One chart covers both 2027k shirts.
+- It uses the owner's proposed unisex regular-fit standard, XS to XL, shown in inches and
+  centimeters. 2XL and 3XL are no longer offered. It stays hidden for an event that has
+  not measured every offered size.
+- The sizes and measurements are shared by all events in `src/content/shirt-sizes.js`, and any
+  page can show them with the `shirt-size-chart` partial.
+- `src/scripts/set-2027k-packages.js` loads the chart with the packages, using the same dry run,
+  backup, and restore. No PostgreSQL migration is needed. Not deployed.
+
 ## December 25 — Screenshot, Link and Sync tabs
 
 - Submit Run Result can offer three tabs: Screenshot (default), Link, and a Sync placeholder.

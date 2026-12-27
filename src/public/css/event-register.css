@@ -1915,6 +1915,44 @@
   70% { transform: translateX(3px); }
 }
 
+.registration-choice-card.is-included {
+  border-color: var(--register-accent);
+  background: var(--register-accent-soft);
+  cursor: default;
+}
+
+.registration-choice-card.is-included > svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+  margin-top: 0.12rem;
+  color: var(--register-accent);
+}
+
+.registration-merch-fields {
+  margin-top: 0.75rem;
+}
+
+.registration-merch-choice:not(:has(#orderMerch:checked)) .registration-merch-fields,
+.registration-merch-details[hidden] {
+  display: none;
+}
+
+.registration-merch-details {
+  margin-top: 0.6rem;
+}
+
+.registration-merch-details p {
+  margin: 0 0 0.35rem;
+  color: var(--register-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.registration-merch-choice .registration-choice-card {
+  margin: 0;
+}
+
 .registration-package-size[hidden],
 [data-package-shipping][hidden] {
   display: none;
@@ -1932,6 +1970,46 @@
 
 .registration-package-size {
   margin-top: 0.75rem;
+}
+
+.registration-size-chart {
+  max-width: 420px;
+  margin-top: 0.5rem;
+  border: 1px solid #d7dde6;
+  border-radius: 8px;
+  background: #fbfcfd;
+  font-size: 0.86rem;
+}
+
+.registration-size-chart summary {
+  min-height: 44px;
+  padding: 0.75rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.registration-size-chart summary:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline-offset: -3px;
+}
+
+.registration-size-chart p {
+  margin: 0;
+  font-size: inherit;
+  padding: 0 0.75rem 0.5rem;
+}
+
+.registration-size-chart table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.registration-size-chart th,
+.registration-size-chart td {
+  padding: 0.45rem 0.75rem;
+  border-top: 1px solid #d7dde6;
+  text-align: left;
 }
 
 /* These rows set their own display, which would otherwise override the hidden attribute. */

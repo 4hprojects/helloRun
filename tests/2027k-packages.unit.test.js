@@ -1,9 +1,12 @@
 'use strict';
 
+const path = require('node:path');
+const ejs = require('ejs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Event = require('../src/models/Event');
 const { MERCHANDISE_PHOTOS, build2027kChallengeEventPayload, build2027kPackages } = require('../src/content/events/2027k-hellorun-challenge');
+const { SHIRT_SIZES, SHIRT_SIZE_CHART } = require('../src/content/shirt-sizes');
 const { planPackages, assertExpected } = require('../src/scripts/set-2027k-packages');
 const { getRegistrationPackageOptions, resolveRegistrationPrice } = require('../src/services/registration-price.service');
 const { buildPublicEventView } = require('../src/utils/event-public-view');
@@ -28,12 +31,21 @@ test('loading the packages sells nothing until the owner starts merch sales', ()
   for (const id of ['2027k-challenger-shirt', '2027k-medal', '2027k-medal-shirt']) assert.equal(price(off, id, DECEMBER).ok, false);
 
   const on = loaded({}, { merchOffersEnabled: true });
-  assert.deepEqual(names(on), ['Participation', 'Challenger shirt', 'Medal', 'Medal + 2027k shirt']);
+  assert.deepEqual(names(on), ['Participation', 'Participant shirt', 'Medal', 'Medal + finisher shirt']);
   assert.deepEqual(build2027kPackages().map((item) => price(on, item.packageId, FEE_START).amount), [0, 599, 599, 1099]);
   const options = getRegistrationPackageOptions(on);
   assert.deepEqual(options.map((item) => [item.shippingRule, item.shirtSizes.length]), [
-    ['', 0], ['when_ready', 7], ['after_finish_or_deadline', 0], ['after_finish_or_deadline', 7]
+    ['', 0], ['when_ready', 5], ['after_finish_or_deadline', 5], ['after_finish_or_deadline', 5]
   ]);
+});
+
+test('the order form tells medal buyers what they receive if they do not finish', async () => {
+  const packages = getRegistrationPackageOptions(loaded({}, { merchOffersEnabled: true }))
+    .map((item) => ({ ...item, isShipped: Boolean(item.shippingRule), isAvailableNow: true }));
+  const file = path.join(__dirname, '../src/views/partials/event-register-packages.ejs');
+  const html = await ejs.renderFile(file, { packages, formData: {}, errors: {}, isClosed: false });
+  const details = html.split('data-merch-details="').slice(1);
+  assert.deepEqual(details.map((item) => /you receive the participant shirt instead/.test(item)), [false, true, true]);
 });
 
 test('entry stays free unless the fee is loaded, and the fee starts on February 1 in Manila', () => {
@@ -82,6 +94,22 @@ test('each merch package uses its published photo, and participation has none', 
   assert.deepEqual(offered.map((item) => item.imageUrl), next.registrationPackages.map((item) => item.imageUrl), 'the form shows them');
 });
 
+test('new merch artwork replaces an earlier merch photo but not one from the event editor', () => {
+  const folder = 'https://cdn.example.com/event-branding';
+  const imageItems = MERCHANDISE_PHOTOS.map(({ packageId, alt }) => ({ url: `${folder}/merchandise/new-${packageId}.webp`, alt }));
+  const event = new Event({ ...base, finisherMerchandise: { imageItems } });
+  event.set(planPackages(event).next);
+  const find = (source, id) => source.registrationPackages.find((item) => item.packageId === id);
+  find(event, '2027k-medal').imageUrl = `${folder}/merchandise/old.webp`;
+  find(event, '2027k-medal-shirt').imageUrl = `${folder}/package/editor.webp`;
+  const { next } = planPackages(event);
+  assert.equal(find(next, '2027k-medal').imageUrl, `${folder}/merchandise/new-2027k-medal.webp`);
+  assert.equal(find(next, '2027k-medal-shirt').imageUrl, `${folder}/package/editor.webp`);
+
+  event.finisherMerchandise.imageItems = [];
+  assert.equal(find(planPackages(event).next, '2027k-medal').imageUrl, `${folder}/merchandise/old.webp`, 'a photo is never blanked');
+});
+
 test('the loader spots changes, refuses a stale fingerprint, and restores', () => {
   const event = new Event(base);
   const plan = planPackages(event);
@@ -98,4 +126,20 @@ test('the loader spots changes, refuses a stale fingerprint, and restores', () =
 
   const restored = planPackages(event, { backup: plan.current }).next;
   assert.deepEqual([restored.feeMode, restored.pricingMode, restored.registrationPackages.length], ['free', 'free', 0]);
+});
+
+test('the size chart is complete, and loads and restores with the packages', () => {
+  assert.deepEqual(SHIRT_SIZES, ['XS', 'S', 'M', 'L', 'XL']);
+  assert.ok(SHIRT_SIZE_CHART.every((row) => row.chestInches > 0 && row.lengthInches > 0));
+
+  const sizeChart = SHIRT_SIZES.map((size, index) => ({ size, chestInches: index + 1, lengthInches: index + 2 }));
+  const event = new Event(base);
+  const plan = planPackages(event, { sizeChart });
+  assert.deepEqual(plan.next.shirtSizeChart, sizeChart);
+  event.set(plan.next);
+  assert.equal(planPackages(event, { sizeChart }).hasChanges, false);
+
+  const { shirtSizeChart, ...olderBackup } = plan.current;
+  assert.deepEqual(shirtSizeChart, []);
+  for (const backup of [plan.current, olderBackup]) assert.deepEqual(planPackages(event, { backup }).next.shirtSizeChart, []);
 });

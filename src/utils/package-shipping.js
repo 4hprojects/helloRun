@@ -27,6 +27,19 @@ function getSellablePackages(event) {
     .filter((item) => item?.isEnabled !== false && (event.merchOffersEnabled === true || !isShippedPackage(item)));
 }
 
+function isMerchOrdered(body = {}) {
+  return String(body.orderMerch || '') === '1';
+}
+
+/**
+ * The package a posted registration form asks for. A ticked merch box with no item returns
+ * nothing, so the form is refused instead of registering the runner without the merch.
+ */
+function getChosenPackageId(body = {}, defaultId = '') {
+  if (isMerchOrdered(body)) return String(body.merchPackageId || '').trim();
+  return String(body.registrationPackageId || defaultId || '').trim();
+}
+
 const clean = (value, max) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 function normalizePhilippineMobile(value) {
@@ -82,9 +95,25 @@ function validatePackageShipping(option, form = {}) {
 }
 
 /**
+ * Measurements for the sizes these packages offer, in the order offered. Empty unless every
+ * size has both numbers, so runners never choose from a partial chart.
+ */
+function getShirtSizeChart(event, packages = []) {
+  const sizes = Array.from(new Set((packages || []).flatMap((item) => Array.from(item.shirtSizes || []))));
+  const rowsBySize = new Map((event?.shirtSizeChart || []).map((row) => [row.size, row]));
+  const rows = sizes.map((size) => ({
+    size,
+    chestInches: Number(rowsBySize.get(size)?.chestInches),
+    lengthInches: Number(rowsBySize.get(size)?.lengthInches)
+  }));
+  return rows.every((row) => row.chestInches > 0 && row.lengthInches > 0) ? rows : [];
+}
+
+/**
  * Whether a paid package can be sent. Payment and shipping stay separate: this reads the
- * payment status and never changes it. A runner who does not finish still receives the
- * items once the final deadline has passed.
+ * payment status and never changes it. A runner who does not finish still receives a
+ * package once the final deadline has passed. The event decides what it holds: for 2027k it
+ * is the participant shirt, never the finisher items.
  */
 function getPackageShippingState({ registration, event, isFinished = false, now = new Date() }) {
   const shipping = registration?.packageShipping || {};
@@ -117,8 +146,11 @@ module.exports = {
   SHIPPING_LABELS,
   isShippedPackage,
   getSellablePackages,
+  isMerchOrdered,
+  getChosenPackageId,
   readShippingForm,
   validatePackageShipping,
+  getShirtSizeChart,
   getPackageShippingState,
   keepPackageShippingSettings
 };
