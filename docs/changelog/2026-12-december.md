@@ -1,5 +1,14 @@
 # December 2026 Changelog
 
+## December 27 — Shirt size chart
+
+- The registration and add-merch forms can show a "Size chart" below the shirt size, with chest
+  width and body length in inches. One chart covers both 2027k shirts.
+- It stays hidden until every offered size has both numbers. The supplier's measurements are
+  not available yet, so nothing is shown.
+- `src/scripts/set-2027k-packages.js` loads the chart with the packages, using the same dry run,
+  backup, and restore. No PostgreSQL migration is needed. Not deployed.
+
 ## December 25 — Screenshot, Link and Sync tabs
 
 - Submit Run Result can offer three tabs: Screenshot (default), Link, and a Sync placeholder.

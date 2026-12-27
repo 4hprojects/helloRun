@@ -77,6 +77,10 @@ const FINISHER_MERCHANDISE = Object.freeze({
 });
 
 const SHIRT_SIZES = Object.freeze(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL']);
+// Both shirts use the same cut. Use the supplier's garment measurements only, never estimates:
+// { size: 'M', chestInches: <width laid flat>, lengthInches: <body length> }
+// The chart stays hidden until every size above has both numbers.
+const SHIRT_SIZE_CHART = Object.freeze([]);
 const ENTRY_FEE_STARTS_AT = new Date('2027-02-01T00:00:00+08:00');
 const ENTRY_FEE = 250;
 
@@ -310,6 +314,8 @@ module.exports = {
   MERCHANDISE_OPEN_NOTE,
   MERCHANDISE_PHOTOS,
   HERO_PHOTO_FILES,
+  SHIRT_SIZES,
+  SHIRT_SIZE_CHART,
   EVENT_DETAILS_MARKDOWN,
   build2027kPackages,
   build2027kChallengeEventPayload

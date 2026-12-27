@@ -1934,6 +1934,46 @@
   margin-top: 0.75rem;
 }
 
+.registration-size-chart {
+  max-width: 420px;
+  margin-top: 0.5rem;
+  border: 1px solid #d7dde6;
+  border-radius: 8px;
+  background: #fbfcfd;
+  font-size: 0.86rem;
+}
+
+.registration-size-chart summary {
+  min-height: 44px;
+  padding: 0.75rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.registration-size-chart summary:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline-offset: -3px;
+}
+
+.registration-size-chart p {
+  margin: 0;
+  font-size: inherit;
+  padding: 0 0.75rem 0.5rem;
+}
+
+.registration-size-chart table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.registration-size-chart th,
+.registration-size-chart td {
+  padding: 0.45rem 0.75rem;
+  border-top: 1px solid #d7dde6;
+  text-align: left;
+}
+
 /* These rows set their own display, which would otherwise override the hidden attribute. */
 .registration-review-list > [hidden],
 .registration-cost-summary dl > [hidden],
