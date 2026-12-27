@@ -11,6 +11,8 @@ const {
   getTimeZoneOptions,
   normalizeTimeZone
 } = require('../utils/timezone');
+const { getOcrPasswordError } = require('./runner-ocr-consent.controller');
+const { checkPasswordUpdateThrottle, registerPasswordUpdateAttempt } = require('../utils/password-attempt-throttle');
 const { getCloudflareCountrySuggestion } = require('../utils/location-suggestion');
 const { getDateOfBirthValidationError } = require('../utils/platform-date');
 const {
@@ -20,7 +22,7 @@ const {
   buildRunnerDashboardPresentation,
   splitEventProgressCards,
   sortEventProgressCardsByRecency,
-  buildCertificateShareUrls
+  buildCertificateShare
 } = require('../services/runner-data.service');
 const {
   getRunnerPerformanceSnapshot,
@@ -1059,7 +1061,7 @@ function buildLatestAchievement({ certificates = [], badges = [], nextMilestones
       description: `Issued ${formatDateTime(certificate.issuedAt, locale)}`,
       href: `/my-submissions/${certificate.submissionId}/certificate`,
       verifyUrl: certificate.verifyUrl || '',
-      shareUrls: buildCertificateShareUrls(certificate.verifyUrl, certificate.eventTitle),
+      share: buildCertificateShare(certificate.verifyUrl, certificate.eventTitle),
       submissionId: certificate.submissionId
     };
   }
@@ -1154,6 +1156,7 @@ async function buildRunnerProfileViewData(user, req, overrides = {}) {
     user,
     userName: user.firstName,
     ocrTrainingOptedOut: Boolean(user.ocrTrainingOptOut?.optedOut),
+    ocrPasswordError: getOcrPasswordError(req.query?.ocrPassword),
     message: getRunnerProfileMessage(req.query),
     profileData,
     profileCompleteness,
@@ -1223,48 +1226,6 @@ function getRequestLocale(req) {
   } catch (_) {
     return 'en-US';
   }
-}
-
-function checkPasswordUpdateThrottle(session) {
-  const WINDOW_MS = 15 * 60 * 1000;
-  const MAX_ATTEMPTS = 5;
-  const now = Date.now();
-  if (!session) return { allowed: true, retryMinutes: 0 };
-
-  const state = session.passwordUpdateThrottle || { windowStartedAt: now, attempts: 0 };
-  if ((now - Number(state.windowStartedAt || 0)) > WINDOW_MS) {
-    session.passwordUpdateThrottle = { windowStartedAt: now, attempts: 0 };
-    return { allowed: true, retryMinutes: 0 };
-  }
-
-  if (Number(state.attempts || 0) >= MAX_ATTEMPTS) {
-    const retryMs = WINDOW_MS - (now - Number(state.windowStartedAt || now));
-    return { allowed: false, retryMinutes: Math.max(1, Math.ceil(retryMs / 60000)) };
-  }
-
-  return { allowed: true, retryMinutes: 0 };
-}
-
-function registerPasswordUpdateAttempt(session, success) {
-  if (!session) return;
-  const WINDOW_MS = 15 * 60 * 1000;
-  const now = Date.now();
-  const state = session.passwordUpdateThrottle || { windowStartedAt: now, attempts: 0 };
-
-  if ((now - Number(state.windowStartedAt || 0)) > WINDOW_MS) {
-    session.passwordUpdateThrottle = { windowStartedAt: now, attempts: success ? 0 : 1 };
-    return;
-  }
-
-  if (success) {
-    session.passwordUpdateThrottle = { windowStartedAt: now, attempts: 0 };
-    return;
-  }
-
-  session.passwordUpdateThrottle = {
-    windowStartedAt: Number(state.windowStartedAt || now),
-    attempts: Number(state.attempts || 0) + 1
-  };
 }
 
 function formatRelativeTime(value) {

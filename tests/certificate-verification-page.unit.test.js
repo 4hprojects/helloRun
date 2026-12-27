@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ejs = require('ejs');
+const { buildShareMenu } = require('../src/utils/share-links');
 
 const {
   buildPublicCertificateData,
@@ -45,7 +46,8 @@ function renderPage(result, overrides = {}) {
       certificateNumber: result.certificate?.certificateNumber || 'HR-CERT-2026-TEST-000001',
       result,
       canonicalUrl,
-      shareUrls: presentation.shareUrls,
+      share: presentation.share,
+      buildShareMenu,
       currentPath: '/certificates/verify/HR-CERT-2026-TEST-000001',
       renderRunProofModal: false,
       isAuthenticated: false,
@@ -108,12 +110,11 @@ test('valid certificate presentation uses achievement metadata and runner-aware 
   assert.match(presentation.title, /Maria Runner.*Verified Achievement/);
   assert.match(presentation.seo.ogTitle, /Sunrise 10K Achievement/);
   assert.equal(presentation.seo.robots, undefined);
-  assert.match(decodeURIComponent(presentation.shareUrls.x), /Maria Runner officially completed 10K at Sunrise 10K/);
-  assert.match(presentation.shareUrls.facebook, /facebook\.com\/sharer/);
-  assert.match(presentation.shareUrls.linkedin, /linkedin\.com\/sharing/);
+  assert.equal(presentation.share.url, canonicalUrl);
+  assert.match(presentation.share.text, /Maria Runner officially completed 10K at Sunrise 10K/);
 });
 
-test('not-found and revoked presentations are noindex and have no share URLs', () => {
+test('not-found and revoked presentations are noindex and have no share data', () => {
   const canonicalUrl = 'https://hellorun.test/certificates/verify/UNKNOWN';
   for (const result of [
     { found: false, status: 'not_found' },
@@ -121,7 +122,7 @@ test('not-found and revoked presentations are noindex and have no share URLs', (
   ]) {
     const presentation = buildVerificationPagePresentation(result, canonicalUrl);
     assert.equal(presentation.seo.robots, 'noindex, nofollow');
-    assert.equal(presentation.shareUrls, null);
+    assert.equal(presentation.share, null);
     assert.equal(presentation.title, 'Certificate Verification - HelloRun');
   }
 });
@@ -139,7 +140,8 @@ test('valid page renders marketable achievement content, safe links, and accessi
   assert.match(html, /href="\/events\/sunrise-10k"/);
   assert.match(html, /href="\/events"[^>]*>Discover running events/);
   assert.match(html, /rel="noopener noreferrer"/);
-  assert.match(html, /aria-live="polite"/);
+  assert.equal((html.match(/class="share-option /g) || []).length, 7);
+  assert.match(html, /data-share-image="\/certificates\/verify\/HR-CERT-2026-TEST-000001\/share-image\.jpg"/);
   assert.match(html, /Maria &lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(html, /Maria <img src=x/);
 });
@@ -160,7 +162,7 @@ test('accumulated certificate presents selected goal and immutable final verifie
     { found: true, certificate },
     'https://hellorun.test/certificates/verify/HR-CERT-2026-TEST-000001'
   );
-  assert.match(decodeURIComponent(presentation.shareUrls.x), /21 km goal with 30 km verified/i);
+  assert.match(presentation.share.text, /21 km goal with 30 km verified/i);
 });
 
 test('valid page omits unavailable metric cards and does not create an empty event link', async () => {
@@ -197,7 +199,7 @@ test('certificate layout defines tablet and mobile adaptations', () => {
   const css = fs.readFileSync(path.resolve(__dirname, '../src/public/css/static-pages.css'), 'utf8');
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*\.certificate-card-body \{ grid-template-columns: 1fr; \}/);
   assert.match(css, /@media \(max-width: 460px\)[\s\S]*\.certificate-metrics \{ grid-template-columns: 1fr; \}/);
-  assert.match(css, /\.cert-share-btn:focus-visible/);
+  assert.match(css, /\.certificate-primary-action:focus-visible/);
 });
 
 test('certificate number normalization retains the established safe lookup behavior', () => {

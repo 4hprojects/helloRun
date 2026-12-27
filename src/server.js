@@ -39,6 +39,7 @@ const { resolveServiceWorkerVersion } = require('./utils/service-worker');
 const app = express();
 app.locals.getLifecycleStatus = getLifecycleStatus;
 app.locals.buildNavigation = require('./config/navigation').buildNavigation;
+app.locals.buildShareMenu = require('./utils/share-links').buildShareMenu;
 app.locals.submissionReviewModeOptions = require('./utils/submission-review-mode').SUBMISSION_REVIEW_MODE_OPTIONS;
 app.locals.paymentMethodOptions = require('./utils/payment-record').PAYMENT_METHODS;
 app.locals.runningAppSyncAvailable = require('./utils/event-public-view').isRunningAppSyncAvailable();

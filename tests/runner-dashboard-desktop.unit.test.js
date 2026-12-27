@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ejs = require('ejs');
+const { buildShareMenu } = require('../src/utils/share-links');
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -89,7 +90,7 @@ test('dashboard limits safe new-tab navigation to snapshots, certificates, and e
   assert.equal((journey.match(/target="_blank"/g) || []).length, 1);
   assert.match(journey, /nextAction\.type === 'download_certificate'[\s\S]*?target="_blank" rel="noopener noreferrer"/);
   assert.equal((summary.match(/target="_blank"/g) || []).length, 6);
-  assert.equal((achievement.match(/target="_blank"/g) || []).length, 5);
+  assert.equal((achievement.match(/target="_blank"/g) || []).length, 2);
 
   for (const source of [dashboard, journey, summary, achievement]) {
     const newTabCount = (source.match(/target="_blank"/g) || []).length;
@@ -117,13 +118,14 @@ test('recent activity and latest achievement share one support row', () => {
   assert.match(dashboard, /dashboard-support-grid/);
   assert.match(recent, /Recent Activity/);
   assert.match(achievement, /Latest Achievement/);
-  assert.match(achievement, /data-certificate-share-menu/);
-  assert.match(achievement, /data-copy-cert-url/);
+  assert.match(achievement, /include\('\.\.\/\.\.\/partials\/share-menu'/);
 });
 
 test('latest achievement supports balanced certificate, badge, milestone, and empty states', () => {
   const achievement = read('src/views/runner/partials/dashboard-latest-achievement.ejs');
-  const render = (latestAchievement) => ejs.render(achievement, { latestAchievement });
+  const render = (latestAchievement) => ejs.render(achievement, { latestAchievement, buildShareMenu }, {
+    filename: path.join(root, 'src/views/runner/partials/dashboard-latest-achievement.ejs')
+  });
   const certificate = render({
     type: 'certificate',
     label: 'Certificate Ready',
@@ -131,7 +133,7 @@ test('latest achievement supports balanced certificate, badge, milestone, and em
     description: 'Issued today',
     href: '/my-submissions/123/certificate',
     verifyUrl: '/certificates/verify/abc',
-    shareUrls: { facebook: '#facebook', x: '#x', linkedin: '#linkedin', text: 'Completed' }
+    share: { url: 'https://hellorun.test/certificates/verify/abc', title: 'Event', text: 'Completed' }
   });
   const certificateWithoutVerification = render({
     type: 'certificate', label: 'Certificate Ready', title: '5K', description: 'Issued today', href: '/certificate', verifyUrl: ''
@@ -148,7 +150,7 @@ test('latest achievement supports balanced certificate, badge, milestone, and em
   assert.match(certificate, /latest-achievement-actions--certificate/);
   assert.match(certificate, /latest-achievement-action--primary/);
   assert.equal((certificate.match(/latest-achievement-action--secondary/g) || []).length, 2);
-  assert.doesNotMatch(certificateWithoutVerification, /latest-achievement-actions--certificate|data-certificate-share/);
+  assert.doesNotMatch(certificateWithoutVerification, /latest-achievement-actions--certificate|data-share/);
   assert.match(badge, /data-lucide="medal"/);
   assert.match(badge, /data-hide-on-error/);
   assert.doesNotMatch(badge, /target="_blank"/);
@@ -166,11 +168,9 @@ test('latest achievement CSS prevents clipping and keeps labeled actions balance
   assert.match(css, /\.latest-achievement-main h3, \.latest-achievement-main p\s*\{[^}]*overflow-wrap: anywhere/s);
   assert.match(css, /\.latest-achievement-actions--certificate\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\) auto auto/s);
   assert.match(css, /\.latest-achievement-action\s*\{[^}]*min-height: 2\.75rem/s);
-  assert.match(css, /\.latest-achievement-share-menu\s*\{[^}]*max-height:[^;]*100vh/s);
-  assert.match(css, /\.latest-achievement-share-menu\s*\{[^}]*overflow-y: auto/s);
-  assert.match(css, /\.dashboard-achievement\.is-share-open\s*\{[^}]*z-index: 40/s);
+  assert.match(css, /\.dashboard-achievement:has\(\.share-menu\[open\]\)\s*\{[^}]*z-index: 40/s);
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.latest-achievement-actions--certificate\s*\{[^}]*repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.latest-achievement-share-menu\s*\{[^}]*bottom: calc\(100% \+ \.5rem\)/);
+  assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.latest-achievement-share \.share-menu-options\s*\{[^}]*bottom: calc\(100% \+ \.5rem\)/);
   assert.doesNotMatch(css, /\.latest-achievement-action span\s*\{[^}]*clip:/s);
 });
 
@@ -207,6 +207,6 @@ test('dashboard has visible focus, reduced motion, and 44px compact controls', (
 test('dashboard refresh protects focused and expanded canonical interactions', () => {
   const script = read('src/public/js/runner-dashboard.js');
   assert.match(script, /currentRoot\.contains\(document\.activeElement\)/);
-  assert.match(script, /details\[open\], \[data-certificate-share-menu\]:not\(\[hidden\]\)/);
+  assert.match(script, /querySelector\('details\[open\]'\)/);
   assert.match(script, /if \(focusedInside \|\| interactionOpen\) return/);
 });

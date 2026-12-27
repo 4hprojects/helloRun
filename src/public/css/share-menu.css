@@ -1,0 +1,224 @@
+/* The site-wide share control: a drop-down (.share-menu) or a row of icon buttons (.share-row). */
+
+.share-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.share-menu > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.share-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.share-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+}
+
+.share-menu-trigger svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.share-menu-options {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 1001;
+  display: grid;
+  width: 196px;
+  max-width: calc(100vw - 2rem);
+  padding: 0.4rem;
+  border: 1px solid #d5dee8;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.2);
+}
+
+.share-option {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #26384b;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.share-menu .share-option {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+}
+
+.share-option svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.share-option:hover,
+.share-option:focus-visible {
+  background: #fff3eb;
+  color: #9a3412;
+}
+
+.share-option:focus-visible {
+  outline: 2px solid #c2410c;
+  outline-offset: -2px;
+}
+
+.share-option-instagram svg { color: #c13584; }
+.share-option-facebook svg { color: #1877f2; }
+.share-option-x svg { color: #0f172a; }
+.share-option-linkedin svg { color: #0a66c2; }
+.share-option-whatsapp svg { color: #128c4b; }
+
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.share-row .share-option {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+}
+
+.share-row .share-option:hover {
+  border-color: #c2410c;
+  background: #fff3eb;
+}
+
+.share-row .share-option span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.share-status {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 3000;
+  width: fit-content;
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: 0.7rem 1rem;
+  border-radius: 0.6rem;
+  background: #14532d;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.share-status.is-visible { opacity: 1; }
+.share-status.is-error { background: #991b1b; }
+
+.share-viewer {
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 1rem;
+  border: 0;
+  border-radius: 1rem;
+  color: #0f172a;
+}
+
+.share-viewer::backdrop { background: rgba(15, 23, 42, 0.7); }
+
+.share-viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.share-viewer-bar h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.share-viewer-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #334155;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.share-viewer-close:hover { background: #f1f5f9; }
+
+.share-viewer img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(27rem, 50dvh);
+  margin: 0.5rem auto 0;
+  border: 1px solid #d5dee8;
+  border-radius: 0.6rem;
+}
+
+.share-viewer p {
+  margin: 0.8rem 0;
+  color: #475569;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.share-viewer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.share-viewer-actions .btn {
+  flex: 1 1 9rem;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.share-viewer-actions .btn[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .share-menu[open] .share-menu-options {
+    animation: share-menu-in var(--hr-motion-state, 180ms) var(--hr-ease-out, ease-out);
+    transform-origin: top right;
+  }
+
+  .share-status { transition: opacity 180ms ease; }
+}
+
+@keyframes share-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}

@@ -12,6 +12,7 @@ const {
   upsertBadgeDefinition
 } = require('./badge-definition.service');
 const { logBadgeAudit } = require('./badge-audit.service');
+const { resolveBadgeImageUrl } = require('../utils/badge-artwork');
 const { notifyBadgeEarned } = require('./badge-notification.service');
 const {
   generateDefaultEventBadges,
@@ -93,7 +94,8 @@ async function getRunnerBadgeProgress(mongoUserId, options = {}) {
       bd.requirement_type,
       eb.badge_name_override,
       eb.badge_description_override,
-      eb.badge_image_url
+      eb.badge_image_url,
+      bd.image_url AS definition_image_url
     FROM badge_progress bp
     JOIN badge_definitions bd ON bd.id = bp.badge_definition_id
     LEFT JOIN event_badges eb
@@ -110,7 +112,7 @@ async function getRunnerBadgeProgress(mongoUserId, options = {}) {
     badgeCode: row.badge_code || '',
     name: row.badge_name_override || row.name || '',
     description: row.badge_description_override || row.description || '',
-    imageUrl: row.badge_image_url || '',
+    imageUrl: resolveBadgeImageUrl(row),
     badgeType: row.badge_type || '',
     requirementType: row.requirement_type || '',
     eventCoreId: String(row.event_core_id || ''),
