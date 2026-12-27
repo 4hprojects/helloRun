@@ -83,6 +83,26 @@ test('real adapter deduplicates cross-model activity and excludes provider resid
   assert.equal((await getSummary(owner._id, 2026)).metrics.distanceMeters, 7000);
   await Submission.collection.updateOne({ _id: ids.c }, { $unset: { deletedAt: '' } });
 });
+test('current manual-file siblings count once and Strava link residues fail closed', async () => {
+  const first = oid();
+  const second = oid();
+  const file = { hash: 'e'.repeat(64), elapsedMs: 2400000 };
+  const entry = baseRow(first, ids.first, '', { activityFile: file, activityTiming: 'unknown', submissionAttemptId: 'synthetic-file-attempt' });
+  try {
+    await Submission.collection.insertOne(entry);
+    await Activity.collection.insertOne({ ...entry, _id: second, registrationId: ids.second, eventId: ids.event2, canonicalActivityId: legacyIdentityId(entry) });
+    const result = await getSummary(owner._id, 2026);
+    assert.equal(result.metrics.runs, 3);
+    assert.equal(result.metrics.distanceMeters, 21000);
+    assert.equal(result.coverage.timedRuns, 2);
+    await Submission.collection.updateOne({ _id: ids.c }, { $set: { activityUrl: { provider: 'strava', providerActivityId: 'synthetic-restricted' } } });
+    assert.equal((await getSummary(owner._id, 2026)).metrics.distanceMeters, 14000);
+  } finally {
+    await Submission.collection.deleteOne({ _id: first });
+    await Activity.collection.deleteOne({ _id: second });
+    await Submission.collection.updateOne({ _id: ids.c }, { $unset: { activityUrl: '' } });
+  }
+});
 test('owner-only summary ignores arbitrary runner ID, no-store and unauthenticated API deny', async () => {
   const own = await request(`/api/runner/year-in-motion/2026?runnerId=${other._id}`);
   assert.equal(own.status, 200);

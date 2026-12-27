@@ -60,3 +60,19 @@ test('partially migrated linked siblings remain one activity and different legac
   assert.equal(summary([first, second]).metrics.runs, 1);
   assert.equal(summary([first, { ...first, _id: 'c', submissionAttemptId: 'attempt-two' }]).metrics.runs, 2);
 });
+test('manual file identities deduplicate proven siblings and preserve uncertain timing', () => {
+  const row = run('file-a', { activityFile: { hash: 'c'.repeat(64), elapsedMs: 2200000 }, submissionAttemptId: 'file-attempt', activityTiming: 'unknown' });
+  const fields = identityFields(row);
+  assert.ok(fields.canonicalActivityId);
+  assert.equal(fields.activityTiming, 'unknown');
+  assert.equal(summary([row, { ...row, _id: 'file-b', canonicalActivityId: legacyIdentityId(row) }]).metrics.runs, 1);
+  assert.equal(summary([row]).metrics.timeSeconds, null);
+});
+test('activity links and provider copies cannot launder connected content', () => {
+  const file = { hash: 'd'.repeat(64) };
+  assert.equal(summary([run('strava-link', { activityUrl: { provider: 'strava', providerActivityId: '123' } })]).metrics.runs, 0);
+  assert.equal(summary([run('api-copy', { activityUrlVerification: { method: 'authorized_api' }, activityFile: file })]).metrics.runs, 0);
+  assert.equal(summary([run('link-only', { activityUrl: { provider: 'coros', providerActivityId: '123' } })]).status, 'incomplete');
+  assert.deepEqual(identityFields(run('unknown', { source: 'unknown_api' })), {});
+  assert.deepEqual(identityFields(run('connected', { source: 'coros_mcp', activityFile: file })), {});
+});

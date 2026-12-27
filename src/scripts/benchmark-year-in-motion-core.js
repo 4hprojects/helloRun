@@ -3,7 +3,7 @@
 // Compare local, anonymous core routes against the audited main worktree.
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { spawn, execFileSync } = require('node:child_process');
 const { performance } = require('node:perf_hooks');
 const root = path.resolve(__dirname, '../..');
 const baseline = process.argv[2];
@@ -42,7 +42,7 @@ async function main() {
     results.push({ route, samples: 30, baseline: { p50Ms: percentile(times[0], 0.5), p95Ms: percentile(times[0], 0.95) },
       featureDisabled: { p50Ms: percentile(times[1], 0.5), p95Ms: percentile(times[1], 0.95) } });
   }
-  const evidence = { node: process.version, baseCommit: 'f377c0cceeaf51a5bf076fbb86a32b1ea92696dd', results,
+  const evidence = { node: process.version, baseCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: baseline, encoding: 'utf8' }).trim(), results,
     scope: 'Alternating local HTTP reads, five warmups, local Mongo, PostgreSQL/Redis disabled, feature off. Shared-host noise; not staging capacity.' };
   fs.writeFileSync(path.join(root, 'docs/plans/year-in-motion/evidence/core-route-benchmarks.json'), `${JSON.stringify(evidence, null, 2)}\n`);
   console.log(JSON.stringify(evidence, null, 2));

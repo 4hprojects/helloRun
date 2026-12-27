@@ -26,6 +26,7 @@ function exclusionReason(row, owner, context = {}) {
   if (String(row.runnerId || '') !== String(owner)) return 'ownership';
   if (context.eventId && String(row.eventId || '') !== context.eventId) return 'event_scope';
   if (hasRestrictedResidue(row)) return 'restricted_provider';
+  if (row.activityUrl?.providerActivityId && !row.proof?.key && !row.activityFile?.hash) return 'unknown_provenance';
   if (row.source !== 'manual_upload' && row.activityProvenance?.origin !== 'first_party_submission') return 'unknown_provenance';
   if (row.isSmokeTest || row.testRunId || row.createdByTest || row.isTestData || context.fixture) return 'fixture';
   if (row.isDeleted || row.deletedAt || context.cancelled) return 'deleted_or_cancelled';
@@ -38,9 +39,8 @@ function exclusionReason(row, owner, context = {}) {
 
 function activityKey(row) {
   if (row.canonicalActivityId) return `canonical:${row.canonicalActivityId}`;
-  if (row.submissionAttemptId && row.proof?.key && /^[a-f0-9]{64}$/i.test(row.proof?.hash || '')) {
-    return `canonical:${legacyIdentityId(row)}`;
-  }
+  const legacy = legacyIdentityId(row);
+  if (legacy) return `canonical:${legacy}`;
   return `${row.kind || 'submission'}:${row._id}`;
 }
 

@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { performance } = require('node:perf_hooks');
+const { execFileSync } = require('node:child_process');
 const ejs = require('ejs');
 const express = require('express');
 const sharp = require('sharp');
@@ -42,7 +43,7 @@ async function verify() {
       }
     }
   }
-  const evidence = { synthetic: true, node: process.version, platform: process.platform, baseCommit: 'f377c0cceeaf51a5bf076fbb86a32b1ea92696dd',
+  const evidence = { synthetic: true, node: process.version, platform: process.platform, baseCommit: execFileSync('git', ['merge-base', 'origin/main', 'HEAD'], { encoding: 'utf8', cwd: path.resolve(__dirname, '../..') }).trim(),
     fixture: { runs: summary.metrics.runs, distanceMeters: summary.metrics.distanceMeters },
     aggregate: { records: large.length, samples: times.length, p50Ms: percentile(times, 0.5), p95Ms: percentile(times, 0.95) },
     render: { samples: renders.length, p50Ms: percentile(renders, 0.5), p95Ms: percentile(renders, 0.95) },

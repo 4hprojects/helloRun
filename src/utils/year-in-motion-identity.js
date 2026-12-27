@@ -2,16 +2,21 @@
 
 const { createHash } = require('node:crypto');
 const { Schema } = require('mongoose');
+const { isConnectedProviderSource } = require('../services/provider-policy.service');
 
 const POLICY_VERSION = 'yim-1.1.0';
 const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function legacyIdentityId(row) {
-  return row.submissionAttemptId && row.proof?.key && /^[a-f0-9]{64}$/i.test(row.proof?.hash || '')
-    ? hash([String(row.runnerId), row.submissionAttemptId, row.proof.key, row.proof.hash, 'legacy-linked']) : '';
+  if (!row.submissionAttemptId) return '';
+  if (row.proof?.key && /^[a-f0-9]{64}$/i.test(row.proof?.hash || '')) return hash([String(row.runnerId), row.submissionAttemptId, row.proof.key, row.proof.hash, 'legacy-linked']);
+  return /^[a-f0-9]{64}$/i.test(row.activityFile?.hash || '')
+    ? hash([String(row.runnerId), row.submissionAttemptId, 'manual-file', row.activityFile.hash, 'legacy-linked']) : '';
 }
 
 function hasRestrictedResidue(row = {}) {
-  return row.source === 'strava' || row.validation?.method === 'strava'
+  return isConnectedProviderSource(row.source) || row.validation?.method === 'strava'
+    || row.activityUrl?.provider === 'strava' || /strava\.com/i.test(row.activityUrl?.normalizedUrl || '')
+    || row.activityUrlVerification?.method === 'authorized_api'
     || Boolean(row.stravaActivity?.id || row.stravaActivity?.importedAt)
     || /^strava:/i.test(row.proof?.hash || '')
     || /strava\.com/i.test(row.proof?.url || '')
@@ -19,7 +24,7 @@ function hasRestrictedResidue(row = {}) {
 }
 
 function identityFields(row) {
-  if (hasRestrictedResidue(row)) return {};
+  if (hasRestrictedResidue(row) || row.source && row.source !== 'manual_upload') return {};
   const proofKey = String(row.proof?.key || '');
   const proofHash = String(row.proof?.hash || '');
   const runner = String(row.runnerId || '');
@@ -27,6 +32,8 @@ function identityFields(row) {
   const result = {};
   if (runner && proofKey && /^[a-f0-9]{64}$/i.test(proofHash)) {
     result.canonicalActivityId = hash([runner, proofKey, proofHash]);
+  } else if (runner && /^[a-f0-9]{64}$/i.test(row.activityFile?.hash || '')) {
+    result.canonicalActivityId = hash([runner, 'manual-file', row.activityFile.hash]);
   }
   if (date && Number.isFinite(date.getTime())) {
     result.activityAttribution = {
@@ -37,7 +44,7 @@ function identityFields(row) {
   }
   result.activityProvenance = { version: 1, origin: 'first_party_submission', restricted: false };
   // New submission forms and onsite results supply elapsed time, never provider moving time.
-  result.activityTiming = 'elapsed';
+  result.activityTiming = row.activityUrl?.providerActivityId || row.activityFile && row.elapsedMs !== row.activityFile.elapsedMs ? 'unknown' : 'elapsed';
   return result;
 }
 
@@ -61,7 +68,7 @@ function applyYearInMotionIdentity(schema) {
   schema.index({ runnerId: 1, status: 1, runDate: 1 });
   schema.index({ runnerId: 1, _id: 1 });
   schema.pre('validate', function assignIdentity(next) {
-    if (this.isNew || this.isModified('proof.key') || this.isModified('proof.hash')) Object.assign(this, identityFields(this));
+    if (this.isNew || this.isModified('proof.key') || this.isModified('proof.hash') || this.isModified('activityFile.hash')) Object.assign(this, identityFields(this));
     else if (this.isModified('runDate')) this.activityAttribution = identityFields(this).activityAttribution;
     next();
   });
