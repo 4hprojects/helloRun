@@ -151,3 +151,9 @@ preferences. It checks the same 15 viewport/text-size scenarios. The fixture ser
 must report its loopback listening address before browser checks begin. Its CSP
 blocks remote assets. Safari, real device zoom and screen-reader checks remain
 staging gates.
+
+The integration suite writes incidental database timing output under `tmp/` so a
+regression run does not rewrite reviewed artifacts. To refresh the committed database
+measurement deliberately, set
+`YIM_BENCHMARK_OUTPUT=docs/plans/year-in-motion/evidence/database-benchmarks.json`
+when running `tests/year-in-motion.integration.test.js` against the approved local database.

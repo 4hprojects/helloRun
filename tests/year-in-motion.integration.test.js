@@ -239,7 +239,7 @@ test('bounded synthetic database benchmark records latency and indexed query pla
     const inspect = (value) => { if (!value || typeof value !== 'object') return; if (value.stage) stages.push(value.stage); Object.values(value).forEach(inspect); };
     inspect(explain.queryPlanner.winningPlan);
     assert.ok(stages.includes('IXSCAN'));
-    const output = path.resolve(__dirname, '../docs/plans/year-in-motion/evidence/database-benchmarks.json');
+    const output = path.resolve(process.env.YIM_BENCHMARK_OUTPUT || path.join(__dirname, '../tmp/year-in-motion-database-benchmarks.json'));
     fs.mkdirSync(path.dirname(output), { recursive: true });
     fs.writeFileSync(output, `${JSON.stringify({ synthetic: true, node: process.version, warmups: warmups.length, coldFirstMs: warmups[0], samples: 20, activityRows: 9001, p50Ms: times[9], p95Ms: times[18], queryStages: [...new Set(stages)], examined: explain.executionStats.totalDocsExamined, returned: explain.executionStats.nReturned, scope: 'Local warm source validation plus compute; Redis disabled. Not staging.' }, null, 2)}\n`);
   } finally { await Activity.collection.deleteMany({ runnerId: owner._id, _id: { $in: extra.map((row) => row._id) } }); }

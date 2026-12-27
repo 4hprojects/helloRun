@@ -60,7 +60,7 @@ p50/p95, process memory and eight independent QR decodes across all formats at
 record an IXSCAN query plan. Redis is disabled, so this includes source validation
 and recomputation rather than a synthetic cache-only hit.
 [Core route comparison](core-route-benchmarks.json) compares audited main
-`996a208668ae900925aa1726402e3ca8512f9855` with the feature disabled: 30 alternating
+`be542fdf2dd744d0ca19269a3816a679b91f97e5` with the feature disabled: 30 alternating
 samples after five warmups per route. No material slowdown was observed locally.
 These measurements do not establish staging capacity or release SLOs.
 

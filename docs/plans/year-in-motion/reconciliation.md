@@ -22,6 +22,13 @@ against this main revision; December 24 results remain historical baseline evide
 
 ## Original December 24 baseline
 
+Before review handoff, current main advanced to
+`be542fdf2dd744d0ca19269a3816a679b91f97e5` (PRs #82–84). Merge `fe14891`
+retained its merch/artwork/size-chart changes and both changelog histories.
+No activity authority/provider schema changed in that interval. Final full
+regression and review CI run against this combined branch; performance artifacts
+identify their exact current-main baseline.
+
 At branch creation, remote and local main: `f377c0cceeaf51a5bf076fbb86a32b1ea92696dd`.
 No tracked modifications at branch creation. Preserve unrelated untracked files.
 Package was already extracted; imported intact into this directory.

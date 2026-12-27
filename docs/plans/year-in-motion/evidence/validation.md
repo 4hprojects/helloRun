@@ -1,7 +1,8 @@
 # Verification record
 
 Reconciled December 27, 2026. ROADMAP owner: YIM-01. Review base:
-`996a208668ae900925aa1726402e3ca8512f9855`. Production/live verification remains an owner gate.
+`be542fdf2dd744d0ca19269a3816a679b91f97e5` (integrated in `fe14891`).
+Production/live verification remains an owner gate.
 
 ## Commands and results
 
@@ -15,7 +16,7 @@ The final integration run uses a dedicated database, preserving shared developme
 | `npm run lint:check` | JavaScript/EJS syntax passes |
 | `npm run format:check` | Non-rewriting format passes |
 | `npm run docs:check` | Markdown/link audit passes |
-| `NODE_ENV=test MONGODB_URI=mongodb://127.0.0.1:27017/hellorun_ci_unreachable DATABASE_URL= REDIS_URL= SESSION_SECRET=ci-only-not-a-production-secret npm run test:unit` | 2,937 pass; zero failures/skips |
+| `NODE_ENV=test MONGODB_URI=mongodb://127.0.0.1:27017/hellorun_ci_unreachable DATABASE_URL= REDIS_URL= SESSION_SECRET=ci-only-not-a-production-secret npm run test:unit` | 2,948 pass on the final merged tree; zero failures/skips |
 | `node --test tests/year-in-motion-*.unit.test.js` | 22 pass; zero failures/skips; repeated after final recognition links |
 | `DOTENV_CONFIG_PATH=.env.development MONGODB_URI='mongodb://127.0.0.1:27018/hellorun_yim_review_test?replicaSet=rs0&directConnection=true' node src/scripts/run-test-group.js tests/year-in-motion.integration.test.js` | 17 pass; zero failures/skips |
 | `DOTENV_CONFIG_PATH=.env.development MONGODB_URI='mongodb://127.0.0.1:27018/hellorun_yim_review_test?replicaSet=rs0&directConnection=true' npm run test:isolated` | 584 pass; zero failures/skips; 499 seconds |
@@ -33,6 +34,9 @@ No Year in Motion test is skipped. Current remote results are authoritative at
 The temporary independent decoder did not change application dependencies.
 Benchmark RSS includes the decoder and raw QR buffers, rather than incremental server
 memory or production peak usage. Staging must verify the real process budget.
+The database benchmark records five warmups and cold-first latency separately.
+Mixed cold/warm sampling previously showed a 1.2-second tail; the warm p95 rerun was
+412 ms. These local samples do not establish cold-start or staging SLOs.
 
 ## Failures corrected or isolated
 
