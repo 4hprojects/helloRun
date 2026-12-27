@@ -19,6 +19,8 @@ const PAYMENT_REVERSAL_REASONS = Object.freeze([
 ]);
 
 const MAX_AMOUNT = 1000000;
+// Phone, bank, and server clocks differ slightly.
+const CLOCK_ALLOWANCE_MS = 10 * 60 * 1000;
 
 const toCentavos = (value) => Math.round(Number(value || 0) * 100);
 
@@ -43,6 +45,28 @@ function getManilaDate(now = new Date()) {
   return new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+function isRealDate(value) {
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && !Number.isNaN(parsed.getTime())
+    && parsed.toISOString().slice(0, 10) === value;
+}
+
+const isRealTime = (value) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+
+/** What the browser read from the picture. An unusable value is dropped, never reported. */
+function parseReading(body) {
+  const paidOn = String(body.readPaidOn || '').trim();
+  const paidTime = String(body.readPaidTime || '').trim();
+  const reading = {
+    amount: parseAmount(body.readAmount),
+    paidOn: isRealDate(paidOn) ? paidOn : '',
+    paidTime: isRealTime(paidTime) ? paidTime : '',
+    reference: String(body.readReference || '').trim().slice(0, 80)
+  };
+  return Object.values(reading).some(Boolean) ? reading : null;
+}
+
 /**
  * What the runner typed beside the receipt. Missing details are allowed and flagged for the
  * reviewer; details that cannot be right are returned as an error.
@@ -51,20 +75,38 @@ function parseStatedPayment(body = {}, now = new Date()) {
   const methodInput = String(body.paidMethod || '').trim().toLowerCase();
   const amountInput = String(body.paidAmount || '').trim();
   const paidOn = String(body.paidOn || '').trim();
+  const paidTime = String(body.paidTime || '').trim();
+  const timeMissing = !paidTime && String(body.paidTimeMissing || '') === '1';
   const reference = String(body.paidReference || '').trim().slice(0, 80);
 
   const amount = amountInput ? parseAmount(amountInput) : null;
   if (amountInput && amount === null) return { error: 'Enter the amount you paid as a number, such as 599.00.' };
   if (methodInput && !getPaymentMethodLabel(methodInput)) return { error: 'Choose how you paid from the list.' };
   if (paidOn) {
-    const parsed = new Date(`${paidOn}T00:00:00Z`);
-    const isRealDate = /^\d{4}-\d{2}-\d{2}$/.test(paidOn)
-      && !Number.isNaN(parsed.getTime())
-      && parsed.toISOString().slice(0, 10) === paidOn;
-    if (!isRealDate) return { error: 'Enter the payment date shown on your receipt.' };
+    if (!isRealDate(paidOn)) return { error: 'Enter the payment date shown on your receipt.' };
     if (paidOn > getManilaDate(now)) return { error: 'The payment date cannot be in the future.' };
+    if (!paidTime && !timeMissing) {
+      return { error: 'Enter the payment time shown on your receipt, or tick that it shows no time.' };
+    }
   }
-  return { stated: { method: methodInput, amount, paidOn, reference, referenceKey: normalizeReference(reference) } };
+  if (paidTime) {
+    if (!isRealTime(paidTime)) return { error: 'Enter the payment time shown on your receipt, such as 14:30.' };
+    if (paidOn && new Date(`${paidOn}T${paidTime}:00+08:00`).getTime() > now.getTime() + CLOCK_ALLOWANCE_MS) {
+      return { error: 'The payment time cannot be in the future.' };
+    }
+  }
+  return {
+    stated: {
+      method: methodInput,
+      amount,
+      paidOn,
+      paidTime,
+      timeMissing,
+      reference,
+      referenceKey: normalizeReference(reference),
+      read: parseReading(body)
+    }
+  };
 }
 
 /** What the approver saw in the payment account. Every part is required. */
@@ -111,6 +153,29 @@ function getExpectedAmount(registration = {}, event = {}) {
   return (toCentavos(fee) + Math.max(0, toCentavos(registration.addOnsSubtotal))) / 100;
 }
 
+/** Where the runner's details differ from the browser's reading of the receipt. */
+function getReadingFlags(stated) {
+  const read = stated.read || {};
+  const flags = [];
+  const differs = (readValue, statedValue) => flags.push(
+    `The receipt image reads ${readValue}, but the runner entered ${statedValue}.`
+  );
+  if (read.amount && stated.amount && toCentavos(read.amount) !== toCentavos(stated.amount)) {
+    differs(Number(read.amount).toFixed(2), Number(stated.amount).toFixed(2));
+  }
+  if (read.paidOn && stated.paidOn && read.paidOn !== stated.paidOn) differs(read.paidOn, stated.paidOn);
+  if (read.paidTime && stated.paidTime && read.paidTime !== stated.paidTime) differs(read.paidTime, stated.paidTime);
+  if (stated.timeMissing) {
+    flags.push(read.paidTime
+      ? `The receipt image reads ${read.paidTime}, but the runner said it shows no time.`
+      : 'The receipt shows no payment time, according to the runner.');
+  }
+  if (read.reference && stated.referenceKey && normalizeReference(read.reference) !== stated.referenceKey) {
+    differs(`reference ${read.reference}`, stated.reference);
+  }
+  return flags;
+}
+
 /**
  * Things a reviewer should look at. A flag never approves or rejects anything.
  * `others` are records of any registration or merch order that share this file or reference.
@@ -125,6 +190,7 @@ function getReceiptFlags(record, others = []) {
     && toCentavos(stated.amount) !== toCentavos(record.amountDue)) {
     flags.push(`The runner says they paid ${Number(stated.amount).toFixed(2)}, but ${Number(record.amountDue).toFixed(2)} is due.`);
   }
+  flags.push(...getReadingFlags(stated));
   const orderKey = (item) => `${item?.registrationId}:${item?.upgradeId || ''}`;
   const different = others.filter((other) => orderKey(other) !== orderKey(record));
   if (record?.receiptHash && different.some((other) => other.receiptHash === record.receiptHash)) {

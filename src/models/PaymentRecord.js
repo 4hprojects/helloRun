@@ -10,13 +10,25 @@ const mongoose = require('mongoose');
  */
 const PAYMENT_RECORD_STATES = ['submitted', 'confirmed', 'rejected', 'superseded'];
 
+// What the runner's browser read from the receipt picture. A hint for the reviewer, not proof.
+const readingSchema = new mongoose.Schema({
+  amount: { type: Number, default: null },
+  paidOn: { type: String, default: '', match: /^(\d{4}-\d{2}-\d{2})?$/ },
+  paidTime: { type: String, default: '', match: /^(\d{2}:\d{2})?$/ },
+  reference: { type: String, trim: true, default: '', maxlength: 80 }
+}, { _id: false });
+
 const statedSchema = new mongoose.Schema({
   method: { type: String, trim: true, default: '', maxlength: 30 },
   amount: { type: Number, default: null },
   reference: { type: String, trim: true, default: '', maxlength: 80 },
   referenceKey: { type: String, default: '', maxlength: 80 },
   // Calendar date in Manila, as the runner read it from the receipt.
-  paidOn: { type: String, default: '', match: /^(\d{4}-\d{2}-\d{2})?$/ }
+  paidOn: { type: String, default: '', match: /^(\d{4}-\d{2}-\d{2})?$/ },
+  // 24-hour Manila time. Empty on receipts sent before times were asked for.
+  paidTime: { type: String, default: '', match: /^(\d{2}:\d{2})?$/ },
+  timeMissing: { type: Boolean, default: false },
+  read: { type: readingSchema, default: null }
 }, { _id: false });
 
 const preparedSchema = new mongoose.Schema({

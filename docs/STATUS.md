@@ -19,6 +19,11 @@ second-operator evidence was not accessed.
 The repository contains implementation and focused automated coverage for the
 core platform:
 
+- receipt reading and exact payment time (December 28): choosing a receipt picture fills the
+  method, amount, date, time, and reference on the runner's device. The time is required unless
+  the runner ticks that the receipt shows none. Organizers see the time and a flag when the
+  runner's details differ from the reading. A reading never approves a payment. PDFs are typed
+  by hand. Browser-checked locally with one MariBank receipt. Not deployed;
 - BPI as a choice on the receipt form and payment review page (December 28), listed in the
   payment tab order: Maya, BPI, GCash, CIMB. Not deployed;
 - activities before payment is approved (December 27): runners with a pending payment may add

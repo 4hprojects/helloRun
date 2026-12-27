@@ -1,4 +1,9 @@
-<%# What the runner paid, typed beside the receipt. Expects fieldId. %>
+<%# What the runner paid, beside the receipt. receipt-ocr.js fills these from a picture. Expects fieldId. %>
+<p class="receipt-read-status" role="status" aria-live="polite" data-receipt-status></p>
+<input type="hidden" name="readAmount">
+<input type="hidden" name="readPaidOn">
+<input type="hidden" name="readPaidTime">
+<input type="hidden" name="readReference">
 <label for="paidMethod-<%= fieldId %>">How you paid
   <select id="paidMethod-<%= fieldId %>" name="paidMethod" required>
     <option value="">Choose one</option>
@@ -8,9 +13,18 @@
 <label for="paidAmount-<%= fieldId %>">Amount you paid
   <input type="text" id="paidAmount-<%= fieldId %>" name="paidAmount" inputmode="decimal" autocomplete="off" maxlength="14" placeholder="Example: 599.00" required>
 </label>
-<label for="paidOn-<%= fieldId %>">Payment date
-  <input type="date" id="paidOn-<%= fieldId %>" name="paidOn" max="<%= new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10) %>" required>
-</label>
+<fieldset class="receipt-when">
+  <legend>Payment date and time</legend>
+  <label for="paidOn-<%= fieldId %>">Date
+    <input type="date" id="paidOn-<%= fieldId %>" name="paidOn" max="<%= new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10) %>" required>
+  </label>
+  <label for="paidTime-<%= fieldId %>">Time
+    <input type="time" id="paidTime-<%= fieldId %>" name="paidTime">
+  </label>
+  <label class="receipt-no-time" for="paidTimeMissing-<%= fieldId %>">
+    <input type="checkbox" id="paidTimeMissing-<%= fieldId %>" name="paidTimeMissing" value="1"> My receipt shows no time
+  </label>
+</fieldset>
 <label for="paidReference-<%= fieldId %>">Reference number
   <input type="text" id="paidReference-<%= fieldId %>" name="paidReference" autocomplete="off" maxlength="80" placeholder="As shown on the receipt" required>
 </label>

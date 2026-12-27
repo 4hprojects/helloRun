@@ -248,7 +248,7 @@ test('each full category links to its own waitlist', () => {
 });
 
 const file = { buffer: Buffer.from('receipt'), mimetype: 'image/png', size: 7 };
-const stated = { paidMethod: 'gcash', paidAmount: '250.00', paidOn: '2026-12-01', paidReference: 'REF123' };
+const stated = { paidMethod: 'gcash', paidAmount: '250.00', paidOn: '2026-12-01', paidTime: '09:15', paidReference: 'REF123' };
 function receiptDeps(registration, overrides = {}) {
   const log = { uploads: [], deleted: [], records: [], saved: null };
   return { log, deps: {

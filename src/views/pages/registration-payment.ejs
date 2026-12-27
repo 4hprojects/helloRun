@@ -111,5 +111,7 @@
   <%- include('../layouts/footer') %>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/registration-payment.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/ocr/receipt-parser.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/receipt-ocr.js"></script>
 </body>
 </html>

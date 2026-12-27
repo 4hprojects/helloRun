@@ -1,5 +1,19 @@
 # December 2026 Changelog
 
+## December 28 — Receipt reading and exact payment time
+
+- Choosing a JPG or PNG receipt fills how the runner paid, the amount, date, time, and reference.
+  This covers the payment page for runners, guests, and merch orders, and My Registrations.
+- The picture is read in the browser with the existing Tesseract files. Its text is not logged or
+  sent. Only the four values read (amount, date, time, reference) are saved with the payment record.
+- A detail the runner typed is never replaced, and a failed reading never blocks the receipt.
+  Unclear values, such as the date 03/04/2026, stay empty. PDFs are not read.
+- The payment time is required in Manila time, or the runner ticks "My receipt shows no time".
+- The payment review page shows the time. It flags a missing time and each detail that differs from
+  the reading. The reading comes from the runner's browser, so it is a hint and not proof.
+- New optional fields on `PaymentRecord.stated`: `paidTime`, `timeMissing`, and `read`. No
+  migration, environment variable, or package was added. Browser-checked locally. Not deployed.
+
 ## December 28 — BPI in the payment lists
 
 - "How you paid" on the receipt form and the account list on the payment review page now include BPI.
