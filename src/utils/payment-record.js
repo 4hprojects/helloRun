@@ -3,8 +3,9 @@
 /* Rules for payment details. No database access, so forms, routes, and tests share them. */
 
 const PAYMENT_METHODS = Object.freeze([
-  { code: 'gcash', label: 'GCash' },
   { code: 'maya', label: 'Maya' },
+  { code: 'bpi', label: 'BPI' },
+  { code: 'gcash', label: 'GCash' },
   { code: 'cimb', label: 'CIMB' },
   { code: 'bank_transfer', label: 'Other bank transfer' },
   { code: 'other', label: 'Other' }
