@@ -7,7 +7,7 @@ const path = require('node:path');
 const PaymentRecord = require('../src/models/PaymentRecord');
 const { createPaymentDecisionService, canConfirmPayments } = require('../src/services/payment-decision.service');
 const {
-  normalizeReference, parseAmount, parseStatedPayment, parseConfirmation, getExpectedAmount, getReceiptFlags
+  PAYMENT_METHODS, normalizeReference, parseAmount, parseStatedPayment, parseConfirmation, getExpectedAmount, getReceiptFlags
 } = require('../src/utils/payment-record');
 
 const OWNER = { _id: 'owner', role: 'organiser' };
@@ -101,6 +101,13 @@ test('amounts, references, and runner details are read strictly', () => {
   assert.match(parseStatedPayment({ paidAmount: 'five' }).error, /number/);
   assert.match(parseStatedPayment({ paidMethod: 'cash-app' }).error, /list/);
   assert.equal(parseStatedPayment({}).stated.amount, null);
+});
+
+test('payment methods are listed in the payment tab order, and BPI is accepted', () => {
+  assert.deepEqual(PAYMENT_METHODS.map((method) => method.label),
+    ['Maya', 'BPI', 'GCash', 'CIMB', 'Other bank transfer', 'Other']);
+  assert.equal(parseStatedPayment({ paidMethod: 'bpi' }).stated.method, 'bpi');
+  assert.equal(parseConfirmation(received({ receivedMethod: 'bpi' })).confirmation.method, 'bpi');
 });
 
 test('a confirmation needs the money seen, an account, an amount, and a reference or a reason', () => {

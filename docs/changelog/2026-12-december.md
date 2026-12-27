@@ -1,5 +1,12 @@
 # December 2026 Changelog
 
+## December 28 — BPI in the payment lists
+
+- "How you paid" on the receipt form and the account list on the payment review page now include BPI.
+  Both use the payment tab order: Maya, BPI, GCash, CIMB, then other bank transfer and other.
+- Until this is deployed, BPI payers choose "Other bank transfer".
+- No migration, environment variable, or package was added. Not deployed.
+
 ## December 27 — Payment tabs, and activities before payment is approved
 
 - The payment page shows each way to pay as a tab. Without JavaScript, every method is listed.
