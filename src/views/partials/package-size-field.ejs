@@ -1,0 +1,10 @@
+<%# Shirt size and its chart. Shown only while the chosen item needs a size. %>
+<div class="form-group registration-package-size <%= errors.packageShirtSize ? 'has-error' : '' %>" data-package-size <%= isNeeded ? '' : 'hidden' %>>
+  <label for="packageShirtSize">Shirt size <span aria-hidden="true">*</span></label>
+  <select id="packageShirtSize" name="packageShirtSize" <%= isClosed ? 'disabled' : '' %> aria-invalid="<%= errors.packageShirtSize ? 'true' : 'false' %>">
+    <option value="">Select a size</option>
+    <% sizes.forEach((size) => { %><option value="<%= size %>" <%= selectedSize === size ? 'selected' : '' %>><%= size %></option><% }) %>
+  </select>
+  <% if (errors.packageShirtSize) { %><small class="error-text"><%= errors.packageShirtSize %></small><% } %>
+  <%- include('shirt-size-chart', { sizeChart, isOpen: isChartOpen }) %>
+</div>

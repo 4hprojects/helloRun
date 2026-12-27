@@ -1,6 +1,6 @@
 <% const inchesAndCm = (inches) => `${inches} in (${(inches * 2.54).toFixed(2)} cm)`; %>
 <% if (sizeChart.length) { %>
-<details class="registration-size-chart">
+<details class="registration-size-chart" <%= locals.isOpen ? 'open' : '' %>>
   <summary>Size chart</summary>
   <p>Unisex regular fit. Measure a shirt that fits you, laid flat, and compare.</p>
   <table>

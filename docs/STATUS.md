@@ -247,6 +247,8 @@ production services.
 - **2027k merch is on sale (December 27, 2026).** The four packages and the payment methods were
   loaded into production on December 25, and the owner started sales on December 27. The merch
   checkbox on the registration form is deployed. No test payment is recorded yet.
+- **The three-column merch item with a photo viewer is repository-complete and not deployed.** It
+  covers the merch choice on the registration form.
 - **The compact shipping form with postal code lookup is repository-complete and not deployed.**
   It covers merch at registration and merch added later.
 - **The Merch sales card on the event's Manage page is repository-complete and not deployed.** It

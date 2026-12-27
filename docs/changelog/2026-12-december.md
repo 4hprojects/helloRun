@@ -1,5 +1,15 @@
 # December 2026 Changelog
 
+## December 27 — Three-column merch item with a photo viewer
+
+- On the registration form, a chosen merch item shows its photo, its description and price, and
+  its shirt size with the size chart open, side by side. Narrow forms put the size below, and
+  the smallest phones stack everything.
+- Selecting the photo opens it larger over the page. Selecting it again zooms in. Without
+  JavaScript, the photo opens in a new tab.
+- The page for adding merch later keeps its card layout.
+- No migration is needed. Browser-checked on local databases. Not deployed.
+
 ## December 27 — Compact shipping form with postal code lookup
 
 - The merch shipping form starts with the postal code, which fills or narrows the province and
