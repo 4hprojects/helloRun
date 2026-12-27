@@ -1,5 +1,15 @@
 # December 2026 Changelog
 
+## December 27 — Merch sales card on the event's Manage page
+
+- The Manage page has a Merch sales card with the status, each item and its current price, and
+  anything still missing. It appears only on events with packages that have physical items.
+- The event owner or an admin starts and stops sales there. Starting asks for confirmation.
+  Co-organizers see the status only.
+- Payment Proof Review shows the status and links to the card. It no longer holds the switch.
+- The header buttons on Payment Proof Review no longer overlap on wide screens.
+- No migration is needed. Browser-checked on local databases. Not deployed.
+
 ## December 27 — Guest and waitlist registration fixes
 
 - A waitlist offer can be claimed when guest entry is off. No offer is made, and no slot held,

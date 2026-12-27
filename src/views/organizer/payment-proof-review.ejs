@@ -52,14 +52,9 @@
             <%= closesUnpaidOrders ? 'Runners get a reminder after 24 hours. An order with a receipt is never closed.' : 'Turn on closing to remind runners after 24 hours and close new unpaid orders after 72 hours.' %></p>
           <button type="submit" class="nav-login-btn"><%= closesUnpaidOrders ? 'Keep unpaid orders open' : 'Close unpaid orders' %></button>
         </form>
-        <form method="POST" action="/organizer/events/<%= event._id %>/merch-offers" class="payment-approval-mode">
-          <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
-          <%- include('../partials/payment-return-fields') %>
-          <input type="hidden" name="mode" value="<%= sellsMerch ? 'off' : 'on' %>">
-          <p><strong><%= sellsMerch ? 'Merch is on sale.' : 'Merch is not on sale.' %></strong>
-            <%= sellsMerch ? 'Runners can choose it during registration or add it later. New runners who join without it get one follow-up email after 3 days.' : 'Turn this on to sell packages with physical items during registration and to registered runners.' %></p>
-          <button type="submit" class="nav-login-btn"><%= sellsMerch ? 'Stop merch sales' : 'Start merch sales' %></button>
-        </form>
+      <% } %>
+      <% if (merchSales) { %>
+        <p class="payment-merch-status"><strong>Merch sales: <%= merchSales.statusLabel %>.</strong> <a href="/organizer/events/<%= event._id %>#merch-sales">Manage merch sales</a></p>
       <% } %>
 
       <form method="GET" action="/organizer/events/<%= event._id %>/payment-proofs/review" class="filter-bar payment-proof-filter-bar">
