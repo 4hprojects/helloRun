@@ -40,3 +40,23 @@ test('incomplete coverage never presents an unqualified unique run total', async
     assert.doesNotMatch(html, /unique approved runs/);
   }
 });
+test('service worker never caches private summaries, settings or image downloads', async () => {
+  const vm = require('node:vm');
+  const handlers = {};
+  let cacheCalls = 0;
+  let networkCalls = 0;
+  const context = { URL, Response, self: { location: { origin: 'https://hellorun.online' }, addEventListener: (name, handler) => { handlers[name] = handler; } },
+    caches: { open: async () => { cacheCalls += 1; throw new Error('Private route entered static cache.'); } },
+    fetch: async () => { networkCalls += 1; return new Response('private fixture'); } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/public/sw.js'), 'utf8'), context);
+  for (const [route, method] of [['/api/runner/year-in-motion/2026', 'GET'], ['/api/runner/year-in-motion/2026/design', 'GET'], ['/api/runner/year-in-motion/2026/goal', 'PUT'], ['/api/runner/year-in-motion/2026/export', 'POST']]) {
+    let intercepted = false;
+    handlers.fetch({ request: { url: `https://hellorun.online${route}`, method, mode: 'cors' }, respondWith: () => { intercepted = true; } });
+    assert.equal(intercepted, false);
+  }
+  let navigation;
+  handlers.fetch({ request: { url: 'https://hellorun.online/runner/year-in-motion', method: 'GET', mode: 'navigate' }, respondWith: (promise) => { navigation = promise; } });
+  assert.equal(await (await navigation).text(), 'private fixture');
+  assert.equal(networkCalls, 1);
+  assert.equal(cacheCalls, 0);
+});
