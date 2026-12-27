@@ -1,5 +1,6 @@
 'use strict';
 (() => {
+  if (window.lucide?.createIcons) window.lucide.createIcons();
   const root = document.querySelector('[data-yim-year]');
   if (!root) return;
   const year = root.dataset.yimYear;
