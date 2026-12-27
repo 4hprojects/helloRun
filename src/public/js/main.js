@@ -232,6 +232,8 @@ function initRegistrationDrafts() {
     'raceDistance',
     'customizedOptionId',
     'registrationPackageId',
+    'orderMerch',
+    'merchPackageId',
     'addOnProductIds'
   ]);
   const safeFields = () => Array.from(form.elements).filter((field) => (
@@ -239,6 +241,7 @@ function initRegistrationDrafts() {
     && allowedDraftFields.has(field.name)
     && field.type !== 'file'
     && field.type !== 'password'
+    && field.type !== 'hidden'
     && !field.disabled
   ));
   try {

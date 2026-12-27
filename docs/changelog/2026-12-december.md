@@ -1,5 +1,17 @@
 # December 2026 Changelog
 
+## December 27 — Merch checkbox on the registration form
+
+- When an event has one entry package and merch is on sale, the registration form shows the
+  entry package with an "I want to order event merch" checkbox beside it. Ticking it opens a
+  dropdown of the merch items, then the photo, details, shirt size, and address for the choice.
+- It replaces the extra merch cards. Prices, payment, and shipping rules are unchanged, and a
+  merch package still includes the entry. Other package setups and the add-merch page keep cards.
+- A ticked box with no item is refused, so nobody who wanted merch is registered without it.
+- The box follows "Start merch sales", so it stays hidden until the owner starts them.
+- Browser-checked on the local database at 320, 390, 768, and 1280px, through to the payment
+  page. Not deployed.
+
 ## December 27 — New 2027k medal and shirt artwork
 
 - New photos replace the 2027k medal and both shirts. The Challenger shirt is now the

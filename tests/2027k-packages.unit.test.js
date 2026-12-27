@@ -44,8 +44,8 @@ test('the order form tells medal buyers what they receive if they do not finish'
     .map((item) => ({ ...item, isShipped: Boolean(item.shippingRule), isAvailableNow: true }));
   const file = path.join(__dirname, '../src/views/partials/event-register-packages.ejs');
   const html = await ejs.renderFile(file, { packages, formData: {}, errors: {}, isClosed: false });
-  const cards = html.split('<label class="registration-choice-card').slice(1);
-  assert.deepEqual(cards.map((card) => /you receive the participant shirt instead/.test(card)), [false, false, true, true]);
+  const details = html.split('data-merch-details="').slice(1);
+  assert.deepEqual(details.map((item) => /you receive the participant shirt instead/.test(item)), [false, true, true]);
 });
 
 test('entry stays free unless the fee is loaded, and the fee starts on February 1 in Manila', () => {

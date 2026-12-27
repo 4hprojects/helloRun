@@ -83,7 +83,7 @@ const { attachMerchStatuses, getRunnerMerchStatus } = require('../../services/pa
 const { getPaymentDeadline } = require('../../utils/registration-order');
 const { isPaymentDue, sendRegistrationMessage } = require('../../services/registration-email.service');
 const { cancelRegistrationOrder } = require('../../services/shop/payment-review.service');
-const { SHIPPING_LABELS, getShirtSizeChart, isShippedPackage, readShippingForm, validatePackageShipping } = require('../../utils/package-shipping');
+const { SHIPPING_LABELS, getChosenPackageId, getShirtSizeChart, isMerchOrdered, isShippedPackage, readShippingForm, validatePackageShipping } = require('../../utils/package-shipping');
 const { getAmountDue } = require('../../services/registration-payment.service');
 
 const { buildRegistrationPagePresentation } = require('../../services/registration-page-presentation.service');
@@ -292,7 +292,8 @@ exports.postEventRegistration = async (req, res) => {
       participationMode: req.body.participationMode,
       raceDistance: req.body.raceDistance || (allowedRaceDistances.length === 1 ? allowedRaceDistances[0] : ''),
       customizedOptionId: req.body.customizedOptionId,
-      registrationPackageId: req.body.registrationPackageId || defaultRegistrationPackage?.id || '',
+      registrationPackageId: getChosenPackageId(req.body, defaultRegistrationPackage?.id),
+      orderMerch: req.body.orderMerch,
       addOnProductIds: req.body.addOnProductIds,
       waiverAccepted: req.body.waiverAccepted,
       waiverSignature: req.body.waiverSignature,
@@ -343,6 +344,10 @@ exports.postEventRegistration = async (req, res) => {
         && !registrationPackageOptions.some((packageOption) => packageOption.isAvailableNow)
       ) {
         validationErrors.registrationPackageId = 'No registration package is currently open for pricing dates. Please try again later.';
+      } else if (resolvedPrice.errorField === 'registrationPackageId' && formData.orderMerch) {
+        validationErrors.registrationPackageId = registrationPackageOptions.some((packageOption) => packageOption.isShipped)
+          ? 'Choose a merch item.'
+          : 'Merch is no longer on sale. Choose a package to register without it.';
       } else {
         validationErrors[resolvedPrice.errorField || 'pricing'] = resolvedPrice.error || 'Select a valid registration price option.';
       }
@@ -985,6 +990,7 @@ function getRegistrationFormData(body = {}) {
     raceDistance: String(body.raceDistance || '').trim().toUpperCase(),
     customizedOptionId: String(body.customizedOptionId || '').trim(),
     registrationPackageId: String(body.registrationPackageId || '').trim(),
+    orderMerch: isMerchOrdered(body),
     addOnProductIds: normalizeRegistrationAddOnIds(body.addOnProductIds),
     waiverAccepted: body.waiverAccepted === '1' || body.waiverAccepted === 'true' || body.waiverAccepted === true || body.waiverAccepted === 'on',
     waiverSignature: String(body.waiverSignature || '').trim(),

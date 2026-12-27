@@ -27,6 +27,19 @@ function getSellablePackages(event) {
     .filter((item) => item?.isEnabled !== false && (event.merchOffersEnabled === true || !isShippedPackage(item)));
 }
 
+function isMerchOrdered(body = {}) {
+  return String(body.orderMerch || '') === '1';
+}
+
+/**
+ * The package a posted registration form asks for. A ticked merch box with no item returns
+ * nothing, so the form is refused instead of registering the runner without the merch.
+ */
+function getChosenPackageId(body = {}, defaultId = '') {
+  if (isMerchOrdered(body)) return String(body.merchPackageId || '').trim();
+  return String(body.registrationPackageId || defaultId || '').trim();
+}
+
 const clean = (value, max) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 function normalizePhilippineMobile(value) {
@@ -133,6 +146,8 @@ module.exports = {
   SHIPPING_LABELS,
   isShippedPackage,
   getSellablePackages,
+  isMerchOrdered,
+  getChosenPackageId,
   readShippingForm,
   validatePackageShipping,
   getShirtSizeChart,

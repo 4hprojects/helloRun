@@ -83,6 +83,10 @@
       return String(field.value || '');
     };
 
+    // Ticking the merch box replaces the entry package with the chosen merch package.
+    const orderMerch = document.getElementById('orderMerch');
+    const chosenPackageId = () => fieldValue(orderMerch?.checked ? 'merchPackageId' : 'registrationPackageId');
+
     const selectedAddOnIds = () => Array.from(form.querySelectorAll('input[name="addOnProductIds"]:checked')).map((input) => String(input.value || ''));
     const findByValue = (items, value, key = 'value') => (Array.isArray(items) ? items : []).find((item) => String(item[key] || '') === String(value || '')) || null;
     const formatMoney = (amount, currency) => {
@@ -112,7 +116,7 @@
       const mode = findByValue(data.modes, fieldValue('participationMode'));
       const distance = findByValue(data.distances, fieldValue('raceDistance'));
       const option = findByValue(data.customizedOptions, fieldValue('customizedOptionId'), 'id');
-      const packageOption = findByValue(data.packages, fieldValue('registrationPackageId'), 'id');
+      const packageOption = findByValue(data.packages, chosenPackageId(), 'id');
       const addOns = selectedAddOnIds().map((id) => findByValue(data.addOns, id, 'id')).filter(Boolean);
       const currency = String(option?.currency || data.currency || 'PHP').trim().toUpperCase();
       let registrationAmount = 0;
@@ -144,9 +148,10 @@
 
     const updateReview = () => {
       const summary = getSelectionSummary();
-      const registrationLabel = formatMoney(summary.registrationAmount, summary.currency);
+      const needsMerchItem = Boolean(orderMerch?.checked && !summary.packageOption);
+      const registrationLabel = needsMerchItem ? 'Choose an item' : formatMoney(summary.registrationAmount, summary.currency);
       const addOnsLabel = formatMoney(summary.addOnAmount, summary.currency);
-      const totalLabel = formatMoney(summary.totalAmount, summary.currency);
+      const totalLabel = needsMerchItem ? 'Choose an item' : formatMoney(summary.totalAmount, summary.currency);
 
       setText('[data-review-mode], [data-dialog-mode]', summary.modeLabel);
       setText('[data-review-distance], [data-dialog-distance]', summary.distanceLabel);
@@ -192,6 +197,7 @@
         if (!fieldValue(name)) errors.push({ id, message });
       });
 
+      if (orderMerch?.checked && !chosenPackageId()) errors.push({ id: 'merchPackageId', message: 'Choose a merch item.' });
       const packageOption = getSelectionSummary().packageOption;
       if (packageOption?.shirtSizes?.length && !fieldValue('packageShirtSize')) {
         errors.push({ id: 'packageShirtSize', message: 'Choose a shirt size.' });
@@ -282,6 +288,10 @@
     const updatePackageFields = () => {
       const packageOption = getSelectionSummary().packageOption;
       const sizes = packageOption?.shirtSizes || [];
+      orderMerch?.setAttribute('aria-expanded', String(orderMerch.checked));
+      document.querySelectorAll('[data-merch-details]').forEach((details) => {
+        details.hidden = details.dataset.merchDetails !== packageOption?.id;
+      });
       const sizeField = document.querySelector('[data-package-size]');
       const sizeSelect = document.getElementById('packageShirtSize');
       if (sizeField) sizeField.hidden = !sizes.length;
