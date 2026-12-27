@@ -1,5 +1,24 @@
 # December 2026 Changelog
 
+## December 27 — Guest and waitlist registration fixes
+
+- A waitlist offer can be claimed when guest entry is off. No offer is made, and no slot held,
+  once registration has closed or when the event sells only shipped packages.
+- The guest and offer forms show only the participation modes and categories the event has, ask
+  for the package or signup option with its price, and keep typed answers after an error. Guests
+  cannot choose a shipped package; merch stays with accounts.
+- A guest can pay and upload a receipt from the private link. The confirmation email and success
+  page show the amount due, and a rejection email carries a new private link.
+- The organizer of the event can open a guest receipt, and so can the runner after claiming.
+- An error after a registration is saved no longer gives its slot away.
+- A cancelled registration no longer blocks a new guest, waitlist, or walk-in entry unless money
+  was involved. Claiming the new entry detaches the cancelled one from the account.
+- The waitlist link on the registration form names its category. It always failed before.
+- Guest private links are now hidden in server logs. Earlier log files may still contain them.
+- The walk-in desk and the importer still refuse package- and option-priced events. Unpaid guest
+  entries are not closed automatically.
+- No migration is needed. Browser-checked on local databases. Not deployed.
+
 ## December 27 — Merch checkbox on the registration form
 
 - When an event has one entry package and merch is on sale, the registration form shows the

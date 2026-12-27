@@ -47,23 +47,18 @@
         </label>
         <% if (errors.mobile) { %><p class="guest-error"><%= errors.mobile %></p><% } %>
 
-        <label for="participationMode">Participation
-          <select id="participationMode" name="participationMode">
-            <option value="onsite" <%= form.participationMode === 'onsite' ? 'selected' : '' %>>Onsite</option>
-            <option value="virtual" <%= form.participationMode === 'virtual' ? 'selected' : '' %>>Virtual</option>
-          </select>
-        </label>
+        <%- include('partials/guest-entry-choices', { event, form, errors, choices }) %>
 
-        <% if ((event.raceDistances || []).length) { %>
+        <% if (choices.categories.length) { %>
           <label for="raceDistance">Category
-            <select id="raceDistance" name="raceDistance">
-              <% event.raceDistances.forEach(function (distance) { %>
-                <option value="<%= distance %>" <%= form.raceDistance === distance ? 'selected' : '' %>><%= distance %></option>
+            <select id="raceDistance" name="raceDistance" required>
+              <% choices.categories.forEach(function (category) { %>
+                <option value="<%= category.value %>" <%= form.raceDistance === category.value ? 'selected' : '' %> <%= category.isAvailable ? '' : 'disabled' %>><%= category.label %></option>
               <% }); %>
             </select>
           </label>
         <% } %>
-
+        <% if (errors.raceDistance) { %><p class="guest-error"><%= errors.raceDistance %></p><% } %>
 
         <% if ((event.kitInventory || []).length) { %>
           <label for="kitSize">Race kit size<% if (event.kitSizeRequired) { %> *<% } %>
@@ -88,29 +83,7 @@
         <% if (errors.emergencyContactNumber) { %><p class="guest-error"><%= errors.emergencyContactNumber %></p><% } %>
 
 
-        <% (event.customQuestions || []).forEach(function (question) { %>
-          <% if (question.type === 'checkbox_agreement') { %>
-            <label class="guest-check">
-              <input type="checkbox" name="custom_<%= question.questionId %>">
-              <span><%= question.label %><%= question.required ? ' *' : '' %></span>
-            </label>
-          <% } else if (question.type === 'dropdown' || question.type === 'single_choice') { %>
-            <label for="custom_<%= question.questionId %>"><%= question.label %><%= question.required ? ' *' : '' %>
-              <select id="custom_<%= question.questionId %>" name="custom_<%= question.questionId %>" <%= question.required ? 'required' : '' %>>
-                <option value=""><%= question.required ? 'Select an answer' : 'No answer' %></option>
-                <% (question.options || []).forEach(function (option) { %>
-                  <option value="<%= option %>"><%= option %></option>
-                <% }); %>
-              </select>
-            </label>
-          <% } else { %>
-            <label for="custom_<%= question.questionId %>"><%= question.label %><%= question.required ? ' *' : '' %>
-              <input id="custom_<%= question.questionId %>" name="custom_<%= question.questionId %>" maxlength="300" <%= question.required ? 'required' : '' %>>
-            </label>
-          <% } %>
-          <% if (question.helpText) { %><p class="race-pass-hint"><%= question.helpText %></p><% } %>
-          <% if (errors['custom_' + question.questionId]) { %><p class="guest-error"><%= errors['custom_' + question.questionId] %></p><% } %>
-        <% }); %>
+        <%- include('partials/guest-custom-questions', { event, errors, answers: form.answers || {} }) %>
 
         <fieldset class="guest-waiver">
           <legend>Waiver</legend>

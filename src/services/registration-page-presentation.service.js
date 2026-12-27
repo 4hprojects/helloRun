@@ -147,6 +147,7 @@ function buildDistanceChoices({
         : null;
       return {
         value: normalized,
+        categoryId: category?.id || '',
         title,
         goalLabel: buildGoalLabel(distanceKm, targetSteps, title),
         helper: accumulated ? (suppressDailyGuidance ? '' : buildDailyGuidance(distanceKm, targetSteps, activityDays)) : [

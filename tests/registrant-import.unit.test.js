@@ -145,7 +145,7 @@ test('confirmation emails are off by default for an import', () => {
   // shared with password resets and payment notices.
   assert.match(service, /sendEmails = false/);
   assert.match(guest, /skipConfirmationEmail = false/);
-  assert.match(guest, /if \(!skipConfirmationEmail\)/);
+  assert.match(guest, /if \(!skipConfirmationEmail && manageToken\)/);
   assert.match(view, /Email each person/);
   assert.doesNotMatch(view, /data-import-send-emails[^>]*checked/);
 });

@@ -14,6 +14,8 @@ const mongoose = require('mongoose');
 const Registration = require('../models/Registration');
 const Event = require('../models/Event');
 const { revokeTokensForRegistration } = require('./guest-registration-token.service');
+const { syncRegistrationPaymentShadow } = require('./registration-payment-shadow.service');
+const { canRegisterAgain } = require('../utils/re-registration');
 const { recordCriticalAuditEventInBackground } = require('./critical-audit.service');
 const logger = require('../utils/logger');
 
@@ -70,9 +72,9 @@ async function findClaimableRegistrations(user) {
     userId: user._id,
     eventId: { $in: registrations.map((r) => r.eventId) }
   })
-    .select('eventId')
+    .select('eventId status paymentStatus paymentAmountDue addOnsSubtotal paymentProof.url paymentProof.uploadedAt unpaidClosedAt')
     .lean();
-  const alreadyRegistered = new Set(existing.map((r) => String(r.eventId)));
+  const alreadyRegistered = new Set(existing.filter((r) => !canRegisterAgain(r)).map((r) => String(r.eventId)));
 
   return registrations.map((registration) => ({
     registrationId: String(registration._id),
@@ -86,6 +88,28 @@ async function findClaimableRegistrations(user) {
       ? 'You already have a registration for this event.'
       : null
   }));
+}
+
+/**
+ * Take a cancelled registration off its account, so the account can hold the new one.
+ *
+ * An account has one registration per event. The cancelled record is kept, with its details.
+ * @returns {Promise<Function>} puts it back
+ */
+async function detachCancelledRegistration(cancelled, userId) {
+  const moveTo = async (owner, participantType) => {
+    cancelled.userId = owner;
+    cancelled.participantType = participantType;
+    await cancelled.save();
+  };
+  await moveTo(null, 'guest');
+  // PostgreSQL has the same one-per-account rule, and the save hook does not wait for it.
+  if (process.env.DATABASE_URL) {
+    await syncRegistrationPaymentShadow(cancelled, { operation: 'live_sync' }).catch((error) => {
+      logger.error(`[Claim] Shadow sync failed for cancelled registration ${cancelled._id}: ${error.message}`);
+    });
+  }
+  return () => moveTo(userId, 'account');
 }
 
 /**
@@ -123,19 +147,26 @@ async function claimRegistration({ registrationId, user }) {
   const duplicate = await Registration.findOne({
     userId: user._id,
     eventId: registration.eventId
-  })
-    .select('_id')
-    .lean();
-  if (duplicate) {
+  });
+  if (duplicate && !canRegisterAgain(duplicate)) {
     throw new Error('You already have a registration for this event.');
   }
+
+  const restoreCancelled = duplicate ? await detachCancelledRegistration(duplicate, user._id) : null;
 
   registration.userId = user._id;
   registration.participantType = 'account';
 
   // save() rather than an atomic update, so the post-save hook re-syncs the Postgres
   // shadow — the row now has a user, and onsite operations resolve through it.
-  await registration.save();
+  try {
+    await registration.save();
+  } catch (error) {
+    await restoreCancelled?.().catch((restoreError) => {
+      logger.error(`[Claim] Could not restore cancelled registration ${duplicate._id}: ${restoreError.message}`);
+    });
+    throw error;
+  }
   const { updateAssignmentOwner } = require('./race-bib-assignment.service');
   await updateAssignmentOwner(registration._id).catch((error) => {
     logger.error(`[Claim] Could not update bib owner for ${registration._id}: ${error.message}`);

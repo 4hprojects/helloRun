@@ -235,10 +235,9 @@ test('the claim is bound to the category the offer was made for', () => {
 });
 
 test("the claim honours the event's own registration rules", () => {
-  // An offer window runs up to 336 hours, so registration can close — or guest entry be
-  // switched off — while the link sits unread. The waitlist was a way around both.
-  assert.match(routes, /getGuestRegistrationBlock/);
-  const uses = routes.match(/getGuestRegistrationBlock\(event\)/g) || [];
+  // An offer window runs up to 336 hours, so registration can close while the link sits
+  // unread. Guest entry being off is not one of these rules: see getOfferBlock.
+  const uses = routes.match(/getOfferBlock\(event\)/g) || [];
   assert.equal(uses.length, 2, 'the GET and the POST must both check');
 });
 
