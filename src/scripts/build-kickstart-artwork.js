@@ -113,23 +113,28 @@ function logoLockup(x, y, size) {
 
 const TAGLINE_UPPER = TAGLINE.toUpperCase();
 
+/**
+ * Event cards crop the 3:1 cover to about 2.13:1 from the centre, so every word and the logo
+ * stay between x=270 and x=1530. Only decoration goes outside that.
+ */
 function coverDesign({ year, distances, fee, dates }) {
-  const lockup = logoLockup(90, 52, 72);
+  const lockup = logoLockup(310, 52, 72);
   return {
     width: 1800,
     height: 600,
     logo: lockup.logo,
     body: `${topography(1420, 180, 16, 34, 0.22)}
-      ${track(1840, 700, 250, 56, 4)}
-      ${route([[1080, 500], [1180, 420], [1170, 310], [1290, 250], [1420, 300], [1500, 190], [1640, 160]], 9)}
+      ${track(1900, 730, 250, 56, 4)}
+      ${route([[1130, 450], [1220, 390], [1210, 300], [1300, 250], [1390, 290], [1430, 190], [1510, 150]], 9)}
       ${lockup.markup}
-      ${text(82, 262, 138, 'KICKSTART')}
-      ${text(82, 388, 138, `RUN ${year}`, { fill: COLOR.amber })}
-      ${text(92, 444, 34, TAGLINE_UPPER, { fill: COLOR.aqua, spacing: 1 })}
-      ${text(92, 490, 27, `VIRTUAL RUN  •  ${dates}`, { italic: false, spacing: 1 })}
-      ${chips(92, 510, 54, distances)}
-      ${pill(540, 510, 360, 54, fee)}
-      ${text(1740, 574, 30, 'hellorun.online', { anchor: 'end', italic: false })}`
+      ${text(302, 262, 138, 'KICKSTART')}
+      ${text(302, 388, 138, `RUN ${year}`, { fill: COLOR.amber })}
+      ${text(312, 444, 34, TAGLINE_UPPER, { fill: COLOR.aqua, spacing: 1 })}
+      ${text(312, 490, 27, `VIRTUAL RUN  •  ${dates}`, { italic: false, spacing: 1 })}
+      ${chips(312, 510, 54, distances)}
+      ${pill(760, 510, 360, 54, fee)}
+      <rect x="1225" y="510" width="295" height="54" rx="27" fill="${COLOR.navy}"/>
+      ${text(1372, 547, 30, 'hellorun.online', { anchor: 'middle', italic: false })}`
   };
 }
 
