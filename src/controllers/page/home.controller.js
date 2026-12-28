@@ -65,7 +65,7 @@ const {
   getHomepageCarouselSettings,
   getPostgresClient,
   getPublicEventVisibilityQuery,
-  getEligiblePublicBlogQuery,
+  getSearchIndexablePublicBlogQuery,
   logger,
   recordSyncFailureInBackground,
   recordCriticalAuditEventInBackground,
@@ -84,7 +84,7 @@ const HOMEPAGE_POST_LIMIT = 4;
 const ORGANIZER_GUIDE_CATEGORY = 'Organizer Guide';
 
 function findRecentHomepagePosts(categoryFilter, limit) {
-  return Blog.find(getEligiblePublicBlogQuery({
+  return Blog.find(getSearchIndexablePublicBlogQuery({
     status: 'published',
     isDeleted: { $ne: true },
     ...categoryFilter

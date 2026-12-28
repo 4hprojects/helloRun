@@ -92,6 +92,7 @@ const {
 const {
   buildPublicEventSeo,
   buildPublicEventView,
+  isFinishedEvent,
   renderEventDetailsContent
 } = require('../../utils/event-public-view');
 
@@ -231,6 +232,7 @@ module.exports = {
   buildEventLeaderboardPresentation,
   buildPublicEventSeo,
   buildPublicEventView,
+  isFinishedEvent,
   renderEventDetailsContent,
   getCustomizedRegistrationOptions,
   getRegistrationPackageOptions,

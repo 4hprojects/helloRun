@@ -50,11 +50,11 @@
 
           <nav class="blog-topic-paths" aria-label="Browse popular topics">
             <span>Explore:</span>
-            <a href="/blog/category/community">Community</a>
-            <a href="/blog/category/training">Training</a>
-            <a href="/blog/category/race-tips">Race prep</a>
-            <a href="/blog/category/virtual-run-guide">Virtual runs</a>
-            <a href="/blog/category/organizer-guide">Organiser guides</a>
+            <% if ((categories || []).includes('Community')) { %><a href="/blog/category/community">Community</a><% } %>
+            <% if ((categories || []).includes('Training')) { %><a href="/blog/category/training">Training</a><% } %>
+            <% if ((categories || []).includes('Race Tips')) { %><a href="/blog/category/race-tips">Race prep</a><% } %>
+            <% if ((categories || []).includes('Virtual Run Guide')) { %><a href="/blog/category/virtual-run-guide">Virtual runs</a><% } %>
+            <% if ((categories || []).includes('Organizer Guide')) { %><a href="/blog/category/organizer-guide">Organiser guides</a><% } %>
           </nav>
 
           <div class="blog-control-row">

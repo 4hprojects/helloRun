@@ -32,7 +32,7 @@ const uploadService = require('../../services/upload.service');
 const { BLOG_CATEGORIES, BLOG_STATUSES, slugifyBlogTitle, normalizeTags } = require('../../utils/blog');
 
 const { sanitizeHtml, htmlToPlainText } = require('../../utils/sanitize');
-const { getCanonicalBlogSlug, getEligiblePublicBlogQuery, getPublicBlogQuery } = require('../../utils/blog-canonical');
+const { getCanonicalBlogSlug, getEligiblePublicBlogQuery, getSearchIndexablePublicBlogQuery, getPublicBlogQuery } = require('../../utils/blog-canonical');
 
 const BlogReport = require('../../models/BlogReport');
 
@@ -1097,6 +1097,7 @@ module.exports = {
   htmlToPlainText,
   getCanonicalBlogSlug,
   getEligiblePublicBlogQuery,
+  getSearchIndexablePublicBlogQuery,
   getPublicBlogQuery,
   BlogReport,
   analyzePostSpamSignals,

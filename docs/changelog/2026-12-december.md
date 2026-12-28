@@ -1,5 +1,26 @@
 # December 2026 Changelog
 
+## December 28 — AdSense low-value content fixes
+
+AdSense rejected `hellorun.online` for "Low value content". Google did not name any pages.
+A crawl of the live site found that 77 of 97 known published posts were marked `noindex`,
+but `/blog`, the homepage, and related posts still linked to them.
+
+- Blog lists, search, categories, related posts, guides, trending, and the feed now show
+  only posts approved for search indexing. Other posts still open by direct URL with
+  `noindex` and no ad script. This reverses the September 12 listing change (`80ccdd9`).
+- Category pages with fewer than three approved posts are `noindex`, and topic shortcuts
+  appear only for categories with listed posts.
+- Finished events and their leaderboards stay viewable but are `noindex`. Finished events
+  also leave the sitemap and load no ad script.
+- The proof submission, valid proof, and rejection guides now include anonymized proof
+  screenshots and link to the two first-hand proof articles.
+
+Verified with the DB-free unit suite and a local check against a temporary loopback
+database. Nothing was deployed, and no production article was
+created or updated. Remaining steps are in the
+[approval roadmap](../plans/adsense-readiness/approval-roadmap.md).
+
 ## December 28 — Homepage event leaderboard carousel
 
 The homepage hero showed standings for one hardcoded event, 2026K, which ends

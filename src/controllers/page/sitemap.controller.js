@@ -46,6 +46,7 @@ const {
   getEventLeaderboard,
   getMyStanding,
   buildPublicEventSeo,
+  isFinishedEvent,
   buildPublicEventView,
   renderEventDetailsContent,
   getCustomizedRegistrationOptions,
@@ -92,7 +93,7 @@ exports.getSitemapXml = async (req, res) => {
 
     const [events, blogPosts] = await Promise.all([
       Event.find({ ...getPublicEventVisibilityQuery(new Date()), excludeFromSitemap: { $ne: true } })
-        .select('slug updatedAt createdAt')
+        .select('slug eventEndAt updatedAt createdAt')
         .sort({ updatedAt: -1 })
         .lean(),
       Blog.find(getSearchIndexablePublicBlogQuery({
@@ -110,7 +111,7 @@ exports.getSitemapXml = async (req, res) => {
         lastmod: formatSitemapDate(new Date())
       })),
       ...events
-        .filter((event) => String(event.slug || '').trim())
+        .filter((event) => String(event.slug || '').trim() && !isFinishedEvent(event))
         .map((event) => ({
           loc: `${baseUrl}/events/${encodeURIComponent(event.slug)}`,
           lastmod: formatSitemapDate(event.updatedAt || event.createdAt)

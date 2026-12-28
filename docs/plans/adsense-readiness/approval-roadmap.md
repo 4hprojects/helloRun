@@ -24,6 +24,37 @@ Current active state:
 | 6 | Production quality audit | **Complete** | Priority 5 complete |
 | 7 | Indexing and approval gate | Hold review request; production rollout and account evidence pending | Priority 6 complete |
 
+## Rejection And Recovery — December 28, 2026
+
+AdSense confirmed ownership but rejected the site for "Low value content". **Do not request
+another review until the gate below passes.** Approval is not guaranteed.
+
+Repository work is complete: only index-approved posts are listed, finished events and thin
+categories are `noindex`, and three proof guides include real anonymized evidence.
+
+Production steps, in order. Each needs owner approval:
+
+- [ ] Deploy the change.
+- [ ] Publish `virtual-run-proof-submission-lessons` and
+      `common-gps-screenshot-problems-virtual-run`. Run the dry run first, then approve each
+      for indexing in the admin review page.
+- [ ] Update `how-to-submit-run-proof-correctly-hellorun`, `what-counts-as-valid-run-proof`,
+      and `why-a-virtual-run-submission-may-be-rejected` after both articles are live, because
+      the guides link to them. The update resets indexing approval, so approve each guide
+      again right away or it leaves `/blog`.
+- [ ] Rerun the link and metadata audits and confirm `/blog` links to no `noindex` post.
+- [ ] Resubmit the sitemap and record indexed pages, clicks, and impressions as a baseline.
+
+Review gate:
+
+- [ ] Google has recrawled the homepage and `/blog` since the deploy.
+- [ ] Most sitemap URLs are indexed.
+- [ ] Search clicks or impressions are rising from the baseline.
+- [ ] `ads.txt` shows Authorized and Policy Center shows no other issue.
+
+The indexing and growth conditions are a project judgment. Google publishes no traffic
+minimum.
+
 ## Content-Quality Remediation — August 30, 2026
 
 - Scheduled publishing remains enabled. Publication and search-indexing approval are now separate decisions.

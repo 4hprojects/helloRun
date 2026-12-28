@@ -30,6 +30,10 @@ widths, including 2026K standings that match its leaderboard page. A real-phone 
 and the removal of events that end December 31 remain pending under HOME-01. A Featured
 events and blog layout follow-up is repository-complete but not deployed.
 
+AdSense rejected the site for "Low value content" on or before December 28, 2026. Fixes for
+blog discovery, finished events, and proof guides are repository-complete but not deployed.
+Do not request another review until the gate under REL-08 passes.
+
 **Forward priorities and the tracked checklist:** [ROADMAP.md](ROADMAP.md)
 
 **Deploying, verifying or rolling back:** [operations/deployment-runbook.md](operations/deployment-runbook.md)

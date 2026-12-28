@@ -1,6 +1,7 @@
 'use strict';
 
 const { sanitizeHtml, htmlToPlainText } = require('../utils/sanitize');
+const { insertEvidence } = require('./run-proof-evidence');
 
 const CANONICAL_SLUG = 'what-counts-as-valid-run-proof';
 
@@ -298,8 +299,23 @@ const REQUIRED_LINKS = Object.freeze([
   'ico.org.uk/for-organisations'
 ]);
 
+const EVIDENCE_SECTIONS = Object.freeze([
+  {
+    beforeHeading: 'Screenshot evidence on HelloRun',
+    label: 'Complete and overcropped versions of the same activity proof',
+    images: ['completeActivity', 'overcropped'],
+    note: 'Both images come from the same approved activity, with private details removed. See [common GPS screenshot problems](/blog/common-gps-screenshot-problems-virtual-run) for more capture advice.'
+  },
+  {
+    beforeHeading: 'When devices and fields disagree',
+    label: 'Daily total submitted instead of one activity',
+    images: ['dailyTotal'],
+    note: 'Open the workout detail page instead of a daily summary. The [lessons from reviewing real proof submissions](/blog/virtual-run-proof-submission-lessons) include more accepted and rejected examples.'
+  }
+]);
+
 function buildArticlePayload(existingPost = {}) {
-  const contentHtml = sanitizeHtml(RAW_CONTENT_HTML);
+  const contentHtml = insertEvidence(sanitizeHtml(RAW_CONTENT_HTML), EVIDENCE_SECTIONS);
   const contentText = htmlToPlainText(contentHtml);
   const coverImageUrl = String(existingPost.coverImageUrl || '').trim();
   const payload = {

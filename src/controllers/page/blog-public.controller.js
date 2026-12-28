@@ -5,6 +5,7 @@ const { getBlogArticlePresentation } = require('../../services/public-blog-prese
 const { formatBlogAuthorName } = require('../../utils/blog-author');
 const { isSearchIndexableBlog, hasCompleteExpertReviewer } = require('../../utils/blog-indexing');
 const { getClientIp } = require('../../utils/client-ip');
+const { disableAdLocals } = require('../../middleware/ad.middleware');
 
 const {
   crypto,
@@ -68,7 +69,7 @@ const {
   getPostgresClient,
   getPublicEventVisibilityQuery,
   getCanonicalBlogSlug,
-  getEligiblePublicBlogQuery,
+  getSearchIndexablePublicBlogQuery,
   getPublicBlogQuery,
   logger,
   recordSyncFailureInBackground,
@@ -159,16 +160,6 @@ exports.getBlogAuthorPage = async (req, res) => {
   }
 };
 
-function disableAdLocals(res) {
-  const ads = res.locals.ads || {};
-  res.locals.ads = {
-    ...ads,
-    loadConsentScript: false,
-    renderScript: false,
-    canRender: () => false
-  };
-}
-
 exports.getBlogPost = async (req, res) => {
   try {
     const slug = String(req.params.slug || '').trim();
@@ -229,7 +220,7 @@ exports.getBlogPost = async (req, res) => {
       }
     }
 
-    const relatedPosts = await Blog.find(getEligiblePublicBlogQuery({
+    const relatedPosts = await Blog.find(getSearchIndexablePublicBlogQuery({
       _id: { $ne: post._id },
       status: 'published',
       isDeleted: { $ne: true },

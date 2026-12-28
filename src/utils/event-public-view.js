@@ -524,7 +524,12 @@ function buildParticipantEssentials(event, challengeConfig = {}, effectiveProofT
   return items;
 }
 
-function buildPublicEventSeo(event, baseUrl = '') {
+function isFinishedEvent(event, now = new Date()) {
+  const endAt = parseDate(event?.eventEndAt);
+  return Boolean(endAt && endAt < now);
+}
+
+function buildPublicEventSeo(event, baseUrl = '', now = new Date()) {
   const canonicalUrl = baseUrl && event.slug ? `${baseUrl.replace(/\/+$/, '')}/events/${event.slug}` : '';
   const description = htmlToPlainText(event.description || event.eventDetailsMarkdown || '').slice(0, 160);
   const socialImage = String(event.socialImageUrl || '').trim();
@@ -536,6 +541,7 @@ function buildPublicEventSeo(event, baseUrl = '') {
   return {
     description,
     canonicalUrl,
+    robots: isFinishedEvent(event, now) ? 'noindex, follow' : '',
     ogTitle: `${event.title || 'HelloRun Event'} - HelloRun`,
     twitterTitle: `${event.title || 'HelloRun Event'} - HelloRun`,
     ogType: 'article',
@@ -1481,6 +1487,7 @@ module.exports = {
   buildPublicEventSeo,
   buildPublicEventView,
   getEffectiveProofTypes,
+  isFinishedEvent,
   isRunningAppSyncAvailable,
   renderEventDetailsContent
 };

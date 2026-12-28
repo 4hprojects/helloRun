@@ -18,6 +18,7 @@ const path = require('node:path');
 const {
   buildPublicEventView,
   buildPublicEventSeo,
+  isFinishedEvent,
   renderEventDetailsContent
 } = require('../src/utils/event-public-view');
 
@@ -65,6 +66,7 @@ stub('../src/controllers/page/_shared', {
   getCountryName: (code) => code,
   buildPublicEventView,
   buildPublicEventSeo,
+  isFinishedEvent,
   renderEventDetailsContent,
   logger: { warn() {}, error() {}, info() {} }
 });
@@ -87,6 +89,8 @@ function createReqRes(locals = {}) {
     // renderRunProofModal defaults to false from the server middleware.
     locals: { user: null, renderRunProofModal: false, ...locals },
     statusCode: 200,
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
     status(code) { this.statusCode = code; return this; },
     render(view, options) { captured.view = view; captured.options = options; return this; }
   };
