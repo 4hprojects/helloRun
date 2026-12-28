@@ -2,7 +2,8 @@
 
 ## December 29 — Kickstart Run 2027
 
-Added HelloRun's annual opening virtual event, not yet deployed or published.
+Added HelloRun's annual opening virtual event and published it in production the same day
+(event `6b32acd67b95d58f3c80802f`, code `c425320f`, 13 badges and a certificate template).
 
 - One builder and script serve every year: `npm run event:create-kickstart-run -- --year 2027`.
   A second run leaves an existing event unchanged.
