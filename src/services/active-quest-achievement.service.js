@@ -1,3 +1,4 @@
+const { roundKm } = require('../utils/round-distance');
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
 const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
@@ -80,7 +81,7 @@ async function getFinalizedActiveQuestCompletions(options = {}, dependencies = {
     for (const registration of registrations) {
       if (!registration.userId) continue;
       const targetDistanceKm = resolveAccumulatedTargetDistanceKm(registration, event);
-      const approvedDistanceKm = Number(totals.get(String(registration._id)) || 0);
+      const approvedDistanceKm = roundKm(totals.get(String(registration._id)));
       if (targetDistanceKm > 0 && approvedDistanceKm >= targetDistanceKm) {
         completions.push({
           userId: String(registration.userId),

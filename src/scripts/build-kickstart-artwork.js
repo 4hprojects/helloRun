@@ -1,9 +1,11 @@
 'use strict';
 
 /*
- * Draws the artwork for one Kickstart Run edition. This file is the editable source.
+ * Draws the artwork for one Kickstart Run edition, or for the 20.26K Year-End Run. This file
+ * is the editable source.
  *
  *   node src/scripts/build-kickstart-artwork.js --year 2027
+ *   node src/scripts/build-kickstart-artwork.js --theme year-end
  *   ... --distances 5,10,21    distances shown on the artwork
  *   ... --fee "FREE REGISTRATION"
  *   ... --out <dir>            default docs/campaigns/kickstart-run-<year>
@@ -16,12 +18,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
 const { DEFAULT_DISTANCES_KM, TAGLINE, getEdition } = require('../content/events/kickstart-run');
+const { DISTANCE_KM, TAGLINE: YEAR_END_TAGLINE } = require('../content/events/year-end-run-2026');
 
 const ROOT = path.resolve(__dirname, '../..');
 const LOGO_PATH = path.join(__dirname, '../public/images/helloRun-icon.png');
-const COLOR = Object.freeze({
+const BRAND = Object.freeze({
   navy: '#07182f', blue: '#0f4c81', sky: '#5bb6e8', orange: '#f26b1d', amber: '#ff9a2e', aqua: '#2ee6c9', white: '#ffffff'
 });
+
+// Set from the theme before drawing.
+let COLOR = BRAND;
 
 const escapeXml = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -87,7 +93,8 @@ function svg(width, height, body) {
 
 /** Distance chips. Returns the markup; `x` is the left edge, or the centre when centred. */
 function chips(x, y, height, distances, { centred = false } = {}) {
-  const width = height * 2.15;
+  const longest = Math.max(...distances.map((km) => `${km}K`.length));
+  const width = height * Math.max(2.15, longest * 0.42);
   const gap = height * 0.28;
   const left = centred ? x - (distances.length * width + (distances.length - 1) * gap) / 2 : x;
   return distances.map((km, i) => {
@@ -111,13 +118,14 @@ function logoLockup(x, y, size) {
   };
 }
 
-const TAGLINE_UPPER = TAGLINE.toUpperCase();
+/** Largest size up to `size` at which an uppercase headline still fits `width`. */
+const fit = (value, size, width) => Math.min(size, Math.floor(width / (String(value).length * 0.56)));
 
 /**
  * Event cards crop the 3:1 cover to about 2.13:1 from the centre, so every word and the logo
  * stay between x=270 and x=1530. Only decoration goes outside that.
  */
-function coverDesign({ year, distances, fee, dates }) {
+function coverDesign({ headline, tagline, distances, fee, dates }) {
   const lockup = logoLockup(310, 52, 72);
   return {
     width: 1800,
@@ -127,18 +135,18 @@ function coverDesign({ year, distances, fee, dates }) {
       ${track(1900, 730, 250, 56, 4)}
       ${route([[1130, 450], [1220, 390], [1210, 300], [1300, 250], [1390, 290], [1430, 190], [1510, 150]], 9)}
       ${lockup.markup}
-      ${text(302, 262, 138, 'KICKSTART')}
-      ${text(302, 388, 138, `RUN ${year}`, { fill: COLOR.amber })}
-      ${text(312, 444, 34, TAGLINE_UPPER, { fill: COLOR.aqua, spacing: 1 })}
+      ${text(302, 262, fit(headline[0], 138, 800), headline[0])}
+      ${text(302, 388, fit(headline[1], 138, 800), headline[1], { fill: COLOR.amber })}
+      ${text(312, 444, 34, tagline, { fill: COLOR.aqua, spacing: 1 })}
       ${text(312, 490, 27, `VIRTUAL RUN  •  ${dates}`, { italic: false, spacing: 1 })}
       ${chips(312, 510, 54, distances)}
-      ${pill(760, 510, 360, 54, fee)}
+      ${pill(distances.length > 1 ? 760 : 480, 510, 360, 54, fee)}
       <rect x="1225" y="510" width="295" height="54" rx="27" fill="${COLOR.navy}"/>
       ${text(1372, 547, 30, 'hellorun.online', { anchor: 'middle', italic: false })}`
   };
 }
 
-function squareDesign({ year, distances, fee, dates }) {
+function squareDesign({ headline, tagline, distances, fee, dates }) {
   const lockup = logoLockup(70, 62, 84);
   return {
     width: 1080,
@@ -148,9 +156,9 @@ function squareDesign({ year, distances, fee, dates }) {
       ${track(1140, 1190, 300, 50, 4)}
       ${route([[600, 205], [690, 165], [745, 200], [850, 120], [900, 155], [990, 110]], 8)}
       ${lockup.markup}
-      ${text(62, 390, 182, 'KICKSTART')}
-      ${text(62, 550, 182, `RUN ${year}`, { fill: COLOR.amber })}
-      ${text(72, 622, 46, TAGLINE_UPPER, { fill: COLOR.aqua })}
+      ${text(62, 390, fit(headline[0], 182, 950), headline[0])}
+      ${text(62, 550, fit(headline[1], 182, 950), headline[1], { fill: COLOR.amber })}
+      ${text(72, 622, 46, tagline, { fill: COLOR.aqua })}
       ${startLine(0, 660, 620, 18)}
       ${text(72, 752, 40, 'VIRTUAL RUN', { italic: false, spacing: 3 })}
       ${text(72, 808, 46, dates, { italic: false })}
@@ -161,7 +169,7 @@ function squareDesign({ year, distances, fee, dates }) {
   };
 }
 
-function storyDesign({ year, distances, fee, dates }) {
+function storyDesign({ headline, tagline, distances, fee, dates }) {
   const lockup = logoLockup(330, 180, 104);
   const centre = { anchor: 'middle' };
   return {
@@ -172,9 +180,9 @@ function storyDesign({ year, distances, fee, dates }) {
       ${track(540, 2240, 450, 62, 4)}
       ${route([[150, 1475], [270, 1405], [360, 1455], [500, 1390], [640, 1465], [780, 1400], [930, 1430]], 10)}
       ${lockup.markup}
-      ${text(540, 560, 176, 'KICKSTART', centre)}
-      ${text(540, 724, 176, `RUN ${year}`, { ...centre, fill: COLOR.amber })}
-      ${text(540, 808, 47, TAGLINE_UPPER, { ...centre, fill: COLOR.aqua })}
+      ${text(540, 560, fit(headline[0], 176, 960), headline[0], centre)}
+      ${text(540, 724, fit(headline[1], 176, 960), headline[1], { ...centre, fill: COLOR.amber })}
+      ${text(540, 808, 47, tagline, { ...centre, fill: COLOR.aqua })}
       ${startLine(0, 862, 1080, 24)}
       ${text(540, 1000, 50, 'VIRTUAL RUN', { ...centre, italic: false, spacing: 4 })}
       ${text(540, 1070, 56, dates, { ...centre, italic: false })}
@@ -185,7 +193,7 @@ function storyDesign({ year, distances, fee, dates }) {
   };
 }
 
-function linkDesign({ year, distances, fee, dates }) {
+function linkDesign({ headline, tagline, distances, fee, dates }) {
   const lockup = logoLockup(64, 40, 68);
   return {
     width: 1200,
@@ -195,9 +203,9 @@ function linkDesign({ year, distances, fee, dates }) {
       ${track(1260, 720, 210, 46, 4)}
       ${route([[760, 460], [830, 390], [820, 300], [920, 260], [1000, 300], [1060, 200], [1140, 170]], 8)}
       ${lockup.markup}
-      ${text(56, 238, 124, 'KICKSTART')}
-      ${text(56, 350, 124, `RUN ${year}`, { fill: COLOR.amber })}
-      ${text(64, 405, 34, TAGLINE_UPPER, { fill: COLOR.aqua })}
+      ${text(56, 238, fit(headline[0], 124, 700), headline[0])}
+      ${text(56, 350, fit(headline[1], 124, 700), headline[1], { fill: COLOR.amber })}
+      ${text(64, 405, 34, tagline, { fill: COLOR.aqua })}
       ${text(64, 462, 30, `VIRTUAL RUN  •  ${dates}`, { italic: false })}
       ${chips(64, 486, 58, distances)}
       ${pill(64, 558, 400, 54, fee)}
@@ -220,18 +228,44 @@ function heroDesign(width, height) {
 }
 
 /** Circular finisher badge on a transparent background, drawn at 1024. */
-function badgeSvg(year) {
+function badgeSvg({ top, big, bigSize }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
     <circle cx="512" cy="512" r="500" fill="${COLOR.orange}"/>
     <circle cx="512" cy="512" r="456" fill="${COLOR.white}"/>
     <circle cx="512" cy="512" r="432" fill="${COLOR.navy}"/>
     <circle cx="512" cy="512" r="400" fill="none" stroke="${COLOR.aqua}" stroke-width="14" stroke-dasharray="44 30"/>
-    ${text(512, 330, 128, 'KICKSTART', { anchor: 'middle' })}
-    ${text(500, 600, 300, year, { fill: COLOR.amber, anchor: 'middle' })}
+    ${text(512, 330, 128, top, { anchor: 'middle' })}
+    ${text(500, 600, bigSize, big, { fill: COLOR.amber, anchor: 'middle' })}
     <rect x="90" y="650" width="844" height="150" rx="30" fill="${COLOR.aqua}"/>
     ${text(512, 767, 118, 'FINISHER', { fill: COLOR.navy, anchor: 'middle' })}
     ${text(512, 885, 62, 'HelloRun', { anchor: 'middle', italic: false })}
   </svg>`;
+}
+
+function kickstartTheme(year) {
+  getEdition(year);
+  return {
+    prefix: `kickstart-run-${year}`,
+    colors: BRAND,
+    headline: ['KICKSTART', `RUN ${year}`],
+    tagline: TAGLINE.toUpperCase(),
+    dates: `JANUARY 1-14, ${year}`,
+    distances: DEFAULT_DISTANCES_KM,
+    badge: { top: 'KICKSTART', big: year, bigSize: 300 }
+  };
+}
+
+/** Dusk colours and gold set the year-end run apart from the January event. */
+function yearEndTheme() {
+  return {
+    prefix: 'year-end-run-2026',
+    colors: Object.freeze({ ...BRAND, navy: '#170f30', blue: '#5b2a68', sky: '#b79be0', aqua: '#ffd166' }),
+    headline: ['20.26K', 'YEAR-END RUN'],
+    tagline: YEAR_END_TAGLINE.toUpperCase(),
+    dates: 'DECEMBER 25-31, 2026',
+    distances: [DISTANCE_KM],
+    badge: { top: 'YEAR-END', big: '20.26K', bigSize: 230 }
+  };
 }
 
 async function render(design) {
@@ -245,12 +279,14 @@ async function render(design) {
   return sharp(base).composite(layers);
 }
 
-async function buildArtwork({ year, distancesKm = DEFAULT_DISTANCES_KM, fee = 'FREE REGISTRATION', outputDirectory }) {
-  getEdition(year);
-  const directory = outputDirectory || path.join(ROOT, `docs/campaigns/kickstart-run-${year}`);
+async function buildArtwork({ theme, distancesKm, fee = 'FREE REGISTRATION', outputDirectory }) {
+  COLOR = theme.colors;
+  const directory = outputDirectory || path.join(ROOT, 'docs/campaigns', theme.prefix);
   fs.mkdirSync(directory, { recursive: true });
-  const details = { year, distances: distancesKm, fee, dates: `JANUARY 1-14, ${year}` };
-  const file = (suffix) => path.join(directory, `kickstart-run-${year}-${suffix}`);
+  const details = {
+    headline: theme.headline, tagline: theme.tagline, dates: theme.dates, distances: distancesKm || theme.distances, fee
+  };
+  const file = (suffix) => path.join(directory, `${theme.prefix}-${suffix}`);
   const jpeg = { quality: 88, mozjpeg: true };
 
   await (await render(coverDesign(details))).webp({ quality: 86 }).toFile(file('cover.webp'));
@@ -260,16 +296,16 @@ async function buildArtwork({ year, distancesKm = DEFAULT_DISTANCES_KM, fee = 'F
   await (await render(heroDesign(2000, 667))).webp({ quality: 84 }).toFile(file('hero-wide.webp'));
   await (await render(heroDesign(900, 576))).webp({ quality: 84 }).toFile(file('hero-phone.webp'));
 
-  const badge = Buffer.from(badgeSvg(year));
+  const badge = Buffer.from(badgeSvg(theme.badge));
   await sharp(badge).png({ compressionLevel: 9, palette: true }).toFile(file('badge-1024.png'));
   await sharp(badge).resize(200, 200).png({ compressionLevel: 9 }).toFile(file('badge-200.png'));
-  return fs.readdirSync(directory).filter((name) => name.startsWith(`kickstart-run-${year}-`)).map((name) => path.join(directory, name));
+  return fs.readdirSync(directory).filter((name) => name.startsWith(`${theme.prefix}-`)).map((name) => path.join(directory, name));
 }
 
 if (require.main === module) {
   const readArg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
   buildArtwork({
-    year: Number(readArg('--year')),
+    theme: readArg('--theme') === 'year-end' ? yearEndTheme() : kickstartTheme(Number(readArg('--year'))),
     distancesKm: readArg('--distances')?.split(',').map(Number),
     fee: readArg('--fee'),
     outputDirectory: readArg('--out') && path.resolve(readArg('--out'))
@@ -281,4 +317,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { buildArtwork };
+module.exports = { buildArtwork, kickstartTheme, yearEndTheme };

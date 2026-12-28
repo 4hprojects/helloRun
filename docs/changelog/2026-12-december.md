@@ -1,5 +1,15 @@
 # December 2026 Changelog
 
+## December 29 — 20.26K Year-End Run
+
+Added a free year-end challenge for December 25-31, 2026, not yet published.
+
+- `npm run event:create-year-end-run-2026` creates it; it reuses the Kickstart Run steps.
+- Artwork in `docs/campaigns/year-end-run-2026/`, drawn with
+  `node src/scripts/build-kickstart-artwork.js --theme year-end`.
+- Summed distances are rounded to a metre before being compared with a goal. Before this,
+  5.1 + 5.1 + 10.06 km did not reach a 20.26 km goal.
+
 ## December 29 — Kickstart Run 2027
 
 Added HelloRun's annual opening virtual event and published it in production the same day

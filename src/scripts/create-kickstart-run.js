@@ -42,8 +42,7 @@ function readArg(argv, name) {
   return index > -1 ? argv[index + 1] : '';
 }
 
-function assetFiles(year) {
-  const prefix = `kickstart-run-${year}`;
+function assetFiles(prefix) {
   return {
     banner: `${prefix}-cover.webp`,
     logo: `${prefix}-badge-1024.png`,
@@ -54,9 +53,9 @@ function assetFiles(year) {
   };
 }
 
-function readAssets(dir, year) {
+function readAssets(dir, prefix) {
   const types = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
-  return Object.fromEntries(Object.entries(assetFiles(year)).map(([key, name]) => {
+  return Object.fromEntries(Object.entries(assetFiles(prefix)).map(([key, name]) => {
     const filePath = path.join(dir, name);
     if (!fs.existsSync(filePath)) throw new Error(`Missing asset: ${filePath}`);
     return [key, { buffer: fs.readFileSync(filePath), mimetype: types[path.extname(name)], originalname: name }];
@@ -169,7 +168,7 @@ async function main(argv = process.argv) {
 
   const files = noMedia
     ? null
-    : readAssets(path.resolve(readArg(argv, '--assets') || path.join(ROOT, `docs/campaigns/kickstart-run-${year}`)), year);
+    : readAssets(path.resolve(readArg(argv, '--assets') || path.join(ROOT, `docs/campaigns/kickstart-run-${year}`)), `kickstart-run-${year}`);
   const build = (extra) => new Event(buildKickstartRunPayload({
     year, overrides, organizerId: admin._id, approvedBy: admin._id, ...extra
   }));
@@ -235,4 +234,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { assetFiles, main };
+module.exports = { assetFiles, readAssets, uploadMedia, resolveAdmin, ensureExtras, summarize, main };

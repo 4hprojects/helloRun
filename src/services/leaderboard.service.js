@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { roundKm } = require('../utils/round-distance');
 const Submission = require('../models/Submission');
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
@@ -2256,7 +2257,7 @@ function buildAccumulatedProgressMetrics(input = {}, legacyTargetDistanceKm) {
     targetSteps: targetStepsValue,
     primaryMetric = 'distance'
   } = values;
-  const totalDistanceKm = Math.max(0, Number(totalDistanceValue || 0));
+  const totalDistanceKm = Math.max(0, roundKm(totalDistanceValue));
   const totalSteps = Math.max(0, Number(totalStepsValue || 0));
   const targetDistanceKm = Math.max(0, Number(targetDistanceValue || 0));
   const targetSteps = Math.max(0, Number(targetStepsValue || 0));

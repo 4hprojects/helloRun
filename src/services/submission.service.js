@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { roundKm } = require('../utils/round-distance');
 const logger = require('../utils/logger');
 const Submission = require('../models/Submission');
 const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
@@ -879,7 +880,7 @@ function getCompletedAccumulatedEventIds(approvedActivities = []) {
     grouped.get(registrationId).approvedDistanceKm += Number(activity.distanceKm || 0);
   }
   return Array.from(grouped.values())
-    .filter((item) => item.targetDistanceKm > 0 && item.approvedDistanceKm >= item.targetDistanceKm)
+    .filter((item) => item.targetDistanceKm > 0 && roundKm(item.approvedDistanceKm) >= item.targetDistanceKm)
     .map((item) => item.eventId);
 }
 

@@ -39,6 +39,7 @@
     "adsense:audit-calendar": "node src/scripts/audit-editorial-calendar.js",
     "adsense:validate-content-links": "node src/scripts/validate-adsense-content-links.js",
     "event:reconcile-date-copy": "node src/scripts/reconcile-event-date-copy.js",
+    "event:create-year-end-run-2026": "node src/scripts/create-year-end-run-2026.js",
     "event:create-kickstart-run": "node src/scripts/create-kickstart-run.js",
     "event:create-bayani-run-2026": "node src/scripts/create-bayani-run-2026.js",
     "event:create-october-active-run-2026": "node src/scripts/create-october-active-run-2026.js",

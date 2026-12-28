@@ -135,7 +135,7 @@ test('every Kickstart Run 2027 artwork file exists at its stated size', async ()
     const metadata = await sharp(path.join(ASSET_DIR, `kickstart-run-2027-${suffix}`)).metadata();
     assert.deepEqual([metadata.width, metadata.height], [width, height], suffix);
   }
-  for (const name of Object.values(assetFiles(2027))) {
+  for (const name of Object.values(assetFiles('kickstart-run-2027'))) {
     assert.ok(fs.statSync(path.join(ASSET_DIR, name)).size < 5 * 1024 * 1024, name);
   }
 });

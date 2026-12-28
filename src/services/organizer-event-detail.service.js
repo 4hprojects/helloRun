@@ -1,5 +1,6 @@
 'use strict';
 
+const { roundKm } = require('../utils/round-distance');
 const Registration = require('../models/Registration');
 const Submission = require('../models/Submission');
 const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
@@ -160,7 +161,7 @@ async function loadAccumulatedOperations(event, dependencies = {}) {
     // (a "dual challenge" category) — the goal is reached only once every
     // goal that's actually set for this registration is met.
     const reachedGoal = hasAnyTarget &&
-      (targetDistanceKm <= 0 || progress.approvedDistanceKm >= targetDistanceKm) &&
+      (targetDistanceKm <= 0 || roundKm(progress.approvedDistanceKm) >= targetDistanceKm) &&
       (targetSteps <= 0 || progress.approvedSteps >= targetSteps);
     if (progress.approvedDistanceKm > 0 || progress.approvedSteps > 0) participantsStarted += 1;
     if (reachedGoal) goalsReached += 1;

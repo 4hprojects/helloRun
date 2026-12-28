@@ -25,6 +25,7 @@ const {
   isAccumulatedChallenge,
   resolveChallengeConfig
 } = require('../utils/challenge-metrics');
+const { roundKm } = require('../utils/round-distance');
 
 const APPROVABLE_STATUS = new Set(['submitted', 'rejected', 'needs_clarification']);
 const REJECTABLE_STATUS = new Set(['submitted', 'approved', 'needs_clarification']);
@@ -795,7 +796,7 @@ async function sendActivityReviewNotifications({ activity, eventTitle, action, c
 }
 
 function sumDistance(items) {
-  return items.reduce((sum, item) => sum + Number(item.distanceKm || 0), 0);
+  return roundKm(items.reduce((sum, item) => sum + Number(item.distanceKm || 0), 0));
 }
 
 function sumElevation(items = []) {

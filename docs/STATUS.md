@@ -40,6 +40,10 @@ artwork, events listing and sitemap. Signed-in registration, proof submission, a
 award flows have not been exercised, locally or in production. Steps and rollback are under
 [operations/kickstart-run](operations/kickstart-run/README.md) (REL-12).
 
+The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
+published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
+goal count as finished, which needs a deployment.
+
 **Forward priorities and the tracked checklist:** [ROADMAP.md](ROADMAP.md)
 
 **Deploying, verifying or rolling back:** [operations/deployment-runbook.md](operations/deployment-runbook.md)

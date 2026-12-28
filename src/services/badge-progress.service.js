@@ -1,3 +1,4 @@
+const { roundKm } = require('../utils/round-distance');
 const Event = require('../models/Event');
 const logger = require('../utils/logger');
 const Registration = require('../models/Registration');
@@ -797,7 +798,7 @@ async function sumApprovedChallengeMetrics(registrationId) {
     }
   ]);
   return {
-    distanceKm: Number(rows[0]?.distanceKm || 0),
+    distanceKm: roundKm(rows[0]?.distanceKm),
     steps: Number(rows[0]?.steps || 0)
   };
 }
@@ -839,7 +840,7 @@ async function sumApprovedLifetimeDistanceKm(mongoUserId) {
     ])
   ]);
 
-  return Number(submissionRows[0]?.distanceKm || 0) + Number(activityRows[0]?.distanceKm || 0);
+  return roundKm(Number(submissionRows[0]?.distanceKm || 0) + Number(activityRows[0]?.distanceKm || 0));
 }
 
 async function hasRevokedGlobalBadge({ runnerUserId, badgeDefinitionId, sql }) {
