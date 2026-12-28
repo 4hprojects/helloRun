@@ -12,7 +12,7 @@ const view = fs.readFileSync(templatePath, 'utf8');
 
 test('blog author composer uses a fluid wide desktop canvas', () => {
   assert.match(view, /\.author-form-main\s*\{[^}]*width:\s*100%[^}]*max-width:\s*1440px[^}]*margin:\s*0 auto[^}]*padding:\s*clamp\(/s);
-  assert.match(view, /<main class="author-form-main">/);
+  assert.match(view, /<main class="author-form-main" id="main-content">/);
   assert.doesNotMatch(view, /<main[^>]*max-width\s*:\s*900px/i);
   assert.match(view, /@media \(min-width: 1100px\)/);
 });

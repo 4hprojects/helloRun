@@ -8,7 +8,7 @@
 <body>
   <%- include('../layouts/nav') %>
 
-  <main class="create-event-page<%= typeof isAdminEdit !== 'undefined' && isAdminEdit ? ' admin-edit-mode' : '' %>">
+  <main id="main-content" class="create-event-page<%= typeof isAdminEdit !== 'undefined' && isAdminEdit ? ' admin-edit-mode' : '' %>">
     <section class="create-event-shell">
       <header class="page-header">
         <% if (typeof isAdminEdit !== 'undefined' && isAdminEdit) { %>

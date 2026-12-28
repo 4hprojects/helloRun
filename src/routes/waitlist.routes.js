@@ -14,6 +14,7 @@ const Event = require('../models/Event');
 const logger = require('../utils/logger');
 const { createRateLimiter } = require('../middleware/rate-limit.middleware');
 const { requireCsrfProtection } = require('../middleware/csrf.middleware');
+const { renderWaiverTemplate } = require('../utils/waiver');
 const { getClientIp, getClientIpKey } = require('../utils/client-ip');
 const {
   isTurnstileConfigured,
@@ -196,6 +197,10 @@ router.get('/waitlist/offers/:token', waitlistLookupLimiter, async (req, res, ne
     return res.render('pages/waitlist-offer', {
       title: `A slot is available - ${event.title}`,
       event,
+      waiverHtml: renderWaiverTemplate(event.waiverTemplate, {
+        organizerName: event.organiserName,
+        eventTitle: event.title
+      }),
       entry: resolved.entry,
       token: req.params.token,
       form: {},
@@ -243,6 +248,10 @@ router.post(
         return res.status(400).render('pages/waitlist-offer', {
           title: `A slot is available - ${event.title}`,
           event,
+          waiverHtml: renderWaiverTemplate(event.waiverTemplate, {
+            organizerName: event.organiserName,
+            eventTitle: event.title
+          }),
           entry: resolved.entry,
           token: req.params.token,
           form,
@@ -286,6 +295,10 @@ router.post(
         return res.status(409).render('pages/waitlist-offer', {
           title: `A slot is available - ${event.title}`,
           event,
+          waiverHtml: renderWaiverTemplate(event.waiverTemplate, {
+            organizerName: event.organiserName,
+            eventTitle: event.title
+          }),
           entry: resolved.entry,
           token: req.params.token,
           form: {},

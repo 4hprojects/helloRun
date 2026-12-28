@@ -116,7 +116,7 @@ const RAW_CONTENT_HTML = `
 <h3>Can I switch between treadmill and outdoor running?</h3><p>Yes. Keep total load and recovery visible, and make the first sessions in a less familiar environment conservative.</p>
 
 <h2>Official sources and final takeaway</h2>
-<p>The <a href="https://www.cdc.gov/physical-activity/php/about/measuring-physical-activity-intensity.html">CDC guide to measuring physical-activity intensity</a> explains relative effort and the talk test. The <a href="https://health.gov/paguidelines/second-edition/pdf/Physical_Activity_Guidelines_2nd_edition.pdf">U.S. Physical Activity Guidelines</a> emphasize starting from current activity and progressing over time; population guidance does not prescribe your personal treadmill speed, incline, outdoor route, or schedule.</p>
+<p>The <a href="https://www.cdc.gov/physical-activity-basics/measuring/index.html">CDC guide to measuring physical-activity intensity</a> explains relative effort and the talk test. The <a href="https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf">U.S. Physical Activity Guidelines</a> emphasize starting from current activity and progressing over time; population guidance does not prescribe your personal treadmill speed, incline, outdoor route, or schedule.</p>
 <p>Use the environment that supports the day's purpose, then check the event rules before assuming a treadmill activity is eligible. The sound choice is the one that fits current conditions, honest tracking, manageable effort, and recovery.</p>
 `;
 

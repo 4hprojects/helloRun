@@ -230,7 +230,7 @@ const RAW_CONTENT_HTML = `
 
 <h2>Official and platform sources</h2>
 <ul>
-  <li><a href="https://worldathletics.org/personal-best/performance/how-run-best-virtual-race-advice">World Athletics: Virtual races—are you up for the challenge?</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/how-run-best-virtual-race-advice">World Athletics: Virtual races—are you up for the challenge?</a></li>
   <li><a href="https://www.rrca.org/covid-19-information-and-resources/">Road Runners Club of America: Virtual Events Defined</a></li>
   <li><a href="https://www.who.int/news-room/fact-sheets/detail/physical-activity">World Health Organization: Physical Activity Fact Sheet</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations">Strava: Moving Time, Speed, and Pace Calculations</a></li>
@@ -281,7 +281,7 @@ const REQUIRED_LINKS = Object.freeze([
   '/blog/how-to-submit-run-proof-correctly-hellorun',
   '/blog/how-accumulated-distance-challenges-work',
   '/blog/how-leaderboards-work-virtual-running-events',
-  'worldathletics.org/personal-best/performance/how-run-best-virtual-race-advice',
+  'worldathletics.org/en/news/how-run-best-virtual-race-advice',
   'rrca.org/covid-19-information-and-resources',
   'who.int/news-room/fact-sheets/detail/physical-activity',
   'support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations',

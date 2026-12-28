@@ -18,6 +18,9 @@ const profileRoutes = require('./organiser/profile');
 const coOrganizerRoutes = require('./organiser/co-organizers');
 const raceBibRoutes = require('./race-bib.routes');
 
+// /organizer has no page of its own; articles and bookmarks link to it.
+router.get('/', (_req, res) => res.redirect('/organizer/dashboard'));
+
 router.use('/', onsiteOperationsRoutes);
 router.use('/', onsitePageRoutes);
 router.use('/', qrAndDashboardRoutes);

@@ -20,7 +20,7 @@
     const shouldCollectEmergencyContact = typeof collectEmergencyContact !== 'undefined' ? collectEmergencyContact : requiresEmergencyContact;
   %>
 
-  <main class="event-register-page <%= presentation.isAccumulated ? 'is-accumulated-registration' : '' %>">
+  <main id="main-content" class="event-register-page <%= presentation.isAccumulated ? 'is-accumulated-registration' : '' %>">
     <section class="event-register-shell">
       <% if (!existingRegistration) { %>
         <header class="event-register-header">
@@ -418,9 +418,10 @@
                   <div class="waiver-content" tabindex="0" aria-label="Event waiver text"><%- waiverHtml %></div>
                 </details>
                 <div class="waiver-actions">
+                  <p class="waiver-data-use-note">HelloRun may use run proof you submit to train and improve its proof-reading tools. Your name, contact, emergency, and payment details are not used for this. Training data stays within HelloRun and is not sold or given to outside parties for their own use. You can object any time in your <a href="/runner/profile?section=notifications#ocr-training" target="_blank" rel="noopener">profile</a>. See the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
                   <label class="waiver-checkbox-row" for="waiverAccepted">
                     <input type="checkbox" id="waiverAccepted" name="waiverAccepted" value="1" <%= formData.waiverAccepted ? 'checked' : '' %> <%= registrationWindowError ? 'disabled' : '' %> required aria-describedby="<%= errors.waiverAccepted ? 'waiverAcceptedError' : '' %>">
-                    <span>I have read and agree to the event waiver (version <%= waiverVersion %>).</span>
+                    <span>I have read and agree to the event waiver (version <%= waiverVersion %>), including HelloRun’s use of my run proof to train and improve its proof-reading tools.</span>
                   </label>
                   <% if (errors.waiverAccepted) { %><small class="error-text" id="waiverAcceptedError"><%= errors.waiverAccepted %></small><% } %>
                   <div class="form-group <%= errors.waiverSignature ? 'has-error' : '' %>">

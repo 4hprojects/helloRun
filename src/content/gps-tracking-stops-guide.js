@@ -228,14 +228,14 @@ const RAW_CONTENT_HTML = `
 <ul>
   <li><a href="https://support.strava.com/en-us/articles/15402181-bad-gps-data">Strava Support: Bad GPS Data</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15402062-troubleshooting-android-gps-issues">Strava Support: Troubleshooting Android GPS Issues</a></li>
-  <li><a href="https://support.strava.com/en-us/articles/15401579-no-map-on-activity">Strava Support: No Map on Activity</a></li>
-  <li><a href="https://support.strava.com/en-us/articles/15402026-troubleshooting-syncing">Strava Support: Troubleshooting Syncing</a></li>
+  <li><a href="https://support.strava.com/en-us/articles/15401579-why-is-there-no-map-on-my-activity">Strava Support: No Map on Activity</a></li>
+  <li><a href="https://support.strava.com/en-us/articles/15402026-how-do-i-troubleshoot-syncing-issues">Strava Support: Troubleshooting Syncing</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations">Strava Support: Moving Time, Speed, and Pace</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq">Strava Support: Privacy Controls FAQ</a></li>
   <li><a href="https://support.apple.com/en-sg/105048">Apple Support: Calibrate Apple Watch for Workout Accuracy</a></li>
   <li><a href="https://support.apple.com/en-us/122789">Apple Support: Battery and Workout GPS Readings</a></li>
   <li><a href="https://support.google.com/android/answer/15157297?hl=en">Android Help: How Location Accuracy Improves Location</a></li>
-  <li><a href="https://worldathletics.org/personal-best/performance/how-run-best-virtual-race-advice">World Athletics: How to Run Your Best Virtual Race</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/how-run-best-virtual-race-advice">World Athletics: How to Run Your Best Virtual Race</a></li>
   <li><a href="/privacy">HelloRun Privacy Policy</a></li>
 </ul>
 <p>Device interfaces and app behavior change. Recheck the manufacturer's current instructions, the live event page, and the HelloRun form before relying on a troubleshooting step.</p>
@@ -285,14 +285,14 @@ const REQUIRED_LINKS = Object.freeze([
   '/blog/how-to-organize-a-virtual-run-a-practical-guide-for-event-organizers',
   'support.strava.com/en-us/articles/15402181-bad-gps-data',
   'support.strava.com/en-us/articles/15402062-troubleshooting-android-gps-issues',
-  'support.strava.com/en-us/articles/15401579-no-map-on-activity',
-  'support.strava.com/en-us/articles/15402026-troubleshooting-syncing',
+  'support.strava.com/en-us/articles/15401579-why-is-there-no-map-on-my-activity',
+  'support.strava.com/en-us/articles/15402026-how-do-i-troubleshoot-syncing-issues',
   'support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations',
   'support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq',
   'support.apple.com/en-sg/105048',
   'support.apple.com/en-us/122789',
   'support.google.com/android/answer/15157297',
-  'worldathletics.org/personal-best/performance/how-run-best-virtual-race-advice'
+  'worldathletics.org/en/news/how-run-best-virtual-race-advice'
 ]);
 
 function buildArticlePayload(existingPost = {}) {

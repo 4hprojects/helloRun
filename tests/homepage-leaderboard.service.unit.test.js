@@ -1,123 +1,169 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { getHomepageLeaderboard } = require('../src/services/leaderboard.service');
+const { getHomepageLeaderboardSlides } = require('../src/services/leaderboard.service');
 
-function raceEntry(rank, runnerName, timeLabel, paceLabel, updatedAt = new Date('2026-07-16T08:00:00Z')) {
+const NOW = new Date('2026-12-28T04:00:00Z');
+
+function card(slug, overrides = {}) {
   return {
-    rank,
-    runnerName,
-    timeLabel,
-    paceLabel,
-    status: 'verified',
-    statusLabel: 'Verified',
-    participationMode: 'virtual',
-    updatedAt
+    slug,
+    title: `Event ${slug}`,
+    leaderboardVisibility: 'public',
+    verifiedCount: 0,
+    modeLabel: 'Virtual',
+    distanceLabel: '10K',
+    eventStartAt: '2026-12-01T00:00:00Z',
+    eventEndAt: '2026-12-31T15:00:00Z',
+    registrationOpenAt: '2026-11-01T00:00:00Z',
+    registrationCloseAt: '2026-12-30T15:00:00Z',
+    ...overrides
   };
 }
 
-function buildLeaderboard(overrides = {}) {
+function entry(rank, overrides = {}) {
   return {
-    event: { title: 'Public Sunrise 10K', slug: 'public-sunrise-10k' },
+    rank,
+    runnerName: `Runner ${rank}`,
+    timeLabel: `00:4${rank}:00`,
+    paceLabel: `4:${rank}0/km`,
+    status: 'verified',
+    updatedAt: new Date('2026-12-20T08:00:00Z'),
+    ...overrides
+  };
+}
+
+function board(overrides = {}) {
+  return {
     settings: { type: 'race_result', visibility: 'public' },
     rankingExplanation: 'Ranked by fastest verified time.',
     groups: [
-      {
-        key: '5K',
-        label: '5K',
-        stats: { verifiedEntries: 1 },
-        entries: [raceEntry(1, 'Five K.', '00:24:00', '4:48/km')]
-      },
+      { key: '5K', label: '5K', stats: { verifiedEntries: 1 }, entries: [entry(1, { runnerName: 'Five K.' })] },
       {
         key: '10K',
         label: '10K',
-        stats: { verifiedEntries: 12 },
-        entries: [
-          raceEntry(1, 'Ari S.', '00:44:00', '4:24/km'),
-          raceEntry(2, 'Bea T.', '00:46:00', '4:36/km'),
-          raceEntry(3, 'Cal U.', '00:48:00', '4:48/km'),
-          raceEntry(4, 'Dee V.', '00:50:00', '5:00/km'),
-          raceEntry(5, 'Eli W.', '00:51:00', '5:06/km'),
-          raceEntry(6, 'Fay X.', '00:52:00', '5:12/km'),
-          raceEntry(7, 'Gia Y.', '00:53:00', '5:18/km'),
-          raceEntry(8, 'Hal Z.', '00:54:00', '5:24/km'),
-          raceEntry(9, 'Ian A.', '00:55:00', '5:30/km'),
-          raceEntry(10, 'Joy B.', '00:56:00', '5:36/km'),
-          raceEntry(11, 'Kai C.', '00:57:00', '5:42/km'),
-          raceEntry(12, 'Lou D.', '00:58:00', '5:48/km'),
-          { rank: null, runnerName: 'Pending Runner', status: 'pending_review' }
-        ]
+        stats: { verifiedEntries: 7 },
+        entries: [1, 2, 3, 4, 5, 6, 7].map((rank) => entry(rank))
+          .concat({ rank: null, runnerName: 'Pending Runner', status: 'pending_review' })
       }
     ],
     ...overrides
   };
 }
 
-test('homepage leaderboard selects the strongest public group and returns ten verified race entries', async () => {
-  const result = await getHomepageLeaderboard({
-    candidates: [
-      { slug: 'private-event', leaderboardVisibility: 'registered_only', verifiedCount: 99 },
-      { slug: 'public-sunrise-10k', leaderboardVisibility: 'public', verifiedCount: 12 }
-    ],
-    loadLeaderboard: async (slug) => {
-      assert.equal(slug, 'public-sunrise-10k');
-      return buildLeaderboard();
-    }
+test('standings slides show the top five verified entries from the strongest group', async () => {
+  const [slide] = await getHomepageLeaderboardSlides({
+    now: NOW,
+    candidates: [card('race', { verifiedCount: 8 })],
+    loadLeaderboard: async () => board()
   });
 
-  assert.equal(result.eventTitle, 'Public Sunrise 10K');
-  assert.equal(result.categoryLabel, '10K');
-  assert.equal(result.entries.length, 10);
-  assert.deepEqual(result.entries.map((entry) => entry.runnerName), ['Ari S.', 'Bea T.', 'Cal U.', 'Dee V.', 'Eli W.', 'Fay X.', 'Gia Y.', 'Hal Z.', 'Ian A.', 'Joy B.']);
-  assert.deepEqual(result.entries.slice(0, 3).map((entry) => entry.primaryMetric), ['00:44:00', '00:46:00', '00:48:00']);
-  assert.match(result.href, /public-sunrise-10k\/leaderboard\?distance=10K/);
+  assert.equal(slide.type, 'standings');
+  assert.equal(slide.categoryLabel, '10K');
+  assert.deepEqual(slide.entries.map((item) => item.rank), [1, 2, 3, 4, 5]);
+  assert.equal(slide.entries[0].primaryMetric, '00:41:00');
+  assert.equal(slide.href, '/events/race/leaderboard?distance=10K');
+  assert.equal(slide.isRegistrationOpen, true);
 });
 
-test('homepage leaderboard formats accumulated distance and activity counts', async () => {
-  const accumulated = buildLeaderboard({
-    settings: { type: 'accumulated_challenge', visibility: 'public' },
-    rankingExplanation: 'Ranked by highest verified accumulated distance.',
-    groups: [{
-      key: '100K',
-      label: '100K Challenge',
-      stats: { verifiedEntries: 2 },
-      entries: [
-        { rank: 1, runnerName: 'Runner #A1', distanceLabel: '82.4 km total', activityCount: 8, status: 'verified' },
-        { rank: 2, runnerName: 'Runner #B2', distanceLabel: '74 km total', activityCount: 1, status: 'verified' }
-      ]
-    }]
-  });
-  const result = await getHomepageLeaderboard({
-    candidates: [{ slug: 'distance-event', leaderboardVisibility: 'public', verifiedCount: 2 }],
-    loadLeaderboard: async () => accumulated
-  });
-
-  assert.equal(result.leaderboardType, 'accumulated_challenge');
-  assert.equal(result.entries[0].primaryMetric, '82.4 km total');
-  assert.equal(result.entries[0].secondaryMetric, '8 activities');
-  assert.equal(result.entries[1].secondaryMetric, '1 activity');
-});
-
-test('homepage leaderboard returns null for non-public or empty candidates', async () => {
-  let loadCount = 0;
-  const privateResult = await getHomepageLeaderboard({
-    candidates: [
-      { slug: 'private', leaderboardVisibility: 'private_until_published', verifiedCount: 10 },
-      { slug: 'empty', leaderboardVisibility: 'public', verifiedCount: 0 }
-    ],
-    loadLeaderboard: async () => {
-      loadCount += 1;
-      return buildLeaderboard();
-    }
-  });
-  assert.equal(privateResult, null);
-  assert.equal(loadCount, 0);
-
-  const hiddenAtLoad = await getHomepageLeaderboard({
-    candidates: [{ slug: 'changed', leaderboardVisibility: 'public', verifiedCount: 2 }],
-    loadLeaderboard: async () => buildLeaderboard({
-      settings: { type: 'race_result', visibility: 'registered_only' }
+test('accumulated standings keep distance and activity counts', async () => {
+  const [slide] = await getHomepageLeaderboardSlides({
+    now: NOW,
+    candidates: [card('distance', { verifiedCount: 2 })],
+    loadLeaderboard: async () => board({
+      settings: { type: 'accumulated_challenge', visibility: 'public' },
+      groups: [{
+        key: '100K',
+        label: '100K',
+        stats: { verifiedEntries: 2 },
+        entries: [
+          { rank: 1, runnerName: 'A', distanceLabel: '82.4 km', activityCount: 8, status: 'verified' },
+          { rank: 2, runnerName: 'B', distanceLabel: '74 km', activityCount: 1, status: 'verified' }
+        ]
+      }]
     })
   });
-  assert.equal(hiddenAtLoad, null);
+
+  assert.equal(slide.entries[0].primaryMetric, '82.4 km');
+  assert.equal(slide.entries[0].secondaryMetric, '8 activities');
+  assert.equal(slide.entries[1].secondaryMetric, '1 activity');
+});
+
+test('events without verified results become event slides without loading standings', async () => {
+  const slides = await getHomepageLeaderboardSlides({
+    now: NOW,
+    candidates: [
+      card('open'),
+      card('closed', { registrationCloseAt: '2026-12-10T00:00:00Z' })
+    ],
+    loadLeaderboard: async () => assert.fail('must not load standings')
+  });
+
+  const bySlug = Object.fromEntries(slides.map((slide) => [slide.eventSlug, slide]));
+  assert.equal(bySlug.open.type, 'event');
+  assert.equal(bySlug.open.isRegistrationOpen, true);
+  assert.equal(bySlug.open.lifecycle, 'active');
+  assert.match(bySlug.open.registrationHelper, /Registration closes/);
+  assert.equal(bySlug.closed.isRegistrationOpen, false);
+  assert.equal(bySlug.closed.isRegistrationClosed, true);
+});
+
+test('slides order active results, active events, then upcoming by start date, up to the limit', async () => {
+  const candidates = [
+    card('upcoming-late', { eventStartAt: '2027-02-01T00:00:00Z', eventEndAt: null }),
+    card('upcoming-soon', { eventStartAt: '2027-01-01T00:00:00Z', eventEndAt: '2027-12-31T00:00:00Z' }),
+    card('active-empty'),
+    card('active-results', { verifiedCount: 3 })
+  ];
+  const load = { now: NOW, candidates, loadLeaderboard: async () => board() };
+
+  const all = await getHomepageLeaderboardSlides(load);
+  assert.deepEqual(all.map((slide) => slide.eventSlug), ['active-results', 'active-empty', 'upcoming-soon', 'upcoming-late']);
+  assert.deepEqual(all.map((slide) => slide.lifecycleLabel), ['Active', 'Active', 'Upcoming', 'Upcoming']);
+
+  const limited = await getHomepageLeaderboardSlides({ ...load, slideLimit: 2 });
+  assert.deepEqual(limited.map((slide) => slide.eventSlug), ['active-results', 'active-empty']);
+});
+
+test('private and finished events are excluded, including visibility changed at load time', async () => {
+  const slides = await getHomepageLeaderboardSlides({
+    now: NOW,
+    candidates: [
+      card('registered', { leaderboardVisibility: 'registered_only', verifiedCount: 9 }),
+      card('private', { leaderboardVisibility: 'private_until_published' }),
+      card('finished', { eventEndAt: '2026-12-27T00:00:00Z', verifiedCount: 9 }),
+      card('changed', { verifiedCount: 2 })
+    ],
+    loadLeaderboard: async (slug) => {
+      assert.equal(slug, 'changed');
+      return board({ settings: { type: 'race_result', visibility: 'registered_only' } });
+    }
+  });
+  assert.deepEqual(slides, []);
+});
+
+test('one failed leaderboard drops only its own slide', async () => {
+  const slides = await getHomepageLeaderboardSlides({
+    now: NOW,
+    candidates: [card('broken', { verifiedCount: 2 }), card('healthy', { verifiedCount: 2 })],
+    loadLeaderboard: async (slug) => {
+      if (slug === 'broken') throw new Error('database unavailable');
+      return board();
+    }
+  });
+  assert.deepEqual(slides.map((slide) => slide.eventSlug), ['healthy']);
+});
+
+test('verified results with no publishable standings do not claim there are no results', async () => {
+  const [slide] = await getHomepageLeaderboardSlides({
+    now: NOW,
+    candidates: [card('withheld', { verifiedCount: 2 })],
+    loadLeaderboard: async () => board({ groups: [] })
+  });
+  assert.equal(slide.type, 'event');
+  assert.equal(slide.hasVerifiedResults, true);
+});
+
+test('no qualifying events returns an empty list', async () => {
+  assert.deepEqual(await getHomepageLeaderboardSlides({ now: NOW, candidates: [] }), []);
 });

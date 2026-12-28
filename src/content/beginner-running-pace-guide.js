@@ -259,8 +259,8 @@ const RAW_CONTENT_HTML = `
   <li><a href="https://www.cdc.gov/physicalactivity/basics/measuring/index.html">CDC: Measuring Physical Activity Intensity</a></li>
   <li><a href="https://www.acsm.org/docs/default-source/files-for-resource-library/exercise-intensity-infographic.pdf">American College of Sports Medicine: Monitoring Aerobic Exercise Intensity</a></li>
   <li><a href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/">NHS: Couch to 5K</a></li>
-  <li><a href="https://worldathletics.org/personal-best/performance/running-through-extreme-weather">World Athletics: Running Through Extreme Weather</a></li>
-  <li><a href="https://worldathletics.org/news/performance/advice-runners-beginners">World Athletics: Advice for Beginner Runners</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/running-through-extreme-weather">World Athletics: Running Through Extreme Weather</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/advice-runners-beginners">World Athletics: Advice for Beginner Runners</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations">Strava: Moving Time, Speed, and Pace Calculations</a></li>
   <li><a href="/how-it-works">HelloRun: How It Works</a></li>
   <li><a href="/faq">HelloRun FAQ</a></li>
@@ -316,8 +316,8 @@ const REQUIRED_LINKS = Object.freeze([
   'cdc.gov/physicalactivity/basics/measuring/index.html',
   'acsm.org/docs/default-source/files-for-resource-library/exercise-intensity-infographic.pdf',
   'nhs.uk/better-health/get-active/get-running-with-couch-to-5k',
-  'worldathletics.org/personal-best/performance/running-through-extreme-weather',
-  'worldathletics.org/news/performance/advice-runners-beginners',
+  'worldathletics.org/en/news/running-through-extreme-weather',
+  'worldathletics.org/en/news/advice-runners-beginners',
   'support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations'
 ]);
 

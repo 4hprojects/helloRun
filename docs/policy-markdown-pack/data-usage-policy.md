@@ -28,6 +28,7 @@ Account and profile information may include:
 
 - name, display name, email address, and contact number
 - country, timezone, date of birth, gender, and emergency contact information
+- shipping address, where you add one, used to deliver merchandise and orders
 - profile image and running-group relationships
 - sign-in method, linked account state, and security status
 - notification preferences, saved events, and featured achievements
@@ -35,7 +36,7 @@ Account and profile information may include:
 
 HelloRun uses this information to operate the account, authenticate the user, recover access, prepare event registrations, present the correct dashboard and role tools, deliver requested notifications, and investigate account security concerns.
 
-Contact details, date of birth, emergency contact information, sign-in records, and account-security information are not public profile fields. A chosen display identity or profile image may appear with public results, certificates, badges, blog posts, or community comments where those features are used.
+Contact details, shipping address, date of birth, emergency contact information, sign-in records, and account-security information are not public profile fields. A chosen display identity or profile image may appear with public results, certificates, badges, blog posts, or community comments where those features are used.
 
 ## 4. Registration and participant data
 
@@ -51,6 +52,8 @@ When a runner registers for an event, HelloRun may create a participant snapshot
 This data supports eligibility checks, participant lists, event communication, payment review, category management, kit or entitlement preparation, activity submission, result publication, recognition, reporting, and dispute resolution.
 
 The runner, the relevant organizer, and authorized HelloRun personnel may access the registration information needed for their task. Confirmation codes, private contact information, emergency details, and internal review records are not public leaderboard fields.
+
+Registration details are not used to train HelloRun's tools. Registration pages give notice that run proof submitted later may be used for that purpose, within the limits in section 7.
 
 ## 5. Payment proof and transaction review
 
@@ -98,7 +101,7 @@ Assisted processing may:
 - support configured auto-approval when the available evidence satisfies the applicable checks
 - route uncertain or inconsistent entries for human review
 
-HelloRun also uses cropped text lines from submitted screenshots, including earlier submissions and both approved and rejected entries, to improve how screenshots are read. This relies on legitimate interest, never affects review or results, keeps only text-line crops and their administrator-confirmed text, is visible only to authorized HelloRun administrators, and is reported only in aggregate. Runners can object at any time in their profile, which stops use of all their screenshots. The [Privacy Policy](/privacy) describes this in full.
+HelloRun also uses cropped text lines from submitted screenshots, including earlier submissions and both approved and rejected entries, to improve how screenshots are read. This relies on legitimate interest, never affects review or results, keeps only text-line crops and their administrator-confirmed text, is visible only to authorized HelloRun administrators, and is reported only in aggregate. Runners can object at any time in their profile, which stops use of all their screenshots. This training data stays within HelloRun and is not sold or given to outside parties for their own use. The [Privacy Policy](/privacy) describes this in full.
 
 These tools may be inaccurate or incomplete. A flag or mismatch does not by itself establish fraud. Relevant organizers or authorized administrators may review the underlying evidence, apply event rules, correct eligible data, approve or reject a result, or request a new submission.
 

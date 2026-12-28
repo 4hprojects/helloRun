@@ -1,0 +1,11 @@
+/plan
+
+Build and prepare the 2027k HelloRun Challenge in 4hprojects/helloRun. Read 00_START_HERE.md, 01_EVENT_CONFIG_AND_COPY.md, 02_IMPLEMENTATION_AND_MERCHANDISE.md, and 03_VERIFICATION_AND_RELEASE.md in this package. Follow the repository instructions and check the current main branch before planning.
+
+After the plan, carry the implementation and verification through without asking about routine reversible choices. Reuse the existing HelloRun organizer/admin event builder, public event template, authenticated registration, proof review, and shop. Keep changes scoped to the event and the reusable functionality it needs.
+
+The launch requirement is immediate free sign-ups when the event is published. Public listing and registration opening must be live together. The 2,027 km activity period starts January 1, 2027, regardless of when sign-ups open. Verify the public CTA and complete a free test registration through the real flow. Do not call it live without evidence.
+
+Keep the optional ₱1,099 Shirt + Medal Bundle for verified finishers. Shipping within the Philippines is included. Route supported international destinations through manual shipping quotes and PayPal invoicing after acceptance. Use private organizer configuration for payment details. Registration can launch with the bundle preview while checkout is being completed or verified.
+
+Work in phases and run the relevant checks after each. When changes are ready, use the repository’s normal branch, push, review and deployment workflow within the permissions provided. Use the authorized organizer/admin flow to configure and publish the event once release conditions are met. If production access is unavailable, finish independent work and report the exact blocker and verification evidence. Report the canonical event URL, sign-up status, code reference, tests, and commerce status separately.

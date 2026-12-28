@@ -210,6 +210,8 @@ async function buildPublicEventListPage(queryParams = {}, options = {}) {
 async function listHomepagePromotedEvents(options = {}) {
   const now = options.now instanceof Date ? options.now : new Date();
   const limit = normalizePositiveInt(options.limit, 8);
+  // Read past the display limit so closed events cannot crowd out open ones.
+  const candidateLimit = Math.max(limit * 2, 50);
   const baseQuery = {
     ...getPublicEventVisibilityQuery(now),
     $and: [
@@ -242,26 +244,28 @@ async function listHomepagePromotedEvents(options = {}) {
 
   const featuredEvents = await Event.find(featuredQuery)
     .sort({ homeFeaturedRank: 1, eventStartAt: 1, createdAt: -1 })
-    .limit(limit)
+    .limit(candidateLimit)
     .select(eventSelect)
     .lean();
 
   const selected = featuredEvents.slice().sort(compareFeaturedHomepageEvents);
   const selectedIds = new Set(selected.map((event) => String(event._id)));
 
-  if (selected.length < limit) {
-    const fallbackEvents = await Event.find({
-      ...baseQuery,
-      _id: { $nin: Array.from(selectedIds) }
-    })
-      .sort({ registrationCloseAt: 1, eventStartAt: 1, createdAt: -1 })
-      .limit(limit * 2)
-      .select(eventSelect)
-      .lean();
-    selected.push(...fallbackEvents.slice(0, limit - selected.length));
-  }
+  const fallbackEvents = await Event.find({
+    ...baseQuery,
+    _id: { $nin: Array.from(selectedIds) }
+  })
+    .sort({ registrationCloseAt: 1, eventStartAt: 1, createdAt: -1 })
+    .limit(candidateLimit)
+    .select(eventSelect)
+    .lean();
+  selected.push(...fallbackEvents);
 
-  return selected.slice(0, limit).map((event) => normalizeHomepageEventCard(event, now));
+  // Array sort is stable, so featured rank and closing order hold within each state.
+  return selected
+    .map((event) => normalizeHomepageEventCard(event, now))
+    .sort((a, b) => a.displayState.priority - b.displayState.priority)
+    .slice(0, limit);
 }
 
 function compareFeaturedHomepageEvents(a, b) {

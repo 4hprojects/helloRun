@@ -13,7 +13,7 @@ const RAW_CONTENT_HTML=`
 <p>The <a href="/blog/best-apps-to-track-your-virtual-run">running-app comparison</a> helps you choose by device, event needs, and workflow. You do not have to use Strava unless your event or personal process calls for it.</p>
 
 <h2>Do you need a GPS watch?</h2>
-<p>No. Strava’s official <a href="https://support.strava.com/en-us/articles/15402066-how-to-get-your-activities-to-strava">activity-upload guide</a> describes four main paths: record in the mobile app, sync a connected device, import from another platform, or upload an activity file. A supported phone with location permission can record a GPS run directly.</p>
+<p>No. Strava’s official <a href="https://support.strava.com/en-us/articles/15402066-how-do-i-get-my-activities-to-strava">activity-upload guide</a> describes four main paths: record in the mobile app, sync a connected device, import from another platform, or upload an activity file. A supported phone with location permission can record a GPS run directly.</p>
 <p>A watch may be convenient for viewing time or pace without holding a phone, and some devices offer longer battery life or extra sensors. It also adds setup, charging, syncing, account permissions, and another source of possible differences. The <a href="/blog/gps-watch-vs-running-app">watch-versus-app guide</a> explains the tradeoffs.</p>
 <p>Choose one primary recorder. Recording the same run independently on a phone and watch can create duplicates, different distances, and confusion about which record is official.</p>
 
@@ -59,7 +59,7 @@ const RAW_CONTENT_HTML=`
 
 <h2>Review activity privacy</h2>
 <p>A running map can reveal routines, start locations, workplaces, schools, and homes. Review privacy before making activities broadly visible. Strava currently offers activity visibility choices of Everyone, Followers, and Only You, plus separate map-visibility controls.</p>
-<p>Its current <a href="https://support.strava.com/en-us/articles/15401987-activity-privacy-controls">activity privacy guide</a> says the mobile path is the settings icon in the You tab, then Privacy Controls for defaults. An individual mobile activity can be opened, edited through the three-dot control, and assigned a different visibility.</p>
+<p>Its current <a href="https://support.strava.com/en-us/articles/15401987-how-do-my-activity-privacy-controls-work-on-strava">activity privacy guide</a> says the mobile path is the settings icon in the You tab, then Privacy Controls for defaults. An individual mobile activity can be opened, edited through the three-dot control, and assigned a different visibility.</p>
 <p>Privacy controls affect leaderboards, challenges, and what others can open. Do not make an activity public merely because you assume an organizer needs it. Check the organizer’s actual workflow first.</p>
 
 <h2>Use map visibility deliberately</h2>

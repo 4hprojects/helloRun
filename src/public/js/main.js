@@ -220,6 +220,7 @@ function initMainUi() {
   }
 
   eventCarousels.forEach(initEventCarousel);
+  document.querySelectorAll('[data-leaderboard-carousel]').forEach(initLeaderboardCarousel);
 }
 
 function initRegistrationDrafts() {
@@ -814,6 +815,122 @@ function initEventCarousel(carousel) {
       this.removeAttribute('title');
     });
   });
+}
+
+function initLeaderboardCarousel(carousel) {
+  if (carousel.dataset.carouselInitialized === '1') return;
+  carousel.dataset.carouselInitialized = '1';
+
+  const AUTO_ADVANCE_MS = 7000;
+  const track = carousel.querySelector('[data-leaderboard-track]');
+  const slides = Array.from(carousel.querySelectorAll('[data-leaderboard-slide]'));
+  const controls = carousel.querySelector('[data-leaderboard-controls]');
+  const toggle = carousel.querySelector('[data-leaderboard-toggle]');
+  const dots = Array.from(carousel.querySelectorAll('[data-leaderboard-dot]'));
+  const current = carousel.querySelector('[data-leaderboard-current]');
+  const status = carousel.querySelector('[data-leaderboard-status]');
+  if (!track || !controls || !toggle || slides.length < 2) return;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Temporary holds: auto-advance resumes when they clear. `playing` is the visitor's choice.
+  const holds = { hover: false, focus: false, offscreen: false };
+  let playing = !reducedMotion.matches;
+  let index = 0;
+  let timer = null;
+  let settleTimer = null;
+
+  const schedule = () => {
+    window.clearTimeout(timer);
+    if (!playing || document.hidden || Object.values(holds).some(Boolean)) return;
+    timer = window.setTimeout(() => goTo(index + 1), AUTO_ADVANCE_MS);
+  };
+
+  const setPlaying = (next) => {
+    playing = next;
+    carousel.dataset.playing = playing ? '1' : '0';
+    toggle.setAttribute('aria-label', playing ? 'Pause automatic slides' : 'Play automatic slides');
+    schedule();
+  };
+
+  const render = () => {
+    slides.forEach((slide, position) => { slide.inert = position !== index; });
+    dots.forEach((dot, position) => dot.setAttribute('aria-current', position === index ? 'true' : 'false'));
+    if (current) current.textContent = String(index + 1);
+  };
+
+  const scrollToIndex = (behavior) => {
+    // Scroll the track only; scrollIntoView could move the page.
+    track.scrollTo({ left: index * track.clientWidth, behavior });
+  };
+
+  const goTo = (nextIndex) => {
+    index = (nextIndex + slides.length) % slides.length;
+    render();
+    scrollToIndex(reducedMotion.matches ? 'auto' : 'smooth');
+    schedule();
+  };
+
+  const announce = () => {
+    if (status) status.textContent = `Event ${index + 1} of ${slides.length}: ${slides[index].dataset.slideTitle}`;
+  };
+
+  const goToManually = (nextIndex) => {
+    setPlaying(false);
+    goTo(nextIndex);
+    announce();
+  };
+
+  carousel.querySelector('[data-leaderboard-prev]')?.addEventListener('click', () => goToManually(index - 1));
+  carousel.querySelector('[data-leaderboard-next]')?.addEventListener('click', () => goToManually(index + 1));
+  dots.forEach((dot, position) => dot.addEventListener('click', () => goToManually(position)));
+
+  toggle.addEventListener('click', () => {
+    // Pressing play overrides the hover and focus that the press itself causes.
+    holds.hover = false;
+    holds.focus = false;
+    setPlaying(!playing);
+  });
+
+  // A scroll that settles on a different slide was a swipe or trackpad scroll.
+  track.addEventListener('scroll', () => {
+    window.clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(() => {
+      const settled = Math.min(slides.length - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth)));
+      if (settled === index) return;
+      index = settled;
+      render();
+      setPlaying(false);
+      announce();
+    }, 150);
+  }, { passive: true });
+
+  const setHold = (name, value) => {
+    holds[name] = value;
+    schedule();
+  };
+  carousel.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') setHold('hover', true);
+  });
+  carousel.addEventListener('pointerleave', () => setHold('hover', false));
+  carousel.addEventListener('focusin', (event) => {
+    if (event.target.matches(':focus-visible')) setHold('focus', true);
+  });
+  carousel.addEventListener('focusout', (event) => {
+    if (!carousel.contains(event.relatedTarget)) setHold('focus', false);
+  });
+  document.addEventListener('visibilitychange', schedule);
+  reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) setPlaying(false); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => setHold('offscreen', !entry.isIntersecting), { threshold: 0.4 }).observe(carousel);
+  }
+  window.addEventListener('resize', () => {
+    window.clearTimeout(settleTimer);
+    scrollToIndex('auto');
+  });
+
+  controls.hidden = false;
+  render();
+  setPlaying(playing);
 }
 
 if (document.readyState === 'loading') {

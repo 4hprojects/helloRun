@@ -211,7 +211,7 @@ const RAW_CONTENT_HTML = `
   <li><a href="https://www.who.int/publications/i/item/9789240015128">WHO Guidelines on Physical Activity and Sedentary Behaviour</a></li>
   <li><a href="https://www.cdc.gov/healthy-weight-growth/physical-activity/getting-started.html">CDC: Steps for Getting Started With Physical Activity</a></li>
   <li><a href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/">NHS Couch to 5K Running Plan</a></li>
-  <li><a href="https://worldathletics.org/personal-best/performance/how-run-best-virtual-race-advice">World Athletics: Virtual Race Advice</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/how-run-best-virtual-race-advice">World Athletics: Virtual Race Advice</a></li>
 </ul>
 
 <h2>Choose a suitable 10K event</h2>

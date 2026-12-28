@@ -108,7 +108,7 @@ const RAW_CONTENT_HTML=`
 <p>General public-health guidance recognizes that effort is relative to the person. It does not approve a catch-up schedule or determine individual readiness.</p>
 
 <h2>Official and platform sources</h2>
-<p>The live HelloRun event page cited above supplies the 2026K dates, accepted activities, proof types, target, and approval rule verified on September 13, 2026. Recheck it before acting because event settings can change. The <a href="https://www.cdc.gov/physical-activity/php/about/measuring-physical-activity-intensity.html">CDC intensity guide</a> explains relative effort and the talk test; it does not prescribe remaining kilometres.</p>
+<p>The live HelloRun event page cited above supplies the 2026K dates, accepted activities, proof types, target, and approval rule verified on September 13, 2026. Recheck it before acting because event settings can change. The <a href="https://www.cdc.gov/physical-activity-basics/measuring/index.html">CDC intensity guide</a> explains relative effort and the talk test; it does not prescribe remaining kilometres.</p>
 
 <h2>Frequently asked questions</h2>
 <h3>How do I calculate my remaining challenge distance?</h3><p>Subtract the official approved total from the target using the same unit. Keep pending or rejected entries separate until their status changes.</p>

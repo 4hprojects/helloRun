@@ -469,6 +469,7 @@ async function startServer() {
   startOcrMaintenanceWorker();
   startActiveQuestSchedulerWorker();
   require('./workers/year-in-motion-worker').startYearInMotionWorker();
+  require('./workers/year-in-motion-announcement-worker').startYearInMotionAnnouncementWorker();
 
   const server = app.listen(PORT, () => {
     logger.info(`Server running on http://localhost:${PORT}`);

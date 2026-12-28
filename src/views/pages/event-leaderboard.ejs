@@ -24,7 +24,7 @@
   <% const goalMetric = ['elevation', 'consistency'].includes(primaryMetric) ? officialPrimaryMetric : primaryMetric; %>
   <% const challengeGoalLabel = goalMetric === 'steps' ? event.targetStepsLabel : event.targetDistanceLabel; %>
   <% const selectedGoalLabel = activeDistance.goalLabel || challengeGoalLabel; %>
-  <main class="leaderboard-page">
+  <main class="leaderboard-page" id="main-content">
     <div class="leaderboard-shell leaderboard-event-shell">
       <header class="leaderboard-event-header <%= isAccumulated ? 'leaderboard-challenge-header' : '' %>">
         <div class="leaderboard-event-identity">

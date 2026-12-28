@@ -11,7 +11,7 @@
   <main class="home" id="main-content" tabindex="-1">
 
     <section class="hero">
-      <div class="container hero-container<%= homeLeaderboard ? ' has-leaderboard' : '' %>">
+      <div class="container hero-container<%= homeLeaderboardSlides.length ? ' has-leaderboard' : '' %>">
         <div class="hero-text">
           <h1 class="hero-title">Run anywhere. <span class="highlight">Track every finish.</span></h1>
           <p class="hero-subtitle">
@@ -30,51 +30,8 @@
           </div>
         </div>
 
-        <% if (homeLeaderboard) { %>
-          <aside class="home-leaderboard" aria-labelledby="homeLeaderboardTitle">
-            <header class="home-leaderboard-header">
-              <div class="home-leaderboard-utility">
-                <span class="home-leaderboard-verified"><i data-lucide="badge-check" aria-hidden="true"></i>Verified results</span>
-                <% if (homeLeaderboard.lastUpdatedAt) { %>
-                  <span class="home-leaderboard-updated">Updated <time datetime="<%= new Date(homeLeaderboard.lastUpdatedAt).toISOString() %>"><%= homeLeaderboard.lastUpdatedLabel %></time></span>
-                <% } %>
-              </div>
-              <h2 id="homeLeaderboardTitle"><%= homeLeaderboard.eventTitle %></h2>
-              <p class="home-leaderboard-context"><%= homeLeaderboard.rankingExplanation %></p>
-            </header>
-
-            <div class="home-leaderboard-table-wrap" tabindex="0" aria-label="Top <%= homeLeaderboard.entries.length %> verified standings; scroll for more results">
-              <table class="home-leaderboard-table">
-                <caption>Top verified standings for <%= homeLeaderboard.eventTitle %><% if (homeLeaderboard.categoryLabel) { %>, <%= homeLeaderboard.categoryLabel %><% } %></caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Rank</th>
-                    <th scope="col">Runner</th>
-                    <th scope="col">Verified result</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <% homeLeaderboard.entries.forEach((entry) => { %>
-                    <tr>
-                      <td class="home-leaderboard-rank-cell"><span class="home-leaderboard-rank home-leaderboard-rank-<%= entry.rank %>" aria-label="Rank <%= entry.rank %>"><%= entry.rank %></span></td>
-                      <th scope="row" class="home-leaderboard-runner"><%= entry.runnerName %></th>
-                      <td class="home-leaderboard-metrics">
-                        <strong><%= entry.primaryMetric %></strong>
-                        <% if (entry.secondaryMetric) { %><small><%= entry.secondaryMetric %></small><% } %>
-                      </td>
-                    </tr>
-                  <% }) %>
-                </tbody>
-              </table>
-            </div>
-
-            <footer class="home-leaderboard-footer">
-              <a href="<%= homeLeaderboard.href %>" class="home-leaderboard-link">
-                <span>View full standings</span>
-                <i data-lucide="arrow-right" aria-hidden="true"></i>
-              </a>
-            </footer>
-          </aside>
+        <% if (homeLeaderboardSlides.length) { %>
+          <%- include('./partials/home-leaderboard-carousel', { slides: homeLeaderboardSlides }) %>
         <% } %>
       </div>
     </section>

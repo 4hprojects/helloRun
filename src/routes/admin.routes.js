@@ -74,6 +74,8 @@ router.use((req, res, next) => {
 });
 
 // Analytics
+// /admin has no page of its own; the dashboard applies the access check.
+router.get('/', (_req, res) => res.redirect('/admin/dashboard'));
 router.get('/analytics', requireAdmin, adminController.analyticsPage);
 router.get('/analytics/export.csv', requireAdmin, requireFullAdmin, adminExportLimiter, adminController.exportAnalyticsCsv);
 router.get('/analytics/export.xlsx', requireAdmin, requireFullAdmin, adminExportLimiter, adminController.exportAnalyticsXlsx);

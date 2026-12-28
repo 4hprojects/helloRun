@@ -23,7 +23,8 @@ function validateYear(value, timezone = BUSINESS_TIME_ZONE) {
 }
 async function removeOwnedData(owners) {
   const { Job } = require('../models/YearInMotion');
-  await Promise.all([Goal, Design, Job].map((Model) => Model.deleteMany({ runnerId: { $in: owners } })));
+  const { Delivery } = require('../models/YearInMotionAnnouncement');
+  await Promise.all([Goal, Design, Job, Delivery].map((Model) => Model.deleteMany({ runnerId: { $in: owners } })));
   const redis = getRedisClient();
   if (redis?.status !== 'ready' || typeof redis.scan !== 'function') return;
   for (const owner of owners) {

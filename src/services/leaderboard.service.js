@@ -8,10 +8,12 @@ const { getAccumulatedLeaderboardRows } = require('./accumulated-activity.servic
 const { resolveAccumulatedTargetDistanceKm, resolveAccumulatedTargetSteps } = require('./accumulated-target.service');
 const { getPublicEventVisibilityQuery, isPublicEventVisible } = require('../utils/public-event-visibility');
 const { getRedisClient } = require('../config/redis');
+const { formatPlatformDate } = require('../utils/platform-date');
+const logger = require('../utils/logger');
+const { getEventCardDisplayState } = require('./public-event-list.service');
 const { isAccumulatedChallenge, resolveChallengeConfig } = require('../utils/challenge-metrics');
 
 const LEADERBOARD_CACHE_TTL_SECONDS = 60;
-const HOMEPAGE_LEADERBOARD_EVENT_SLUG = '2026k-hellorun-challenge-4';
 
 const ALLOWED_EVENT_LEADERBOARD_COLUMNS = ['rank', 'runner', 'category', 'department', 'distance', 'elevation', 'activities', 'steps', 'time', 'pace', 'status'];
 const DEFAULT_EVENT_LEADERBOARD_COLUMNS = ['rank', 'runner', 'category', 'distance', 'time', 'pace', 'status'];
@@ -19,7 +21,7 @@ const DEFAULT_EVENT_IMAGE_URL = '/images/helloRun-icon.webp';
 
 async function getLeaderboardDiscoveryData(rawFilters = {}) {
   const filters = normalizeLeaderboardDiscoveryFilters(rawFilters);
-  const now = new Date();
+  const now = rawFilters.now instanceof Date ? rawFilters.now : new Date();
   const query = {
     ...getPublicEventVisibilityQuery(now),
     leaderboardRecognitionEnabled: { $ne: false },
@@ -33,8 +35,11 @@ async function getLeaderboardDiscoveryData(rawFilters = {}) {
     query.leaderboardRecognitionEnabled = true;
     query['leaderboardSettings.enabled'] = true;
   }
-  if (rawFilters.eventSlug) {
-    query.slug = String(rawFilters.eventSlug).trim();
+  if (rawFilters.activeOnly === true) {
+    query.$and = [
+      ...(query.$and || []),
+      { $or: [{ eventEndAt: { $exists: false } }, { eventEndAt: null }, { eventEndAt: { $gte: now } }] }
+    ];
   }
 
   if (filters.q) {
@@ -59,7 +64,7 @@ async function getLeaderboardDiscoveryData(rawFilters = {}) {
   }
 
   const events = await Event.find(query)
-    .select('title slug description organiserName eventType eventTypesAllowed raceDistances eventStartAt eventEndAt bannerImageUrl leaderboardRecognitionEnabled leaderboardSettings virtualCompletionMode challengeMetrics primaryChallengeMetric targetSteps targetDistanceKm createdAt updatedAt')
+    .select('title slug description organiserName eventType eventTypesAllowed raceDistances eventStartAt eventEndAt registrationOpenAt registrationCloseAt bannerImageUrl leaderboardRecognitionEnabled leaderboardSettings virtualCompletionMode challengeMetrics primaryChallengeMetric targetSteps targetDistanceKm createdAt updatedAt')
     .sort({ eventStartAt: -1, updatedAt: -1, createdAt: -1 })
     .lean();
 
@@ -127,55 +132,107 @@ async function getLeaderboardDiscoveryData(rawFilters = {}) {
   };
 }
 
-async function getHomepageLeaderboard(options = {}) {
-  const candidateLimit = clampInt(options.candidateLimit, 1, 50, 12);
-  const entryLimit = clampInt(options.entryLimit, 1, 10, 10);
-  const discovery = Array.isArray(options.candidates)
-    ? { cards: options.candidates }
-    : await getLeaderboardDiscoveryData({
-      eventSlug: HOMEPAGE_LEADERBOARD_EVENT_SLUG,
-      limit: candidateLimit,
-      visibility: 'public',
-      explicitlyEnabled: true
-    });
+async function getHomepageLeaderboardSlides(options = {}) {
+  const now = options.now instanceof Date ? options.now : new Date();
+  const slideLimit = clampInt(options.slideLimit, 1, 12, 6);
+  const entryLimit = clampInt(options.entryLimit, 1, 10, 5);
   const loadLeaderboard = typeof options.loadLeaderboard === 'function'
     ? options.loadLeaderboard
     : getEventLeaderboard;
-  const candidates = discovery.cards.filter((card) => (
-    card.leaderboardVisibility === 'public' && Number(card.verifiedCount || 0) > 0
-  ));
+  const cards = Array.isArray(options.candidates)
+    ? options.candidates
+    : (await getLeaderboardDiscoveryData({
+      now,
+      limit: 200,
+      visibility: 'public',
+      explicitlyEnabled: true,
+      activeOnly: true
+    })).cards;
 
-  for (const candidate of candidates) {
-    const leaderboard = await loadLeaderboard(candidate.slug, { page: 1, limit: 500 });
-    if (!leaderboard || leaderboard.settings.visibility !== 'public') continue;
+  const candidates = cards
+    .filter((card) => (
+      card.slug && card.leaderboardVisibility === 'public' && isEventActiveOrUpcoming(card, now)
+    ))
+    .sort((a, b) => compareHomepageLeaderboardCards(a, b, now))
+    .slice(0, slideLimit);
 
-    const group = selectHomepageLeaderboardGroup(leaderboard.groups);
-    if (!group) continue;
-    const entries = (group.entries || [])
-      .filter((entry) => entry.status === 'verified' && Number.isInteger(entry.rank))
-      .slice(0, entryLimit)
-      .map((entry) => formatHomepageLeaderboardEntry(entry, leaderboard.settings.type));
-    if (!entries.length) continue;
+  const slides = await Promise.all(candidates.map(async (card) => {
+    try {
+      return await buildHomepageLeaderboardSlide(card, { now, entryLimit, loadLeaderboard });
+    } catch (error) {
+      // Drop only this event. Showing it as "no results yet" would be untrue.
+      logger.warn('Homepage leaderboard slide unavailable.', {
+        eventSlug: card.slug,
+        error: error?.message || String(error)
+      });
+      return null;
+    }
+  }));
+  return slides.filter(Boolean);
+}
 
-    const lastUpdatedAt = getLastUpdatedAt(group.entries || []);
-    return {
-      eventTitle: leaderboard.event.title,
-      eventSlug: leaderboard.event.slug,
-      href: `/events/${leaderboard.event.slug}/leaderboard?distance=${encodeURIComponent(group.key)}`,
-      leaderboardType: leaderboard.settings.type,
-      leaderboardTypeLabel: leaderboard.settings.type === 'accumulated_challenge'
-        ? 'Accumulated challenge'
-        : 'Race results',
-      categoryKey: group.key,
-      categoryLabel: group.label,
-      rankingExplanation: leaderboard.rankingExplanation,
-      lastUpdatedAt,
-      lastUpdatedLabel: formatDateTimeLabel(lastUpdatedAt),
-      entries
-    };
-  }
+async function buildHomepageLeaderboardSlide(card, { now, entryLimit, loadLeaderboard }) {
+  const registration = getEventCardDisplayState(card, now);
+  const isUpcoming = isEventUpcoming(card, now);
+  const hasVerifiedResults = Number(card.verifiedCount || 0) > 0;
+  const startLabel = formatPlatformDate(card.eventStartAt, 'Start date not listed');
+  const endLabel = formatPlatformDate(card.eventEndAt, '');
+  const base = {
+    eventTitle: card.title,
+    eventSlug: card.slug,
+    eventHref: `/events/${card.slug}`,
+    lifecycle: isUpcoming ? 'upcoming' : 'active',
+    lifecycleLabel: isUpcoming ? 'Upcoming' : 'Active',
+    dateLabel: endLabel && endLabel !== startLabel ? `${startLabel} – ${endLabel}` : startLabel,
+    modeLabel: card.modeLabel || '',
+    distanceLabel: card.distanceLabel || '',
+    registrationHelper: registration.helper,
+    isRegistrationOpen: registration.key === 'open',
+    isRegistrationClosed: registration.key === 'closed'
+  };
+  const bannerUrl = card.imageUrl && card.imageUrl !== DEFAULT_EVENT_IMAGE_URL ? card.imageUrl : '';
+  const eventSlide = { ...base, type: 'event', hasVerifiedResults, bannerUrl };
+  if (!hasVerifiedResults) return eventSlide;
 
-  return null;
+  const leaderboard = await loadLeaderboard(card.slug, { page: 1, limit: 500 });
+  // Visibility can change between discovery and load.
+  if (!leaderboard || leaderboard.settings.visibility !== 'public') return null;
+
+  const group = selectHomepageLeaderboardGroup(leaderboard.groups);
+  const entries = (group?.entries || [])
+    .filter((entry) => entry.status === 'verified' && Number.isInteger(entry.rank))
+    .slice(0, entryLimit)
+    .map((entry) => formatHomepageLeaderboardEntry(entry, leaderboard.settings.type));
+  if (!entries.length) return eventSlide;
+
+  const lastUpdatedAt = getLastUpdatedAt(group.entries);
+  return {
+    ...base,
+    type: 'standings',
+    href: `/events/${card.slug}/leaderboard?distance=${encodeURIComponent(group.key)}`,
+    leaderboardType: leaderboard.settings.type,
+    categoryKey: group.key,
+    categoryLabel: group.label,
+    rankingExplanation: leaderboard.rankingExplanation,
+    lastUpdatedAt,
+    lastUpdatedLabel: formatDateTimeLabel(lastUpdatedAt),
+    entries
+  };
+}
+
+// Active events with results, then active events without, then upcoming by start date.
+function compareHomepageLeaderboardCards(a, b, now) {
+  const group = (card) => {
+    if (isEventUpcoming(card, now)) return 2;
+    return Number(card.verifiedCount || 0) > 0 ? 0 : 1;
+  };
+  return compareNumbers(group(a), group(b))
+    || compareNumbers(getTimeValue(a.eventStartAt), getTimeValue(b.eventStartAt))
+    || compareStrings(a.slug, b.slug);
+}
+
+function isEventUpcoming(event, now = new Date()) {
+  return getTimeValue(event?.eventStartAt) > now.getTime();
 }
 
 function selectHomepageLeaderboardGroup(groups = []) {
@@ -1672,6 +1729,9 @@ function formatLeaderboardDiscoveryCard({ event, settings, submissionStats = {},
     lastUpdatedAt,
     lastUpdatedLabel: formatDateTimeLabel(lastUpdatedAt),
     eventStartAt: event.eventStartAt || null,
+    eventEndAt: event.eventEndAt || null,
+    registrationOpenAt: event.registrationOpenAt || null,
+    registrationCloseAt: event.registrationCloseAt || null,
     dateLabel: formatDateRangeLabel(event.eventStartAt, event.eventEndAt),
     isActiveOrUpcoming: isEventActiveOrUpcoming(event, now)
   };
@@ -2411,7 +2471,7 @@ module.exports = {
   buildLeaderboardDiscoveryCanonicalUrl,
   getClearedLeaderboardDiscoveryFilters,
   compareLeaderboardDiscoveryCards,
-  getHomepageLeaderboard,
+  getHomepageLeaderboardSlides,
   getLeaderboardData,
   getEventLeaderboard,
   getMyStanding,

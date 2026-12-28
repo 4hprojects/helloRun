@@ -11,6 +11,8 @@ const {
   getTimeZoneOptions,
   normalizeTimeZone
 } = require('../utils/timezone');
+const { getShippingAddressFormDefaults } = require('../utils/shipping-address');
+const { saveShippingAddress, removeShippingAddress } = require('../services/shipping-address.service');
 const { getCloudflareCountrySuggestion } = require('../utils/location-suggestion');
 const { getDateOfBirthValidationError } = require('../utils/platform-date');
 const {
@@ -104,6 +106,8 @@ exports.getDashboard = async (req, res) => {
       message: getRunnerProfileMessage(req.query),
       isFirstLogin,
       profileCompleteness,
+      yearInMotionAnnouncement: res.locals.yearInMotionEnabled && !['restricted', 'suspended', 'closed'].includes(user.accountStatus)
+        ? require('../services/year-in-motion-announcement-window').announcementForDate() : null,
       ...dashboardViewData
     });
   } catch (error) {
@@ -408,6 +412,44 @@ exports.updateProfileEmergency = async (req, res) => {
   }
 };
 
+exports.updateShippingAddress = async (req, res) => {
+  try {
+    const user = await getRunnerFromSession(req);
+    if (!user) {
+      return res.redirect('/login');
+    }
+
+    const { saved, address, errors } = await saveShippingAddress(user._id, req.body);
+    if (!saved) {
+      return res.status(400).render('runner/profile', await buildRunnerProfileViewData(user, req, {
+        message: { type: 'error', text: `Shipping address not saved. ${Object.values(errors).join(' ')}` },
+        shippingAddressForm: address,
+        shippingAddressErrors: errors
+      }));
+    }
+
+    return res.redirect('/runner/profile?type=success&msg=Shipping%20address%20saved.#shipping-address');
+  } catch (error) {
+    logger.error('Runner shipping address update error:', error);
+    return res.redirect('/runner/profile?type=error&msg=Unable%20to%20save%20shipping%20address.#shipping-address');
+  }
+};
+
+exports.removeShippingAddress = async (req, res) => {
+  try {
+    const user = await getRunnerFromSession(req);
+    if (!user) {
+      return res.redirect('/login');
+    }
+
+    await removeShippingAddress(user._id);
+    return res.redirect('/runner/profile?type=success&msg=Shipping%20address%20removed.#shipping-address');
+  } catch (error) {
+    logger.error('Runner shipping address removal error:', error);
+    return res.redirect('/runner/profile?type=error&msg=Unable%20to%20remove%20shipping%20address.#shipping-address');
+  }
+};
+
 exports.updatePasswordSettings = async (req, res) => {
   try {
     const user = await getRunnerFromSession(req);
@@ -514,6 +556,7 @@ const NOTIFICATION_OPTOUT_ALLOWED_KEYS = new Set([
   'badge.earned',
   'organiser.payment_reminder',
   'event.promotion',
+  'year_in_motion.announcement',
   'event.started_reminder',
   'result.submission_reminder'
 ]);
@@ -1129,6 +1172,8 @@ async function buildRunnerProfileViewData(user, req, overrides = {}) {
     title: 'My Profile - HelloRun',
     user,
     userName: user.firstName,
+    shippingAddressForm: getShippingAddressFormDefaults(user),
+    shippingAddressErrors: {},
     ocrTrainingOptedOut: Boolean(user.ocrTrainingOptOut?.optedOut),
     message: getRunnerProfileMessage(req.query),
     profileData,

@@ -35,11 +35,11 @@ const CATEGORY_PRESENTATION = {
   'Organizer Guide': {
     audience: 'Event organisers',
     actions: [
-      { label: 'Open organiser portal', href: '/organizer', icon: 'layout-dashboard' },
-      { label: 'Create an event', href: '/organizer', icon: 'plus-circle' },
+      { label: 'Open organiser portal', href: '/organizer/dashboard', icon: 'layout-dashboard' },
+      { label: 'Create an event', href: '/organizer/create-event', icon: 'plus-circle' },
       { label: 'Review the FAQ', href: '/faq', icon: 'search' }
     ],
-    nextStep: { label: 'Go to the organiser portal', href: '/organizer' }
+    nextStep: { label: 'Go to the organiser portal', href: '/organizer/dashboard' }
   },
   Nutrition: { audience: 'Runners and walkers' },
   Gear: { audience: 'All runners' },

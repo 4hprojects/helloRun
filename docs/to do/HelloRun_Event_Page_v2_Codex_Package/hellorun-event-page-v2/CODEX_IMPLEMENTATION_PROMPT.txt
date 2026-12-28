@@ -1,0 +1,27 @@
+/plan
+
+You are the lead implementation agent for the HelloRun Event Experience v2 project. You have full authorization to carry out the implementation end to end, make reasonable technical and UX decisions, run the necessary commands, implement each phase, fix regressions, write/update tests and docs, create commits, and push finished verified work to GitHub. Do not wait for my approval at routine phase boundaries. Do not stop after planning or after only one phase. Do NOT deploy to production or automatically merge a PR.
+
+Repository: 4hprojects/helloRun. Work from the existing checkout and inspect its current state before making changes.
+
+FIRST read these specifications from the project package (locate the directory where I placed them; if not already in repo, use the supplied files):
+1. 00_EVENT_PAGE_V2_MASTER_PLAN.md
+2. 01_EXISTING_SYSTEM_AUDIT.md
+3. 02_EVENT_PAGE_UI_UX_SPECIFICATION.md
+4. 03_EVENT_CREATION_ALIGNMENT.md
+5. 04_IMPLEMENTATION_PHASES.md
+6. 05_TESTING_AND_RELEASE.md
+
+MANDATORY OPERATING WORKFLOW:
+A. Start in /plan and prepare a concrete implementation plan based on actual repository files, not assumptions. Update your plan after audit if necessary.
+B. PHASE 0 first: perform source-of-truth audit of create/edit/preview/public/registration/participant flows and the relevant models/services/tests. Record audit findings and field-to-display contract in the repository, using existing documentation conventions. Do not begin feature edits before completing that audit.
+C. Implement Phase 1, then verify/test and fix before Phase 2. Continue Phase 2, Phase 3, and Phase 4 with the same quality gate after each phase.
+D. Resolve ordinary ambiguities autonomously by inspecting the code, comparing established conventions and choosing the least disruptive, backward-compatible option. Document important decisions. Do not ask me questions unless access/credentials, irreversible destructive operations, or a genuinely unresolvable blocker make the required action impossible. If a single item is blocked, make progress on all unaffected tasks.
+E. Deliver a modern, simple, reusable, mobile-first /events/:slug page while preserving the existing HelloRun stack and all working behavior. Align public display with information configured through organizer create/edit forms, preserve preview parity, support all event types and lifecycle states and eliminate avoidable repetition without rewriting historic descriptions.
+F. Reuse the existing EJS, event-public-view.js and styles. Do not add a new frontend framework, new database schema or major business logic changes unless strictly proven necessary. Be precise about fee/price, timezone, capacity, proof-integration feature flags, event rewards, registration actions, SEO and accessibility.
+G. Preserve existing event IDs, URLs, stored records, registration, payment, proof, leaderboard, badge/certificate, organizer roles and participant-state behavior. Never publish draft events or alter production data.
+H. Verify code and user experience: existing tests, new focused tests, lint/build checks, responsive widths, keyboard accessibility, hero/sticky nav layering, event schema, SEO, XSS and event-state matrix. Perform visual/browser checks when available. Never report tests or screenshots that you did not actually run.
+I. Perform final self-review and address defects, then commit in coherent checkpoints and push to a NEW descriptive feature branch on origin, preferred feat/event-experience-v2. Do not force-push, merge or deploy. If GitHub push is blocked, leave a verified local commit and report the exact blocker.
+J. Continue to full completion. Provide per-phase progress reports and a final summary with changed files, tests and actual results, decisions, known limitations, feature-branch name, commit SHA, push confirmation and deployment handoff. Final statement must be: Ready for deployment review; not deployed.
+
+Important: This task is already approved for implementation. Your task is to execute the full project phase by phase, not merely give recommendations. Treat the specification files as the desired product contract and the current repository as the factual source of implementation details.

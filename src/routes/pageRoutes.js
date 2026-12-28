@@ -216,6 +216,8 @@ router.get('/blog', pageController.getBlogList);
 router.get('/blog/authors/:authorSlug', pageController.getBlogAuthorPage);
 router.get('/blog/category/:categorySlug', pageController.getBlogCategoryPage);
 router.get('/blog/tag/:tagSlug', pageController.getBlogTagPage);
+// These hubs have no public page yet. Keep them before /blog/:slug, which would 404.
+router.get(['/blog/guides', '/blog/top-writers', '/blog/trending'], (_req, res) => res.redirect('/blog'));
 router.get('/blog/:slug', pageController.getBlogPost);
 
 const commentLimiter = createRateLimiter({

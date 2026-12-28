@@ -1,3 +1,41 @@
+// The privacy clause used before December 2026. Kept so existing events can be matched and
+// updated, and for registrations created without showing the runner a waiver.
+const LEGACY_PRIVACY_DATA_USE_CLAUSE = `<li>
+      <strong>Privacy and Data Use:</strong> I acknowledge that any personal information
+      collected by the event organizer will be used solely for the administration and
+      communication of this event. The organizer will not disclose or share my personal
+      data with any third party for purposes unrelated to this event, in accordance with
+      applicable data protection laws.
+    </li>`;
+
+const PRIVACY_DATA_USE_CLAUSE = `<li>
+      <strong>Privacy and Data Use:</strong> I acknowledge that my registration details will
+      be used to administer and communicate about this event, and will be available to the
+      event organizer and to service providers that help run HelloRun. I agree that run proof
+      I submit, such as activity screenshots and the distance, time, and pace read from them,
+      may also be used by HelloRun to train and improve its proof-reading tools. My name,
+      contact details, emergency contacts, and payment details will not be used for this
+      purpose. Training data stays within HelloRun and will not be sold or given to outside
+      parties for their own use. I can object at any time in my HelloRun profile or through
+      the Contact page, without affecting my registration or results. The HelloRun Privacy
+      Policy explains the limits that apply.
+    </li>`;
+
+// The fee clause used before December 2026. It called every event free, including paid ones.
+const LEGACY_FEES_CLAUSE = `<li>
+      <strong>Event Fees and Prizes:</strong> I understand that this event is free to enter.
+      I also acknowledge that any rewards, giveaways, or prizes, if offered, are not guaranteed
+      and are subject to change at the discretion of the event organizers.
+    </li>`;
+
+const FEES_CLAUSE = `<li>
+      <strong>Event Fees and Prizes:</strong> I understand that any registration fee for this
+      event, and what it includes, is shown before I complete my registration. Items included
+      in an option I paid for will be provided as described for that option. Other rewards,
+      giveaways, or prizes, if offered, are not guaranteed and are subject to change at the
+      discretion of the event organizers.
+    </li>`;
+
 const DEFAULT_WAIVER_TEMPLATE = `
 <div class="waiver-card">
   <h4>Waiver and Release Form Acknowledgment</h4>
@@ -40,21 +78,17 @@ const DEFAULT_WAIVER_TEMPLATE = `
       correct to the best of my knowledge. I understand that providing false or misleading
       information may result in disqualification or denial of entry.
     </li>
-    <li>
-      <strong>Privacy and Data Use:</strong> I acknowledge that any personal information
-      collected by the event organizer will be used solely for the administration and
-      communication of this event. The organizer will not disclose or share my personal
-      data with any third party for purposes unrelated to this event, in accordance with
-      applicable data protection laws.
-    </li>
-    <li>
-      <strong>Event Fees and Prizes:</strong> I understand that this event is free to enter.
-      I also acknowledge that any rewards, giveaways, or prizes, if offered, are not guaranteed
-      and are subject to change at the discretion of the event organizers.
-    </li>
+    ${PRIVACY_DATA_USE_CLAUSE}
+    ${FEES_CLAUSE}
   </ol>
 </div>
 `.trim();
+
+// Personal-record entries store a waiver automatically; the runner never reads or signs it.
+// It must not claim they agreed to training use, so it keeps the earlier clauses.
+const PERSONAL_RECORD_WAIVER_TEMPLATE = DEFAULT_WAIVER_TEMPLATE
+  .replace(PRIVACY_DATA_USE_CLAUSE, LEGACY_PRIVACY_DATA_USE_CLAUSE)
+  .replace(FEES_CLAUSE, LEGACY_FEES_CLAUSE);
 
 const { sanitizeHtml } = require('./sanitize');
 
@@ -91,6 +125,11 @@ function renderWaiverTemplate(template, context = {}) {
 
 module.exports = {
   DEFAULT_WAIVER_TEMPLATE,
+  FEES_CLAUSE,
+  LEGACY_FEES_CLAUSE,
+  LEGACY_PRIVACY_DATA_USE_CLAUSE,
+  PERSONAL_RECORD_WAIVER_TEMPLATE,
+  PRIVACY_DATA_USE_CLAUSE,
   normalizeWaiverTemplate,
   renderWaiverTemplate
 };

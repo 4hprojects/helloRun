@@ -144,3 +144,22 @@ temporary `jsqr@1.4.0` decoder with `--qr-module=/absolute/path/to/jsqr`; no app
 dependency or lockfile changed. Browser checks use installed Chromium/CDP, exact phone
 viewports, 200% text in desktop emulation, reduced motion, keyboard recap and live
 Studio preview. Physical-device and screen-reader verification remain owner gates.
+
+## Annual announcements
+
+The announcement worker starts December 1 (preview) and January 1 (previous-year
+recap), using Asia/Manila dates. It creates deduplicated in-app notifications and
+queues optional emails for active runner-workspace accounts. The runner feature
+and operator switches must both be enabled. Email attempts are capped at 30 per
+Manila day across worker instances, including failed attempts. The existing
+communication settings, email budget and opt-out preference also apply.
+
+Delivery records use `YearInMotionAnnouncementDelivery`; inspect `pending`,
+`sending`, `sent`, `suppressed` and `review` states when investigating a queue.
+A `review` state means a provider outcome remained unresolved beyond the safe
+idempotency retry window. Confirm the provider's delivery record before any
+manual resend. Existing shared email-budget checks are not atomic across all
+application email senders, and critical messages bypass their stop rules. The
+30-attempt announcement cap is atomic, but the provider-wide daily limit can
+still be exceeded by concurrent unrelated email traffic. Monitor overall usage
+and retain capacity for critical messages.

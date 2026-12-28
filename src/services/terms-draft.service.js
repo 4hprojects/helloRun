@@ -8,7 +8,7 @@ const { sanitizeHtml } = require('../utils/sanitize');
 
 const TERMS_SLUG = 'terms-of-service';
 const TERMS_SOURCE = path.resolve(__dirname, '../../docs/policy-markdown-pack/terms-and-conditions.md');
-const SUMMARY = 'Clarifies operator identity, event authority, safety, payment and activity review, accumulated progress, recognition, community content, privacy, and update notices.';
+const SUMMARY = 'Clarifies operator identity, event authority, safety, payment and activity review, accumulated progress, recognition, community content, privacy, and update notices. Explains that run proof may be used to train and improve proof-reading tools, that registration details are not, and that this data is not sold or given to outside parties for their own use.';
 const ALLOWED_TAGS = ['h1','h2','h3','h4','p','br','strong','em','ul','ol','li','blockquote','a','code','pre','hr'];
 
 function nextVersion(values = []) {

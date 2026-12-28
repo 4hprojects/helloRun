@@ -6,7 +6,7 @@
 </head>
 <body>
   <%- include('../layouts/nav') %>
-  <main class="runner-dashboard-page">
+  <main class="runner-dashboard-page" id="main-content">
     <div class="dashboard-container">
       <section class="dashboard-hero" aria-labelledby="runner-dashboard-title">
         <div class="dashboard-header">
@@ -41,6 +41,9 @@
           </div>
         </div>
       </section>
+
+      <% const yimAnnouncement = locals.yearInMotionAnnouncement; %>
+      <% if (yimAnnouncement) { %><aside class="dashboard-account-alert alert" aria-labelledby="year-in-motion-announcement"><span><strong id="year-in-motion-announcement"><%= yimAnnouncement.title %></strong> <%= yimAnnouncement.message %></span><a href="<%= yimAnnouncement.href %>">View Year in Motion</a></aside><% } %>
 
       <% if (message) { %><div class="alert alert-<%= message.type === 'error' ? 'danger' : message.type %>" role="<%= message.type === 'error' ? 'alert' : 'status' %>" aria-live="<%= message.type === 'error' ? 'assertive' : 'polite' %>"><%= message.text %></div><% } %>
       <% if (errors && Object.keys(errors).length) { %><div class="alert alert-danger" role="alert" aria-live="assertive"><%= Object.values(errors).join(' ') %></div><% } %>

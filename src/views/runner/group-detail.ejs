@@ -9,7 +9,7 @@
   <%- include('../layouts/nav') %>
   <% const csrf = locals.csrfToken || ''; %>
 
-  <main class="dashboard-container runner-group-community-page" data-group-community data-group-slug="<%= group.slug %>" data-csrf-token="<%= csrf %>" data-current-user-id="<%= user._id %>" data-is-member="<%= membership.isMember ? 'true' : 'false' %>">
+  <main class="dashboard-container runner-group-community-page" id="main-content" data-group-community data-group-slug="<%= group.slug %>" data-csrf-token="<%= csrf %>" data-current-user-id="<%= user._id %>" data-is-member="<%= membership.isMember ? 'true' : 'false' %>">
     <header class="runner-group-community-hero">
       <div>
         <a href="/runner/groups" class="runner-group-back-link"><i data-lucide="arrow-left" aria-hidden="true"></i>All groups</a>

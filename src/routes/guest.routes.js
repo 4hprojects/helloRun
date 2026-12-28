@@ -29,6 +29,7 @@ const {
   resolveToken,
   touchLastUsed
 } = require('../services/guest-registration-token.service');
+const { renderWaiverTemplate } = require('../utils/waiver');
 const { getPublicEventVisibilityQuery } = require('../utils/public-event-visibility');
 const { getOnsiteStateForRegistrations } = require('../services/onsite-roster.service');
 const { renderBibQrCode } = require('../services/bib-qr-token.service');
@@ -60,6 +61,10 @@ function renderForm(res, { event, form = {}, errors = {}, status = 200 }) {
   return res.status(status).render('pages/guest-register', {
     title: `Register as a guest - ${event.title}`,
     event,
+    waiverHtml: renderWaiverTemplate(event.waiverTemplate, {
+      organizerName: event.organiserName,
+      eventTitle: event.title
+    }),
     form,
     errors,
     turnstileSiteKey: isTurnstileConfigured() ? getTurnstileSiteKey() : ''

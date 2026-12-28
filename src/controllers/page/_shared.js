@@ -83,7 +83,7 @@ const {
 
 const {
   getLeaderboardDiscoveryData,
-  getHomepageLeaderboard,
+  getHomepageLeaderboardSlides,
   getEventLeaderboard,
   getMyStanding,
   buildEventLeaderboardPresentation
@@ -225,7 +225,7 @@ module.exports = {
   getRunnerEarnedBadges,
   loadPublicBadgeVerification,
   getLeaderboardDiscoveryData,
-  getHomepageLeaderboard,
+  getHomepageLeaderboardSlides,
   getEventLeaderboard,
   getMyStanding,
   buildEventLeaderboardPresentation,

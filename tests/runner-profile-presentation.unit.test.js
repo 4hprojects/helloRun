@@ -31,10 +31,10 @@ test('notification choices are unique and respect email opt-outs', () => {
   const result = buildRunnerProfilePresentation({ user: { notificationPreferences: { emailOptOut: ['badge.earned'] } } });
   assert.equal(result.notificationOptions.find((item) => item.key === 'badge.earned').enabled, false);
   assert.equal(result.notificationOptions.find((item) => item.key === 'result.approved').enabled, true);
-  assert.equal(result.notificationPreferences.enabledCount, 7);
-  assert.equal(result.notificationPreferences.totalCount, 8);
+  assert.equal(result.notificationPreferences.enabledCount, 8);
+  assert.equal(result.notificationPreferences.totalCount, 9);
   assert.deepEqual(result.notificationPreferences.groups.map((group) => group.label), ['Results & recognition', 'Event communication']);
-  assert.equal(result.notificationPreferences.groups.flatMap((group) => group.options).length, 8);
+  assert.equal(result.notificationPreferences.groups.flatMap((group) => group.options).length, 9);
 });
 
 test('account and Strava states are normalized for presentation', () => {
@@ -77,4 +77,17 @@ test('achievements expose compact previews and preserve remaining items', () => 
   assert.equal(result.remainingProgress.at(-1).barPercent, 100);
   assert.equal(result.hasMore, true);
   assert.equal(result.points, 125);
+});
+
+test('shipping address is optional, masked and absent from completion', () => {
+  const unset = buildRunnerProfilePresentation({ user: { mobile: '09171234567' } });
+  assert.deepEqual(unset.shippingAddress, { isSet: false, recipientName: '', phoneMasked: 'Not set', lines: [] });
+  const set = buildRunnerProfilePresentation({
+    user: { shippingAddress: { recipientName: 'Ana Cruz', phone: '09171234567', addressLine: '12 Mabini St', city: 'Baguio', country: 'PH' } }
+  });
+  assert.equal(set.shippingAddress.isSet, true);
+  assert.equal(set.shippingAddress.phoneMasked, '•••• •••• 4567');
+  assert.deepEqual(set.shippingAddress.lines, ['12 Mabini St', 'Baguio', 'Philippines']);
+  const { getRunnerProfileCompleteness } = require('../src/services/profile-completion.service');
+  assert.ok(!getRunnerProfileCompleteness({}).missingFields.some((label) => /address/i.test(label)));
 });
