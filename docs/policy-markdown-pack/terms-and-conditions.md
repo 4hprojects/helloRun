@@ -78,7 +78,7 @@ HelloRun may correct, hide, invalidate, or remove results, ranks, badges, or cer
 
 ## 13. User content and community participation
 
-Users may submit profile information, evidence, event materials, blog posts, comments, replies, messages, reports, and other content. You retain applicable ownership rights but grant HelloRun a non-exclusive permission to store, process, reproduce, display, and moderate the content as reasonably needed to operate the platform and the feature in which it was submitted.
+Users may submit profile information, evidence, event materials, blog posts, comments, replies, messages, reports, and other content. You retain applicable ownership rights but grant HelloRun a non-exclusive permission to store, process, reproduce, display, and moderate the content as reasonably needed to operate the platform and the feature in which it was submitted. Section 15 describes the limited use of run proof to improve HelloRun.
 
 Community contributions must follow the Community Guidelines and Acceptable Use Policy. Comment editing may retain public revision history while the comment is active, and reports may preserve the reported version for moderation integrity. Do not use comments, replies, reports, or organizer messages for harassment, spam, flooding, or unnecessary disclosure of private information.
 
@@ -91,6 +91,10 @@ You must have the rights needed for content you upload. HelloRun may remove mate
 ## 15. Privacy and evidence handling
 
 HelloRun processes account, registration, payment, activity, communication, security, and recognition information as described in the Privacy Policy and Data Usage Policy. Evidence is intended for authorized operational review unless a separate feature explicitly states that information will be published.
+
+When you register for an event and accept its waiver, you acknowledge that HelloRun may use run proof you submit to train and improve its proof-reading tools. This use is limited to the material and conditions described in section 2.5.1 of the [Privacy Policy](/privacy). It does not include your name, contact details, emergency contacts, or payment details, and it does not affect review, results, or recognition.
+
+Training data stays within HelloRun and is not sold or given to outside parties for their own use. Event organizers and service providers still handle the information needed to run events and the platform. You may object at any time in your profile or through [Contact](/contact?topic=privacy_data) without losing your registration.
 
 Do not publish passwords, identity documents, contact information, payment records, or private activity evidence in public areas. Account deletion may not remove records that must be retained for completed events, certificates, accounting, disputes, fraud prevention, security, or legal obligations.
 

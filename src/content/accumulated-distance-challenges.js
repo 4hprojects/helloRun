@@ -233,9 +233,9 @@ const RAW_CONTENT_HTML = `
 
 <h2>Official and platform sources</h2>
 <ul>
-  <li><a href="https://support.strava.com/en-us/articles/15401736-group-challenges">Strava Support: Group Challenges</a> — an external example of cumulative and “most activity” challenge formats, not a HelloRun rulebook.</li>
+  <li><a href="https://support.strava.com/en-us/articles/15401736-how-do-group-challenges-work-on-strava">Strava Support: Group Challenges</a> — an external example of cumulative and “most activity” challenge formats, not a HelloRun rulebook.</li>
   <li><a href="https://www.rrca.org/covid-19-information-and-resources/">Road Runners Club of America: Virtual Event Definition and Context</a></li>
-  <li><a href="https://worldathletics.org/news/news/how-run-best-virtual-race-advice">World Athletics: Virtual Race Preparation</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/how-run-best-virtual-race-advice">World Athletics: Virtual Race Preparation</a></li>
   <li><a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/data-minimisation/">Information Commissioner's Office: Data Minimisation</a></li>
   <li><a href="/how-it-works">How HelloRun Works</a></li>
   <li><a href="/faq">HelloRun FAQ</a></li>
@@ -283,9 +283,9 @@ const REQUIRED_LINKS = Object.freeze([
   '/blog/running-safety-tips-early-morning-night-runs',
   '/blog/virtual-run-vs-traditional-race-which-one-should-you-join',
   '/blog/how-to-organize-a-virtual-run-a-practical-guide-for-event-organizers',
-  'support.strava.com/en-us/articles/15401736-group-challenges',
+  'support.strava.com/en-us/articles/15401736-how-do-group-challenges-work-on-strava',
   'rrca.org/covid-19-information-and-resources',
-  'worldathletics.org/news/news/how-run-best-virtual-race-advice',
+  'worldathletics.org/en/news/how-run-best-virtual-race-advice',
   'ico.org.uk/for-organisations'
 ]);
 

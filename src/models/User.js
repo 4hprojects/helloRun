@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { getNextSequence, formatUserId } = require('../utils/counter');
 const logger = require('../utils/logger');
 const { applySmokeTestSchema } = require('../utils/smoke-test-schema');
+const { shippingAddressSchema } = require('./shipping-address.schema');
 
 // ── User Schema ──
 const userSchema = new mongoose.Schema({
@@ -144,6 +145,11 @@ const userSchema = new mongoose.Schema({
     trim: true,
     maxlength: 25,
     default: ''
+  },
+  // Optional. Write through services/shipping-address.service.js.
+  shippingAddress: {
+    type: shippingAddressSchema,
+    default: null
   },
   runningGroup: {
     type: String,

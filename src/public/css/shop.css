@@ -675,3 +675,11 @@
   font-size: 0.85rem;
   margin: 0 0 1rem;
 }
+
+/* Checkout shipping address */
+.shop-address-fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.shop-address-fieldset[hidden],
+.shop-checkout-error[hidden] { display: none; }
+.shipping-address-error { color: #b91c1c; font-size: 0.8rem; }
+.shop-address-snapshot { white-space: pre-line; overflow-wrap: anywhere; }
+.shop-address-fieldset .shop-form-grid input { font-size: 1rem; }

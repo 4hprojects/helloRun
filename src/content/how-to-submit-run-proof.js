@@ -275,7 +275,7 @@ const RAW_CONTENT_HTML = `
 
 <h2>Official and platform sources</h2>
 <ul>
-  <li><a href="https://worldathletics.org/news/news/how-run-best-virtual-race-advice">World Athletics: Virtual Race Preparation</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/how-run-best-virtual-race-advice">World Athletics: Virtual Race Preparation</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations">Strava Support: Moving Time, Speed, and Pace Calculations</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq">Strava Support: Privacy Controls FAQ</a></li>
   <li><a href="https://www.rrca.org/programs/race-director-certification/race-director-code-of-ethics/">Road Runners Club of America: Race Director Code of Ethics</a></li>
@@ -332,7 +332,7 @@ const REQUIRED_LINKS = Object.freeze([
   '/blog/beginner-5k-training-plan-new-runners',
   '/blog/how-accurate-is-phone-gps-for-running',
   '/blog/how-to-run-your-first-10k-virtual-run',
-  'worldathletics.org/news/news/how-run-best-virtual-race-advice',
+  'worldathletics.org/en/news/how-run-best-virtual-race-advice',
   'support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations',
   'support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq',
   'rrca.org/programs/race-director-certification/race-director-code-of-ethics',

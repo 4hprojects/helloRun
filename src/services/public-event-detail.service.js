@@ -249,7 +249,7 @@ function buildPublicEventRunnerState({ event = {}, registration = {}, activities
           ? `Your completion is verified. Pending ${primaryMetricLabel} remains separate until approval, and you can keep adding eligible activities before the deadline.`
           : 'Your completion is verified. You can keep adding eligible activities before the deadline; your certificate will use the final verified total.',
         primaryAction: { type: 'submit', label: 'Add activity', registrationId: String(registration._id || '') },
-        secondaryAction: { type: 'link', label: 'View achievements', href: '/runner/achievements' }
+        secondaryAction: { type: 'link', label: 'View achievements', href: '/runner/profile#badges' }
       };
     }
     if (eventPendingActivityCount > 0 || registration.accumulatedCertificateFinalization?.state === 'waiting_reviews') {
@@ -259,7 +259,7 @@ function buildPublicEventRunnerState({ event = {}, registration = {}, activities
         stateLabel: 'Final reviews in progress',
         helperText: 'The submission deadline has passed. Certificates will be finalized after every pending activity for this event is reviewed.',
         primaryAction: { type: 'link', label: 'View submissions', href: '/runner/submissions' },
-        secondaryAction: { type: 'link', label: 'View achievements', href: '/runner/achievements' }
+        secondaryAction: { type: 'link', label: 'View achievements', href: '/runner/profile#badges' }
       };
     }
     return {

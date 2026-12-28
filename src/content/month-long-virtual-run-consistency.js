@@ -253,11 +253,10 @@ const RAW_CONTENT_HTML = `
   <li><a href="https://www.cdc.gov/physical-activity-basics/overcoming-barriers/index.html">US CDC: Overcoming Barriers to Physical Activity</a></li>
   <li><a href="https://www.cdc.gov/healthy-weight-growth/physical-activity/getting-started.html">US CDC: Getting Started With Physical Activity</a></li>
   <li><a href="https://www.cdc.gov/physicalactivity/basics/measuring/index.html">US CDC: Measuring Physical Activity Intensity</a></li>
-  <li><a href="https://worldathletics.org/personal-best/performance/mara-yamauchi-guide-be-your-own-coach">World Athletics: Be Your Own Coach</a></li>
-  <li><a href="https://worldathletics.org/competitions/world-athletics-road-running-championships/copenhagen26/races/free-training-programs">World Athletics: Training Programmes</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/mara-yamauchi-guide-be-your-own-coach">World Athletics: Be Your Own Coach</a></li>
   <li><a href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/">NHS: Couch to 5K</a> — a structured beginner example, not a universal month plan.</li>
   <li><a href="https://www.rrca.org/covid-19-information-and-resources/">Road Runners Club of America: Virtual Event Definition and Context</a></li>
-  <li><a href="https://support.strava.com/en-us/articles/15401736-group-challenges">Strava Support: Group Challenges</a> — an external cumulative-goal example, not a HelloRun rulebook.</li>
+  <li><a href="https://support.strava.com/en-us/articles/15401736-how-do-group-challenges-work-on-strava">Strava Support: Group Challenges</a> — an external cumulative-goal example, not a HelloRun rulebook.</li>
   <li><a href="https://support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations">Strava Support: Moving and Elapsed Time</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq">Strava Support: Privacy Controls</a></li>
   <li><a href="/privacy">HelloRun Privacy Policy</a></li>
@@ -322,11 +321,10 @@ const REQUIRED_LINKS = Object.freeze([
   'cdc.gov/physical-activity-basics/overcoming-barriers',
   'cdc.gov/healthy-weight-growth/physical-activity/getting-started',
   'cdc.gov/physicalactivity/basics/measuring',
-  'worldathletics.org/personal-best/performance/mara-yamauchi-guide-be-your-own-coach',
-  'worldathletics.org/competitions/world-athletics-road-running-championships',
+  'worldathletics.org/en/news/mara-yamauchi-guide-be-your-own-coach',
   'nhs.uk/better-health/get-active/get-running-with-couch-to-5k',
   'rrca.org/covid-19-information-and-resources',
-  'support.strava.com/en-us/articles/15401736-group-challenges',
+  'support.strava.com/en-us/articles/15401736-how-do-group-challenges-work-on-strava',
   'support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations',
   'support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq'
 ]);

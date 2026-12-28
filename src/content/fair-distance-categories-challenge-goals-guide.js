@@ -202,7 +202,7 @@ const RAW_CONTENT_HTML = `
   <li><a href="https://www.rrca.org/programs/race-director-certification/race-director-code-of-ethics/">Road Runners Club of America: Race Director Code of Ethics</a>.</li>
   <li><a href="https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions">W3C Web Accessibility Initiative: Understanding Labels or Instructions</a>.</li>
   <li><a href="https://www.w3.org/WAI/curricula/content-author-modules/forms/">W3C Web Accessibility Initiative: Forms in Content Author Modules</a>.</li>
-  <li><a href="https://worldathletics.org/about-iaaf/documents/book-of-rules">World Athletics: Book of Rules and current Competition and Technical Rules</a>.</li>
+  <li><a href="https://www.worldathletics.org/en/organisation/documents/book-of-rules">World Athletics: Book of Rules and current Competition and Technical Rules</a>.</li>
 </ul>
 <p>Source material and HelloRun behavior were reviewed in August 2026. Event-specific rules, current platform fields, applicable local requirements, and qualified advice take precedence over the examples in this guide.</p>
 `;

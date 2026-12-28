@@ -1,4 +1,4 @@
-<main class="runner-profile-page">
+<main class="runner-profile-page" id="main-content">
   <% const _csrfToken = typeof csrfToken !== 'undefined' ? csrfToken : ''; %>
   <% const p = profilePresentation; %>
   <header class="runner-profile-hero" id="overview">
@@ -89,6 +89,26 @@
             <div class="runner-profile-panel-header"><div><h3>Emergency contact</h3><p>Visible only to you and authorized event operations.</p></div><span class="profile-section-state"><%= ['Emergency Contact Name','Emergency Contact Number'].some((field) => p.completion.missingFields.includes(field)) ? 'Needs details' : 'Complete' %></span></div>
             <dl class="profile-readonly-grid"><div><dt>Contact name</dt><dd><%= profileData.emergencyContactName || 'Not set' %></dd></div><div><dt>Contact number</dt><dd><%= p.emergencyContactNumberMasked %></dd></div></dl>
             <details class="profile-edit-disclosure" data-profile-editor><summary class="btn btn-secondary"><i data-lucide="pencil" aria-hidden="true"></i>Edit emergency contact</summary><form method="POST" action="/runner/profile/emergency" class="runner-profile-form" data-profile-edit-form><input type="hidden" name="_csrf" value="<%= _csrfToken %>"><div class="profile-form-grid"><label class="profile-form-field"><span>Contact name</span><input type="text" name="emergencyContactName" maxlength="120" value="<%= profileData.emergencyContactName || '' %>"></label><label class="profile-form-field"><span>Contact number</span><input type="tel" name="emergencyContactNumber" value="<%= profileData.emergencyContactNumber || '' %>"></label></div><div class="runner-profile-form-actions"><button type="button" class="btn btn-outline" data-cancel-profile-edit>Cancel</button><button type="submit" class="btn btn-primary" data-save-btn>Save emergency contact</button></div></form></details>
+          </article>
+
+          <article class="runner-profile-card profile-shipping-card" id="shipping-address" data-profile-section>
+            <% const _shippingErrors = locals.shippingAddressErrors || {}; %>
+            <div class="runner-profile-panel-header"><div><h3>Shipping address</h3><p>Used to deliver merchandise and orders. Not shown publicly or on event registrations.</p></div><span class="profile-section-state"><%= p.shippingAddress.isSet ? 'Saved' : 'Optional' %></span></div>
+            <% if (p.shippingAddress.isSet) { %>
+              <dl class="profile-readonly-grid"><div><dt>Recipient</dt><dd><%= p.shippingAddress.recipientName %></dd></div><div><dt>Phone</dt><dd><%= p.shippingAddress.phoneMasked %></dd></div><div><dt>Address</dt><dd class="profile-shipping-lines"><%= p.shippingAddress.lines.join('\n') %></dd></div></dl>
+            <% } else { %>
+              <p class="profile-section-helper">No shipping address saved. Add one to fill in shop checkout automatically.</p>
+            <% } %>
+            <details class="profile-edit-disclosure" data-profile-editor <%= Object.keys(_shippingErrors).length ? 'open' : '' %>><summary class="btn btn-secondary"><i data-lucide="<%= p.shippingAddress.isSet ? 'pencil' : 'plus' %>" aria-hidden="true"></i><%= p.shippingAddress.isSet ? 'Edit shipping address' : 'Add shipping address' %></summary>
+              <form method="POST" action="/runner/profile/shipping-address" class="runner-profile-form" data-profile-edit-form><input type="hidden" name="_csrf" value="<%= _csrfToken %>">
+                <%- include('../../partials/shipping-address-fields', { address: locals.shippingAddressForm, errors: _shippingErrors, countries: locals.countries, idPrefix: 'profile-shipping', gridClass: 'profile-form-grid', fieldClass: 'profile-form-field' }) %>
+                <p class="profile-field-help">Orders you already placed keep the address used at checkout.</p>
+                <div class="runner-profile-form-actions"><button type="button" class="btn btn-outline" data-cancel-profile-edit>Cancel</button><button type="submit" class="btn btn-primary" data-save-btn>Save shipping address</button></div>
+              </form>
+            </details>
+            <% if (p.shippingAddress.isSet) { %>
+              <form method="POST" action="/runner/profile/shipping-address/remove" class="inline-form profile-shipping-remove"><input type="hidden" name="_csrf" value="<%= _csrfToken %>"><button type="submit" class="btn btn-outline-danger">Remove address</button></form>
+            <% } %>
           </article>
         </div>
       </section>

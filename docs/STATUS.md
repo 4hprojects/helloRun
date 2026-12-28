@@ -34,6 +34,11 @@ AdSense rejected the site for "Low value content" on or before December 28, 2026
 blog discovery, finished events, and proof guides are repository-complete but not deployed.
 Do not request another review until the gate under REL-08 passes.
 
+The homepage hero leaderboard became a carousel of active and upcoming public events in
+the repository December 28, 2026, replacing one hardcoded event. Unit tests and a local
+preview with in-memory events pass. Database-backed and deployed checks remain pending
+under HOME-01.
+
 **Forward priorities and the tracked checklist:** [ROADMAP.md](ROADMAP.md)
 
 **Deploying, verifying or rolling back:** [operations/deployment-runbook.md](operations/deployment-runbook.md)
@@ -266,6 +271,11 @@ production services.
 
 ## Implemented, Production or Live Verification Pending
 
+- **Reusable shipping address (December 27, 2026).** Runners can save one optional
+  shipping address on `/runner/profile`, and shop checkout uses it. DB-free tests cover
+  validation, profile save and removal, checkout, and the order's own address copy.
+  Browser checks, publication of the updated Privacy and Data Usage policies, and
+  deployment are pending (`SHOP-ADDR-01`).
 - **2027k HelloRun Challenge is published in production (November 23, 2026, 3:53:10 PM
   Manila) and is taking registrations.** Event `6b03f0e6828e10075486eb83`
   (reference `2HC-262311`) was created from `main` at `776a790`. It is live at

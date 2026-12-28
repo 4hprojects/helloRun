@@ -814,6 +814,18 @@
   background: var(--register-accent-soft);
 }
 
+.waiver-data-use-note {
+  margin: 0 0 0.75rem;
+  color: var(--register-ink);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.waiver-data-use-note a {
+  color: var(--register-accent-dark);
+  font-weight: 700;
+}
+
 .waiver-checkbox-row {
   display: flex;
   align-items: flex-start;

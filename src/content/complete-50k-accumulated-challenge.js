@@ -261,11 +261,10 @@ const RAW_CONTENT_HTML = `
 <ul>
   <li><a href="https://www.who.int/news-room/fact-sheets/detail/physical-activity">World Health Organization: Physical Activity</a></li>
   <li><a href="https://www.cdc.gov/physicalactivity/basics/measuring/index.html">US Centers for Disease Control and Prevention: Measuring Physical Activity Intensity</a></li>
-  <li><a href="https://worldathletics.org/competitions/world-athletics-road-running-championships/copenhagen26/races/free-training-programs">World Athletics: Training Programmes</a></li>
-  <li><a href="https://worldathletics.org/personal-best/performance/how-run-best-virtual-race-advice">World Athletics: Virtual Race Preparation</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/how-run-best-virtual-race-advice">World Athletics: Virtual Race Preparation</a></li>
   <li><a href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/">NHS: Couch to 5K</a> — a gradual beginner-structure example, not a 50K plan.</li>
   <li><a href="https://www.rrca.org/covid-19-information-and-resources/">Road Runners Club of America: Virtual Event Definition and Context</a></li>
-  <li><a href="https://support.strava.com/en-us/articles/15401736-group-challenges">Strava Support: Group Challenges</a> — an external cumulative-goal example, not a HelloRun rulebook.</li>
+  <li><a href="https://support.strava.com/en-us/articles/15401736-how-do-group-challenges-work-on-strava">Strava Support: Group Challenges</a> — an external cumulative-goal example, not a HelloRun rulebook.</li>
   <li><a href="https://support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations">Strava Support: Moving and Elapsed Time</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq">Strava Support: Privacy Controls</a></li>
   <li><a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/data-minimisation/">Information Commissioner's Office: Data Minimisation</a></li>
@@ -325,11 +324,10 @@ const REQUIRED_LINKS = Object.freeze([
   '/blog/running-safety-tips-early-morning-night-runs',
   'who.int/news-room/fact-sheets/detail/physical-activity',
   'cdc.gov/physicalactivity/basics/measuring',
-  'worldathletics.org/competitions/world-athletics-road-running-championships',
-  'worldathletics.org/personal-best/performance/how-run-best-virtual-race-advice',
+  'worldathletics.org/en/news/how-run-best-virtual-race-advice',
   'nhs.uk/better-health/get-active/get-running-with-couch-to-5k',
   'rrca.org/covid-19-information-and-resources',
-  'support.strava.com/en-us/articles/15401736-group-challenges',
+  'support.strava.com/en-us/articles/15401736-how-do-group-challenges-work-on-strava',
   'support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations',
   'support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq',
   'ico.org.uk/for-organisations'

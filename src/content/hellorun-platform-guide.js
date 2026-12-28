@@ -240,7 +240,7 @@ const RAW_CONTENT_HTML = `
   <li><a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/data-minimisation/">Information Commissioner's Office: Data Minimisation</a></li>
   <li><a href="https://www.w3.org/WAI/tutorials/forms/">W3C Web Accessibility Initiative: Forms Tutorial</a></li>
   <li><a href="https://www.w3.org/WAI/tutorials/tables/">W3C Web Accessibility Initiative: Tables Tutorial</a></li>
-  <li><a href="https://worldathletics.org/records/certified-roadevents">World Athletics: Certified Road Events</a></li>
+  <li><a href="https://www.worldathletics.org/en/stats/records/certified-roadevents">World Athletics: Certified Road Events</a></li>
   <li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content">Google Search Central: Creating Helpful, Reliable, People-First Content</a></li>
   <li><a href="/about">About HelloRun</a></li>
   <li><a href="/how-it-works">How HelloRun Works</a></li>
@@ -302,7 +302,7 @@ const REQUIRED_LINKS = Object.freeze([
   'ico.org.uk/for-organisations',
   'w3.org/WAI/tutorials/forms',
   'w3.org/WAI/tutorials/tables',
-  'worldathletics.org/records/certified-roadevents',
+  'worldathletics.org/en/stats/records/certified-roadevents',
   'developers.google.com/search/docs/fundamentals/creating-helpful-content'
 ]);
 

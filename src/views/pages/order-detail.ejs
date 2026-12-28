@@ -7,7 +7,7 @@
 <body>
   <%- include('../layouts/nav') %>
 
-  <main class="shop-page">
+  <main class="shop-page" id="main-content">
     <section class="shop-header shop-product-header">
       <div>
         <a href="/orders" class="shop-back-link"><i data-lucide="arrow-left"></i><span>My Orders</span></a>
@@ -37,7 +37,7 @@
             <p><strong>Fulfilment</strong><span class="shop-badge shop-badge-<%= statusTone(order.fulfilment_status) %>"><%= order.fulfilment_status %></span></p>
             <p><strong>Delivery Method</strong><span><%= order.delivery_method || 'Not specified' %></span></p>
             <% if (order.delivery_address_snapshot) { %>
-              <p><strong>Delivery Address</strong><span><%= order.delivery_address_snapshot %></span></p>
+              <p><strong>Delivery Address</strong><span class="shop-address-snapshot"><%= order.delivery_address_snapshot %></span></p>
             <% } %>
             <p><strong>Placed</strong><span><%= order.created_at ? new Date(order.created_at).toLocaleString() : 'Unknown' %></span></p>
           </div>

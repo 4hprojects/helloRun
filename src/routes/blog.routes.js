@@ -18,13 +18,8 @@ function suppressPrivateBlogIndexingAndAds(req, res, next) {
   };
   next();
 }
-// Public guides/resources and feed endpoints
-router.get('/blog/guides', blogController.getGuidesAndResources);
+// Public feed endpoint
 router.get('/feed.xml', blogController.getBlogFeed);
-// Public top writers leaderboard endpoint
-router.get('/blog/top-writers', blogController.getTopWritersLeaderboard);
-// Public trending blogs endpoint
-router.get('/blog/trending', blogController.getTrendingBlogs);
 
 const blogWriteLimiter = createRateLimiter({
   windowMs: 10 * 60 * 1000,

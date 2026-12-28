@@ -219,8 +219,7 @@ const RAW_CONTENT_HTML = `
   <li><a href="https://www.cdc.gov/healthy-weight-growth/physical-activity/getting-started.html">US Centers for Disease Control and Prevention: Getting Started with Physical Activity</a></li>
   <li><a href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/">NHS: Get Running with Couch to 5K</a></li>
   <li><a href="https://www.newcastle-hospitals.nhs.uk/services/newcastle-occupational-health-service/information-for-staff/physiotherapy/self-help-leaflets/exercise-and-your-health-a-guide-to-getting-started/">Newcastle Hospitals NHS Foundation Trust: Exercise and Your Health—A Guide to Getting Started</a></li>
-  <li><a href="https://worldathletics.org/en/competitions/world-athletics-road-running-championships/copenhagen26/races/free-training-programs">World Athletics: 5 km Training Programmes</a></li>
-  <li><a href="https://worldathletics.org/news/series/advice-runners-beginners">World Athletics: Advice for New Runners</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/advice-runners-beginners">World Athletics: Advice for New Runners</a></li>
   <li><a href="/how-it-works">How HelloRun Works</a></li>
   <li><a href="/faq">HelloRun FAQ</a></li>
 </ul>

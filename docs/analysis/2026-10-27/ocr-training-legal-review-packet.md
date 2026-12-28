@@ -47,6 +47,8 @@ The reviewer must document why the interest is not overridden by those risks. Ap
 6. Confirm whether publication must use both the Privacy Policy and Data Usage Policy drafts.
 7. Confirm the notice delivery evidence required before the publication date is recorded.
 8. Confirm whether the OCR processing system or automated-decision workflow requires NPC registration or an updated registration record.
+9. Confirm whether agreement to improvement use may be a required part of the event waiver. The December 26 wording places it there by owner decision. Consent that is a condition of registration may not be freely given, so the application does not treat waiver acceptance as `ocrTrainingConsent` or as an approved notice basis. A separate optional checkbox is the lower-risk alternative.
+10. Confirm the revised default waiver clause, signup-page notice, and Terms section 15 before existing events are updated.
 
 ## Approval record
 

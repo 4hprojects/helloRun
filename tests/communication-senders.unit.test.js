@@ -25,6 +25,7 @@ const communication = read('src/services/communication.service.js');
  */
 function loadEmailServiceWithCapture() {
   const sent = [];
+  const options = [];
   const original = Module.prototype.require;
   process.env.EMAIL_FROM = 'test@hellorun.online';
   process.env.RESEND_API_KEY = 'stub-key-not-real';
@@ -34,8 +35,10 @@ function loadEmailServiceWithCapture() {
       return {
         Resend: class {
           constructor() {
+            this.headers = new Headers({ Authorization: 'Bearer stub', 'Content-Type': 'application/json' });
             this.emails = {
-              send: async (payload) => {
+              send: async (payload, requestOptions) => {
+                options.push(requestOptions);
                 sent.push(payload);
                 return { data: { id: 'stub' }, error: null };
               }
@@ -52,7 +55,7 @@ function loadEmailServiceWithCapture() {
   Module.prototype.require = original;
   delete require.cache[require.resolve('../src/services/email.service')];
 
-  return { emailService, sent };
+  return { emailService, sent, options };
 }
 
 function assertEmailSafeBrandedHeader(html) {
@@ -186,4 +189,19 @@ test('reply-to falls back to the sender address rather than going out unset', as
   });
 
   assert.equal(sent[0].reply_to, 'ana@example.com');
+});
+
+
+test('Year in Motion email uses stable provider idempotency and an unsubscribe link', async () => {
+  const { emailService, sent, options } = loadEmailServiceWithCapture();
+  process.env.APP_URL = 'https://hellorun.online';
+  process.env.SESSION_SECRET = 'unit-test-session-secret';
+  const input = { recipientUserId: '507f1f77bcf86cd799439011', year: 2026, period: 'preview', firstAttemptAt: new Date(), idempotencyKey: 'yim/2026/preview/runner' };
+  await emailService.sendYearInMotionAnnouncementEmail('runner@example.com', input);
+  await emailService.sendYearInMotionAnnouncementEmail('runner@example.com', input);
+  assert.equal(options[0].headers.get('Idempotency-Key'), input.idempotencyKey);
+  assert.equal(options[0].headers.get('Authorization'), 'Bearer stub');
+  assert.equal(sent[0].html, sent[1].html);
+  assert.match(sent[0].html, /unsubscribe\?token=/);
+  assert.match(sent[0].html, /year-in-motion\?year=2026/);
 });

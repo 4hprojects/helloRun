@@ -8,7 +8,7 @@
 <body>
   <%- include('../layouts/nav') %>
 
-  <main class="admin-page">
+  <main class="admin-page" id="main-content">
     <section class="section admin-shell admin-shop-dashboard-shell">
       <div class="admin-header-row admin-dashboard-header">
         <div>
@@ -43,7 +43,7 @@
           <% if (order.delivery_address_snapshot) { %>
             <div>
               <strong>Delivery Address</strong>
-              <span><%= order.delivery_address_snapshot %></span>
+              <span class="shop-address-snapshot"><%= order.delivery_address_snapshot %></span>
             </div>
           <% } %>
           <div>

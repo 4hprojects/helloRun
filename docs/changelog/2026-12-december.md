@@ -96,6 +96,22 @@ Human screen-reader usability and physical Safari remain activation checks.
 Production data, flags and deployment remain untouched. See the updated
 [verification record](../plans/year-in-motion/evidence/validation.md).
 
+## December 27 — Reusable shipping address
+
+Added one optional shipping address to `/runner/profile`, with edit and remove actions.
+It is not public, not part of profile completion, and not copied to event registrations.
+Any country is accepted; Philippine addresses also require barangay, province, and a
+4-digit postal code.
+
+Shop checkout now uses the same fields, filled from the profile, with an option to save
+changes back. Orders keep their own text copy in `orders.delivery_address_snapshot`, so
+later profile edits do not change placed orders. No PostgreSQL migration was needed.
+
+Later order flows should reuse `src/utils/shipping-address.js`,
+`src/services/shipping-address.service.js`, and
+`src/views/partials/shipping-address-fields.ejs`. The Privacy and Data Usage sources
+mention the new data; they have not been published. Nothing was deployed.
+
 ## December 27 — Year in Motion v1.1 review preparation
 
 Implemented private annual summaries, dashboard, manual recap, saved Studio designs,

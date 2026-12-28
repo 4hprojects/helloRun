@@ -296,7 +296,7 @@ const RAW_CONTENT_HTML = `
   <li><a href="https://privacy.gov.ph/implementing-rules-regulations-data-privacy-act-2012/">National Privacy Commission: Implementing Rules and Data Privacy Principles</a></li>
   <li><a href="https://www.bsp.gov.ph/SitePages/FinancialStability/BSPVerifier.aspx">Bangko Sentral ng Pilipinas: BSP-Regulated Institution Verifier and Scam Awareness</a></li>
   <li><a href="https://ecommerce.dti.gov.ph/wp-content/uploads/2024/06/Joint-Administrative-Order-No.-24-03.pdf">Department of Trade and Industry: Internet Transactions Act Implementing Rules</a></li>
-  <li><a href="https://worldathletics.org/news/news/how-run-best-virtual-race-advice">World Athletics: Virtual Race Preparation</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/how-run-best-virtual-race-advice">World Athletics: Virtual Race Preparation</a></li>
   <li><a href="/how-it-works">How HelloRun Works</a></li>
   <li><a href="/faq">HelloRun FAQ</a></li>
   <li><a href="/refund-and-cancellation-policy">HelloRun Refund and Cancellation Policy</a></li>
@@ -355,7 +355,7 @@ const REQUIRED_LINKS = Object.freeze([
   'privacy.gov.ph/data-privacy-act',
   'bsp.gov.ph/SitePages/FinancialStability/BSPVerifier.aspx',
   'ecommerce.dti.gov.ph',
-  'worldathletics.org/news/news/how-run-best-virtual-race-advice'
+  'worldathletics.org/en/news/how-run-best-virtual-race-advice'
 ]);
 
 function buildArticlePayload(existingPost = {}) {

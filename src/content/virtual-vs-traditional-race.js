@@ -195,7 +195,7 @@ const RAW_CONTENT_HTML = `
 <h2>Official and platform sources</h2>
 <p>This comparison was reviewed against the following resources in July 2026:</p>
 <ul>
-  <li><a href="https://worldathletics.org/records/certified-roadevents">World Athletics: Certified Road Events</a></li>
+  <li><a href="https://www.worldathletics.org/en/stats/records/certified-roadevents">World Athletics: Certified Road Events</a></li>
   <li><a href="https://www.rrca.org/education/event-directors/safe-event-guidelines/">Road Runners Club of America: Safe Event Guidelines</a></li>
   <li><a href="https://www.rrca.org/education/for-runners/runner-etiquette/">Road Runners Club of America: Runner Etiquette</a></li>
   <li><a href="https://support.google.com/adsense/answer/7299563?hl=en">Google AdSense: Make Sure Your Site's Pages Are Ready</a></li>
@@ -239,7 +239,7 @@ const REQUIRED_LINKS = Object.freeze([
   '/blog/how-leaderboards-work-virtual-running-events',
   '/blog/running-safety-tips-early-morning-night-runs',
   '/blog/how-to-organize-a-virtual-run-a-practical-guide-for-event-organizers',
-  'worldathletics.org/records/certified-roadevents',
+  'worldathletics.org/en/stats/records/certified-roadevents',
   'rrca.org/education/event-directors/safe-event-guidelines',
   'rrca.org/education/for-runners/runner-etiquette',
   'support.google.com/adsense',

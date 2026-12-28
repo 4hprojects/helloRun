@@ -1,5 +1,11 @@
 const COMMUNICATION_EVENTS = Object.freeze([
   {
+    eventKey: 'year_in_motion.announcement', name: 'Year in Motion',
+    description: 'Optional annual recap announcements.', category: 'achievement',
+    priority: 'low', required: false, emailEnabled: true, inAppEnabled: true,
+    locked: false, recipientRoles: ['runner'], displayOrder: 601
+  },
+  {
     eventKey: 'account.email_verification',
     name: 'Email Verification',
     description: 'Sends account verification links during signup and resend verification.',

@@ -7,7 +7,7 @@
 <body>
   <%- include('../layouts/nav') %>
 
-  <main class="shop-page">
+  <main class="shop-page" id="main-content">
     <section class="shop-header shop-product-header">
       <div>
         <a href="/shop/cart" class="shop-back-link"><i data-lucide="arrow-left"></i><span>Back to Cart</span></a>
@@ -75,12 +75,13 @@
               <p class="shop-muted">No delivery options are configured for the items in your cart. Please contact support before placing this order.</p>
             <% } %>
 
-            <div class="shop-form-grid" id="shopCheckoutAddressField" style="<%= summary.allowDelivery ? '' : 'display:none' %>">
-              <label style="grid-column: 1 / -1;">
-                <span>Delivery Address</span>
-                <textarea name="deliveryAddress" rows="3" maxlength="500" placeholder="Street, barangay, city, province, postal code"></textarea>
+            <fieldset class="shop-address-fieldset" id="shopCheckoutAddressField" aria-label="Shipping address" <%= summary.allowDelivery && !summary.allowPickup ? '' : 'hidden disabled' %>>
+              <%- include('../partials/shipping-address-fields', { address: shippingAddress, countries, idPrefix: 'checkout-shipping', gridClass: 'shop-form-grid' }) %>
+              <label class="shop-form-toggle">
+                <input type="checkbox" name="saveShippingAddress" value="1" <%= hasSavedShippingAddress ? '' : 'checked' %>>
+                <span><%= hasSavedShippingAddress ? 'Update the shipping address on my profile' : 'Save this address to my profile' %></span>
               </label>
-            </div>
+            </fieldset>
           </section>
 
           <section class="shop-detail-section">
@@ -102,6 +103,7 @@
             <p class="shop-muted">Payment instructions (manual receipt upload) will appear on your order page after you place this order.</p>
           </section>
 
+          <div class="page-message page-message-error shop-checkout-error" id="shopCheckoutError" role="alert" tabindex="-1" hidden></div>
           <div class="shop-form-footer">
             <button type="submit" class="nav-signup-btn detail-status-btn" <%= (!summary.allowPickup && !summary.allowDelivery) ? 'disabled' : '' %>>Place Order</button>
           </div>
@@ -112,6 +114,7 @@
 
   <%- include('../layouts/footer') %>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/shipping-address-fields.js"></script>
   <script nonce="<%= locals.cspNonce || String() %>">
     if (window.lucide) lucide.createIcons();
 
@@ -134,7 +137,10 @@
       function syncDeliveryUI() {
         const selected = form.querySelector('input[name="deliveryMethod"]:checked');
         const isDelivery = Boolean(selected && selected.value === 'delivery');
-        if (addressField) addressField.style.display = isDelivery ? '' : 'none';
+        if (addressField) {
+          addressField.hidden = !isDelivery;
+          addressField.disabled = !isDelivery;
+        }
         const fee = isDelivery ? deliveryFee : 0;
         if (deliveryFeeLabel) deliveryFeeLabel.textContent = formatAmount(fee);
         if (totalLabel) totalLabel.textContent = formatAmount(subtotal + fee);
@@ -145,8 +151,13 @@
       });
       syncDeliveryUI();
 
-      function redirectWithMessage(type, msg) {
-        window.location.href = `/shop/checkout?type=${encodeURIComponent(type)}&msg=${encodeURIComponent(msg)}`;
+      const errorBox = document.getElementById('shopCheckoutError');
+
+      // Shown in place so the typed address and note are kept.
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.hidden = false;
+        errorBox.focus();
       }
 
       form.addEventListener('submit', async (event) => {
@@ -155,9 +166,16 @@
         const csrfToken = String(formData.get('_csrf') || '');
         const payload = {
           deliveryMethod: String(formData.get('deliveryMethod') || ''),
-          deliveryAddress: String(formData.get('deliveryAddress') || ''),
           customerNote: String(formData.get('customerNote') || '')
         };
+        if (payload.deliveryMethod === 'delivery') {
+          payload.shippingAddress = {};
+          addressField.querySelectorAll('[data-shipping-address-fields] [name]').forEach((input) => {
+            payload.shippingAddress[input.name] = input.value;
+          });
+          payload.saveShippingAddress = formData.has('saveShippingAddress');
+        }
+        errorBox.hidden = true;
 
         const submitBtn = form.querySelector('button[type="submit"]');
         if (submitBtn) submitBtn.disabled = true;
@@ -176,10 +194,10 @@
           }
 
           if (submitBtn) submitBtn.disabled = false;
-          redirectWithMessage('error', (data && data.message) || 'Unable to place your order.');
+          showError((Array.isArray(data.errors) && data.errors.join(' ')) || data.message || 'Unable to place your order.');
         } catch (error) {
           if (submitBtn) submitBtn.disabled = false;
-          redirectWithMessage('error', 'Unable to place your order. Please try again.');
+          showError('Unable to place your order. Please try again.');
         }
       });
     })();

@@ -78,3 +78,16 @@ test('achievements expose compact previews and preserve remaining items', () => 
   assert.equal(result.hasMore, true);
   assert.equal(result.points, 125);
 });
+
+test('shipping address is optional, masked and absent from completion', () => {
+  const unset = buildRunnerProfilePresentation({ user: { mobile: '09171234567' } });
+  assert.deepEqual(unset.shippingAddress, { isSet: false, recipientName: '', phoneMasked: 'Not set', lines: [] });
+  const set = buildRunnerProfilePresentation({
+    user: { shippingAddress: { recipientName: 'Ana Cruz', phone: '09171234567', addressLine: '12 Mabini St', city: 'Baguio', country: 'PH' } }
+  });
+  assert.equal(set.shippingAddress.isSet, true);
+  assert.equal(set.shippingAddress.phoneMasked, '•••• •••• 4567');
+  assert.deepEqual(set.shippingAddress.lines, ['12 Mabini St', 'Baguio', 'Philippines']);
+  const { getRunnerProfileCompleteness } = require('../src/services/profile-completion.service');
+  assert.ok(!getRunnerProfileCompleteness({}).missingFields.some((label) => /address/i.test(label)));
+});

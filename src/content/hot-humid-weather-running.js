@@ -230,7 +230,7 @@ const RAW_CONTENT_HTML = `
   <li><a href="https://www.cdc.gov/heat-health/risk-factors/heat-and-athletes.html">CDC Heat and Athletes</a> — timing, pacing, clothing, monitoring, water, and stop guidance.</li>
   <li><a href="https://www.cdc.gov/niosh/heat-stress/about/illnesses.html">CDC/NIOSH heat-related illnesses</a> — warning signs and first-response context.</li>
   <li><a href="https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health">WHO Heat and Health</a> — environmental heat load, vulnerability, warnings, cooling, and public-health guidance.</li>
-  <li><a href="https://worldathletics.org/personal-best/performance/running-through-extreme-weather">World Athletics extreme-weather running guidance</a> — pace, perceived effort, equipment, rest, and emergency preparation.</li>
+  <li><a href="https://www.worldathletics.org/en/news/running-through-extreme-weather">World Athletics extreme-weather running guidance</a> — pace, perceived effort, equipment, rest, and emergency preparation.</li>
   <li><a href="https://acsm.org/education-resources/pronouncements-scientific-communications/official-statements/">ACSM official statements</a> — exertional heat-illness recognition, management, and return-to-activity resources.</li>
   <li><a href="/blog/what-counts-as-valid-run-proof">HelloRun valid-proof guide</a> and <a href="/privacy">Privacy Policy</a> — reviewable evidence and responsible handling of runner information.</li>
   <li><a href="/contact">HelloRun Contact</a> — platform support; event-specific questions should use the organiser's published support route.</li>
@@ -288,7 +288,7 @@ const REQUIRED_LINKS = Object.freeze([
   'cdc.gov/heat-health/risk-factors/heat-and-athletes',
   'cdc.gov/niosh/heat-stress/about/illnesses',
   'who.int/news-room/fact-sheets/detail/climate-change-heat-and-health',
-  'worldathletics.org/personal-best/performance/running-through-extreme-weather',
+  'worldathletics.org/en/news/running-through-extreme-weather',
   'acsm.org/education-resources/pronouncements-scientific-communications/official-statements'
 ]);
 

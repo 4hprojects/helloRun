@@ -106,7 +106,7 @@ const participantLocals = {
 test('a viewer with a submit action gets the modal loaded', async () => {
   runnerStateToReturn = {
     primaryAction: { type: 'submit', label: 'Add activity', registrationId: 'reg-1' },
-    secondaryAction: { type: 'link', label: 'View achievements', href: '/runner/achievements' }
+    secondaryAction: { type: 'link', label: 'View achievements', href: '/runner/profile#badges' }
   };
   const { req, res } = createReqRes(participantLocals);
   await eventController.getEventDetails(req, res);

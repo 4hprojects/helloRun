@@ -16,7 +16,7 @@ Event organizers make event-specific decisions and may receive participant infor
 
 ### 2.1 Account, identity, and profile information
 
-This may include name, display name, email address, authentication provider, password hash or authentication credentials, avatar, contact information, birth date, gender where provided, location, timezone, emergency-contact name and number, account role, organizer status, notification preferences, consent records, and account-security history.
+This may include name, display name, email address, authentication provider, password hash or authentication credentials, avatar, contact information, birth date, gender where provided, location, timezone, emergency-contact name and number, an optional shipping address used to deliver merchandise and orders, account role, organizer status, notification preferences, consent records, and account-security history.
 
 Passwords are not stored as readable text. Information supplied through Google sign-in or another requested authentication provider is limited by the provider permissions and the feature used.
 
@@ -52,13 +52,13 @@ Raw OCR text, confidence information, suspicious signals, private proof, and int
 
 ### 2.5.1 Using screenshots to improve screenshot reading
 
-HelloRun uses small cropped images of the text lines showing distance, time, and pace from activity screenshots submitted to HelloRun, together with the text a HelloRun administrator confirms is shown in each crop, to test and improve how it reads activity screenshots. This includes screenshots submitted before this section was published, whether the entry was approved or rejected. It never affects review, approval, or results.
+HelloRun uses small cropped images of the text lines showing distance, time, and pace from activity screenshots submitted to HelloRun, together with the text a HelloRun administrator confirms is shown in each crop, to test and improve how it reads activity screenshots. This includes screenshots submitted before this section was published, whether the entry was approved or rejected. It never affects review, approval, or results. Event registration pages and the standard event waiver give notice of this use. Registration details such as names, contact details, birth dates, emergency contacts, and payment details are not used as training material.
 
 - **What is kept:** the cropped text lines and their confirmed text, the source application and screen layout, and the policy version in force. HelloRun does not keep names, faces, maps, routes, or profile photos for this purpose, and an administrator removes any crop that shows them.
-- **Who can see it:** only authorized HelloRun administrators managing screenshot reading. It is not shared with organizers or made public.
+- **Who can see it:** only authorized HelloRun administrators managing screenshot reading. It is not shared with organizers or made public, and it is not sold or given to outside parties for their own use. Service providers that host or store HelloRun data process it only to provide those services.
 - **Basis:** HelloRun's legitimate interest in reading proof accurately and reviewing entries fairly and consistently, balanced against your rights through the limits above. Where HelloRun asked for your consent instead, that consent applies.
 - **Your right to object:** you can object at any time under *Profile › Screenshot reader improvement*. HelloRun then stops using all of your screenshots, past and future, and removes your existing examples from all future improvement datasets. You can also withdraw a single submission from its page. Objecting cannot remove what an already-built reading model has learned, and HelloRun will not claim that it does.
-- **Not used:** screenshots from accounts known to belong to minors, closed or suspended accounts, and entries submitted without a HelloRun account.
+- **Not used:** screenshots from accounts known to belong to minors, closed or suspended accounts, entries submitted without a HelloRun account, and activity data retrieved from a connected Strava account.
 - **Before past screenshots are used:** HelloRun waits at least 30 days after publishing this section so that you can object first.
 - **How long:** each example is kept for up to 730 days unless you object or it is removed earlier, after which the crop is deleted.
 - **Research and reporting:** HelloRun may report aggregated accuracy and review statistics, including for academic research. These reports contain counts and rates only, never names, contact details, activity links, locations, or images.

@@ -5,6 +5,7 @@ const logger = require('../utils/logger');
 const NOTIFICATION_VIEWS = new Set(['all', 'unread', 'archived']);
 
 const TYPE_PRESENTATION = [
+  { match: /year_in_motion_announcement/, category: 'Year in Motion', icon: 'calendar', tone: 'recognition', actionLabel: 'View your year' },
   { match: /submission_due_reminder/, category: 'Activity reminder', icon: 'timer', tone: 'attention', actionLabel: 'Submit your run' },
   { match: /event_started_reminder/, category: 'Event reminder', icon: 'flag', tone: 'progress', actionLabel: 'View event' },
   { match: /event_co_organizer/, category: 'Event management', icon: 'users', tone: 'progress', actionLabel: 'Review invitation' },

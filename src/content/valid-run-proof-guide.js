@@ -243,7 +243,7 @@ const RAW_CONTENT_HTML = `
 
 <h2>Official and platform sources</h2>
 <ul>
-  <li><a href="https://worldathletics.org/news/news/how-run-best-virtual-race-advice">World Athletics: Virtual races—are you up for the challenge?</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/how-run-best-virtual-race-advice">World Athletics: Virtual races—are you up for the challenge?</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations">Strava Support: Moving Time, Speed, and Pace Calculations</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq">Strava Support: Privacy Controls FAQ</a></li>
   <li><a href="https://www.rrca.org/programs/race-director-certification/race-director-code-of-ethics/">Road Runners Club of America: Race Director Code of Ethics</a></li>
@@ -292,7 +292,7 @@ const REQUIRED_LINKS = Object.freeze([
   '/blog/running-safety-tips-early-morning-night-runs',
   '/blog/virtual-run-vs-traditional-race-which-one-should-you-join',
   '/blog/how-to-organize-a-virtual-run-a-practical-guide-for-event-organizers',
-  'worldathletics.org/news/news/how-run-best-virtual-race-advice',
+  'worldathletics.org/en/news/how-run-best-virtual-race-advice',
   'support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations',
   'support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq',
   'rrca.org/programs/race-director-certification/race-director-code-of-ethics',

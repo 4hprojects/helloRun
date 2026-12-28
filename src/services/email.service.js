@@ -2364,3 +2364,25 @@ exports.sendOcrAdminNotificationEmail = async ({ to, firstName, subject, heading
   if (error) throw Object.assign(new Error(error.message || 'Email provider rejected the message.'), { providerError: error });
   return data;
 };
+
+exports.sendYearInMotionAnnouncementEmail = async (to, payload = {}) => {
+  if (!resend || !process.env.EMAIL_FROM) return { skipped: true };
+  const appUrl = String(process.env.APP_URL || 'https://hellorun.online').replace(/\/$/, '');
+  const token = createEmailUnsubscribeToken({ userId: payload.recipientUserId, key: 'year_in_motion.announcement', expiresAt: new Date(payload.firstAttemptAt).getTime() + 365 * 24 * 60 * 60 * 1000 });
+  if (!token) return { skipped: true };
+  const year = Number(payload.year);
+  if (!Number.isInteger(year) || year < 2026 || !['preview', 'recap'].includes(payload.period)) throw new Error('Invalid Year in Motion announcement');
+  const preview = payload.period === 'preview';
+  const title = preview ? `Your ${year} year-to-date preview` : `Your ${year} full-year recap`;
+  const message = preview ? 'Explore your approved HelloRun activity so far. Your recap continues to update.' : 'Explore your year in motion. Your recap can update when activity is approved or corrected.';
+  const url = `${appUrl}/runner/year-in-motion?year=${year}`;
+  const unsubscribe = `${appUrl}/unsubscribe?token=${encodeURIComponent(token)}`;
+  const headers = new Headers(resend.headers);
+  headers.set('Idempotency-Key', payload.idempotencyKey);
+  const { data, error } = await resend.emails.send({
+    from: process.env.EMAIL_FROM, to, subject: title,
+    html: `<!doctype html><html><body>${buildBrandedEmailHeader()}<main><p>Hi Runner,</p><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><p><a href="${escapeHtml(url)}">View Year in Motion</a></p><p><a href="${escapeHtml(unsubscribe)}">Turn off Year in Motion emails</a></p></main></body></html>`
+  }, { headers });
+  if (error) throw new Error(`Year in Motion email failed: ${error.message || 'provider error'}`);
+  return data;
+};

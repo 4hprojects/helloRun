@@ -256,10 +256,9 @@ const RAW_CONTENT_HTML = `
 
 <h2>Official and platform sources</h2>
 <ul>
-  <li><a href="https://worldathletics.org/competitions/world-athletics-road-running-championships/copenhagen26/races/free-training-programs">World Athletics: Copenhagen 26 training programmes</a></li>
-  <li><a href="https://worldathletics.org/disciplines/road-running-event/half-marathon">World Athletics: Half marathon definition and preparation</a></li>
-  <li><a href="https://worldathletics.org/news/performance/advice-runners-beginners">World Athletics: Advice for beginner runners</a></li>
-  <li><a href="https://worldathletics.org/records/certified-roadevents">World Athletics: Certified road events</a></li>
+  <li><a href="https://www.worldathletics.org/en/disciplines/road-running/half-marathon">World Athletics: Half marathon definition and preparation</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/advice-runners-beginners">World Athletics: Advice for beginner runners</a></li>
+  <li><a href="https://www.worldathletics.org/en/stats/records/certified-roadevents">World Athletics: Certified road events</a></li>
   <li><a href="https://www.who.int/initiatives/behealthy/physical-activity">World Health Organization: Physical activity</a></li>
   <li><a href="https://www.cdc.gov/physicalactivity/basics/measuring/index.html">CDC: Measuring physical-activity intensity</a></li>
   <li><a href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/">NHS: Couch to 5K</a></li>
@@ -312,10 +311,9 @@ const REQUIRED_LINKS = Object.freeze([
   '/blog/how-to-submit-run-proof-correctly-hellorun',
   '/blog/running-safety-tips-early-morning-night-runs',
   '/blog/how-leaderboards-work-virtual-running-events',
-  'worldathletics.org/competitions/world-athletics-road-running-championships/copenhagen26/races/free-training-programs',
-  'worldathletics.org/disciplines/road-running-event/half-marathon',
-  'worldathletics.org/news/performance/advice-runners-beginners',
-  'worldathletics.org/records/certified-roadevents',
+  'worldathletics.org/en/disciplines/road-running/half-marathon',
+  'worldathletics.org/en/news/advice-runners-beginners',
+  'worldathletics.org/en/stats/records/certified-roadevents',
   'who.int/initiatives/behealthy/physical-activity',
   'cdc.gov/physicalactivity/basics/measuring/index.html',
   'nhs.uk/better-health/get-active/get-running-with-couch-to-5k',
