@@ -238,6 +238,7 @@ router.get('/promote', requireAdmin, adminController.promotePage);
 router.get('/promote/preview', requireAdmin, adminController.promotePreview);
 router.get('/promote/live', requireAdmin, requireFullAdmin, adminController.promoteLive);
 router.post('/promote', requireAdmin, requireFullAdmin, adminPromotionLimiter, adminController.promoteSend);
+router.post('/promote/:id/cancel', requireAdmin, requireFullAdmin, adminContentSettingsLimiter, adminController.promoteCancel);
 
 // Blog moderation queue
 router.get('/blog', requireAdmin, (req, res) => res.redirect('/admin/blog/review'));

@@ -147,7 +147,7 @@ async function resolveAdminPromotionRecipients({ event, audience }) {
   if (audience === 'previous_participants') {
     const participantIds = await getParticipantIds([event._id]);
     if (!participantIds.length) return [];
-    const recipients = await User.find({ _id: { $in: participantIds } }).select('_id email firstName').lean();
+    const recipients = await User.find({ _id: { $in: participantIds } }).select('_id email firstName').sort({ _id: 1 }).lean();
     return filterEventPromotionOptOutRecipients(recipients);
   }
 
@@ -156,6 +156,7 @@ async function resolveAdminPromotionRecipients({ event, audience }) {
     const participantIds = await getParticipantIds(orgEventIds);
     const recipients = await User.find({ role: 'runner', _id: { $nin: participantIds } })
       .select('_id email firstName')
+      .sort({ _id: 1 })
       .limit(ADMIN_PROMO_NON_PARTICIPANT_CAP)
       .lean();
     return filterEventPromotionOptOutRecipients(recipients);
@@ -164,6 +165,7 @@ async function resolveAdminPromotionRecipients({ event, audience }) {
   if (audience === 'all_runners') {
     const recipients = await User.find({ role: 'runner' })
       .select('_id email firstName')
+      .sort({ _id: 1 })
       .limit(ADMIN_PROMO_ALL_RUNNERS_CAP)
       .lean();
     return filterEventPromotionOptOutRecipients(recipients);
@@ -299,6 +301,33 @@ function createCampaignProgressTracker(campaign) {
   };
 }
 
+function sendEventPromotionEmail({
+  campaignId,
+  recipient,
+  event,
+  organiserName,
+  source = EVENT_PROMOTION_KEY,
+  adminTriggered = false
+} = {}) {
+  const appUrl = String(process.env.APP_URL || '').replace(/\/$/, '');
+  return notifyWithRetry(EVENT_PROMOTION_KEY, {
+    email: {
+      to: recipient.email,
+      firstName: recipient.firstName || 'Runner',
+      eventTitle: event.title || 'Event',
+      posterUrl: event.posterImageUrl || event.bannerImageUrl || null,
+      eventUrl: `${appUrl}/events/${event.slug}`,
+      organiserName,
+      recipientUserId: recipient._id,
+      metadata: {
+        campaignId: String(campaignId),
+        eventId: String(event._id),
+        adminTriggered
+      }
+    }
+  }, { source });
+}
+
 async function dispatchEventPromotionCampaign({
   campaign,
   recipients,
@@ -310,9 +339,6 @@ async function dispatchEventPromotionCampaign({
   progressTracker = createCampaignProgressTracker(campaign)
 } = {}) {
   const recipientList = Array.isArray(recipients) ? recipients.filter((runner) => runner && runner.email) : [];
-  const appUrl = String(process.env.APP_URL || '').replace(/\/$/, '');
-  const eventUrl = `${appUrl}/events/${event.slug}`;
-  const posterUrl = event.posterImageUrl || event.bannerImageUrl || null;
   const summary = buildEmptyCampaignSummary(recipientList.length);
   const counterByStatus = {
     sent: 'sentCount',
@@ -331,22 +357,14 @@ async function dispatchEventPromotionCampaign({
     let value = null;
     let sendError = null;
     try {
-      value = await notifyWithRetry(EVENT_PROMOTION_KEY, {
-        email: {
-          to: runner.email,
-          firstName: runner.firstName || 'Runner',
-          eventTitle: event.title || 'Event',
-          posterUrl,
-          eventUrl,
-          organiserName,
-          recipientUserId: runner._id,
-          metadata: {
-            campaignId: String(campaign._id),
-            eventId: String(event._id),
-            adminTriggered
-          }
-        }
-      }, { source });
+      value = await sendEventPromotionEmail({
+        campaignId: campaign._id,
+        recipient: runner,
+        event,
+        organiserName,
+        source,
+        adminTriggered
+      });
     } catch (error) {
       sendError = error || new Error('Send failed');
     }
@@ -397,6 +415,7 @@ function dispatchEventPromotionCampaignInBackground(options = {}) {
 
 module.exports = {
   EVENT_PROMOTION_KEY,
+  SEND_INTERVAL_MS,
   PROMOTION_DELIVERY_TRACKING_CAP,
   PROMOTION_STALL_THRESHOLD_MS,
   toObjectId,
@@ -413,6 +432,8 @@ module.exports = {
   resolveDeliveryOutcome,
   isCampaignStalled,
   createCampaignProgressTracker,
+  getCampaignStatus,
+  sendEventPromotionEmail,
   dispatchEventPromotionCampaign,
   dispatchAndFinalizeEventPromotionCampaign,
   dispatchEventPromotionCampaignInBackground

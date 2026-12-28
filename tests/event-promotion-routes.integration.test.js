@@ -69,7 +69,7 @@ test('promotion pages enforce authentication and full-admin send access', async 
   assert.equal(supportSend.status, 403);
 });
 
-test('admin preview excludes opt-outs, reports quota cap, and prevents a duplicate send', async () => {
+test('admin preview excludes opt-outs, queues the full audience, and supports cancel', async () => {
   const cookie = await login(fixture.admin.email, fixture.password);
   const selectedEmails = [fixture.runnerA.email, fixture.runnerB.email, fixture.optedOut.email].join(',');
   const params = new URLSearchParams({ eventId: fixture.event.id, audience: 'selected_emails', selectedEmails });
@@ -77,37 +77,43 @@ test('admin preview excludes opt-outs, reports quota cap, and prevents a duplica
     headers: { Cookie: cookie }
   });
   assert.equal(preview.status, 200);
-  assert.deepEqual(await preview.json(), {
-    count: 1,
-    rawCount: 2,
-    invalidCount: 0,
-    optedOutCount: 1,
-    capped: false,
-    limit: 500,
-    platformRemaining: 1,
-    platformCapped: true
-  });
+  const previewData = await preview.json();
+  assert.equal(previewData.count, 2);
+  assert.equal(previewData.optedOutCount, 1);
+  assert.equal(previewData.invalidCount, 0);
+  assert.equal(previewData.dailyLimit, 20);
 
-  const first = await postForm('/admin/promote', cookie, {
-    eventId: fixture.event.id,
-    audience: 'selected_emails',
-    selectedEmails
-  });
+  const body = { eventId: fixture.event.id, audience: 'selected_emails', selectedEmails };
+  const first = await postForm('/admin/promote', cookie, body);
   assert.equal(first.status, 302);
   assert.match(first.headers.get('location') || '', /type=success/);
-  await waitForCampaign({ adminTriggered: true });
+  const campaign = await waitForCampaign({ adminTriggered: true });
+  assert.equal(campaign.status, 'scheduled');
+  assert.equal(campaign.deliveries.length, 2);
 
-  // Reset only the provider counter so the second request reaches the atomic
-  // duplicate-key constraint instead of stopping at the advisory quota gate.
-  await DailyEmailUsage.updateOne({ dateKey: fixture.dateKey, provider: 'resend' }, { $set: { sentCount: 0 } });
-  const duplicate = await postForm('/admin/promote', cookie, {
-    eventId: fixture.event.id,
-    audience: 'selected_emails',
-    selectedEmails
-  });
-  assert.equal(duplicate.status, 302);
-  assert.match(decodeURIComponent(duplicate.headers.get('location') || '').replace(/\+/g, ' '), /already started/);
+  const duplicate = await postForm('/admin/promote', cookie, body);
+  assert.match(decodeURIComponent(duplicate.headers.get('location') || '').replace(/\+/g, ' '), /already queued/);
   assert.equal(await EventPromotion.countDocuments({ eventId: fixture.event._id, adminTriggered: true }), 1);
+
+  const page = await fetch(`${BASE_URL}/admin/promote`, { headers: { Cookie: cookie } });
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /Promotion emails today/);
+
+  const live = await (await fetch(`${BASE_URL}/admin/promote/live`, { headers: { Cookie: cookie } })).json();
+  const liveCampaign = live.campaigns.find((item) => item.id === String(campaign._id));
+  // No provider key is set in this test, so nobody is emailed and everyone keeps waiting.
+  assert.equal(liveCampaign.waitingCount, 2);
+  assert.match(live.queue.pausedReason, /not configured/);
+
+  const supportCookie = await login(fixture.support.email, fixture.password);
+  assert.equal((await postForm(`/admin/promote/${campaign._id}/cancel`, supportCookie, {})).status, 403);
+  const cancel = await postForm(`/admin/promote/${campaign._id}/cancel`, cookie, {});
+  assert.match(cancel.headers.get('location') || '', /type=success/);
+  assert.equal((await EventPromotion.findById(campaign._id).lean()).status, 'cancelled');
+
+  const again = await postForm('/admin/promote', cookie, body);
+  assert.match(again.headers.get('location') || '', /type=success/);
+  await EventPromotion.updateMany({ eventId: fixture.event._id, adminTriggered: true }, { $set: { status: 'cancelled' } });
 });
 
 test('organizer preview and send remain event-owned and quota-aware', async () => {

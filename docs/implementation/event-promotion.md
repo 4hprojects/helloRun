@@ -12,7 +12,7 @@
 Organisers and admins can email runner audiences about upcoming events directly from the platform.
 
 - **Organiser scope:** Own runner pool only (previous participants OR runners who haven't joined their events). Daily cap: 25 emails/day (basic package).
-- **Admin scope:** Any event, any audience (including all runners). No daily cap.
+- **Admin scope:** Any published event that is open for registration, any audience (including all runners). Queued; all admin campaigns share 20 emails/day (`ADMIN_PROMOTION_DAILY_LIMIT`).
 - **Platform email limit:** Resend free tier — 100 emails/day total.
 - **Email content:** Auto-generated professional template with event poster, event details, and "Register Now" CTA.
 
@@ -32,6 +32,7 @@ Organisers and admins can email runner audiences about upcoming events directly 
 | 6 | Refinement: event-promotion opt-out UI, unsubscribe route, opt-out-aware recipient preview/send | ✅ Done | Jul 3, 2026 |
 | 7 | Refinement: campaign outcome counts for sent/skipped/suppressed/failed/queued sends | ✅ Done | Jul 3, 2026 |
 | 8 | Admin selected email recipient mode for `/admin/promote` | ✅ Done | Jul 3, 2026 |
+| 9 | Admin daily promotion queue, 20 emails/day shared | ✅ Done, not deployed | Dec 29, 2026 |
 
 ---
 
@@ -74,7 +75,9 @@ Routes in `src/routes/admin.routes.js`:
 Handlers in `src/controllers/admin/events.controller.js`.
 View: `src/views/admin/promote.ejs`
 
-Admin extras: all-runners audience option, no quota check, shows platform DailyEmailUsage remaining.
+Admin extras: all-runners audience option and a shared daily queue.
+
+Queue (Dec 29, 2026): `POST /admin/promote` creates a `scheduled` campaign whose `deliveries` list is the queue. `src/services/promotion-queue.service.js` sends one email per active campaign in turn until the daily limit is used, and `src/workers/promotion-queue-worker.js` continues it from 9:00 AM Philippine time. `PromotionDailyUsage` holds the daily count by Manila date. Slots and recipients are claimed atomically, so two servers cannot exceed the limit or email a runner twice. `POST /admin/promote/:id/cancel` drops waiting recipients. A delivery status of `pending` means waiting for a batch; `queued` means a failed send awaiting retry.
 
 Dashboard discoverability: the admin promotion send flow exists at `/admin/promote` and is linked from the Admin Dashboard tools and shortcuts sections.
 

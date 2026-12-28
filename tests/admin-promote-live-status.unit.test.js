@@ -163,7 +163,7 @@ test('default progress tracker swallows write failures so sends continue', async
   }
 });
 
-test('admin promote page exposes a full-admin live send status card', () => {
+test('admin promote page exposes a full-admin promotion queue card', () => {
   const routes = read('src/routes/admin.routes.js');
   const controller = read('src/controllers/admin/events.controller.js');
   const view = read('src/views/admin/promote.ejs');
@@ -176,7 +176,7 @@ test('admin promote page exposes a full-admin live send status card', () => {
   assert.match(model, /processedCount/);
 
   assert.match(view, /id="live-status-card"/);
-  assert.match(view, /Live Send Status/);
+  assert.match(view, /Promotion Queue/);
   assert.match(view, /\/admin\/promote\/live\?/);
   assert.match(view, /data-campaign-id="<%= c\._id %>"/);
   assert.doesNotMatch(view, /\.innerHTML\s*=/);

@@ -1024,7 +1024,8 @@ const PROMO_DAILY_LIMIT = 25;
 async function getQuotaUsed(organizerId) {
   const dateKey = new Date().toISOString().slice(0, 10);
   const agg = await EventPromotion.aggregate([
-    { $match: { organizerId: toObjectId(organizerId), dateKey } },
+    // Admin campaigns have their own daily limit and must not use the organiser's.
+    { $match: { organizerId: toObjectId(organizerId), dateKey, adminTriggered: { $ne: true } } },
     { $group: { _id: null, total: { $sum: '$recipientCount' } } }
   ]);
   return Number(agg[0]?.total || 0);

@@ -123,8 +123,10 @@ core platform:
 - event promotion now includes signed email-context unsubscribe, opt-out-aware
   and platform-quota-capped recipient previews, exact-count confirmation,
   atomic same-day duplicate prevention, hardened email URLs/subjects, and
-  direct admin/organizer route coverage. A supervised deployed provider send
-  remains pending;
+  direct admin/organizer route coverage. Admin campaigns now queue their full
+  audience and send up to 20 emails per day in total, split evenly between active
+  campaigns, with cancellation. The queue is repository-complete but not deployed;
+  a supervised deployed provider send remains pending;
 - event scheduling now interprets organizer wall-clock input in Asia/Manila
   independently of the Node process timezone. Critical registration, dashboard,
   history, and confirmation-email times show confirmed runner-local and official
