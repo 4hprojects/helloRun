@@ -1,0 +1,53 @@
+- main:
+  - link "Back to my year":
+    - /url: /runner/year-in-motion?year=2026
+  - heading "Summary Studio" [level=1]
+  - paragraph: Make your 2026 Year in Motion graphic. Preview exactly what you choose to share.
+  - paragraph: Private settings · No automatic publication · Year to date
+  - text: Template
+  - combobox "Template":
+    - option "Track" [selected]
+    - option "Clean"
+  - text: Theme
+  - combobox "Theme":
+    - option "Cream and blue" [selected]
+    - option "Navy"
+  - text: Image size
+  - combobox "Image size":
+    - option "square · 1080 × 1080" [selected]
+    - option "portrait · 1080 × 1350"
+    - option "story · 1080 × 1920"
+    - option "landscape · 1200 × 630"
+  - checkbox "Include my display name"
+  - text: Include my display name Display name or alias
+  - textbox "Display name or alias"
+  - paragraph: Only this name appears in your image. Your account email and proof are never included.
+  - group "Choose up to six metrics":
+    - text: Choose up to six metrics
+    - checkbox "Total runs" [checked]
+    - text: Total runs
+    - checkbox "Average distance" [checked]
+    - text: Average distance
+    - checkbox "Average elapsed pace"
+    - text: Average elapsed pace
+    - checkbox "Average elapsed time"
+    - text: Average elapsed time
+    - checkbox "Active days" [checked]
+    - text: Active days
+    - checkbox "Active months" [checked]
+    - text: Active months
+    - checkbox "Events completed" [checked]
+    - text: Events completed
+    - checkbox "Badges earned" [checked]
+    - text: Badges earned
+  - button "Update preview"
+  - button "Save settings"
+  - button "Reset / delete settings"
+  - region "Your share preview":
+    - heading "Your share preview" [level=2]
+    - status: Preview ready. These are the exact settings used for your download.
+    - img "Your Year in Motion export preview"
+    - button "Download PNG"
+    - button "Share image"
+    - button "Copy HelloRun link"
+    - paragraph: The QR opens the generic HelloRun campaign. It never links to your personal activity. Copies you share elsewhere cannot be recalled.

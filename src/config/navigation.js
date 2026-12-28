@@ -28,6 +28,7 @@ const DESTINATIONS = Object.freeze({
   submitRun: { href: '/runner/submissions?openRunProof=1', label: 'Submit activity', shortLabel: 'Submit', icon: 'circle-plus', match: false },
   runnerDashboard: { href: '/runner/dashboard', label: 'Dashboard', shortLabel: 'Home', icon: 'layout-dashboard' },
   runnerProfile: { href: '/runner/profile', label: 'Profile', icon: 'user' },
+  yearInMotion: { href: '/runner/year-in-motion', label: 'Year in Motion', icon: 'activity' },
   notifications: { href: '/runner/notifications', label: 'Notifications', icon: 'bell', className: 'nav-notifications-link' },
   organizerDashboard: { href: '/organizer/dashboard', label: 'Dashboard', ariaLabel: 'Organizer Dashboard', icon: 'layout-dashboard' },
   organizerEvents: { href: '/organizer/events', label: 'Organizer Events', shortLabel: 'Events', icon: 'calendar-days' },
@@ -145,6 +146,7 @@ function buildNavigation(locals = {}) {
   }
 
   navigation.accountMenu.push(headerItem('runnerProfile', { label: 'My profile', icon: 'user-round' }));
+  if (context.isRunnerWorkspace && locals.yearInMotionEnabled) navigation.accountMenu.push(headerItem('yearInMotion'));
   navigation.account.push(headerItem('myRegistrations'));
   if (context.isRunnerWorkspace) navigation.account.push(headerItem('submissions'));
 

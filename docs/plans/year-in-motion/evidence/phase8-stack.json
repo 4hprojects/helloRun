@@ -1,0 +1,105 @@
+{
+  "synthetic": true,
+  "environment": "Dedicated loopback rehearsal; no remote staging exists",
+  "versions": {
+    "node": "v22.23.1",
+    "mongo": "7.0.43",
+    "postgres": "16.15"
+  },
+  "checks": [
+    {
+      "name": "dedicated stores and canonical migrations",
+      "status": "passed",
+      "durationMs": 172.25208599999996
+    },
+    {
+      "name": "real PostgreSQL award and 14 km dedup parity",
+      "status": "passed",
+      "durationMs": 157.1724079999999
+    },
+    {
+      "name": "real Redis owner isolation and source invalidation",
+      "status": "passed",
+      "durationMs": 241.79979300000014
+    },
+    {
+      "name": "real award revocation invalidates cached count",
+      "status": "passed",
+      "durationMs": 72.35643299999992
+    },
+    {
+      "name": "real audited Mongo transaction preserves event credit",
+      "status": "passed",
+      "durationMs": 429.1915039999999
+    },
+    {
+      "name": "real-stack HTML and JSON parity with CSRF",
+      "status": "passed",
+      "durationMs": 376.7718730000015
+    },
+    {
+      "name": "four real-stack direct PNG downloads",
+      "status": "passed",
+      "durationMs": 2534.090762
+    },
+    {
+      "name": "real HTTP render concurrency rejects excess work",
+      "status": "passed",
+      "durationMs": 646.2459030000009
+    },
+    {
+      "name": "audited flag rollback and stale-admin-version rejection",
+      "status": "passed",
+      "durationMs": 152.00839300000007
+    },
+    {
+      "name": "PostgreSQL outage blocks unaudited flag writes",
+      "status": "passed",
+      "durationMs": 4322.3894169999985
+    },
+    {
+      "name": "Redis stalled connection falls back within four seconds",
+      "status": "passed",
+      "durationMs": 3207.9916410000005
+    },
+    {
+      "name": "Redis-backed export quota is per owner across sessions",
+      "status": "passed",
+      "durationMs": 249.17076799999995
+    },
+    {
+      "name": "isolated Mongo/PostgreSQL backup restores a working private summary",
+      "status": "passed",
+      "durationMs": 20395.818052999995
+    },
+    {
+      "name": "source authority survives rehearsal and scoped derived deletion",
+      "status": "passed",
+      "durationMs": 67.56701500000054
+    }
+  ],
+  "measurements": {
+    "httpExport": {
+      "samples": 4,
+      "p50Ms": 290.5279759999994,
+      "p95Ms": 934.9880429999994
+    },
+    "previewConcurrency": {
+      "requests": 8,
+      "rendered": 3,
+      "rejected": 5
+    },
+    "serverMemoryKiB": {
+      "rss": 308264,
+      "highWaterMark": 308264
+    },
+    "backup": {
+      "postgresBytes": 207580,
+      "mongoBytes": 134775,
+      "restoredDistanceMeters": 14000,
+      "restoredBadges": 1,
+      "restoredGoalMeters": 2027000
+    }
+  },
+  "failed": 0
+}

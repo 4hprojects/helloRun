@@ -380,6 +380,7 @@ accumulatedActivitySubmissionSchema.index(
   { partialFilterExpression: { proofDifferenceHash: { $gt: '' } } }
 );
 applySmokeTestSchema(accumulatedActivitySubmissionSchema);
+require('../utils/year-in-motion-identity').applyYearInMotionIdentity(accumulatedActivitySubmissionSchema);
 applyRestrictedProviderScope(accumulatedActivitySubmissionSchema);
 
 module.exports = mongoose.models.AccumulatedActivitySubmission ||

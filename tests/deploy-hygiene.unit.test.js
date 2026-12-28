@@ -67,6 +67,25 @@ test('the commit resolves from the environment first, then from .git', () => {
   const fromGit = readCommitFromGitDir();
   assert.match(fromGit, /^[0-9a-f]{40}$/, 'this repository has a .git to read');
 });
+test('build commit resolves linked worktrees and their shared refs', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hellorun-worktree-build-'));
+  const common = path.join(directory, 'common');
+  const linked = path.join(common, 'worktrees', 'review');
+  const gitPath = path.join(directory, '.git');
+  const commit = 'b'.repeat(40);
+  try {
+    fs.mkdirSync(linked, { recursive: true });
+    fs.mkdirSync(path.join(common, 'refs', 'heads'), { recursive: true });
+    fs.writeFileSync(gitPath, 'gitdir: common/worktrees/review\n');
+    fs.writeFileSync(path.join(linked, 'HEAD'), 'ref: refs/heads/review\n');
+    fs.writeFileSync(path.join(linked, 'commondir'), '../..\n');
+    fs.writeFileSync(path.join(common, 'refs', 'heads', 'review'), commit);
+    assert.equal(readCommitFromGitDir(gitPath), commit);
+    fs.unlinkSync(path.join(common, 'refs', 'heads', 'review'));
+    fs.writeFileSync(path.join(common, 'packed-refs'), `${commit} refs/heads/review\n`);
+    assert.equal(readCommitFromGitDir(gitPath), commit);
+  } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
 
 test('the install stage captures commit metadata for runtimes without .git', () => {
   const tempDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'hellorun-build-info-'));

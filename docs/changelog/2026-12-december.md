@@ -1,5 +1,37 @@
 # December 2026 Changelog
 
+## December 28 — Year in Motion merge approval
+
+Owner approved merging PR #85 after automated gates pass with all switches off.
+Physical Safari and human screen-reader checks remain required before activation.
+Production collection/index changes, policy review and activation retain separate
+owner gates. The approval record changes documentation only.
+
+## December 28 — Year in Motion isolated release rehearsal
+
+Owner accepted isolated local rehearsal because no remote staging exists. Fourteen
+real MongoDB/PostgreSQL/Redis checks pass, including binary backup/restore, audit
+and award provenance, cache invalidation, outages, quotas, rollback and deletion.
+Fifty-one automated Chromium, Firefox, WebKit and native zoom scenarios pass.
+Fixes bound stalled Redis commands, renew each job lease at claim time, improve
+focus contrast and prevent automatic production DDL for seven feature models.
+Human screen-reader usability and physical Safari remain activation checks.
+Production data, flags and deployment remain untouched. See the updated
+[verification record](../plans/year-in-motion/evidence/validation.md).
+
+## December 27 — Year in Motion v1.1 review preparation
+
+Implemented private annual summaries, dashboard, manual recap, saved Studio designs,
+direct PNG exports, independent annual goals, consent-aware campaigns and full-admin
+controls. Identity and attribution are additive; source metrics and event credit
+retain their existing authority. Connected provider content remains excluded.
+
+Local fixtures cover ownership, CSRF, provenance, migration reruns, rollback controls,
+responsive layouts, four export formats, QR decoding and query performance. Switches
+default off. Staging, production migration, merge, deployment and activation remain
+owner gates under YIM-01. See [evidence](../plans/year-in-motion/evidence/README.md)
+and [runbook](../plans/year-in-motion/operational-runbook.md).
+
 ## December 28 — Register again after a paid registration is cancelled
 
 - The cancelled page now has a Register again button when the registration had a fee, a paid

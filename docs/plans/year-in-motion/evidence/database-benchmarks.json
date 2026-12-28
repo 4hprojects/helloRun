@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "node": "v22.23.1",
+  "warmups": 5,
+  "coldFirstMs": 392.2041530000006,
+  "samples": 20,
+  "activityRows": 9001,
+  "p50Ms": 303.77171499999895,
+  "p95Ms": 359.6975629999997,
+  "queryStages": [
+    "LIMIT",
+    "FETCH",
+    "IXSCAN"
+  ],
+  "examined": 9001,
+  "returned": 9001,
+  "scope": "Local warm source validation plus compute; Redis disabled. Not staging."
+}

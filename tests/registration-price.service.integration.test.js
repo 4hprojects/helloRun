@@ -253,6 +253,8 @@ test('registration package options omit incomplete rows', () => {
     {
       id: 'pkg-valid',
       name: 'Medal + Shirt',
+      imageUrl: '',
+      notes: '',
       includedItems: ['Medal', 'Sticker'],
       pricingPeriods: [],
       shirtSizes: [],

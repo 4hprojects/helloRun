@@ -1,0 +1,71 @@
+{
+  "synthetic": true,
+  "node": "v22.23.1",
+  "platform": "linux",
+  "baseCommit": "13b69944a269f06ace5652eed5e35992c6c7b5d5",
+  "fixture": {
+    "runs": 120,
+    "distanceMeters": 1140000
+  },
+  "aggregate": {
+    "records": 10000,
+    "samples": 25,
+    "p50Ms": 188.39484300000004,
+    "p95Ms": 507.36757499999976
+  },
+  "render": {
+    "samples": 4,
+    "p50Ms": 154.6947799999998,
+    "p95Ms": 471.3272880000004
+  },
+  "memory": {
+    "rss": 399872000,
+    "heapTotal": 80302080,
+    "heapUsed": 49075104,
+    "external": 27767113,
+    "arrayBuffers": 23260592
+  },
+  "qrResults": [
+    {
+      "size": "square",
+      "scale": 1,
+      "decoded": "https://hellorun.online/year-in-motion"
+    },
+    {
+      "size": "square",
+      "scale": 0.75,
+      "decoded": "https://hellorun.online/year-in-motion"
+    },
+    {
+      "size": "portrait",
+      "scale": 1,
+      "decoded": "https://hellorun.online/year-in-motion"
+    },
+    {
+      "size": "portrait",
+      "scale": 0.75,
+      "decoded": "https://hellorun.online/year-in-motion"
+    },
+    {
+      "size": "story",
+      "scale": 1,
+      "decoded": "https://hellorun.online/year-in-motion"
+    },
+    {
+      "size": "story",
+      "scale": 0.75,
+      "decoded": "https://hellorun.online/year-in-motion"
+    },
+    {
+      "size": "landscape",
+      "scale": 1,
+      "decoded": "https://hellorun.online/year-in-motion"
+    },
+    {
+      "size": "landscape",
+      "scale": 0.75,
+      "decoded": "https://hellorun.online/year-in-motion"
+    }
+  ],
+  "limitation": "Local synthetic pure-compute/render measurements. Not staging HTTP/query latency or production capacity."
+}

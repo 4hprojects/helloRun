@@ -2,13 +2,27 @@
 
 **Source of truth for delivery status**
 
-**Last reconciled:** November 27, 2026
+**Last reconciled:** December 28, 2026
 
 **Evidence window:** repository evidence through documentation PR #45, plus
 read-only public, MongoDB, and PostgreSQL evidence observed November 15, 2026.
 The deployment target SHA must be captured from `origin/main` at the production
 window. Backup, feature-flag, administrator, authenticated browser, and
 second-operator evidence was not accessed.
+
+Year in Motion repository evidence was added December 24, 2026 on a focused
+development branch. Dashboard, recap, private Studio/PNG export, annual goals,
+first-party identity/provenance, consent-aware campaigns and operator controls are
+implemented with switches off by default. Local synthetic browser, migration,
+security and performance evidence is available in the
+[review package](plans/year-in-motion/evidence/README.md). Owner approved isolated local rehearsal because no remote staging exists. Real local
+PostgreSQL award/audit, Redis, binary backup/restore and 51 automated browser
+scenarios pass. Physical Safari and human screen-reader checks remain unavailable.
+Production migration, manual activation checks and activation remain owner gates
+under YIM-01; 3,037 units, 580 general integrations, 48 OCR integrations and 61 smoke checks
+pass. Owner approved merge with all switches off after automated gates pass.
+Physical Safari and human screen-reader checks remain required before activation;
+production-data and activation approvals remain separate.
 
 **Forward priorities and the tracked checklist:** [ROADMAP.md](ROADMAP.md)
 

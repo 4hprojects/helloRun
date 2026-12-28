@@ -134,7 +134,9 @@ function regenerateSession(req) {
 }
 
 async function startAuthenticatedSession(req, user) {
+  const yimCampaign = req.cookiePreferences?.analytics ? req.session.yimCampaign : null;
   await regenerateSession(req);
+  if (yimCampaign) req.session.yimCampaign = yimCampaign;
   req.session.userId = user._id;
   req.session.role = user.role;
   req.session.activeWorkspace = getDefaultWorkspace(user);
@@ -514,6 +516,7 @@ async function handleRegistration(req, res) {
     });
 
     await newUser.save();
+    await require('../services/year-in-motion-campaign.service').track(req, 'signup_completed');
     syncUserComplianceInBackground(newUser);
 
     // Send verification email (non-blocking for account creation)
@@ -649,6 +652,7 @@ router.get('/auth/google/callback', redirectIfAuth, async (req, res) => {
         }
         await user.save();
         syncUserComplianceInBackground(user);
+        await require('../services/year-in-motion-campaign.service').track(req, 'signup_completed');
       } else {
         if (!oauthSignupConsent) {
           return res.redirect('/signup?type=error&message=You+must+agree+to+the+Terms%2C+Privacy%2C+Cookie%2C+and+Data+Usage+policies+before+signing+up+with+Google');

@@ -1,0 +1,7 @@
+{
+  "status": "blocked",
+  "synthetic": true,
+  "reason": "The host did not provide a strictly isolated AT-SPI application set. The content walk stopped at its process-ownership guard.",
+  "automatedAccessibilityEvidence": "phase8-webkit.json",
+  "humanScreenReaderCheck": "Required before activation"
+}

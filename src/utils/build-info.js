@@ -21,20 +21,24 @@ const BUILD_METADATA_PATH = path.resolve(__dirname, '..', '..', 'tmp', 'build-in
  * Only useful in development — a platform build usually deploys a tarball with no `.git`
  * at all, which is why the environment variables are tried first.
  */
-function readCommitFromGitDir() {
+function readCommitFromGitDir(gitPath = path.resolve(__dirname, '..', '..', '.git')) {
   try {
-    const gitDir = path.resolve(__dirname, '..', '..', '.git');
+    const gitDir = fs.statSync(gitPath).isFile()
+      ? path.resolve(path.dirname(gitPath), fs.readFileSync(gitPath, 'utf8').trim().replace(/^gitdir:\s*/, ''))
+      : gitPath;
     const head = fs.readFileSync(path.join(gitDir, 'HEAD'), 'utf8').trim();
 
     // Detached HEAD holds the SHA directly; otherwise it points at a ref to follow.
     if (!head.startsWith('ref:')) return head;
 
     const ref = head.slice(4).trim();
+    const commonFile = path.join(gitDir, 'commondir');
+    const commonDir = fs.existsSync(commonFile) ? path.resolve(gitDir, fs.readFileSync(commonFile, 'utf8').trim()) : gitDir;
     try {
-      return fs.readFileSync(path.join(gitDir, ref), 'utf8').trim();
+      return fs.readFileSync(path.join(commonDir, ref), 'utf8').trim();
     } catch (_) {
       // A packed ref, once the loose file has been gc'd.
-      const packed = fs.readFileSync(path.join(gitDir, 'packed-refs'), 'utf8');
+      const packed = fs.readFileSync(path.join(commonDir, 'packed-refs'), 'utf8');
       const line = packed.split('\n').find((entry) => entry.endsWith(` ${ref}`));
       return line ? line.split(' ')[0] : '';
     }
