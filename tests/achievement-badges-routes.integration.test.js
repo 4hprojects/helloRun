@@ -257,7 +257,8 @@ test('runner badge endpoints return own badges and featured badge update is owne
   assert.match(publicCollectionHtml, /Verified badge collection/);
   assert.match(publicCollectionHtml, /Verified badges/);
   assert.match(publicCollectionHtml, /Share this collection/);
-  assert.match(publicCollectionHtml, /data-copy-collection-link/);
+  assert.match(publicCollectionHtml, /data-share-action="copy"/);
+  assert.match(publicCollectionHtml, new RegExp(`data-share-url="[^"]*/runners/${seed.runner.userId}/badges"`));
   assert.doesNotMatch(publicCollectionHtml, /Collection Summary/);
   assert.match(publicCollectionHtml, new RegExp(`/runners/${seed.runner.userId}/badges/share-image\\.jpg`));
   assert.match(publicCollectionHtml, new RegExp(targetBadge.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));

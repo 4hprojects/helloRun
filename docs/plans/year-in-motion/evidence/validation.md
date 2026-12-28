@@ -54,11 +54,44 @@ Mixed cold/warm sampling previously showed a 1.2-second tail; the warm p95 rerun
 
 ## External gates
 
-Blocked: verified staging access; PostgreSQL award/audit and Redis interoperability;
-Safari, physical devices, browser UI zoom and assistive technology; staging performance SLOs.
+Historical December 27 gaps (superseded by December 28 continuation below):
+remote staging access, local real-store interoperability, WebKit/native zoom and
+assistive technology. See the updated local proof and remaining manual gates below.
 Local measurements do not establish staging capacity.
 
 Owner actions: review PR/evidence and consent/retention copy; verify backups, additive
 indexes and migration targets; authorize merge, deployment and activation. Those production
 operations were deliberately not run. See [owner actions](../OWNER-ACTIONS.md) and
 the [rollback runbook](../operational-runbook.md).
+
+## December 28 phase 8 continuation
+
+Owner confirmed no remote staging exists and approved isolated local rehearsal.
+Main `13b69944a269f06ace5652eed5e35992c6c7b5d5` is merged as `8f80c1d`.
+Node 22.23.1 remains unchanged; no dependency changes. The earlier counts above
+are historical proof, not claims for the final tree. Final regression results follow.
+
+- `verify-year-in-motion-stack.js`: 14 real MongoDB/PostgreSQL/Redis checks pass,
+  including binary backup/restore, real audit/award/cache paths, outages, rollback,
+  quotas/concurrency and scoped deletion. Uses exact dedicated database
+  `hellorun_yim_phase8_test` and own Redis on loopback port 6382.
+- `check-year-in-motion-browser.js`: 15 Chromium scenarios pass.
+- `check-year-in-motion-firefox.js`: 15 Firefox scenarios pass.
+- `check-year-in-motion-webkit.js --playwright-module=/home/henz/Documents/MyProjects/HelloTasks/node_modules/playwright-core --webkit-executable=/home/henz/.cache/ms-playwright/webkit-2306/pw_run.sh`:
+  15 Linux WebKit scenarios pass; existing cached build and driver recorded.
+- `check-year-in-motion-native-zoom.js`: six native Firefox 200% zoom checks pass;
+  browser UI zoom is confirmed through Firefox ZoomManager.
+- `verify-year-in-motion.js --qr-module=/tmp/hellorun-yim-qa.r8CIcE/node_modules/jsqr`:
+  four fixed PNG sizes and eight independent QR decodes pass. Latest timings were
+  collected alongside regressions; interpret their contention, sample counts and
+  raw memory separately from warm database and real HTTP export measurements.
+- The main branch share-menu update removed a legacy collection copy selector.
+  The integration assertion now verifies the new copy action and correct public
+  collection URL; all four badge-route integration cases pass on rerun.
+
+`check-year-in-motion-assistive.py` reports blocked: host AT-SPI isolation did not
+meet its strict process-ownership guard. It stopped before traversing unowned
+applications. Human screen-reader usability and physical Safari remain unavailable,
+not passed. Native zoom, WebKit accessible-name checks and ARIA snapshots pass.
+Production capacity, policy/retention approval, production indexes/migrations and
+activation remain separate gates. No production operations were performed.

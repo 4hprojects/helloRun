@@ -1,5 +1,17 @@
 # December 2026 Changelog
 
+## December 28 — Year in Motion isolated release rehearsal
+
+Owner accepted isolated local rehearsal because no remote staging exists. Fourteen
+real MongoDB/PostgreSQL/Redis checks pass, including binary backup/restore, audit
+and award provenance, cache invalidation, outages, quotas, rollback and deletion.
+Fifty-one automated Chromium, Firefox, WebKit and native zoom scenarios pass.
+Fixes bound stalled Redis commands, renew each job lease at claim time, improve
+focus contrast and prevent automatic production DDL for seven feature models.
+Human screen-reader usability and physical Safari remain activation checks.
+Production data, flags and deployment remain untouched. See the updated
+[verification record](../plans/year-in-motion/evidence/validation.md).
+
 ## December 27 — Year in Motion v1.1 review preparation
 
 Implemented private annual summaries, dashboard, manual recap, saved Studio designs,

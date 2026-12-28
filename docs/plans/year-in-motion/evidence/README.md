@@ -22,14 +22,18 @@ The supplied reference PNG remains design-only.
 reduced-motion preference, keyboard recap navigation/replay and ready Studio previews.
 An early run exposed Studio grid/table minimum widths and footer link wrapping at
 200% text; scoped CSS fixes passed the rerun. Screenshots are viewport captures.
-Safari, physical devices and assistive technology remain staging gates.
+Physical Safari/devices and human assistive-technology usability remain activation checks.
 
 [Firefox results](firefox-checks.json) add 15 native WebDriver BiDi scenarios with
 the same widths and text resizing, reduced motion, ready previews and keyboard
 navigation. Example captures: [dashboard](firefox-dashboard-320.png),
 [recap](firefox-recap-320.png), [Studio](firefox-studio-1440.png).
-Safari, physical devices, browser UI zoom and assistive technology remain staging
-gates. Both local drivers use only invented loopback fixtures.
+WebKit adds 15 scenarios and native Firefox 200% browser zoom adds six, for 51
+automated scenarios total. See [WebKit results](phase8-webkit.json),
+[native zoom](phase8-native-zoom.json), and the three WebKit accessibility-tree
+snapshots. Physical Safari and human screen-reader usability remain unavailable.
+The [AT-SPI attempt](phase8-assistive.json) stopped at its strict ownership guard;
+it is blocked, not a passing usability assessment. Drivers use invented loopback fixtures.
 
 ## Fixtures and security
 
@@ -47,9 +51,13 @@ fixed dimensions and no EXIF/XMP. Three simultaneous renders admit two and rejec
 the third. Existing service-worker rules send HTML, API, writes and downloads to
 the network; only allowlisted static paths enter the cache.
 
-Identity review uses real local Mongo transactions with an isolated audit stub;
-it proves cross-owner rejection and preservation of authority metrics. Production
-PostgreSQL audit/award interoperability still requires staging credentials.
+The [phase 8 real-store rehearsal](phase8-stack.json) passes 14 checks against
+dedicated local MongoDB 7, PostgreSQL 16 and Redis 7. It proves real PostgreSQL
+award/revocation, audit idempotency, transactional identity correction, Redis cache
+isolation/invalidation and quota sharing, audited flag rollback, PostgreSQL outage
+fail-closed behavior, stalled-Redis fallback and scoped deletion. Eight simultaneous
+preview requests admit two renders and reject six. No remote staging exists; owner
+approved this isolated substitute. Local proof does not establish production capacity.
 
 ## Performance and migration proof
 
@@ -74,4 +82,16 @@ Rollback rehearsal closes private routes with the stored switch while the generi
 QR page stays available. Audited main also boots and serves local core routes with
 the additive feature records present. Account cleanup removes only the selected
 owner's derived records. Follow the [runbook](../operational-runbook.md) for operator
-steps; production migration, merge, deployment and activation remain owner gates.
+steps. Actual binary backup/restore now proves a restored working private summary,
+including its goal and badge. Nonce restore databases are removed after proof;
+backups remain local mode-0600 files. Production migration and activation remain
+owner gates; main push remains conditional on regression and unresolved-gate review.
+
+## Phase 8 fixes
+
+Real outage testing exposed an unbounded stalled Redis command; commands now time
+out after one second. Slow-batch testing exposed shortened worker leases; each
+claim now receives 60 seconds from its own claim time. Production child-process
+testing proves automatic collection/index DDL is off for seven feature-owned or
+augmented models. WebKit exposed low-contrast focus on blue buttons and sticky-nav
+interception; scoped focus, scroll margin and reduced-motion fixes pass.

@@ -1,6 +1,6 @@
 # Year in Motion operational runbook
 
-Reconciled: 2026-12-24. Canonical owner: ROADMAP YIM-01.
+Reconciled: 2026-12-28. Canonical owner: ROADMAP YIM-01.
 Status: Implemented; production/live verification pending.
 
 ## Environment and ownership
@@ -20,9 +20,14 @@ The source schemas add optional identity, attribution, timing and identity-revie
 fields. Old code ignores them. New code accepts unmigrated records conservatively.
 New compound indexes are runnerId/status/runDate and runnerId/_id; private settings
 have unique runner/year keys. Telemetry expires through a 30-day Mongo TTL index.
-The existing application's Mongo auto-index behavior remains unchanged: review index
-creation before any production deployment. Production deploy/index writes need owner
-approval and recoverable backup evidence.
+Production disables automatic collection/index creation for AnnualGoal, SummaryDesign,
+YearInMotionSettings, YearInMotionTelemetry, YearInMotionJob, Submission and
+AccumulatedActivitySubmission. Definitions remain additive. Before activation, an
+approved operator must create the five derived collections and required indexes,
+including unique owner/year keys and telemetry TTL. Do not call syncIndexes: it may
+drop unrelated indexes. Review model indexes and use explicit createIndexes only
+against verified targets after backup and owner approval. Existing source authority
+and unrelated model behavior remain intact.
 
 Start with an explicit isolated target:
 
@@ -60,8 +65,10 @@ change or browse these controls. Admin operations do not list private recaps.
 
 Before activation, record owner approval for policy copy, seven-day attribution,
 30-day raw telemetry retention, staged rollout, backup/index writes and deployment
-SHA. Verify an explicitly approved staging environment, PostgreSQL award provenance,
-real mobile browsers and assistive technology. Local evidence cannot replace these.
+SHA. No remote staging exists; owner approved isolated local rehearsal on December 28.
+Real local award/audit/Redis and backup/restore proof is complete. Verify physical
+Safari/mobile browsers and human assistive-technology usability before activation.
+Local measurements do not establish production capacity.
 First edition stays 2026 after year rollover. Release has no fixed January deadline.
 
 ## Freshness and failure handling
@@ -73,6 +80,7 @@ cross-year changes logically invalidate all older keys even if a writer misses a
 notification. Old keys expire after 15 minutes. Goals/designs have separate optimistic
 versions. Export checks source revision again after rendering.
 
+Redis commands time out after 1,000 ms; a stalled connection cannot wait indefinitely.
 Redis failure uses a bounded authoritative read. Each source is capped at 10,000
 rows with a three-second Mongo query bound. Larger histories return an explicit
 support-review state; increasing this limit needs measured operational work.
@@ -157,3 +165,25 @@ regression run does not rewrite reviewed artifacts. To refresh the committed dat
 measurement deliberately, set
 `YIM_BENCHMARK_OUTPUT=docs/plans/year-in-motion/evidence/database-benchmarks.json`
 when running `tests/year-in-motion.integration.test.js` against the approved local database.
+
+## Isolated phase 8 rehearsal
+
+`verify-year-in-motion-stack.js` refuses non-loopback targets, database names other
+than `hellorun_yim_phase8_test`, or a Redis endpoint other than port 6382. Use a
+dedicated ephemeral Redis instance, never another application’s Redis. Supply
+explicit MONGODB_URI, DATABASE_URL, REDIS_URL and DOTENV_CONFIG_PATH=/dev/null.
+Apply canonical PostgreSQL migrations to the dedicated database first. The script
+verifies all migration filenames, real badges/audits, cache invalidation, HTTP
+authorization/CSRF, concurrency, outages, rollback and account deletion.
+
+The script creates mode-0600 local pg_dump/mongodump archives under ignored tmp,
+restores into nonce-named isolated databases, proves a working restored summary
+(14,000 meters, one badge, 2,027,000-meter goal), then drops only those temporary
+restore databases. Primary rehearsal authority remains intact. Binary backups are
+not committed. Production restores remain separate approved operations.
+
+Additional QA scripts: check-year-in-motion-webkit.js (explicit existing local
+Playwright module and WebKit executable), check-year-in-motion-native-zoom.js
+(disposable Firefox profile), and check-year-in-motion-assistive.py (strict isolated
+process-ownership guard). The latter reports blocked when host isolation fails;
+ARIA snapshots and automated checks do not replace human screen-reader usability.
