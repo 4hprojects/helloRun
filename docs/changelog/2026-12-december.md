@@ -1,5 +1,12 @@
 # December 2026 Changelog
 
+## December 28 — Year in Motion merge approval
+
+Owner approved merging PR #85 after automated gates pass with all switches off.
+Physical Safari and human screen-reader checks remain required before activation.
+Production collection/index changes, policy review and activation retain separate
+owner gates. The approval record changes documentation only.
+
 ## December 28 — Year in Motion isolated release rehearsal
 
 Owner accepted isolated local rehearsal because no remote staging exists. Fourteen

@@ -13,7 +13,7 @@ Status: implementation started on 2026-12-24. Canonical owner: ROADMAP YIM-01.
 | 5 Goals/achievements | passed | 2026-12-24: owner/version/CSRF/concurrency and independent 2027K tests; dual-target completion date fixture | Real local PostgreSQL earned/revoked award parity passes |
 | 6 Campaign | passed | 2026-12-27: real signup persistence/rejection/retry proof; consent-off, expiry and outage fixtures pass | Retention and activation approval required |
 | 7 Hardening | passed | 2026-12-27: 17 isolated feature integration tests and 22 focused units pass; ownership, CSRF, versions, leases, quotas, deletion and PWA exclusion | Real local PostgreSQL audit/awards and Redis interoperability pass; production remains gated |
-| 8 Release ready | blocked | 2026-12-28: 3,037 units, 580 general integrations, 48 dedicated OCR integrations, 61 smoke checks, 14 real-store checks, 51 browser scenarios and eight QR decodes pass; CI green on f2464ce | Automated local rehearsal complete. Owner accepted no-staging substitute. Physical Safari/human screen reader unavailable; merge-with-flags-off exception requested. Production activation remains separate |
+| 8 Review readiness | passed | 2026-12-28: 3,037 units, 580 general integrations, 48 dedicated OCR integrations, 61 smoke checks, 14 real-store checks, 51 browser scenarios and eight QR decodes pass; CI green on b412fc2 | Automated local rehearsal complete. Owner approved merge with switches off after automated gates pass; unavailable physical Safari/human screen-reader checks remain required before activation |
 Allowed states: not started, in progress, blocked, failed, passed. A passing gate requires actual evidence. Record date, tests, failures, next phase and commit hash per update.
 
 ## Phase 8 continuation — December 28, 2026
@@ -32,5 +32,14 @@ Final clean general regression: 580 tests pass, zero failures/skipped tests. Sev
 OCR suite safety guards are covered by the separate 48-test OCR invocation.
 Warm 9,001-row summary p95 is 359.70 ms (20 samples after five warmups; Redis off);
 real HTTP export p95 is 934.99 ms (four samples). These are local measurements.
-No unresolved automated test failure remains. Main is unchanged pending the
-requested manual-check exception; switches and production data remain untouched.
+No unresolved automated test failure remains. Owner approved merge with switches
+off after automated gates pass. Physical Safari and human screen-reader usability
+remain required before activation. Production data and switches remain untouched.
+
+## Merge approval — December 28, 2026
+
+Owner explicitly approved: “Merge with switches off after automated gates pass;
+retain manual checks before activation.” Phase 8 review readiness is passed under
+that exception. CI run 52214715111 passes on b412fc2. No additional runtime code
+changes accompany this approval record. Activation, policy review, production
+collection/index writes and the remaining manual checks retain their separate gates.

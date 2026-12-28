@@ -20,7 +20,9 @@ PostgreSQL award/audit, Redis, binary backup/restore and 51 automated browser
 scenarios pass. Physical Safari and human screen-reader checks remain unavailable.
 Production migration, manual activation checks and activation remain owner gates
 under YIM-01; 3,037 units, 580 general integrations, 48 OCR integrations and 61 smoke checks
-pass. Main push awaits the requested manual-check exception; production stays off.
+pass. Owner approved merge with all switches off after automated gates pass.
+Physical Safari and human screen-reader checks remain required before activation;
+production-data and activation approvals remain separate.
 
 **Forward priorities and the tracked checklist:** [ROADMAP.md](ROADMAP.md)
 

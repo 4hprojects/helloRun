@@ -144,3 +144,13 @@ seven OCR suites, all covered by the dedicated zero-skip run.
 **Owner actions:** resolve manual-check exception; approve production targets,
 backup/index creation, policy/retention and activation. No production operation,
 merge, deployment, feature activation or provider-data access was performed.
+
+## Owner-approved merge gate — December 28
+
+Owner explicitly approved merging after automated gates pass with all switches off,
+retaining physical Safari and human screen-reader checks before activation. This
+resolves the merge-readiness block above; it does not mark unavailable manual
+checks passed or authorize production data/index changes or feature activation.
+Final runtime head b412fc2 passes CI run 52214715111: 3,035 passes, two optional
+OCR skips, zero failures; both skipped cases passed locally. Approval documentation
+adds no runtime changes and receives the existing CI before merge.
