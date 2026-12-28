@@ -1,0 +1,142 @@
+- main:
+  - link "Runner dashboard":
+    - /url: /runner/dashboard
+  - heading "Year in Motion" [level=1]
+  - paragraph: Your approved HelloRun activity, one year at a time.
+  - text: Your year
+  - combobox "Your year":
+    - option "2026" [selected]
+  - button "View year"
+  - text: Year to date · 2026 Asia/Manila · As of 12/24/2026 Private to you
+  - region "Total approved distance":
+    - paragraph: Total approved distance
+    - strong: 1,140 km
+    - paragraph: 120 unique approved runs · 120 active days
+    - link "View my recap":
+      - /url: /runner/year-in-motion/2026/recap
+    - link "Create my summary":
+      - /url: /runner/year-in-motion/2026/studio
+  - region "Your year at a glance":
+    - heading "Your year at a glance" [level=2]
+    - term: Total runs
+    - definition: "120"
+    - term: Average distance
+    - definition: 9.5 km
+    - term: Average elapsed pace
+    - definition: 6:00/km
+    - term: Average elapsed time
+    - definition: 57 min
+    - term: Active days
+    - definition: "120"
+    - term: Active months
+    - definition: "12"
+    - term: Events completed
+    - definition: "0"
+    - term: Badges earned
+    - definition: "0"
+    - paragraph: "Elapsed-time coverage: 120 of 120 runs. Unknown or mixed timing is unavailable."
+    - paragraph:
+      - link "View private badge collection":
+        - /url: /runner/profile#badges
+      - text: ·
+      - link "Review qualifying submissions":
+        - /url: /runner/submissions
+      - text: ·
+      - link "View event results":
+        - /url: /my-registrations
+  - region "Twelve months of motion":
+    - heading "Twelve months of motion" [level=2]
+    - group:
+      - text: Monthly numbers
+      - table "Approved activity by month":
+        - caption: Approved activity by month
+        - rowgroup:
+          - row "Month Distance Runs Elapsed time":
+            - columnheader "Month"
+            - columnheader "Distance"
+            - columnheader "Runs"
+            - columnheader "Elapsed time"
+        - rowgroup:
+          - row "1 90 km 10 540 min":
+            - rowheader "1"
+            - cell "90 km"
+            - cell "10"
+            - cell "540 min"
+          - row "2 100 km 10 600 min":
+            - rowheader "2"
+            - cell "100 km"
+            - cell "10"
+            - cell "600 min"
+          - row "3 90 km 10 540 min":
+            - rowheader "3"
+            - cell "90 km"
+            - cell "10"
+            - cell "540 min"
+          - row "4 100 km 10 600 min":
+            - rowheader "4"
+            - cell "100 km"
+            - cell "10"
+            - cell "600 min"
+          - row "5 90 km 10 540 min":
+            - rowheader "5"
+            - cell "90 km"
+            - cell "10"
+            - cell "540 min"
+          - row "6 100 km 10 600 min":
+            - rowheader "6"
+            - cell "100 km"
+            - cell "10"
+            - cell "600 min"
+          - row "7 90 km 10 540 min":
+            - rowheader "7"
+            - cell "90 km"
+            - cell "10"
+            - cell "540 min"
+          - row "8 100 km 10 600 min":
+            - rowheader "8"
+            - cell "100 km"
+            - cell "10"
+            - cell "600 min"
+          - row "9 90 km 10 540 min":
+            - rowheader "9"
+            - cell "90 km"
+            - cell "10"
+            - cell "540 min"
+          - row "10 100 km 10 600 min":
+            - rowheader "10"
+            - cell "100 km"
+            - cell "10"
+            - cell "600 min"
+          - row "11 90 km 10 540 min":
+            - rowheader "11"
+            - cell "90 km"
+            - cell "10"
+            - cell "540 min"
+          - row "12 100 km 10 600 min":
+            - rowheader "12"
+            - cell "100 km"
+            - cell "10"
+            - cell "600 min"
+  - heading "A run to remember" [level=2]
+  - paragraph: 14 km
+  - paragraph: Your longest approved run · 2026-02-05
+  - link "View private source":
+    - /url: /runner/submissions/synthetic-49
+  - heading "Your personal annual goal" [level=2]
+  - paragraph: Choose your own distance target. This does not enroll you in an event or change challenge progress.
+  - paragraph:
+    - strong: 1,140 km
+    - text: of 1,200 km · 95%
+  - progressbar "Personal annual goal progress"
+  - text: Distance target in km
+  - spinbutton "Distance target in km": "1200"
+  - button "Save my goal"
+  - button "Remove my goal"
+  - status
+  - heading "Find your next event" [level=2]
+  - paragraph: Each challenge has its own registration, dates, and approved progress.
+  - link "Explore Active Quest":
+    - /url: /active-quest
+  - link "Explore 2027K":
+    - /url: /events/2027k-hellorun-challenge
+  - group: What counts in your year

@@ -1,0 +1,150 @@
+{
+  "synthetic": true,
+  "engine": "Linux WebKit",
+  "cachedBuild": "webkit-2306",
+  "driverVersion": "1.61.1",
+  "results": [
+    {
+      "view": "dashboard",
+      "textScale": 1,
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "dashboard",
+      "textScale": 1,
+      "width": 390,
+      "scrollWidth": 390,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "dashboard",
+      "textScale": 1,
+      "width": 768,
+      "scrollWidth": 768,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "dashboard",
+      "textScale": 1,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true,
+      "focusIndicator": {
+        "outline": "rgb(255, 253, 248)",
+        "width": 3,
+        "background": "rgb(7, 95, 135)",
+        "contrast": 6.895576865220929
+      }
+    },
+    {
+      "view": "dashboard",
+      "textScale": 2,
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "recap",
+      "textScale": 1,
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "recap",
+      "textScale": 1,
+      "width": 390,
+      "scrollWidth": 390,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "recap",
+      "textScale": 1,
+      "width": 768,
+      "scrollWidth": 768,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "recap",
+      "textScale": 1,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "recap",
+      "textScale": 2,
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "studio",
+      "textScale": 1,
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "studio",
+      "textScale": 1,
+      "width": 390,
+      "scrollWidth": 390,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "studio",
+      "textScale": 1,
+      "width": 768,
+      "scrollWidth": 768,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "studio",
+      "textScale": 1,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    },
+    {
+      "view": "studio",
+      "textScale": 2,
+      "width": 320,
+      "scrollWidth": 320,
+      "reducedMotion": true,
+      "unnamedControls": [],
+      "accessibleHeading": true
+    }
+  ],
+  "limitation": "Linux WebKit is not a physical Safari device or a human screen-reader usability assessment."
+}

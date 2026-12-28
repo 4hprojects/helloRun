@@ -1,0 +1,105 @@
+{
+  "synthetic": true,
+  "environment": "Dedicated loopback rehearsal; no remote staging exists",
+  "versions": {
+    "node": "v22.23.1",
+    "mongo": "7.0.43",
+    "postgres": "16.15"
+  },
+  "checks": [
+    {
+      "name": "dedicated stores and canonical migrations",
+      "status": "passed",
+      "durationMs": 59.053045999999995
+    },
+    {
+      "name": "real PostgreSQL award and 14 km dedup parity",
+      "status": "passed",
+      "durationMs": 75.76813499999992
+    },
+    {
+      "name": "real Redis owner isolation and source invalidation",
+      "status": "passed",
+      "durationMs": 75.76481999999999
+    },
+    {
+      "name": "real award revocation invalidates cached count",
+      "status": "passed",
+      "durationMs": 26.606460000000084
+    },
+    {
+      "name": "real audited Mongo transaction preserves event credit",
+      "status": "passed",
+      "durationMs": 116.14828599999998
+    },
+    {
+      "name": "real-stack HTML and JSON parity with CSRF",
+      "status": "passed",
+      "durationMs": 70.16527399999995
+    },
+    {
+      "name": "four real-stack direct PNG downloads",
+      "status": "passed",
+      "durationMs": 588.3154089999998
+    },
+    {
+      "name": "real HTTP render concurrency rejects excess work",
+      "status": "passed",
+      "durationMs": 311.38237200000003
+    },
+    {
+      "name": "audited flag rollback and stale-admin-version rejection",
+      "status": "passed",
+      "durationMs": 107.85452199999963
+    },
+    {
+      "name": "PostgreSQL outage blocks unaudited flag writes",
+      "status": "passed",
+      "durationMs": 1740.309588
+    },
+    {
+      "name": "Redis stalled connection falls back within four seconds",
+      "status": "passed",
+      "durationMs": 3091.9026319999994
+    },
+    {
+      "name": "Redis-backed export quota is per owner across sessions",
+      "status": "passed",
+      "durationMs": 191.75597299999936
+    },
+    {
+      "name": "isolated Mongo/PostgreSQL backup restores a working private summary",
+      "status": "passed",
+      "durationMs": 11620.864833
+    },
+    {
+      "name": "source authority survives rehearsal and scoped derived deletion",
+      "status": "passed",
+      "durationMs": 24.558936000001268
+    }
+  ],
+  "measurements": {
+    "httpExport": {
+      "samples": 4,
+      "p50Ms": 89.86943399999973,
+      "p95Ms": 237.4123099999997
+    },
+    "previewConcurrency": {
+      "requests": 8,
+      "rendered": 2,
+      "rejected": 6
+    },
+    "serverMemoryKiB": {
+      "rss": 292136,
+      "highWaterMark": 292136
+    },
+    "backup": {
+      "postgresBytes": 207574,
+      "mongoBytes": 130506,
+      "restoredDistanceMeters": 14000,
+      "restoredBadges": 1,
+      "restoredGoalMeters": 2027000
+    }
+  },
+  "failed": 0
+}

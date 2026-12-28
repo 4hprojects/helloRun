@@ -1,0 +1,16 @@
+- main:
+  - link "Close recap":
+    - /url: /runner/year-in-motion?year=2026
+  - heading "Your 2026 in motion" [level=1]
+  - paragraph: Year to date · Asia/Manila · Private to you
+  - status: Card 1 of 7
+  - paragraph: HelloRun · 2026
+  - heading "A year made of your runs." [level=2]
+  - paragraph: Every approved run is part of your story. Explore at your own pace.
+  - navigation "Recap controls":
+    - button "Back" [disabled]
+    - button "Next"
+    - button "Replay"
+    - link "Skip to Studio":
+      - /url: /runner/year-in-motion/2026/studio?revision=dd047afc3c4126f40a46a8acb39f37a1d20ce65c438f2cc4d3735542c8529be0
+  - paragraph: No autoplay. Use Back and Next, or the left and right arrow keys.
