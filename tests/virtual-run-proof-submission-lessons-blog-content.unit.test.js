@@ -52,18 +52,20 @@ test('approved evidence blocks are unique, semantic, lazy, captioned, and privac
 
   assert.equal(standaloneImages.length, 4);
   assert.equal(galleries.length, 2);
-  assert.equal(images.length, 13);
-  assert.equal(new Set(urls).size, 13);
-  assert.equal(new Set(alts).size, 13);
+  assert.equal(images.length, 12);
+  assert.equal(new Set(urls).size, 12);
+  assert.equal(new Set(alts).size, 12);
   assert.ok(alts.every(Boolean));
   assert.ok(captions.every(Boolean));
-  assert.equal((payload.contentHtml.match(/<figure\b/g) || []).length, 13);
-  assert.equal((payload.contentHtml.match(/loading="lazy"/g) || []).length, 13);
-  assert.equal((payload.contentHtml.match(/<figcaption>/g) || []).length, 13);
+  assert.equal((payload.contentHtml.match(/<figure\b/g) || []).length, 12);
+  assert.equal((payload.contentHtml.match(/loading="lazy"/g) || []).length, 12);
+  assert.equal((payload.contentHtml.match(/<figcaption>/g) || []).length, 12);
   assert.match(payload.contentHtml, /class="blog-image-gallery blog-image-gallery--accepted"/);
   assert.match(payload.contentHtml, /class="blog-image-gallery blog-image-gallery--rejected"/);
   assert.match(payload.contentHtml, /blog-proof-outcome--clarification/);
-  assert.doesNotMatch(payload.contentHtml, /Menilyn|Zapanta|Janice|Balangen|Grail|Bacasen|@|NEEDS HELLO RUN DATA/i);
+  assert.doesNotMatch(payload.contentHtml, /@|NEEDS HELLO RUN DATA/i);
+  assert.ok(images.every((image) => image.url.startsWith('/images/blog/examples/')));
+  assert.ok(captions.every((caption) => /^Recreated\b/.test(caption)));
 });
 
 test('cover and evidence publication copies are readable WebP assets', async () => {

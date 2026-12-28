@@ -152,12 +152,13 @@ test('disableAdLocals turns off scripts and placements', () => {
   assert.equal(res.locals.ads.canRender(), false);
 });
 
-test('proof guides show existing evidence images and link to both first-hand articles', () => {
+test('proof guides show recreated examples and link to both first-hand articles', () => {
   for (const name of ['how-to-submit-run-proof', 'valid-run-proof-guide', 'virtual-run-submission-rejection-guide']) {
     const { contentHtml } = require(`../src/content/${name}`).buildArticlePayload({ coverImageUrl: '/images/cover.webp' });
     const images = [...contentHtml.matchAll(/<img src="([^"]+)" alt="[^"]+"/g)].map((match) => match[1]);
     assert.ok(images.length >= 2, name);
     for (const image of images) assert.ok(fs.existsSync(path.join(ROOT, 'src/public', image)), image);
+    for (const image of images) assert.match(image, /^\/images\/blog\/examples\//);
     assert.match(contentHtml, /href="\/blog\/virtual-run-proof-submission-lessons"/);
     assert.match(contentHtml, /href="\/blog\/common-gps-screenshot-problems-virtual-run"/);
   }

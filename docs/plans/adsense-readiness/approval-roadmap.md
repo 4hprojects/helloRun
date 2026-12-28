@@ -30,11 +30,14 @@ AdSense confirmed ownership but rejected the site for "Low value content". **Do 
 another review until the gate below passes.** Approval is not guaranteed.
 
 Repository work is complete: only index-approved posts are listed, finished events and thin
-categories are `noindex`, and three proof guides include real anonymized evidence.
+categories are `noindex`, and three proof guides include recreated examples with invented values. Participant proof must
+not be used in public content without written permission.
 
 Production steps, in order. Each needs owner approval:
 
-- [ ] Deploy the change.
+- [ ] Deploy the change, including the recreated examples.
+- [ ] Purge `/images/blog/evidence/*` from the Cloudflare cache and confirm the old URLs
+      return 404.
 - [ ] Publish `virtual-run-proof-submission-lessons` and
       `common-gps-screenshot-problems-virtual-run`. Run the dry run first, then approve each
       for indexing in the admin review page.

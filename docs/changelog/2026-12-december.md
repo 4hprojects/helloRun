@@ -1,5 +1,18 @@
 # December 2026 Changelog
 
+## December 28 — Recreated run-proof examples
+
+Two unpublished articles and three proof guides used cropped screenshots from participant
+submissions. Activity proof is private under the Privacy Policy, so public content now uses
+recreated examples only.
+
+- Replaced every participant crop with a recreated example. Values are invented, and each
+  image and caption says so. `src/scripts/generate-proof-examples.js` draws them.
+- Rewrote the matching case descriptions. The lessons article keeps its snapshot totals.
+- Removed the original crops and tidied two related tests.
+
+Neither article was published and no live guide showed the crops. Not deployed.
+
 ## December 28 — AdSense low-value content fixes
 
 AdSense rejected `hellorun.online` for "Low value content". Google did not name any pages.
