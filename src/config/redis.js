@@ -10,6 +10,8 @@ if (process.env.REDIS_URL) {
       lazyConnect: true,
       enableReadyCheck: true,
       maxRetriesPerRequest: 1,
+      // A connected but stalled server must reach callers' existing fallback paths.
+      commandTimeout: 1000,
       retryStrategy(times) {
         // Never give up: commands already fail fast (maxRetriesPerRequest: 1) and
         // callers check client.status before use, so reconnecting in the background

@@ -1,7 +1,10 @@
 'use strict';
 const mongoose = require('mongoose');
 const { Schema } = mongoose;
-function model(name, schema) { return mongoose.models[name] || mongoose.model(name, schema); }
+function model(name, schema) {
+  if (process.env.NODE_ENV === 'production') { schema.set('autoIndex', false); schema.set('autoCreate', false); }
+  return mongoose.models[name] || mongoose.model(name, schema);
+}
 const owned = { runnerId: { type: Schema.Types.ObjectId, ref: 'User', required: true }, year: { type: Number, min: 2026, max: 9999, required: true }, version: { type: Number, min: 0, default: 1 } };
 const goal = new Schema({ ...owned, targetMeters: { type: Number, min: 100, max: 100000000, default: null } }, { timestamps: true });
 goal.index({ runnerId: 1, year: 1 }, { unique: true });

@@ -52,6 +52,8 @@ function identityFields(row) {
 }
 
 function applyYearInMotionIdentity(schema) {
+  // Production index/collection writes require the separate owner migration gate.
+  if (process.env.NODE_ENV === 'production') { schema.set('autoIndex', false); schema.set('autoCreate', false); }
   schema.add({
     canonicalActivityId: { type: String, maxlength: 64, default: '', index: true },
     activityAttribution: {

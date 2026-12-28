@@ -13,7 +13,7 @@ async function processBatch() {
     for (let count = 0; count < 5; count += 1) {
       if (!(await getSettings()).enabled) break;
       const job = await Job.findOneAndUpdate({ attempts: { $lt: 3 }, $or: [{ state: 'pending' }, { state: 'running', leaseUntil: { $lt: now } }] },
-        { $set: { state: 'running', leaseUntil: new Date(now.getTime() + 60000) }, $inc: { attempts: 1 } }, { new: true, sort: { updatedAt: 1 } });
+        { $set: { state: 'running', leaseUntil: new Date(Date.now() + 60000) }, $inc: { attempts: 1 } }, { new: true, sort: { updatedAt: 1 } });
       if (!job) break;
       try {
         await getSummary(job.runnerId, job.year);

@@ -65,3 +65,37 @@ test('telemetry is consent gated, minimal, deduplicated and honors first touch',
   req.session.yimCampaign.at = 0;
   assert.equal((await track(req, 'dashboard_opened', { settings: options.settings })).tracked, false);
 });
+test('slow earlier jobs do not shorten later recompute leases', async () => {
+  const vm = require('node:vm');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  let clock = 0;
+  const claims = [];
+  const pending = ['first', 'second'];
+  const module = { exports: {} };
+  const jobs = {
+    updateMany: async () => {}, updateOne: async () => {},
+    findOneAndUpdate: async (_filter, update) => {
+      const id = pending.shift(); if (!id) return null;
+      claims.push({ at: clock, until: update.$set.leaseUntil.getTime() });
+      return { _id: id, runnerId: 'synthetic', year: 2026, attempts: 1, leaseUntil: update.$set.leaseUntil };
+    }
+  };
+  class ClockDate extends Date { constructor(value) { super(value === undefined ? clock : value); } static now() { return clock; } }
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/workers/year-in-motion-worker.js'), 'utf8'), {
+    module, Date: ClockDate, setInterval, clearInterval,
+    require: (name) => name.endsWith('YearInMotion') ? { Job: jobs } : {
+      getSettings: async () => ({ enabled: true }), operatorEnabled: () => true,
+      getSummary: async () => { clock += 35000; }
+    }
+  });
+  await module.exports.processBatch();
+  assert.deepEqual(claims.map((claim) => claim.until - claim.at), [60000, 60000]);
+});
+test('production boot retains index definitions without automatic feature DDL', () => {
+  const { execFileSync } = require('node:child_process');
+  const source = "const models=[require('./src/models/Submission'),require('./src/models/AccumulatedActivitySubmission'),...Object.values(require('./src/models/YearInMotion'))]; console.log(JSON.stringify(models.map(model=>({name:model.modelName,autoIndex:model.schema.options.autoIndex,autoCreate:model.schema.options.autoCreate,indexes:model.schema.indexes().length}))));";
+  const result = JSON.parse(execFileSync(process.execPath, ['-e', source], { cwd: require('node:path').resolve(__dirname, '..'), env: { ...process.env, NODE_ENV: 'production', DATABASE_URL: '', REDIS_URL: '' }, encoding: 'utf8' }));
+  assert.equal(result.length, 7);
+  for (const model of result) { assert.equal(model.autoIndex, false, model.name); assert.equal(model.autoCreate, false, model.name); assert.ok(model.indexes > 0, model.name); }
+});
