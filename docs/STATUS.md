@@ -2,7 +2,7 @@
 
 **Source of truth for delivery status**
 
-**Last reconciled:** December 28, 2026
+**Last reconciled:** December 29, 2026
 
 **Evidence window:** repository evidence through documentation PR #45, plus
 read-only public, MongoDB, and PostgreSQL evidence observed November 15, 2026.
@@ -43,6 +43,9 @@ Do not request another review until the gate under REL-08 passes.
 The repository contains implementation and focused automated coverage for the
 core platform:
 
+- the admin Run Submissions review modal (December 29) now loads the submission instead of
+  staying on "Loading submission…". Merged in PR #102 and covered by DB-free tests. Not
+  deployed, and not checked in a real browser;
 - a Register again button after a paid registration is cancelled (December 28). It creates a new
   registration at the current price and keeps the cancelled record and its receipt for the
   organizer. Not deployed;

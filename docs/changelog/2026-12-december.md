@@ -1,5 +1,18 @@
 # December 2026 Changelog
 
+## December 29 — Admin submission review modal
+
+**Open Review** on `/admin/submissions` opened a modal that stayed on "Loading submission…".
+The link had no submission ID, so the page never requested the review panel. The organizer
+page was not affected.
+
+- The admin link and table row now carry the submission ID, and the row carries its status.
+- A modal link without an ID opens the full review page instead of an endless loading state.
+- After a decision, the row updates its Status badge, not its Type badge.
+
+Merged in PR #102 (`7a93c99f`) after CI passed, with new DB-free regression tests. Not
+deployed, and not checked in a real browser. The live check is under ROADMAP REL-02.
+
 ## December 28 — Recreated run-proof examples
 
 Two unpublished articles and three proof guides used cropped screenshots from participant
