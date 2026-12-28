@@ -24,6 +24,11 @@ pass. Owner approved merge with all switches off after automated gates pass.
 Physical Safari and human screen-reader checks remain required before activation;
 production-data and activation approvals remain separate.
 
+The homepage hero leaderboard became a carousel of active and upcoming public events in
+the repository December 28, 2026, replacing one hardcoded event. Unit tests and a local
+preview with in-memory events pass. Database-backed and deployed checks remain pending
+under HOME-01.
+
 **Forward priorities and the tracked checklist:** [ROADMAP.md](ROADMAP.md)
 
 **Deploying, verifying or rolling back:** [operations/deployment-runbook.md](operations/deployment-runbook.md)

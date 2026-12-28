@@ -46,7 +46,7 @@ const {
   getRunnerEarnedBadges,
   loadPublicBadgeVerification,
   getLeaderboardDiscoveryData,
-  getHomepageLeaderboard,
+  getHomepageLeaderboardSlides,
   getEventLeaderboard,
   getMyStanding,
   buildPublicEventSeo,
@@ -87,7 +87,7 @@ exports.getHome = async (req, res) => {
     const canonicalUrl = baseUrl ? `${baseUrl}/` : '';
     const ogImage = baseUrl ? `${baseUrl}/images/helloRun-icon.webp` : '';
 
-    const [activeEventsCount, approvedFinishersCount, approvedOrganizersCount, recentPostsRaw, carouselSettings, homeLeaderboard] = await Promise.all([
+    const [activeEventsCount, approvedFinishersCount, approvedOrganizersCount, recentPostsRaw, carouselSettings, homeLeaderboardSlides] = await Promise.all([
       Event.countDocuments({
         ...getPublicEventVisibilityQuery(now),
         $or: [
@@ -111,11 +111,11 @@ exports.getHome = async (req, res) => {
         .select('title slug excerpt category customCategory coverImageUrl readingTime publishedAt createdAt')
         .lean(),
       getHomepageCarouselSettings(),
-      getHomepageLeaderboard().catch((error) => {
+      getHomepageLeaderboardSlides({ now }).catch((error) => {
         logger.warn('Homepage leaderboard unavailable; rendering fallback hero.', {
           error: error?.message || String(error)
         });
-        return null;
+        return [];
       })
     ]);
     const featuredEvents = carouselSettings.enabled
@@ -163,7 +163,7 @@ exports.getHome = async (req, res) => {
       recentPosts,
       featuredEvents,
       carouselSettings,
-      homeLeaderboard
+      homeLeaderboardSlides
     });
   } catch (error) {
     logger.error('Error loading home page:', error);

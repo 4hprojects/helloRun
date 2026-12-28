@@ -1,5 +1,25 @@
 # December 2026 Changelog
 
+## December 28 — Homepage event leaderboard carousel
+
+The homepage hero showed standings for one hardcoded event, 2026K, which ends
+December 31. It now shows up to six public events that are active or upcoming.
+Events with verified results show their top five. Events without results show dates,
+distances, registration status, and a link to register. If one event's standings
+fail to load, only that slide is left out.
+
+Slides advance every seven seconds. They pause on hover, keyboard focus, a hidden tab,
+or when off screen, and stop after any manual move. A pause button is always available,
+and visitors who prefer reduced motion start paused. Finished events leave the carousel
+at their end date; their standings stay on `/leaderboard`.
+
+Featured events on the homepage and About page now list open events before upcoming and
+closed ones. Featured rank still applies within each group. The orange heading text now
+meets WCAG AA contrast, and left-aligned headings have a left-aligned underline.
+
+Checked with unit tests and a local browser preview using in-memory events. It has not
+been checked against a database or deployed. See ROADMAP HOME-01.
+
 ## December 28 — Year in Motion merge approval
 
 Owner approved merging PR #85 after automated gates pass with all switches off.

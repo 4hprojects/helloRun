@@ -74,6 +74,24 @@ test('homepage promoted events prefer active featured events and fill with autom
   assert.equal(promoted.some((event) => event.slug === 'past-event'), false);
 });
 
+test('homepage promoted events list open events before upcoming and closed ones', async () => {
+  const now = new Date('2026-05-28T00:00:00.000Z');
+  Event.find = createMockFind([
+    buildEvent({
+      _id: 'closed-featured',
+      slug: 'closed-featured',
+      homeFeatured: true,
+      homeFeaturedRank: 1,
+      registrationCloseAt: '2026-05-10T00:00:00.000Z'
+    }),
+    buildEvent({ _id: 'opens-later', slug: 'opens-later', registrationOpenAt: '2026-06-01T00:00:00.000Z' }),
+    buildEvent({ _id: 'open', slug: 'open' })
+  ]);
+
+  const promoted = await listHomepagePromotedEvents({ now, limit: 2 });
+  assert.deepEqual(promoted.map((event) => event.slug), ['open', 'opens-later']);
+});
+
 test('normalizeHomepageEventCard provides image fallback and public event link', () => {
   const card = normalizeHomepageEventCard(buildEvent({
     _id: 'card-event',
