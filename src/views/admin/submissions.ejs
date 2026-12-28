@@ -135,7 +135,7 @@
           </thead>
           <tbody>
             <% submissions.forEach((item) => { %>
-              <tr>
+              <tr data-submission-id="<%= item.id %>" data-status="<%= item.status %>">
                 <td class="admin-bulk-check-col"><input type="checkbox" name="submissionIds" value="<%= item.id %>" class="admin-bulk-cb"></td>
                 <td>
                   <strong><%= item.eventTitle %></strong>
@@ -162,14 +162,14 @@
                   <div><small>Reviewed: <%= item.reviewedAtLabel %></small></div>
                 </td>
                 <td>
-                  <span class="status-badge status-badge-<%= item.statusClass %>"><%= item.statusLabel %></span>
+                  <span class="status-badge status-badge-<%= item.statusClass %>" data-submission-status-badge><%= item.statusLabel %></span>
                   <% if (item.suspiciousFlag || item.reviewSignal?.label) { %>
                     <div><small class="status-badge status-badge-proof_rejected" title="<%= item.reviewSignal?.description || item.suspiciousFlagReason %>"><%= item.reviewSignal?.label || 'Suspicious' %></small></div>
                   <% } %>
                 </td>
                 <td class="submission-hub-table-actions">
                   <div class="submission-hub-action-column">
-                    <a href="<%= item.actionHref %>" class="btn btn-sm submission-hub-action-btn" data-submission-modal-link data-modal-title="Review Submission">Open Review</a>
+                    <a href="<%= item.actionHref %>" class="btn btn-sm submission-hub-action-btn" data-submission-modal-link data-submission-id="<%= item.id %>" data-modal-title="Review Submission">Open Review</a>
                     <a href="<%= item.eventQueueHref %>" class="btn btn-sm btn-secondary submission-hub-action-btn">Event Proofs</a>
                   </div>
                 </td>
