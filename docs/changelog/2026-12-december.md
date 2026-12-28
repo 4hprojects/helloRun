@@ -1,5 +1,19 @@
 # December 2026 Changelog
 
+## December 29 — January Active Quest 2027 preparation
+
+The existing monthly generator now applies January's requested introduction,
+tagline and call to action without changing frozen rules, activity processing,
+categories, reward gates or other editions. Publication-time date refresh retains
+the campaign copy rather than restoring the template's stale November summary.
+January-specific SEO title and description reach the public page and social tags.
+The guide explains existing linked submissions for 2027K dual counting.
+
+Approved evergreen artwork and the existing full-admin publication workflow are
+reused. No production database writes, asset uploads or feature-flag changes were
+performed. Deployment and authenticated publication remain pending under `REL-11`.
+See the [release runbook](../operations/active-quest/january-2027-release-runbook.md).
+
 ## December 29 — Live platform email count on the promotion page
 
 `/admin/promote` showed "All platform email today: 3 / 100" after 20 promotions had been
