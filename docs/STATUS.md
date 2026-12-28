@@ -24,10 +24,11 @@ pass. Owner approved merge with all switches off after automated gates pass.
 Physical Safari and human screen-reader checks remain required before activation;
 production-data and activation approvals remain separate.
 
-The homepage hero leaderboard became a carousel of active and upcoming public events in
-the repository December 28, 2026, replacing one hardcoded event. Unit tests and a local
-preview with in-memory events pass. Database-backed and deployed checks remain pending
-under HOME-01.
+The homepage hero leaderboard is a carousel of active and upcoming public events. It was
+deployed December 28, 2026, and the signed-out live check passed at desktop and mobile
+widths, including 2026K standings that match its leaderboard page. A real-phone swipe
+and the removal of events that end December 31 remain pending under HOME-01. A Featured
+events and blog layout follow-up is repository-complete but not deployed.
 
 **Forward priorities and the tracked checklist:** [ROADMAP.md](ROADMAP.md)
 

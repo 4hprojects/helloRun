@@ -723,9 +723,10 @@ function initEventCarousel(carousel) {
   carousel.dataset.carouselInitialized = '1';
 
   const track = carousel.querySelector('[data-carousel-track]');
-  const prevBtn = carousel.querySelector('[data-carousel-prev]');
-  const nextBtn = carousel.querySelector('[data-carousel-next]');
+  const prevBtn = carousel.parentElement?.querySelector('[data-carousel-prev]');
+  const nextBtn = carousel.parentElement?.querySelector('[data-carousel-next]');
   const dotsWrap = carousel.parentElement?.querySelector('[data-carousel-dots]');
+  const controls = carousel.parentElement?.querySelector('[data-carousel-controls]');
   const status = carousel.parentElement?.querySelector('[data-carousel-status]');
   const cards = Array.from(track?.querySelectorAll('.featured-event-card') || []);
   const loops = carousel.dataset.carouselLoop !== '0';
@@ -740,7 +741,12 @@ function initEventCarousel(carousel) {
 
   const getVisibleCount = () => Math.max(1, Math.round(track.clientWidth / Math.max(1, getStep())));
   const getPageCount = () => Math.max(1, Math.ceil(cards.length / getVisibleCount()));
-  const getCurrentPage = () => Math.min(getPageCount() - 1, Math.round(track.scrollLeft / Math.max(1, getStep() * getVisibleCount())));
+  const getCurrentPage = () => {
+    const lastPage = getPageCount() - 1;
+    // A partly filled last page cannot scroll a full page width.
+    if (lastPage > 0 && track.scrollLeft >= track.scrollWidth - track.clientWidth - 2) return lastPage;
+    return Math.min(lastPage, Math.round(track.scrollLeft / Math.max(1, getStep() * getVisibleCount())));
+  };
 
   const renderDots = () => {
     if (!dotsWrap) return;
@@ -764,6 +770,7 @@ function initEventCarousel(carousel) {
   const updateState = () => {
     const page = getCurrentPage();
     const pageCount = getPageCount();
+    if (controls) controls.hidden = pageCount <= 1;
     if (prevBtn) prevBtn.disabled = pageCount <= 1 || (!loops && page <= 0);
     if (nextBtn) nextBtn.disabled = pageCount <= 1 || (!loops && page >= pageCount - 1);
     if (dotsWrap) {

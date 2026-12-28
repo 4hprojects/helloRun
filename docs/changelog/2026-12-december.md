@@ -17,8 +17,31 @@ Featured events on the homepage and About page now list open events before upcom
 closed ones. Featured rank still applies within each group. The orange heading text now
 meets WCAG AA contrast, and left-aligned headings have a left-aligned underline.
 
-Checked with unit tests and a local browser preview using in-memory events. It has not
-been checked against a database or deployed. See ROADMAP HOME-01.
+Merged in PR #96 (`2cc6ddc`) after unit tests and a local browser preview.
+
+The owner deployed it on December 28. A signed-out check of the live homepage in Chrome
+at 1440, 390, and 320px then found:
+
+- three slides in order: 2026K, December Active Quest 2026, and 2027K;
+- 2026K ranks, distances, and activity counts matching its leaderboard page;
+- working auto-advance, pause, next, and simulated touch swipe in both directions;
+- no horizontal overflow, and open events listed before the closed 2026K event;
+- `/readyz` returning `ok: true`.
+
+A real-phone swipe and the removal of events that end December 31 are still to be
+checked under ROADMAP HOME-01. The browser console also showed the Content Security
+Policy blocking a Google ad-quality request to `ep1.adtrafficquality.google`. This is
+not caused by the carousel, and its effect on ads has not been checked.
+
+### Featured events and blog follow-up
+
+Featured events on the homepage now lists only events that are open for registration or
+opening later. Closed events remain in the hero carousel until they end. Cards show the
+full date range, a three-line description, and less banner cropping. Arrows and dots sit
+below the cards and are hidden when everything fits. The About page list is unchanged.
+
+From the blog now shows a lead story and up to three compact rows. It uses the newest
+posts with at most one Organizer Guide. These follow-up changes are not deployed.
 
 ## December 28 — Year in Motion merge approval
 
