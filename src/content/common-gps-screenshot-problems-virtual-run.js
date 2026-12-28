@@ -27,20 +27,21 @@ const ARTICLE = Object.freeze({
     'hellorun'
   ]),
   seoTitle: 'How to Take a Clear Run-Proof Screenshot | HelloRun',
-  seoDescription: 'Use real, anonymized examples to capture clear HelloRun activity proof with the date, distance, duration, units, and necessary context visible.',
+  seoDescription: 'Use labelled recreated examples to capture clear HelloRun activity proof with the date, distance, duration, units, and necessary context visible.',
   coverImageAlt: 'Editorial illustration of a runner checking an activity screenshot for complete and readable proof'
 });
 
+// Recreated examples with invented values. See src/scripts/generate-proof-examples.js.
 const EVIDENCE_IMAGES = Object.freeze({
-  completeActivity: '/images/blog/evidence/clear-proof-date-distance-duration-pace.webp',
-  overcroppedMetrics: '/images/blog/evidence/overcropped-proof-metrics-only.webp',
-  dailyTotal: '/images/blog/evidence/problem-proof-daily-total-14-44km.webp',
-  uploadPreview: '/images/blog/evidence/run-proof-upload-preview-clear-screenshot.webp'
+  completeActivity: '/images/blog/examples/clear-activity-detail.webp',
+  overcroppedMetrics: '/images/blog/examples/overcropped-metrics-only.webp',
+  dailyTotal: '/images/blog/examples/daily-total-summary.webp',
+  uploadPreview: '/images/blog/examples/upload-preview-clear.webp'
 });
 
 const CONTENT_BLOCKS = Object.freeze([
   { type: 'textSection', content: { text: 'A clear run-proof screenshot begins before you press the screenshot buttons. The most useful step is opening the right screen: the detail page for one completed activity. From there, you can keep the date, distance, duration, unit, and activity label readable without sending an entire phone screen or exposing a private route.' } },
-  { type: 'textSection', content: { text: 'This guide uses distinct examples from a read-only HelloRun database snapshot taken on September 24, 2026 at 00:56 UTC. The source set contained 554 accumulated-activity records with uploaded proof received from June 2 through September 24, after excluding smoke tests and events marked as test data. The examples are anonymized publication crops. One deliberately overcropped image is labelled as a demonstration rather than presented as a participant submission.' } },
+  { type: 'textSection', content: { text: 'Activity proof is private, so this guide does not show any participant’s screenshot. Every example image is recreated with invented values and labelled as a recreated example. The layouts are simplified and do not copy a particular tracking app, so your own screen will look different. The details to look for are the same: the activity, its date, the distance with its unit, and the duration.' } },
 
   { type: 'heading', content: { text: 'Start with the individual activity detail screen' }, metadata: { level: 2 } },
   { type: 'textSection', content: { text: 'Running and fitness apps commonly have several screens for the same day: a home feed, a daily health summary, a route view, a list of workouts, and the detail page for one workout. For run proof, the individual activity page is usually the strongest starting point because its numbers belong to one recorded effort. A daily dashboard may combine walking around the house, errands, and a planned run into one total.' } },
@@ -48,14 +49,14 @@ const CONTENT_BLOCKS = Object.freeze([
 
   { type: 'heading', content: { text: 'Keep distance and unit in the same view' }, metadata: { level: 2 } },
   { type: 'textSection', content: { text: 'A distance number without “km” or “mi” is incomplete. The same screen may contain steps, calories, elevation, pace, heart rate, and several time values. Cropping the label or unit forces someone else to guess which number is the activity distance. Leave a small margin around the complete distance field, including its label and unit.' } },
-  { type: 'textSection', content: { text: 'Do not enlarge one number until every surrounding clue disappears. A readable 5.15 km beside a readable duration is more useful than a giant “5.15” with no unit or activity context. If your app uses miles while the event form uses kilometres, keep the original unit visible and follow the event’s stated conversion process rather than editing the screenshot.' } },
+  { type: 'textSection', content: { text: 'Do not enlarge one number until every surrounding clue disappears. A readable 6.00 km beside a readable duration is more useful than a giant “6.00” with no unit or activity context. If your app uses miles while the event form uses kilometres, keep the original unit visible and follow the event’s stated conversion process rather than editing the screenshot.' } },
 
   { type: 'heading', content: { text: 'Do not confuse duration with pace' }, metadata: { level: 2 } },
-  { type: 'textSection', content: { text: 'Duration and pace often sit beside each other and can look similar. In the real approved activity below, “Moving Time” is 44:23 while “Avg Pace” is 8:36 per kilometre. The labels are what make those numbers unambiguous. The activity title, date, distance, and both time-related fields remain in one view; the participant name, photo, location, and route have been removed from the publication copy.' } },
+  { type: 'textSection', content: { text: 'Duration and pace often sit beside each other and can look similar. In the recreated example below, “Moving Time” is 45:00 while “Avg Pace” is 7:30 per kilometre. The labels are what make those numbers unambiguous. The activity title, date, distance, and both time-related fields remain in one view, with no name, photo, location, or route.' } },
   { type: 'image', content: {
     url: EVIDENCE_IMAGES.completeActivity,
-    alt: 'Anonymized activity detail showing a June 17 date, 5.15 kilometre distance, 44 minute moving time, and 8 minute 36 second pace',
-    caption: 'Clear activity detail: the date, activity title, distance with unit, moving time, and average pace remain labelled and readable.',
+    alt: 'Recreated activity detail dated 12 October showing 6.00 kilometres, 45 minutes moving time, and 7 minutes 30 seconds pace',
+    caption: 'Recreated example: the date, activity title, distance with unit, moving time, and average pace are labelled and readable.',
     tone: 'accepted'
   } },
   { type: 'textSection', content: { text: 'When entering the result in HelloRun, copy the duration field—not the pace field. If the app offers moving time and elapsed time, use the value requested by the event and keep its label visible. Do not remove the label just to make the crop more symmetrical.' } },
@@ -65,20 +66,20 @@ const CONTENT_BLOCKS = Object.freeze([
   { type: 'textSection', content: { text: 'If an app initially says “Today” or “Yesterday,” open the expanded detail page when it can show the calendar date. Avoid typing a date onto the image or adding it with an editor. The goal is to preserve the tracker’s original activity information, not create a replacement label.' } },
 
   { type: 'heading', content: { text: 'Crop for privacy without cropping away context' }, metadata: { level: 2 } },
-  { type: 'textSection', content: { text: 'Cropping is useful when a screenshot includes a home location, a detailed route, notifications, or unrelated account information. The risk is continuing until only the metric grid remains. The two images below come from the same approved activity. The first is the privacy-safe publication copy. The second is a deliberate demonstration crop showing what disappears when only the numbers are retained.' } },
+  { type: 'textSection', content: { text: 'Cropping is useful when a screenshot includes a home location, a detailed route, notifications, or unrelated account information. The risk is continuing until only the metric grid remains. The two recreated images below show the same invented activity. The first keeps the header and labels. The second shows what disappears when only the numbers are kept.' } },
   { type: 'imageGallery', content: {
     label: 'Complete and deliberately overcropped versions of the same activity proof',
     images: [
       {
         url: EVIDENCE_IMAGES.completeActivity,
-        alt: 'Privacy-safe activity detail retaining the activity date, title, distance, duration, and pace labels',
-        caption: 'Keep this context: the original labels explain what each value means and which activity the metrics describe.',
+        alt: 'Recreated activity detail keeping the title, date, distance, duration, and pace labels',
+        caption: 'Recreated example. Keep this context: the title and date show which activity the numbers describe.',
         tone: 'accepted'
       },
       {
         url: EVIDENCE_IMAGES.overcroppedMetrics,
-        alt: 'Deliberately overcropped demonstration showing only distance, elevation, moving time, and pace',
-        caption: 'Demonstration crop: the values remain readable, but the activity title and date have disappeared.',
+        alt: 'Recreated overcropped version showing only distance, moving time, pace, and elevation',
+        caption: 'Recreated example, cropped too far: the values are readable, but the title and date are gone.',
         tone: 'clarification'
       }
     ]
@@ -86,11 +87,11 @@ const CONTENT_BLOCKS = Object.freeze([
   { type: 'textSection', content: { text: 'A good privacy crop removes what the event does not need while preserving what explains the activity. Start by removing the route and notifications. Keep the activity header and metric labels. If the event requires an account name, retain only that permitted identity field; otherwise avoid publishing or sharing names, profile photos, email addresses, device identifiers, and precise locations.' } },
 
   { type: 'heading', content: { text: 'Use an activity record, not only a daily total' }, metadata: { level: 2 } },
-  { type: 'textSection', content: { text: 'The submitted image below clearly shows 20,963 steps, 14.44 km, and September 4, 2026. It still describes a day total rather than one activity. There is no duration, pace, activity type, or individual workout title. For an event that asks for one recorded run or walk, open that workout’s detail page before taking the screenshot.' } },
+  { type: 'textSection', content: { text: 'The recreated image below clearly shows 12,000 steps, 8.40 km, and October 13, 2026. It still describes a day total rather than one activity. There is no duration, pace, activity type, or individual workout title. For an event that asks for one recorded run or walk, open that workout’s detail page before taking the screenshot.' } },
   { type: 'image', content: {
     url: EVIDENCE_IMAGES.dailyTotal,
-    alt: 'Daily fitness summary showing 20963 steps, 14.44 kilometres, and September 4 without an individual activity duration',
-    caption: 'Daily total: the numbers are sharp, but this screen does not show the duration or type of one recorded activity.',
+    alt: 'Recreated daily summary showing 12000 steps and 8.40 kilometres without an individual activity duration',
+    caption: 'Recreated example of a daily total: the numbers are sharp, but no single activity, type, or duration is shown.',
     tone: 'clarification'
   } },
   { type: 'textSection', content: { text: 'Daily totals can still be relevant when an event explicitly measures daily steps or accumulated movement. Always follow the event page. The screenshot problem is not that daily dashboards are inherently invalid; it is using a summary screen that does not answer the requirement for the activity being submitted.' } },
@@ -107,8 +108,8 @@ const CONTENT_BLOCKS = Object.freeze([
   { type: 'textSection', content: { text: 'HelloRun displays the selected image inside the Activity Screenshot area before analysis. The current interface lets you replace or remove the file, and it reminds you that analysis helps read distance and time. Use this pause to inspect the image itself. Make sure you selected the intended workout, the crop is not cutting off an edge, and the text is still readable.' } },
   { type: 'image', content: {
     url: EVIDENCE_IMAGES.uploadPreview,
-    alt: 'HelloRun Activity Screenshot upload preview displaying an anonymized clear run-proof image with Replace and Remove buttons',
-    caption: 'Current participant upload preview: inspect the selected screenshot before analysis and replace it if important context is missing.',
+    alt: 'Recreated upload preview showing a readable run record with Replace and Remove buttons',
+    caption: 'Recreated illustration of the upload preview: check the screenshot, and replace it if important context is missing.',
     tone: 'accepted'
   } },
   { type: 'textSection', content: { text: 'Automated reading is assistance, not permission to ignore the picture. You still confirm the final values. If a detected value differs from the label you can see, return to the screenshot or correct the form before submission. A clean original image makes that confirmation easier.' } },

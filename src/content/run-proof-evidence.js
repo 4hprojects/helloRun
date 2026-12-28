@@ -2,50 +2,50 @@
 
 const { renderContentBlocksToHtml } = require('../utils/blog-composer');
 
-const EVIDENCE_PATH = '/images/blog/evidence';
+const EXAMPLE_PATH = '/images/blog/examples';
 
-// Anonymized proof images. Captions repeat facts already recorded in
-// virtual-run-proof-submission-lessons and common-gps-screenshot-problems-virtual-run.
+// Recreated examples with invented values. Never use participant proof here: it is private.
+// Images come from src/scripts/generate-proof-examples.js.
 const EVIDENCE = Object.freeze({
   uploadPreview: {
-    url: `${EVIDENCE_PATH}/run-proof-upload-preview-clear-screenshot.webp`,
-    alt: 'HelloRun activity screenshot preview with Replace and Remove buttons below a readable run record',
-    caption: 'The HelloRun upload preview: check that the title, distance, and moving time are readable before you continue.'
+    url: `${EXAMPLE_PATH}/upload-preview-clear.webp`,
+    alt: 'Recreated upload preview showing a readable run record with Replace and Remove buttons',
+    caption: 'Recreated upload preview: check that the title, date, distance, and moving time are readable before you continue.'
   },
   completeActivity: {
-    url: `${EVIDENCE_PATH}/clear-proof-date-distance-duration-pace.webp`,
-    alt: 'Privacy-safe activity detail retaining the activity date, title, distance, duration, and pace labels',
-    caption: 'Keep this context: the labels show that 44:23 is moving time and 8:36 is pace per kilometre.',
+    url: `${EXAMPLE_PATH}/clear-activity-detail.webp`,
+    alt: 'Recreated activity detail keeping the title, date, distance, duration, and pace labels',
+    caption: 'Recreated example. Keep this context: the labels show that 45:00 is moving time and 7:30 is pace per kilometre.',
     tone: 'accepted'
   },
   overcropped: {
-    url: `${EVIDENCE_PATH}/overcropped-proof-metrics-only.webp`,
-    alt: 'Deliberately overcropped demonstration showing only distance, elevation, moving time, and pace',
-    caption: 'Demonstration crop of the same activity: the values remain readable, but the title and date have disappeared.',
+    url: `${EXAMPLE_PATH}/overcropped-metrics-only.webp`,
+    alt: 'Recreated overcropped version showing only distance, moving time, pace, and elevation',
+    caption: 'Recreated example, cropped too far: the values are readable, but the title and date are gone.',
     tone: 'clarification'
   },
   dailyTotal: {
-    url: `${EVIDENCE_PATH}/problem-proof-daily-total-14-44km.webp`,
-    alt: 'Daily fitness summary showing 20963 steps, 14.44 kilometres, and September 4 without an individual activity duration',
-    caption: 'Daily total: the numbers are sharp, but this screen does not show the duration or type of one recorded activity.',
+    url: `${EXAMPLE_PATH}/daily-total-summary.webp`,
+    alt: 'Recreated daily summary showing 12000 steps and 8.40 kilometres without an individual activity duration',
+    caption: 'Recreated example of a daily total: no single activity, type, or duration is shown.',
     tone: 'clarification'
   },
   reviewComparison: {
-    url: `${EVIDENCE_PATH}/submission-review-ocr-comparison-mismatch.webp`,
-    alt: 'HelloRun submission review comparison showing submitted distance of 0.90 kilometres beside OCR-detected distance of 2.84 kilometres',
-    caption: 'What a reviewer sees: 0.90 km was entered, but the screenshot shows 2.84 km. The duration matched.',
+    url: `${EXAMPLE_PATH}/review-comparison-mismatch.webp`,
+    alt: 'Recreated review comparison showing a submitted distance of 4.60 kilometres beside a detected distance of 6.40 kilometres',
+    caption: 'Recreated comparison: 4.60 km was entered, but the screenshot shows 6.40 km. The duration matches.',
     tone: 'rejected'
   },
   wrongActivity: {
-    url: `${EVIDENCE_PATH}/rejected-proof-cycling-wrong-activity.webp`,
-    alt: 'Rejected cycling proof crop showing a ride of 36.40 kilometres',
-    caption: 'Rejected as the wrong activity: this is a 36.40 km ride, and the event did not accept cycling.',
+    url: `${EXAMPLE_PATH}/rejected-cycling-activity.webp`,
+    alt: 'Recreated cycling record showing a ride of 25.00 kilometres',
+    caption: 'Recreated example of the wrong activity: a 25.00 km ride submitted to an event that does not accept cycling.',
     tone: 'rejected'
   },
   duplicate: {
-    url: `${EVIDENCE_PATH}/rejected-proof-duplicate-activity.webp`,
-    alt: 'Rejected duplicate activity proof crop showing 5.02 kilometres and 44 minutes 50 seconds',
-    caption: 'Rejected as a duplicate: the image is clear, but the activity had already been submitted.',
+    url: `${EXAMPLE_PATH}/rejected-reused-activity.webp`,
+    alt: 'Recreated run record of 5.50 kilometres marked as submitted in two entries',
+    caption: 'Recreated example of a duplicate: the image is clear, but the same run was submitted twice.',
     tone: 'rejected'
   }
 });

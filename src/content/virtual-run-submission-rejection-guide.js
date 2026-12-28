@@ -227,15 +227,15 @@ const REQUIRED_LINKS = Object.freeze([
 const EVIDENCE_SECTIONS = Object.freeze([
   {
     beforeHeading: 'Why screenshot evidence may need correction',
-    label: 'Anonymized rejected proof examples',
+    label: 'Recreated rejected proof examples',
     images: ['wrongActivity', 'duplicate'],
-    note: 'Both screenshots are readable, but neither could count. The [lessons from reviewing real proof submissions](/blog/virtual-run-proof-submission-lessons) explain more of these decisions.'
+    note: 'Both recreated examples are readable, but neither could count. The [lessons from reviewing real proof submissions](/blog/virtual-run-proof-submission-lessons) explain more of these decisions.'
   },
   {
     beforeHeading: 'GPS interruptions, treadmills, and device disagreements',
     label: 'Submitted values compared with a screenshot',
     images: ['reviewComparison'],
-    note: 'The comparison is a signal for the reviewer, who makes the final decision. To avoid capture mistakes, see [common GPS screenshot problems](/blog/common-gps-screenshot-problems-virtual-run).'
+    note: 'This recreated comparison is a signal for the reviewer, who makes the final decision. To avoid capture mistakes, see [common GPS screenshot problems](/blog/common-gps-screenshot-problems-virtual-run).'
   }
 ]);
 

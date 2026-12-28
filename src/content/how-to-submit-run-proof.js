@@ -344,13 +344,13 @@ const EVIDENCE_SECTIONS = Object.freeze([
     beforeHeading: 'Connected Strava activities are private',
     label: 'HelloRun screenshot upload preview',
     images: ['uploadPreview'],
-    note: 'The preview uses an anonymized copy of a real approved activity. For more before-and-after crops, see [common GPS screenshot problems](/blog/common-gps-screenshot-problems-virtual-run).'
+    note: 'The preview is a recreated example with invented values. For more capture advice, see [common GPS screenshot problems](/blog/common-gps-screenshot-problems-virtual-run).'
   },
   {
     beforeHeading: 'Saved drafts and proof privacy',
     label: 'Submitted values compared with a screenshot',
     images: ['reviewComparison'],
-    note: 'This rejected record shows why the values must match the image. Read the [lessons from reviewing real proof submissions](/blog/virtual-run-proof-submission-lessons) for the full example.'
+    note: 'This recreated example shows why the values must match the image. Read the [lessons from reviewing real proof submissions](/blog/virtual-run-proof-submission-lessons) for the wider review patterns.'
   }
 ]);
 

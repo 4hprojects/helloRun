@@ -63,7 +63,9 @@ test('screenshot evidence is semantic, lazy, captioned, and privacy-clean', () =
   assert.match(payload.contentHtml, /blog-proof-outcome--accepted/);
   assert.match(payload.contentHtml, /blog-proof-outcome--clarification/);
   assert.doesNotMatch(payload.contentHtml, /blog-proof-outcome--rejected/);
-  assert.doesNotMatch(payload.contentHtml, /Menilyn|Zapanta|Janice|Balangen|Grail|Bacasen|Rodolfo|Tabangin|Swayam|Hendre|@|NEEDS HELLO RUN DATA/i);
+  assert.doesNotMatch(payload.contentHtml, /@|NEEDS HELLO RUN DATA/i);
+  assert.ok(images.every((image) => image.url.startsWith('/images/blog/examples/')));
+  assert.ok(captions.every((caption) => /^Recreated\b/.test(caption)));
 });
 
 test('cover and evidence copies are readable WebP assets', async () => {
