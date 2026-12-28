@@ -223,8 +223,8 @@ const RAW_CONTENT_HTML = `
 <ul>
   <li><a href="https://www.rrca.org/covid-19-information-and-resources/">Road Runners Club of America: Virtual Events Defined and Related Guidance</a></li>
   <li><a href="https://www.rrca.org/education/event-directors/safe-event-guidelines/">Road Runners Club of America: Safe Event Guidelines</a></li>
-  <li><a href="https://worldathletics.org/personal-best/performance/how-run-best-virtual-race-advice">World Athletics: Virtual Race Preparation Advice</a></li>
-  <li><a href="https://worldathletics.org/records/certified-roadevents">World Athletics: Certified Road Events</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/how-run-best-virtual-race-advice">World Athletics: Virtual Race Preparation Advice</a></li>
+  <li><a href="https://www.worldathletics.org/en/stats/records/certified-roadevents">World Athletics: Certified Road Events</a></li>
   <li><a href="https://www.nyrr.org/Run/Virtual-Racing/Virtual-Racing-Page-for-Translation">New York Road Runners: Virtual Racing Example</a></li>
   <li><a href="/how-it-works">HelloRun: How It Works</a></li>
   <li><a href="/privacy">HelloRun Privacy Policy</a></li>
@@ -273,8 +273,8 @@ const REQUIRED_LINKS = Object.freeze([
   '/blog/how-to-promote-a-virtual-run',
   'rrca.org/covid-19-information-and-resources',
   'rrca.org/education/event-directors/safe-event-guidelines',
-  'worldathletics.org/personal-best/performance/how-run-best-virtual-race-advice',
-  'worldathletics.org/records/certified-roadevents',
+  'worldathletics.org/en/news/how-run-best-virtual-race-advice',
+  'worldathletics.org/en/stats/records/certified-roadevents',
   'nyrr.org/Run/Virtual-Racing'
 ]);
 

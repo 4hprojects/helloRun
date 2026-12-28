@@ -60,7 +60,7 @@ const RAW_CONTENT_HTML=`
 <h2>Bodyweight versus added resistance</h2>
 <p>Bodyweight is convenient, but it is not always easy. A single-leg squat can be far harder than a supported two-leg squat with a light load. Choose by task demand, not by whether equipment is present.</p>
 <p>Added resistance can make progression measurable and allow an exercise to remain simple. Bands, dumbbells, kettlebells, machines, and household objects each have tradeoffs. Inspect equipment, learn safe handling, and leave repetitions in reserve while learning.</p>
-<p>The ACSM <a href="https://pubmed.ncbi.nlm.nih.gov/?term=19204579">position stand on resistance-training progression</a> states that recommendations should reflect goals, capacity, and training status. Its advanced loading detail should not become a universal beginner workout.</p>
+<p>The ACSM <a href="https://pubmed.ncbi.nlm.nih.gov/19204579/">position stand on resistance-training progression</a> states that recommendations should reflect goals, capacity, and training status. Its advanced loading detail should not become a universal beginner workout.</p>
 
 <h2>Sets, repetitions, and effort</h2>
 <p>There is no single best set-and-repetition scheme for every runner. At first, use enough practice to learn the movement without grinding, breath-holding, or technique collapse. A qualified coach can individualize load.</p>

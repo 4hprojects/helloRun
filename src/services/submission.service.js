@@ -12,7 +12,7 @@ const { notifyWithRetry } = require('./reliable-communication.service');
 const { isSubmissionWindowOpen, getSubmissionWindowStartAt, isRunDateAlignedWithEvent } = require('../utils/submission-window');
 const SubmissionRemediationGrant = require('../models/SubmissionRemediationGrant');
 const { resolveAccumulatedTargetDistanceKm, resolveAccumulatedTargetSteps } = require('./accumulated-target.service');
-const { DEFAULT_WAIVER_TEMPLATE } = require('../utils/waiver');
+const { PERSONAL_RECORD_WAIVER_TEMPLATE } = require('../utils/waiver');
 const { detectSuspiciousActivity } = require('../utils/submission-integrity');
 const { REVIEW_REASON_LABELS } = require('../utils/submission-review-labels');
 const { resolveRejectionReason, formatRejectionAuditNote } = require('../utils/rejection-reasons');
@@ -1113,7 +1113,7 @@ async function createPersonalRecordSubmission({
       endAt: runDate || new Date()
     },
     proofTypesAllowed: ['gps', 'photo', 'manual'],
-    waiverTemplate: DEFAULT_WAIVER_TEMPLATE,
+    waiverTemplate: PERSONAL_RECORD_WAIVER_TEMPLATE,
     waiverVersion: 1,
     isPersonalRecord: true
   });
@@ -1142,8 +1142,8 @@ async function createPersonalRecordSubmission({
       version: 1,
       signature: buildPersonalRecordSignature(runner),
       acceptedAt: new Date(),
-      templateSnapshot: DEFAULT_WAIVER_TEMPLATE,
-      renderedSnapshot: DEFAULT_WAIVER_TEMPLATE
+      templateSnapshot: PERSONAL_RECORD_WAIVER_TEMPLATE,
+      renderedSnapshot: PERSONAL_RECORD_WAIVER_TEMPLATE
     },
     confirmationCode: await generateConfirmationCode(),
     registeredAt: new Date()

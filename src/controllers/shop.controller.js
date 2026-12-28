@@ -15,6 +15,15 @@ const {
 } = require('../services/submission-idempotency.service');
 const { recordCriticalAuditEventInBackground } = require('../services/critical-audit.service');
 const { getClientIp } = require('../utils/client-ip');
+const { getCountries } = require('../utils/country');
+const logger = require('../utils/logger');
+const {
+  formatShippingAddress,
+  getShippingAddressFormDefaults,
+  hasShippingAddress,
+  validateShippingAddress
+} = require('../utils/shipping-address');
+const { saveShippingAddress } = require('../services/shipping-address.service');
 
 exports.getEventShop = async (req, res, next) => {
   try {
@@ -401,13 +410,19 @@ exports.getCheckout = async (req, res, next) => {
     }
 
     const summary = summarizeCartLines(lines);
-    const buyer = await orderService.resolveBuyerForMongoUser(req.session.userId);
+    const [buyer, shopper] = await Promise.all([
+      orderService.resolveBuyerForMongoUser(req.session.userId),
+      User.findById(req.session.userId).select('firstName lastName mobile country shippingAddress').lean()
+    ]);
 
     return res.render('pages/shop-checkout', {
       title: 'Checkout - HelloRun',
       lines,
       summary,
       buyer,
+      shippingAddress: getShippingAddressFormDefaults(shopper),
+      hasSavedShippingAddress: hasShippingAddress(shopper),
+      countries: getCountries(),
       formatCurrency,
       message: getPageMessage(req.query)
     });
@@ -433,7 +448,7 @@ exports.postCheckout = async (req, res, next) => {
 
     const summary = summarizeCartLines(lines);
     const deliveryMethod = String(req.body.deliveryMethod || req.body.delivery_method || '').trim();
-    const deliveryAddress = String(req.body.deliveryAddress || req.body.delivery_address || '').trim();
+    const shippingAddress = req.body.shippingAddress;
     const customerNote = String(req.body.customerNote || req.body.customer_note || '').trim();
 
     if (!['pickup', 'delivery'].includes(deliveryMethod)) {
@@ -446,8 +461,9 @@ exports.postCheckout = async (req, res, next) => {
       if (!summary.allowDelivery) {
         return res.status(409).json({ success: false, message: 'Delivery is not available for the items in your cart.' });
       }
-      if (!deliveryAddress) {
-        return res.status(400).json({ success: false, message: 'Please provide a delivery address.' });
+      const [addressError] = Object.values(validateShippingAddress(shippingAddress));
+      if (addressError) {
+        return res.status(400).json({ success: false, message: addressError });
       }
     }
 
@@ -462,7 +478,7 @@ exports.postCheckout = async (req, res, next) => {
       lines,
       summary,
       deliveryMethod,
-      deliveryAddress,
+      deliveryAddress: deliveryMethod === 'delivery' ? formatShippingAddress(shippingAddress) : '',
       customerNote
     });
 
@@ -471,6 +487,15 @@ exports.postCheckout = async (req, res, next) => {
     }
 
     req.session.shopCart = { mongoEventId: null, items: [] };
+
+    if (deliveryMethod === 'delivery' && req.body.saveShippingAddress === true) {
+      // The order is already placed, so a failed profile save must not report it as failed.
+      try {
+        await saveShippingAddress(req.session.userId, shippingAddress);
+      } catch (error) {
+        logger.error('Checkout shipping address save failed:', error?.name || 'Error');
+      }
+    }
 
     return res.json({
       success: true,

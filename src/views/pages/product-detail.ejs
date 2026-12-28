@@ -7,7 +7,7 @@
 <body>
   <%- include('../layouts/nav') %>
 
-  <main class="shop-page">
+  <main class="shop-page" id="main-content">
     <% const detailUrl = event ? `/events/${event.slug}/shop/${product.slug}` : `/shop/${product.slug}`; %>
     <section class="shop-header shop-product-header">
       <div>

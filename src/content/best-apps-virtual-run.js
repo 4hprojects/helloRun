@@ -206,7 +206,7 @@ const RAW_CONTENT_HTML = `
 <h2>Official sources</h2>
 <p>Product capabilities were checked against the following official documentation in July 2026:</p>
 <ul>
-  <li><a href="https://support.strava.com/en-us/articles/15402137-recording-an-activity">Strava: Recording an Activity</a></li>
+  <li><a href="https://support.strava.com/en-us/articles/15402137-how-do-i-record-an-activity-on-strava">Strava: Recording an Activity</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401893-how-distance-is-calculated">Strava: How Distance Is Calculated</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401956-indoor-treadmill-and-bike-trainer-activities">Strava: Indoor and Treadmill Activities</a></li>
   <li><a href="https://www.nike.com/help/a/nrc-plan/add-run-nrc">Nike Run Club: Training Plans</a></li>
@@ -214,7 +214,6 @@ const RAW_CONTENT_HTML = `
   <li><a href="https://support.garmin.com/en-IE/?faq=ebPOlI4buWAZDXIqCG44w8">Garmin: Missing Activity Maps</a></li>
   <li><a href="https://www.adidas.com/us/running-app">adidas Running App</a></li>
   <li><a href="https://support.apple.com/guide/watch/run-with-apple-watch-apd73a43493f/watchos">Apple: Run with Apple Watch</a></li>
-  <li><a href="https://consumer.huawei.com/en/support/content/en-us01057431/">Huawei: Selecting a Workout Mode</a></li>
   <li><a href="https://consumer.huawei.com/en/support/content/en-us15893332/">Huawei Health: Workout Routes</a></li>
 </ul>
 <p>Ready to participate? Review the event's proof rules, read <a href="/how-it-works">how HelloRun works</a>, and submit your result before the published deadline.</p>

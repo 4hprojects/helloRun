@@ -94,7 +94,7 @@ test('fair distance categories guide sanitizes sources and passes eligibility', 
   assert.match(payload.contentHtml, /href="https:\/\/www\.rrca\.org\/programs\/race-director-certification\/race-director-code-of-ethics\/" rel="noopener noreferrer" target="_blank"/);
   assert.match(payload.contentHtml, /href="https:\/\/www\.w3\.org\/WAI\/WCAG22\/Understanding\/labels-or-instructions" rel="noopener noreferrer" target="_blank"/);
   assert.match(payload.contentHtml, /href="https:\/\/www\.w3\.org\/WAI\/curricula\/content-author-modules\/forms\/" rel="noopener noreferrer" target="_blank"/);
-  assert.match(payload.contentHtml, /href="https:\/\/worldathletics\.org\/about-iaaf\/documents\/book-of-rules" rel="noopener noreferrer" target="_blank"/);
+  assert.match(payload.contentHtml, /href="https:\/\/www\.worldathletics\.org\/en\/organisation\/documents\/book-of-rules" rel="noopener noreferrer" target="_blank"/);
   assert.equal(eligibility.eligible, true);
   assert.deepEqual(eligibility.blockingReasons, []);
   assert.equal(eligibility.healthReviewRequired, false);

@@ -1595,3 +1595,10 @@
   .runner-profile-page *::before,
   .runner-profile-page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Shipping address */
+.profile-shipping-card { grid-column: 1 / -1; }
+.profile-shipping-lines { white-space: pre-line; overflow-wrap: anywhere; }
+.profile-shipping-card form.profile-shipping-remove { display: block; margin-top: 1rem; }
+.profile-shipping-card .profile-form-field [aria-invalid="true"] { border-color: #b91c1c; }
+.shipping-address-error { color: #b91c1c; font-size: 0.8rem; }

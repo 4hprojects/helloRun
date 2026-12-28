@@ -78,7 +78,7 @@ test('beginner running-shoe guide sanitizes sources and passes health-sensitive 
 
   assert.notEqual(payload.contentHtml, RAW_CONTENT_HTML.trim());
   assert.doesNotMatch(payload.contentHtml, /<script|javascript:/i);
-  assert.match(payload.contentHtml, /href="https:\/\/www\.orthoinfo\.org\/staying-healthy\/athletic-shoes\/" rel="noopener noreferrer" target="_blank"/);
+  assert.match(payload.contentHtml, /href="https:\/\/www\.orthoinfo\.org\/bodypart\/foot-ankle\/athletic-shoes\/" rel="noopener noreferrer" target="_blank"/);
   assert.match(payload.contentHtml, /href="https:\/\/www\.guysandstthomas\.nhs\.uk\/health-information\/choosing-athletic-footwear" rel="noopener noreferrer" target="_blank"/);
   assert.match(payload.contentHtml, /href="https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/35993829\/" rel="noopener noreferrer" target="_blank"/);
   assert.equal(eligibility.eligible, true);

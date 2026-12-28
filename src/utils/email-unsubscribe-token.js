@@ -4,6 +4,7 @@ const DEFAULT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const ALLOWED_KEYS = new Set([
   'event.promotion',
   'event.merch_offer',
+  'year_in_motion.announcement',
   'event.started_reminder',
   'result.submission_reminder'
 ]);

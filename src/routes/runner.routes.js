@@ -101,6 +101,8 @@ router.post('/runner/profile/identity', requireAuth, profileUpdateLimiter, runne
 router.post('/runner/profile/contact', requireAuth, profileUpdateLimiter, runnerController.updateProfileContact);
 router.post('/runner/profile/location', requireAuth, profileUpdateLimiter, runnerController.updateProfileLocation);
 router.post('/runner/profile/emergency', requireAuth, profileUpdateLimiter, runnerController.updateProfileEmergency);
+router.post('/runner/profile/shipping-address', requireAuth, profileUpdateLimiter, runnerController.updateShippingAddress);
+router.post('/runner/profile/shipping-address/remove', requireAuth, profileUpdateLimiter, runnerController.removeShippingAddress);
 router.post('/runner/profile/badges/featured', requireAuth, profileUpdateLimiter, runnerController.updateFeaturedBadge);
 router.post('/runner/community-badge/claim', requireAuth, communityBadgeLimiter, runnerController.claimCommunityBadge);
 router.post('/runner/security/password', requireAuth, profileUpdateLimiter, runnerController.updatePasswordSettings);

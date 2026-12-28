@@ -204,7 +204,7 @@ const RAW_CONTENT_HTML = `
 <h2>Official and platform sources</h2>
 <p>This guide was reviewed against the following resources in July 2026:</p>
 <ul>
-  <li><a href="https://worldathletics.org/records/certified-roadevents">World Athletics: Certified Road Events</a></li>
+  <li><a href="https://www.worldathletics.org/en/stats/records/certified-roadevents">World Athletics: Certified Road Events</a></li>
   <li><a href="https://www.rrca.org/programs/race-director-certification/race-director-code-of-ethics/">Road Runners Club of America: Race Director Code of Ethics</a></li>
   <li><a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/data-minimisation/">Information Commissioner's Office: Data Minimisation</a></li>
   <li><a href="https://www.w3.org/WAI/tutorials/tables/">W3C Web Accessibility Initiative: Tables Tutorial</a></li>
@@ -250,7 +250,7 @@ const REQUIRED_LINKS = Object.freeze([
   '/blog/how-accumulated-distance-challenges-work',
   '/blog/virtual-run-vs-traditional-race-which-one-should-you-join',
   '/blog/how-to-organize-a-virtual-run-a-practical-guide-for-event-organizers',
-  'worldathletics.org/records/certified-roadevents',
+  'worldathletics.org/en/stats/records/certified-roadevents',
   'rrca.org/programs/race-director-certification/race-director-code-of-ethics',
   'ico.org.uk/for-organisations',
   'w3.org/WAI/tutorials/tables'

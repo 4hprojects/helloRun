@@ -100,8 +100,8 @@ test('finish-time guide sanitizes sources and passes health-sensitive eligibilit
 
   assert.notEqual(payload.contentHtml, RAW_CONTENT_HTML.trim());
   assert.doesNotMatch(payload.contentHtml, /<script|javascript:/i);
-  assert.match(payload.contentHtml, /href="https:\/\/worldathletics\.org\/disciplines\/road-running\/half-marathon" rel="noopener noreferrer" target="_blank"/);
-  assert.match(payload.contentHtml, /href="https:\/\/worldathletics\.org\/records\/certified-roadevents" rel="noopener noreferrer" target="_blank"/);
+  assert.match(payload.contentHtml, /href="https:\/\/www\.worldathletics\.org\/en\/disciplines\/road-running\/half-marathon" rel="noopener noreferrer" target="_blank"/);
+  assert.match(payload.contentHtml, /href="https:\/\/www\.worldathletics\.org\/en\/stats\/records\/certified-roadevents" rel="noopener noreferrer" target="_blank"/);
   assert.match(payload.contentHtml, /href="https:\/\/runrepeat\.com\/uk\/how-do-you-masure-up-the-runners-percentile-calculator" rel="noopener noreferrer" target="_blank"/);
   assert.equal(eligibility.eligible, true);
   assert.deepEqual(eligibility.blockingReasons, []);

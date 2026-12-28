@@ -704,6 +704,7 @@ async function sendEventEmail(eventKey, payload = {}) {
   if (eventKey === 'registration.confirmed') {
     return emailService.sendEventRegistrationConfirmationEmail(email.to, email);
   }
+  if (eventKey === 'year_in_motion.announcement') return emailService.sendYearInMotionAnnouncementEmail(email.to, email);
   if (eventKey === 'event.started_reminder' || eventKey === 'result.submission_reminder') {
     return emailService.sendEventActivationReminderEmail(email.to, email);
   }
@@ -880,6 +881,7 @@ function escapeRegex(value) {
 module.exports = {
   GLOBAL_SETTING_KEY,
   getCommunicationSetting,
+  getEventSetting,
   seedCommunicationEvents,
   listEventSettings,
   updateGlobalSettings,

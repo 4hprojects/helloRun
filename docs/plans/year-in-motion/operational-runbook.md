@@ -187,3 +187,22 @@ Playwright module and WebKit executable), check-year-in-motion-native-zoom.js
 (disposable Firefox profile), and check-year-in-motion-assistive.py (strict isolated
 process-ownership guard). The latter reports blocked when host isolation fails;
 ARIA snapshots and automated checks do not replace human screen-reader usability.
+
+## Annual announcements
+
+The announcement worker starts December 1 (preview) and January 1 (previous-year
+recap), using Asia/Manila dates. It creates deduplicated in-app notifications and
+queues optional emails for active runner-workspace accounts. The runner feature
+and operator switches must both be enabled. Email attempts are capped at 30 per
+Manila day across worker instances, including failed attempts. The existing
+communication settings, email budget and opt-out preference also apply.
+
+Delivery records use `YearInMotionAnnouncementDelivery`; inspect `pending`,
+`sending`, `sent`, `suppressed` and `review` states when investigating a queue.
+A `review` state means a provider outcome remained unresolved beyond the safe
+idempotency retry window. Confirm the provider's delivery record before any
+manual resend. Existing shared email-budget checks are not atomic across all
+application email senders, and critical messages bypass their stop rules. The
+30-attempt announcement cap is atomic, but the provider-wide daily limit can
+still be exceeded by concurrent unrelated email traffic. Monitor overall usage
+and retain capacity for critical messages.

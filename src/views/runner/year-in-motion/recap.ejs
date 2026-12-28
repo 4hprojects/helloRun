@@ -2,7 +2,7 @@
 <html lang="en">
 <head><%- include('../../layouts/head', { title }) %><link rel="stylesheet" href="/css/year-in-motion.css"><script nonce="<%= locals.cspNonce || String() %>" src="/js/year-in-motion.js" defer></script></head>
 <body class="yim-shell"><%- include('../../layouts/nav') %>
-<main class="yim-page" data-yim-year="<%= summary.year %>" data-yim-recap data-csrf="<%= locals.csrfToken || '' %>">
+<main class="yim-page" id="main-content" data-yim-year="<%= summary.year %>" data-yim-recap data-csrf="<%= locals.csrfToken || '' %>">
   <header class="yim-header"><div><a href="/runner/year-in-motion?year=<%= summary.year %>">Close recap</a><h1>Your <%= summary.year %> in motion</h1><p><%= summary.period %> · <%= summary.timezone %> · Private to you</p></div></header>
   <p data-slide-status role="status" aria-live="polite">Your recap</p>
   <div class="yim-slides">

@@ -7,7 +7,7 @@
 </head>
 <body>
   <%- include('../layouts/nav') %>
-  <main class="admin-page admin-running-groups-page admin-running-group-detail-page">
+  <main class="admin-page admin-running-groups-page admin-running-group-detail-page" id="main-content">
     <section class="section admin-shell">
       <% const countsMatch = Number(group.memberCount || 0) === actualMemberCount; const creatorName = [group.createdBy?.firstName, group.createdBy?.lastName].filter(Boolean).join(' ').trim() || group.createdBy?.email || 'Unavailable'; %>
       <div class="admin-header-row admin-group-detail-header">

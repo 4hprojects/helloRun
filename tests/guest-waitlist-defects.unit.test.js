@@ -106,7 +106,7 @@ test('the form offers only what the event runs', () => {
 
 const render = async (view, event, data = {}) => {
   const html = await ejs.renderFile(path.join(__dirname, '../src/views/pages', view), {
-    title: 'T', event, form: {}, errors: {}, turnstileSiteKey: '', choices: form.getGuestFormChoices(event), ...data
+    title: 'T', event, waiverHtml: '', form: {}, errors: {}, turnstileSiteKey: '', choices: form.getGuestFormChoices(event), ...data
   });
   const { document } = new Window({ settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true, disableJavaScriptEvaluation: true } });
   document.body.innerHTML = html.slice(html.indexOf('<main'), html.indexOf('</main>') + 7);

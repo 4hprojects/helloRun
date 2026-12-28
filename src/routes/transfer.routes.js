@@ -19,6 +19,7 @@ const {
   getTransferBlock
 } = require('../services/registration-transfer.service');
 const { isTrackingSizes, isOfferedSize, normaliseSize } = require('../services/kit-inventory.service');
+const { renderWaiverTemplate } = require('../utils/waiver');
 const { getClientIpKey } = require('../utils/client-ip');
 
 const transferLimiter = createRateLimiter({
@@ -98,6 +99,10 @@ function renderAccept(res, { event, transfer, token, form = {}, errors = {}, sta
   return res.status(status).render('pages/transfer-accept', {
     title: `Take over this entry - ${event.title}`,
     event,
+    waiverHtml: renderWaiverTemplate(event.waiverTemplate, {
+      organizerName: event.organiserName,
+      eventTitle: event.title
+    }),
     transfer,
     token,
     form,

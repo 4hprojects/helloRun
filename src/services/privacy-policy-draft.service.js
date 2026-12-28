@@ -11,7 +11,7 @@ const PRIVACY_POLICY_SLUG = 'privacy-policy';
 const PRIVACY_POLICY_SOURCE = path.resolve(__dirname, '../../docs/policy-markdown-pack/privacy-policy.md');
 const PRIVACY_POLICY_LEGACY_SOURCE = path.resolve(__dirname, '../../docs/contents/Privacy Policy.md');
 const BASELINE_EFFECTIVE_DATE = new Date('2026-05-23T00:00:00+08:00');
-const SUMMARY = 'Clarifies privacy rights, public and private data boundaries, organizer access, assisted review, retention, community evidence, provider processing, advertising controls, and current request pathways. Adds server screenshot reading, optional activity links, duplicate checks, and screenshot-reading improvement using past and future screenshots with a right to object.';
+const SUMMARY = 'Clarifies privacy rights, data boundaries, organizer access, assisted review, retention, provider processing, and advertising controls. Adds server screenshot reading, activity links, duplicate checks, and screenshot-reading improvement using past and future screenshots with a right to object. Run proof may be used to improve proof-reading tools; registration details are not. This data is not sold or given to outside parties for their own use.';
 const ALLOWED_TAGS = ['h1', 'h2', 'h3', 'h4', 'p', 'br', 'strong', 'em', 'ul', 'ol', 'li', 'blockquote', 'a', 'code', 'pre', 'hr'];
 
 function normalizeMarkdown(value) { return String(value || '').replace(/\r\n/g, '\n').trim(); }

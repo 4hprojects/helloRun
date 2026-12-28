@@ -253,7 +253,7 @@ const RAW_CONTENT_HTML = `
   <li><a href="https://support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations">Strava Support: Moving Time, Speed, and Pace</a></li>
   <li><a href="https://support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq">Strava Support: Privacy Controls FAQ</a></li>
   <li><a href="https://support.google.com/googlehealth/answer/14237111?hl=en">Google Health Help: How Fitbit Calculates Activity</a></li>
-  <li><a href="https://worldathletics.org/personal-best/performance/how-run-best-virtual-race-advice">World Athletics: How to Run Your Best Virtual Race</a></li>
+  <li><a href="https://www.worldathletics.org/en/news/how-run-best-virtual-race-advice">World Athletics: How to Run Your Best Virtual Race</a></li>
   <li><a href="/privacy">HelloRun Privacy Policy</a></li>
 </ul>
 <p>Recheck the live event page, treadmill instructions, device manual, and submission form before the activity. A well-recorded treadmill run is still event-specific evidence, not certified course measurement or a universal qualifying result.</p>
@@ -313,7 +313,7 @@ const REQUIRED_LINKS = Object.freeze([
   'support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace-calculations',
   'support.strava.com/en-us/articles/15401776-strava-s-privacy-controls-faq',
   'support.google.com/googlehealth/answer/14237111',
-  'worldathletics.org/personal-best/performance/how-run-best-virtual-race-advice'
+  'worldathletics.org/en/news/how-run-best-virtual-race-advice'
 ]);
 
 function buildArticlePayload(existingPost = {}) {

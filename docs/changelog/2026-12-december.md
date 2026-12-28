@@ -34,6 +34,23 @@ database. Nothing was deployed, and no production article was
 created or updated. Remaining steps are in the
 [approval roadmap](../plans/adsense-readiness/approval-roadmap.md).
 
+## December 28 — Year in Motion admin page
+
+Reorganized `/admin/year-in-motion` in the standard admin style. The page now opens with
+one status: Live, Blocked by operator switch, or Off. Rollout, health, and campaign
+counts follow. Recompute and identity review are collapsed under Maintenance tools.
+
+Saves now show a success message. Failed submissions return to the page with typed values
+kept. After a version conflict the page shows the saved switches, so a second save cannot
+silently overwrite another administrator's change. Saving rollout settings and recording an
+identity decision now ask for confirmation. The runner switch states that it also starts the
+December and January announcements. If job or campaign counts fail to load, the rollout
+controls stay available.
+
+Access, validation, and audit rules are unchanged. Checked with DB-free unit tests and a
+local browser preview using invented data. It has not been checked against a database or
+deployed. See ROADMAP YIM-01.
+
 ## December 28 — Homepage event leaderboard carousel
 
 The homepage hero showed standings for one hardcoded event, 2026K, which ends
@@ -95,6 +112,22 @@ focus contrast and prevent automatic production DDL for seven feature models.
 Human screen-reader usability and physical Safari remain activation checks.
 Production data, flags and deployment remain untouched. See the updated
 [verification record](../plans/year-in-motion/evidence/validation.md).
+
+## December 27 — Reusable shipping address
+
+Added one optional shipping address to `/runner/profile`, with edit and remove actions.
+It is not public, not part of profile completion, and not copied to event registrations.
+Any country is accepted; Philippine addresses also require barangay, province, and a
+4-digit postal code.
+
+Shop checkout now uses the same fields, filled from the profile, with an option to save
+changes back. Orders keep their own text copy in `orders.delivery_address_snapshot`, so
+later profile edits do not change placed orders. No PostgreSQL migration was needed.
+
+Later order flows should reuse `src/utils/shipping-address.js`,
+`src/services/shipping-address.service.js`, and
+`src/views/partials/shipping-address-fields.ejs`. The Privacy and Data Usage sources
+mention the new data; they have not been published. Nothing was deployed.
 
 ## December 27 — Year in Motion v1.1 review preparation
 

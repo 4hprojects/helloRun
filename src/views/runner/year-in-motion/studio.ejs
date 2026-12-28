@@ -2,7 +2,7 @@
 <html lang="en">
 <head><%- include('../../layouts/head', { title }) %><link rel="stylesheet" href="/css/year-in-motion.css"><script nonce="<%= locals.cspNonce || String() %>" src="/js/year-in-motion-studio.js" defer></script></head>
 <body class="yim-shell"><%- include('../../layouts/nav') %>
-<main class="yim-page" data-yim-studio data-year="<%= summary.year %>" data-revision="<%= summary.revision %>" data-design-version="<%= designVersion %>" data-csrf="<%= locals.csrfToken || '' %>">
+<main class="yim-page" id="main-content" data-yim-studio data-year="<%= summary.year %>" data-revision="<%= summary.revision %>" data-design-version="<%= designVersion %>" data-csrf="<%= locals.csrfToken || '' %>">
   <header class="yim-header"><div><a href="/runner/year-in-motion?year=<%= summary.year %>">Back to my year</a><h1>Summary Studio</h1><p>Make your <%= summary.year %> Year in Motion graphic. Preview exactly what you choose to share.</p></div></header>
   <p class="yim-context">Private settings · No automatic publication · <%= summary.period %></p>
   <% if (!summary.allowedActions.export || !exportsEnabled) { %><aside class="yim-notice" role="status"><h2>Export is unavailable</h2><p><%= !summary.allowedActions.export ? 'A complete summary with eligible approved activity is needed before you can export.' : 'Image creation is currently disabled. Your saved settings remain available.' %></p></aside><% } %>

@@ -1,5 +1,7 @@
 'use strict';
 
+const { getPostalLines, hasShippingAddress } = require('../utils/shipping-address');
+
 const NOTIFICATION_OPTIONS = Object.freeze([
   { key: 'result.approved', label: 'Run result approved', description: 'Email when an organizer approves your result.' },
   { key: 'result.rejected', label: 'Run result needs correction', description: 'Email when a result needs attention or resubmission.' },
@@ -8,6 +10,7 @@ const NOTIFICATION_OPTIONS = Object.freeze([
   { key: 'organiser.payment_reminder', label: 'Payment reminders', description: 'Email payment reminders from event organizers.' },
   { key: 'event.promotion', label: 'Event promotions', description: 'Email invitations and promotions for upcoming events.' },
   { key: 'event.merch_offer', label: 'Merch offers', description: 'Email about optional merch for events you joined.' },
+  { key: 'year_in_motion.announcement', label: 'Year in Motion', description: 'Email when your annual preview or recap is available.' },
   { key: 'event.started_reminder', label: 'Event start reminders', description: 'Email when an event you joined opens.' },
   { key: 'result.submission_reminder', label: 'Run submission reminders', description: 'Email when an event submission deadline is approaching.' }
 ]);
@@ -17,7 +20,7 @@ const NOTIFICATION_GROUPS = Object.freeze([
     key: 'results',
     label: 'Results & recognition',
     description: 'Reviews, corrections, certificates, and achievement updates.',
-    optionKeys: ['result.approved', 'result.rejected', 'certificate.issued', 'badge.earned']
+    optionKeys: ['result.approved', 'result.rejected', 'certificate.issued', 'badge.earned', 'year_in_motion.announcement']
   },
   {
     key: 'events',
@@ -83,6 +86,12 @@ function buildRunnerProfilePresentation(options = {}) {
     dateOfBirthMasked: maskDateOfBirth(profileData.dateOfBirth),
     mobileMasked: maskContactNumber(profileData.mobile),
     emergencyContactNumberMasked: maskContactNumber(profileData.emergencyContactNumber),
+    shippingAddress: {
+      isSet: hasShippingAddress(user),
+      recipientName: hasShippingAddress(user) ? String(user.shippingAddress.recipientName || '') : '',
+      phoneMasked: maskContactNumber(user.shippingAddress?.phone),
+      lines: hasShippingAddress(user) ? getPostalLines(user.shippingAddress) : []
+    },
     completion: {
       percent: Number(completeness.percent || 0),
       completedCount: Number(completeness.completedCount || 0),

@@ -7,7 +7,7 @@
 </head>
 <body class="yim-shell">
   <%- include('../../layouts/nav') %>
-  <main class="yim-page" data-yim-year="<%= summary.year %>" data-csrf="<%= locals.csrfToken || '' %>">
+  <main class="yim-page" id="main-content" data-yim-year="<%= summary.year %>" data-csrf="<%= locals.csrfToken || '' %>">
     <header class="yim-header">
       <div><a href="/runner/dashboard">Runner dashboard</a><h1>Year in Motion</h1><p>Your approved HelloRun activity, one year at a time.</p></div>
       <form method="GET" action="/runner/year-in-motion" class="yim-year-form"><label for="yim-year">Your year</label><select name="year" id="yim-year"><% for (let year = currentYear; year >= 2026; year -= 1) { %><option value="<%= year %>" <%= year === summary.year ? 'selected' : '' %>><%= year %></option><% } %></select><button class="btn btn-outline" type="submit">View year</button></form>

@@ -1,0 +1,41 @@
+<%#
+  Reusable shipping address inputs. Place inside a form and load /js/shipping-address-fields.js.
+  Locals: address (required), countries (required), errors, idPrefix, gridClass, fieldClass.
+  Validate and save with utils/shipping-address and services/shipping-address.service.
+%>
+<%
+  const _address = locals.address || {};
+  const _errors = locals.errors || {};
+  const _prefix = locals.idPrefix || 'shipping';
+  const _isPhilippines = (_address.country || 'PH') === 'PH';
+  const _fields = [
+    { name: 'recipientName', label: 'Recipient name', max: 100, autocomplete: 'shipping name', required: true },
+    { name: 'phone', label: 'Phone number', max: 25, autocomplete: 'shipping tel', type: 'tel', required: true },
+    { name: 'country', label: 'Country', autocomplete: 'shipping country', required: true },
+    { name: 'addressLine', label: 'House or unit no., building, street', max: 120, autocomplete: 'shipping street-address', required: true },
+    { name: 'barangay', label: 'Barangay', max: 60, autocomplete: 'shipping address-level3', phOnly: true },
+    { name: 'city', label: 'City or municipality', max: 60, autocomplete: 'shipping address-level2', required: true },
+    { name: 'province', label: 'Province or state', max: 60, autocomplete: 'shipping address-level1', phOnly: true },
+    { name: 'postalCode', label: 'Postal code', max: 12, autocomplete: 'shipping postal-code', phOnly: true }
+  ];
+%>
+<div class="<%= locals.gridClass || '' %>" data-shipping-address-fields>
+  <% _fields.forEach((field) => {
+    const id = `${_prefix}-${field.name}`;
+    const error = _errors[field.name] || '';
+    const required = field.required || (field.phOnly && _isPhilippines);
+  %>
+    <label class="<%= locals.fieldClass || '' %>" for="<%= id %>">
+      <span><%= field.label %><% if (field.phOnly) { %><span data-shipping-optional <%= _isPhilippines ? 'hidden' : '' %>> (optional)</span><% } %></span>
+      <% if (field.name === 'country') { %>
+        <select id="<%= id %>" name="country" autocomplete="<%= field.autocomplete %>" data-shipping-country required <% if (error) { %>aria-invalid="true" aria-describedby="<%= id %>-error"<% } %>>
+          <option value="">Select country</option>
+          <% (locals.countries || []).forEach((country) => { %><option value="<%= country.code %>" <%= _address.country === country.code ? 'selected' : '' %>><%= country.name %></option><% }) %>
+        </select>
+      <% } else { %>
+        <input id="<%= id %>" type="<%= field.type || 'text' %>" name="<%= field.name %>" value="<%= _address[field.name] || '' %>" maxlength="<%= field.max %>" autocomplete="<%= field.autocomplete %>" <%= field.phOnly ? 'data-shipping-ph-required' : '' %> <%= required ? 'required' : '' %> <% if (error) { %>aria-invalid="true" aria-describedby="<%= id %>-error"<% } %>>
+      <% } %>
+      <% if (error) { %><small class="shipping-address-error" id="<%= id %>-error"><%= error %></small><% } %>
+    </label>
+  <% }) %>
+</div>

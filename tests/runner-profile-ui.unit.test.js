@@ -27,12 +27,12 @@ test('legacy profile anchors and mutation routes remain compatible', () => {
   const main = read('src/views/runner/partials/profile-main.ejs');
   const badgeCard = read('src/views/runner/partials/profile-badge-card.ejs');
   const profileMarkup = `${main}\n${badgeCard}`;
-  for (const id of ['overview', 'identity', 'contact', 'location', 'emergency', 'notifications', 'badges', 'integrations', 'account']) {
+  for (const id of ['overview', 'identity', 'contact', 'location', 'emergency', 'shipping-address', 'notifications', 'badges', 'integrations', 'account']) {
     assert.match(main, new RegExp(`id="${id}"`));
   }
   for (const route of [
     '/runner/profile/identity', '/runner/profile/contact', '/runner/profile/location',
-    '/runner/profile/emergency', '/runner/profile/notifications', '/runner/profile/badges/featured',
+    '/runner/profile/emergency', '/runner/profile/shipping-address', '/runner/profile/shipping-address/remove', '/runner/profile/notifications', '/runner/profile/badges/featured',
     '/integrations/strava/disconnect', '/runner/auth/google/unlink'
   ]) {
     assert.match(profileMarkup, new RegExp(route.replaceAll('/', '\\/')));

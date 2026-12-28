@@ -100,10 +100,11 @@
 
         <fieldset class="guest-waiver">
           <legend>Waiver</legend>
-          <div class="guest-waiver-body"><%= event.waiverTemplate || 'By registering you accept the event waiver.' %></div>
+          <div class="guest-waiver-body" tabindex="0" aria-label="Event waiver text"><%- waiverHtml %></div>
+          <%- include('partials/run-proof-use-notice') %>
           <label class="guest-check">
             <input type="checkbox" name="waiverAccepted" <%= form.waiverAccepted ? 'checked' : '' %>>
-            <span>I accept the event waiver.</span>
+            <span>I accept the event waiver, including HelloRun’s use of my run proof as described above.</span>
           </label>
           <% if (errors.waiverAccepted) { %><p class="guest-error"><%= errors.waiverAccepted %></p><% } %>
           <label for="waiverSignature">Type your full name to sign

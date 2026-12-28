@@ -32,6 +32,8 @@
     "mark-test-events": "node src/scripts/mark-test-events.js",
     "seed:policies": "node src/scripts/seed-policies.js",
     "adsense:blocker-cleanup": "node src/scripts/adsense-blocker-cleanup.js",
+    "links:check": "node src/scripts/audit-internal-links.js",
+    "links:external": "node src/scripts/audit-external-links.js",
     "adsense:audit-links": "node src/scripts/audit-public-links.js",
     "adsense:audit-metadata": "node src/scripts/audit-public-metadata.js",
     "adsense:audit-calendar": "node src/scripts/audit-editorial-calendar.js",
