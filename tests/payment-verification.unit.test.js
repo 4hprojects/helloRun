@@ -7,7 +7,7 @@ const path = require('node:path');
 const PaymentRecord = require('../src/models/PaymentRecord');
 const { createPaymentDecisionService, canConfirmPayments } = require('../src/services/payment-decision.service');
 const {
-  normalizeReference, parseAmount, parseStatedPayment, parseConfirmation, getExpectedAmount, getReceiptFlags
+  PAYMENT_METHODS, normalizeReference, parseAmount, parseStatedPayment, parseConfirmation, getExpectedAmount, getReceiptFlags
 } = require('../src/utils/payment-record');
 
 const OWNER = { _id: 'owner', role: 'organiser' };
@@ -67,7 +67,7 @@ function setup({ registrations } = {}) {
     packageShipping: { shippedAt: null }, ...change
   }));
   const records = [];
-  const calls = { audit: [], decisions: [], orders: [], notices: [], badges: 0, slots: { taken: 0, returned: 0, answer: { reserved: true, limited: true } } };
+  const calls = { audit: [], decisions: [], orders: [], notices: [], badges: 0, released: [], slots: { taken: 0, returned: 0, answer: { reserved: true, limited: true } } };
   const service = createPaymentDecisionService({
     Registration: fakeModel(rows),
     PaymentRecord: fakeModel(records, 'confirmed.uniqueKey'),
@@ -76,6 +76,7 @@ function setup({ registrations } = {}) {
     recordDecision: (entry) => calls.decisions.push(entry),
     evaluateAchievements: () => { calls.badges += 1; },
     issueBib: async () => {},
+    releaseActivities: (id) => calls.released.push(id),
     notify: async (key, payload) => calls.notices.push({ key, ...payload }),
     updateOrder: async (entry) => calls.orders.push(entry),
     syncShadow: () => {},
@@ -94,12 +95,19 @@ test('amounts, references, and runner details are read strictly', () => {
   assert.equal(normalizeReference(' 1234-567 abC '), '1234567ABC');
 
   const now = new Date('2027-02-01T17:00:00Z'); // February 2 in Manila
-  assert.equal(parseStatedPayment({ paidOn: '2027-02-02' }, now).stated.paidOn, '2027-02-02');
+  assert.equal(parseStatedPayment({ paidOn: '2027-02-02', paidTime: '00:30' }, now).stated.paidOn, '2027-02-02');
   assert.match(parseStatedPayment({ paidOn: '2027-02-03' }, now).error, /future/);
   assert.match(parseStatedPayment({ paidOn: '2027-02-30' }, now).error, /date/);
   assert.match(parseStatedPayment({ paidAmount: 'five' }).error, /number/);
   assert.match(parseStatedPayment({ paidMethod: 'cash-app' }).error, /list/);
   assert.equal(parseStatedPayment({}).stated.amount, null);
+});
+
+test('payment methods are listed in the payment tab order, and BPI is accepted', () => {
+  assert.deepEqual(PAYMENT_METHODS.map((method) => method.label),
+    ['Maya', 'BPI', 'GCash', 'CIMB', 'Other bank transfer', 'Other']);
+  assert.equal(parseStatedPayment({ paidMethod: 'bpi' }).stated.method, 'bpi');
+  assert.equal(parseConfirmation(received({ receivedMethod: 'bpi' })).confirmation.method, 'bpi');
 });
 
 test('a confirmation needs the money seen, an account, an amount, and a reference or a reason', () => {
@@ -143,6 +151,7 @@ test('an approval records the money, updates the linked order, and notifies the 
   assert.equal(calls.notices[0].key, 'payment.approved');
   assert.equal(calls.decisions[0].decision, 'approved');
   assert.equal(calls.badges, 1);
+  assert.deepEqual(calls.released, ['reg-1']);
 });
 
 test('nothing changes when a required detail is missing', async () => {
@@ -206,6 +215,7 @@ test('a short payment is recorded and only the difference is due next', async ()
   assert.match(rows[0].paymentRejectionReason, /received PHP 500\.00.*remaining PHP 99\.00/);
   assert.equal(await service.getReceivedTotal('reg-1'), 500);
   assert.equal(calls.badges, 0);
+  assert.deepEqual(calls.released, []);
 
   Object.assign(rows[0], { paymentStatus: 'proof_submitted', paymentProof: { url: '/payment-receipts/second', key: 'second' } });
   await service.recordReceipt({ registration: rows[0], event: EVENT, receiptHash: 'x', stated: {} });

@@ -1,0 +1,27 @@
+<%# How the person takes part, and the package or option when the price depends on one.
+    Expects event, form, errors, choices. %>
+<% if (choices.modes.length === 1) { %>
+  <input type="hidden" name="participationMode" value="<%= choices.modes[0].value %>">
+  <p class="guest-fixed-choice">Participation: <strong><%= choices.modes[0].label %></strong></p>
+<% } else { %>
+  <label for="participationMode">Participation
+    <select id="participationMode" name="participationMode" required aria-invalid="<%= errors.participationMode ? 'true' : 'false' %>" aria-describedby="participationModeError">
+      <% choices.modes.forEach(function (mode) { %>
+        <option value="<%= mode.value %>" <%= form.participationMode === mode.value ? 'selected' : '' %>><%= mode.label %></option>
+      <% }); %>
+    </select>
+  </label>
+<% } %>
+<% if (errors.participationMode) { %><p class="guest-error" id="participationModeError"><%= errors.participationMode %></p><% } %>
+
+<% if (choices.price) { %>
+  <label for="<%= choices.price.field %>"><%= choices.price.label %>
+    <select id="<%= choices.price.field %>" name="<%= choices.price.field %>" required aria-invalid="<%= errors[choices.price.field] ? 'true' : 'false' %>" aria-describedby="priceChoiceError">
+      <option value="">Choose one</option>
+      <% choices.price.options.forEach(function (option) { %>
+        <option value="<%= option.id %>" <%= form[choices.price.field] === option.id ? 'selected' : '' %> <%= option.isAvailable ? '' : 'disabled' %>><%= option.label %></option>
+      <% }); %>
+    </select>
+  </label>
+  <% if (errors[choices.price.field]) { %><p class="guest-error" id="priceChoiceError"><%= errors[choices.price.field] %></p><% } %>
+<% } %>

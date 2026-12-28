@@ -211,5 +211,5 @@ test('a full category is unavailable on the form, not discovered on submit', () 
   const view = read('src/views/pages/event-register.ejs');
   assert.match(view, /distance\.isFull \? 'Full'/);
   assert.match(view, /distance\.available \? '' : 'disabled'/);
-  assert.match(view, /Join its waitlist/);
+  assert.match(view, /Join a waitlist/);
 });

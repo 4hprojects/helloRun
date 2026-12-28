@@ -63,10 +63,15 @@
         <section class="registration-state-card" aria-labelledby="registrationStateTitle">
           <span class="event-register-eyebrow">Registration cancelled</span>
           <h1 id="registrationStateTitle">Your registration was cancelled</h1>
-          <p>You no longer have a place in <strong><%= event.title %></strong>. This registration included a payment, so contact the organizer to register again.</p>
+          <p>You no longer have a place in <strong><%= event.title %></strong>. <% if (locals.canStartNew && !registrationWindowError) { %>You can register again, but earlier payments and activities do not carry over. For a refund, contact the organizer.<% } else { %>Contact the organizer about this registration.<% } %></p>
           <p>Confirmation code: <code><%= existingRegistration.confirmationCode %></code></p>
           <div class="register-actions registration-state-actions">
-            <a href="/events/<%= event.slug %>#contact-organiser" class="btn btn-primary">Contact the organizer</a>
+            <% if (locals.canStartNew && !registrationWindowError) { %>
+              <a href="/events/<%= event.slug %>/register?again=1" class="btn btn-primary">Register again</a>
+              <a href="/events/<%= event.slug %>#contact-organiser" class="btn btn-outline">Contact the organizer</a>
+            <% } else { %>
+              <a href="/events/<%= event.slug %>#contact-organiser" class="btn btn-primary">Contact the organizer</a>
+            <% } %>
             <a href="/my-registrations" class="btn btn-outline">My registrations</a>
           </div>
         </section>
@@ -144,6 +149,7 @@
         <div class="event-register-layout">
           <form method="POST" action="/events/<%= event.slug %>/register" class="event-register-form" id="eventRegisterForm" data-registration-form novalidate>
             <input type="hidden" name="_csrf" value="<%= _csrfToken %>">
+            <% if (locals.isStartingNew) { %><input type="hidden" name="registerAgain" value="1"><% } %>
             <input type="hidden" name="priceShownAt" value="<%= Date.now() %>">
 
             <section class="register-card registration-step-card" id="registrationChoices" aria-labelledby="registrationChoicesTitle">
@@ -234,8 +240,8 @@
                 <% if (event.waitlistEnabled && distanceControl.items.some(function (item) { return item.isFull; })) { %>
                   <small id="raceDistanceFullHelp">
                     A category marked full has no slots left.
-                    <a href="/events/<%= event.slug %>/waitlist">Join its waitlist</a> and you will be
-                    emailed if one opens.
+                    Join a waitlist and you will be emailed if one opens:
+                    <% distanceControl.items.filter(function (item) { return item.isFull; }).forEach(function (item, index) { %><%= index ? ', ' : '' %><a href="/events/<%= event.slug %>/waitlist?category=<%= encodeURIComponent(item.categoryId) %>"><%= item.title %></a><% }) %>.
                   </small>
                 <% } %>
                 <% if (errors.raceDistance) { %><small class="error-text" id="raceDistanceError"><%= errors.raceDistance %></small><% } %>
@@ -518,5 +524,7 @@
   <%- include('../layouts/footer') %>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/event-register.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/ph-address-fields.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/merch-photo-viewer.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@ test('public badge collection template uses the compact showcase hierarchy', () 
   assert.match(template, /badgesByScope\.length > 1/);
   assert.match(template, /aria-pressed="true"/);
   assert.match(template, /data-badge-filter-status role="status" aria-live="polite"/);
-  assert.match(template, /data-copy-collection-link/);
+  assert.match(template, /partials\/share-menu', \{ instanceId: 'collectionShare'/);
   assert.match(template, /<% if \(hasBadges\) \{ %>\s*<section class="badge-share-section badge-collection-share"/);
   assert.doesNotMatch(template, /Collection Summary/);
   assert.doesNotMatch(template, /badge-collection-summary-grid/);
@@ -75,23 +75,4 @@ test('collection enhancement safely supports pages without filters or sharing', 
   window.document.body.innerHTML = '<main><p>No public badges yet</p></main>';
   assert.doesNotThrow(() => window.eval(read('src/public/js/runner-badge-collection.js')));
   assert.equal(window.document.querySelector('[data-copy-collection-link]'), null);
-});
-
-test('copy collection action uses the public URL and announces success', async () => {
-  const window = new Window({ url: 'https://hellorun.test/runners/HR0000012/badges' });
-  let copiedValue = '';
-  Object.defineProperty(window.navigator, 'clipboard', {
-    configurable: true,
-    value: { writeText: async (value) => { copiedValue = value; } }
-  });
-  window.document.body.innerHTML = `
-    <button data-copy-collection-link data-collection-url="https://hellorun.test/runners/HR0000012/badges">Copy link</button>
-    <span data-copy-feedback role="status"></span>`;
-  window.eval(read('src/public/js/runner-badge-collection.js'));
-
-  window.document.querySelector('[data-copy-collection-link]').click();
-  await new Promise((resolve) => window.setTimeout(resolve, 0));
-
-  assert.equal(copiedValue, 'https://hellorun.test/runners/HR0000012/badges');
-  assert.equal(window.document.querySelector('[data-copy-feedback]').textContent, 'Collection link copied.');
 });

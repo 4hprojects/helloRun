@@ -1,6 +1,8 @@
 const { canSubmitLateReceipt } = require('./registration-order');
 
 const RUNNER_SUBMITTABLE_PAYMENT_STATUSES = new Set(['unpaid', 'proof_rejected']);
+// Payment is still expected. Refunded and failed payments are not in this list.
+const PENDING_PAYMENT_STATUSES = Object.freeze(['unpaid', 'proof_submitted', 'proof_rejected']);
 const ORGANIZER_REVIEWABLE_PAYMENT_STATUSES = new Set(['proof_submitted']);
 
 function canRunnerSubmitPaymentProof(registration = {}) {
@@ -44,7 +46,21 @@ function getInitialRegistrationPaymentStatus(event = {}, resolvedPrice = null, a
   return isFreeChoice && !(Number(addOnsSubtotal) > 0) ? 'paid' : 'unpaid';
 }
 
+/** Activities are saved but cannot be approved or shown publicly until payment is approved. */
+function isHeldForPayment(registration) {
+  return PENDING_PAYMENT_STATUSES.includes(String(registration?.paymentStatus || ''));
+}
+
+/** A runner may add activities once registered, before the payment is approved. */
+function canRunnerSubmitActivity(registration) {
+  return registration?.status === 'confirmed'
+    && (registration.paymentStatus === 'paid' || isHeldForPayment(registration));
+}
+
 module.exports = {
+  PENDING_PAYMENT_STATUSES,
+  isHeldForPayment,
+  canRunnerSubmitActivity,
   canRunnerSubmitPaymentProof,
   canOrganizerReviewPaymentProof,
   getReviewablePaymentStatuses,

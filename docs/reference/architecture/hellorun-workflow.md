@@ -417,7 +417,7 @@ Important scripts:
 | Email not verified | User must complete verification before normal protected flows. |
 | Organiser not approved | Organiser must complete application/review before full publishing access. |
 | Event draft incomplete | Event can be saved as draft but cannot submit for review until required fields pass validation. |
-| Paid registration unpaid | Runner cannot submit run result until payment status is paid. |
+| Paid registration unpaid | Runner can submit activities, but they cannot be approved and stay off public leaderboards until payment status is paid. |
 | Payment receipt rejected | Runner sees rejection feedback and can resubmit receipt. |
 | Result rejected | Runner sees review feedback and can resubmit result evidence. |
 | Suspicious result signal | Public UI uses neutral labels; organiser/admin review sees detailed OCR/integrity signals. |

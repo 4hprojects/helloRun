@@ -28,6 +28,19 @@ production migration and activation remain unverified owner gates under YIM-01.
 The repository contains implementation and focused automated coverage for the
 core platform:
 
+- a Register again button after a paid registration is cancelled (December 28). It creates a new
+  registration at the current price and keeps the cancelled record and its receipt for the
+  organizer. Not deployed;
+- receipt reading and exact payment time (December 28): choosing a receipt picture fills the
+  method, amount, date, time, and reference on the runner's device. The time is required unless
+  the runner ticks that the receipt shows none. Organizers see the time and a flag when the
+  runner's details differ from the reading. A reading never approves a payment. PDFs are typed
+  by hand. Browser-checked locally with one MariBank receipt. Not deployed;
+- BPI as a choice on the receipt form and payment review page (December 28), listed in the
+  payment tab order: Maya, BPI, GCash, CIMB. Not deployed;
+- activities before payment is approved (December 27): runners with a pending payment may add
+  them, but they cannot be approved and stay off public leaderboards until it is approved.
+  Payment methods are tabs, and runners can no longer send a cancel request. Not deployed;
 - a deny-by-default provider policy with Strava connection fixes (December 25): lost
   deauthorization events, needless reconnects, refresh races, and tokens left after account
   deletion. An admin page shows connection counts. No integration was enabled, and COROS
@@ -253,15 +266,34 @@ production services.
   evening. Tracked as `EVT-CLARITY-01`.
 - **New 2027k challenge copy is published (December 25, 2026).** The live page was checked
   signed out. It says "join free" and must change before an entry fee starts.
-- **2027k merch during registration is repository-complete and not deployed.** No packages or
-  payment methods are loaded in production. The artwork is approved. Test payments come first.
-- **The merch checkbox on the registration form is repository-complete and not deployed.** It
-  shows beside the entry package only after the owner starts merch sales.
+- **2027k merch is on sale (December 27, 2026).** The four packages and the payment methods were
+  loaded into production on December 25, and the owner started sales on December 27. The merch
+  checkbox on the registration form is deployed. No test payment is recorded yet.
+- **Versioned CSS and JavaScript addresses are repository-complete and not deployed.** (December 27)
+  After the December 27 deploy, Cloudflare kept serving old stylesheets, which showed badge images at
+  full size on the runner profile. Until this is deployed, purge the Cloudflare cache after a deploy.
+- **One share menu with Instagram is repository-complete and not deployed.** (December 27)
+  Badges, collections, runner profiles, certificates, events, and articles share the same seven
+  options and a ready-made image. It was browser-checked locally. Sharing into the Instagram app
+  must be checked on a real phone after deployment.
+- **Artwork for the 16 badges HelloRun itself awards is repository-complete and not deployed.**
+- **The badge image size fix and the password step for the screenshot reader setting, both on the
+  runner profile, are repository-complete and not deployed.**
+- **The three-column merch item with a photo viewer is repository-complete and not deployed.** It
+  covers the merch choice on the registration form.
+- **The compact shipping form with postal code lookup is repository-complete and not deployed.**
+  It covers merch at registration and merch added later.
+- **The Merch sales card on the event's Manage page is repository-complete and not deployed.** It
+  replaces the switch in Payment Proof Review.
 - **The shirt size chart is repository-complete and not deployed.** It covers XS to XL with the
   owner's proposed measurements, which the supplier has not confirmed.
 - **2027k "Coming soon" merch preview is deployed and not published.** It lists the
   Challenger shirt, medal, and bundle with prices and shipping times, and replaces the
   old product photos. Publish it with `src/scripts/update-2027k-copy.js` after the next deploy.
+- **Guest and waitlist registration fixes are deployed (December 27, 2026) and not
+  yet checked on the live site.** Offers work with guest entry off, guests can choose a package, pay, and upload a
+  receipt from their private link, and a cancelled entry no longer blocks a new one. 2027k is
+  not affected: guest entry is off and it has no slot limit.
 - **New 2027k medal, participant shirt, and finisher shirt artwork is prepared, not published
   (December 27, 2026).** Finisher items go only to verified finishers; other
   medal and bundle buyers receive the participant shirt. The owner approved the photos as
@@ -284,9 +316,8 @@ production services.
   Receipts uploaded earlier keep their public address until
   `src/scripts/move-payment-receipts-private.js` is applied.
 - **Registration packages and the runner payment page (`PRICE-01`, Phase 2) are
-  repository-complete and not deployed.** Runners can choose a package, size, and Philippine
-  address, then pay from a private page. No event has paid packages or payment methods
-  configured.
+  deployed.** Runners can choose a package, size, and Philippine address, then pay from a
+  private page. 2027k uses them.
 - **Registration emails and unpaid orders (`PRICE-01`, Phase 3b) are repository-complete and
   not deployed.** A runner who owes a payment gets payment steps instead of a confirmation.
   Events can remind runners after 24 hours and close unpaid orders after 72 hours; this is

@@ -11,7 +11,10 @@ const User = require('../models/User');
 const { createGuestRegistration } = require('./guest-registration.service');
 const { syncRegistrationPaymentShadow } = require('./registration-payment-shadow.service');
 const { recordCriticalAuditEventInBackground } = require('./critical-audit.service');
+const { canRegisterAgain } = require('../utils/re-registration');
 const logger = require('../utils/logger');
+
+const EXISTING_FIELDS = 'confirmationCode participantType status paymentStatus paymentAmountDue addOnsSubtotal paymentProof.url paymentProof.uploadedAt unpaidClosedAt';
 
 /**
  * Is this person already registered for this event, by any route?
@@ -20,27 +23,50 @@ const logger = require('../utils/logger');
  * rows — and the guest duplicate check only looks at other guests. Without this, an
  * organiser adding somebody who already registered with an account would quietly create a
  * second, unlinked entry, and only find out when two people arrived for one bib.
+ *
+ * A cancelled registration does not count, unless money was involved: that one has to be
+ * settled first. The account form follows the same rule.
+ *
+ * @param {Object} [options]
+ * @param {boolean} [options.accountMustSignIn] - also report an account's cancelled
+ *   registration, which its owner can reopen after signing in
  */
-async function findAnyExistingRegistration(eventId, email) {
+async function findAnyExistingRegistration(eventId, email, { accountMustSignIn = false } = {}) {
   const normalised = String(email || '').trim().toLowerCase();
   if (!normalised) return null;
 
-  const asGuest = await Registration.findOne({
+  // All of them: someone who cancelled and came back has more than one.
+  const guestEntries = await Registration.find({
     eventId,
     participantType: 'guest',
     'participant.email': normalised
   })
-    .select('confirmationCode participantType')
+    .select(EXISTING_FIELDS)
     .lean();
+  const blocking = guestEntries.filter((entry) => !canRegisterAgain(entry));
+  const asGuest = blocking.find((entry) => entry.status !== 'cancelled') || blocking[0];
   if (asGuest) return { ...asGuest, matchedOn: 'guest' };
 
   const account = await User.findOne({ email: normalised }).select('_id').lean();
   if (!account) return null;
 
   const asAccount = await Registration.findOne({ eventId, userId: account._id })
-    .select('confirmationCode participantType')
+    .select(EXISTING_FIELDS)
     .lean();
-  return asAccount ? { ...asAccount, matchedOn: 'account' } : null;
+  if (!asAccount) return null;
+  const canReopen = canRegisterAgain(asAccount);
+  if (canReopen && !accountMustSignIn) return null;
+  return { ...asAccount, matchedOn: 'account', canReopen };
+}
+
+function describeExistingRegistration(existing) {
+  if (existing.canReopen) {
+    return 'That email belongs to a HelloRun account with a cancelled registration for this event. Sign in to register again.';
+  }
+  if (existing.status === 'cancelled') {
+    return 'That email has a cancelled registration with a payment for this event. The organizer has to settle it before a new registration.';
+  }
+  return 'That email is already registered for this event.';
 }
 
 /**
@@ -72,7 +98,9 @@ async function createWalkInRegistration({ event, form, organiser, paymentCollect
   const existing = await findAnyExistingRegistration(event._id, form.email);
   if (existing) {
     const error = new Error(
-      `${form.email} is already registered for this event (${existing.confirmationCode}).`
+      existing.status === 'cancelled'
+        ? `${describeExistingRegistration(existing)} (${existing.confirmationCode})`
+        : `${form.email} is already registered for this event (${existing.confirmationCode}).`
     );
     error.code = 'ALREADY_REGISTERED';
     error.confirmationCode = existing.confirmationCode;
@@ -82,7 +110,7 @@ async function createWalkInRegistration({ event, form, organiser, paymentCollect
   // Guest registration on purpose, even when the email has an account: the claim flow lets
   // the account holder take it with a verified email, rather than an organiser asserting
   // someone's identity from an address typed at a desk.
-  const result = await createGuestRegistration({ event, form });
+  const result = await createGuestRegistration({ event, form, skipPaymentPrompt: paymentCollected });
   const { registration } = result;
 
   registration.registrationSource = 'organiser_walk_in';
@@ -125,5 +153,6 @@ async function createWalkInRegistration({ event, form, organiser, paymentCollect
 module.exports = {
   createWalkInRegistration,
   findAnyExistingRegistration,
+  describeExistingRegistration,
   applyDeskPayment
 };

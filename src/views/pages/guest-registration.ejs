@@ -50,6 +50,15 @@
         </section>
       <% } %>
 
+      <% if (locals.amountDueText) { %>
+        <section class="guest-link-card" aria-labelledby="guestPaymentTitle">
+          <h2 id="guestPaymentTitle">Amount due: <%= amountDueText %></h2>
+          <% if (registration.paymentRejectionReason) { %><p><strong>Your last receipt needs a change.</strong> <%= registration.paymentRejectionReason %></p><% } %>
+          <p>Pay, then upload your receipt. The organizer checks it and confirms your payment.</p>
+          <p><a class="nav-signup-btn" href="/guest/registrations/<%= locals.guestToken || '' %>/payment">Pay and upload receipt</a></p>
+        </section>
+      <% } %>
+
       <section class="race-pass-details">
         <h2>Details</h2>
         <dl>
@@ -58,7 +67,7 @@
           <% if (registration.raceDistance) { %><div><dt>Category</dt><dd><%= registration.raceDistance %></dd></div><% } %>
           <div><dt>Participation</dt><dd><%= registration.participationMode %></dd></div>
           <% if (registration.paymentStatus && registration.paymentStatus !== 'paid') { %>
-            <div><dt>Payment</dt><dd><%= registration.paymentStatus %></dd></div>
+            <div><dt>Payment</dt><dd><%= { unpaid: 'Not paid yet', proof_submitted: 'Receipt sent. The organizer is checking it.', proof_rejected: 'Receipt needs a change' }[registration.paymentStatus] || registration.paymentStatus %></dd></div>
           <% } %>
         </dl>
       </section>

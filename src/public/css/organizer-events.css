@@ -2153,6 +2153,11 @@
 }
 
 /* Payment review */
+/* These links show text, not the icons that the shared square buttons are sized for. */
+.payment-proof-review-page .header-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; padding: 0; border: 0; background: none; }
+.payment-proof-review-page .header-actions .registrant-header-btn { flex: 0 1 auto; width: auto; min-width: 0; max-width: none; padding: 0 14px; }
+.payment-merch-status { margin: 0 0 1rem; color: #334155; }
+.payment-merch-status a { display: inline-flex; align-items: center; min-height: 44px; color: #9a3412; font-weight: 700; }
 .payment-proof-card-header h2 { text-align: left; }
 .payment-proof-card-header h2::after { display: none; }
 .payment-proof-filter-bar input[type="search"] { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 8px; background: #fff; font: inherit; box-sizing: border-box; }
@@ -2160,8 +2165,6 @@
   .payment-proof-filter-bar { grid-template-columns: auto minmax(220px, 1fr) auto auto; }
 }
 @media (max-width: 900px) {
-  .payment-proof-review-page .header-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; padding: 0; border: 0; background: none; }
-  .payment-proof-review-page .header-actions .registrant-header-btn { flex: 0 1 auto; width: auto; min-width: 0; max-width: none; padding: 0 14px; }
   .payment-proof-review-card { grid-template-columns: minmax(0, 1fr); }
   .payment-proof-card-actions { padding: 1rem 0 0; border-top: 1px solid #e2e8f0; border-left: 0; }
 }

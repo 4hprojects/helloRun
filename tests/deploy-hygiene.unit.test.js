@@ -260,6 +260,12 @@ test('an offer or transfer token never reaches the log', () => {
   assert.match(server, /redactUrlForLogs\(req\.url\)/);
   const uses = server.match(/redactUrlForLogs\(req\.url\)/g) || [];
   assert.equal(uses.length, 2, 'the timeout logger and the 404 logger both need it');
+  const source = server.slice(server.indexOf('function redactUrlForLogs'));
+  const redact = new Function(`${source.slice(0, source.indexOf('\n}\n') + 2)}; return redactUrlForLogs;`)();
+  const token = 'a'.repeat(64);
+  for (const url of [`/guest/registrations/${token}/payment?x=1`, `/waitlist/offers/${token}`, `/transfers/${token}`]) {
+    assert.ok(!redact(url).includes(token), url);
+  }
 });
 
 test('a swallowed failure is logged rather than degrading into a wrong screen', () => {

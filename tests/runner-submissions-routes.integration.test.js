@@ -106,7 +106,7 @@ test('runner submissions page includes working shared nav scripts once', async (
   });
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.equal(countMatches(html, /<script nonce="[^"]+" src="\/js\/main\.js"><\/script>/g), 1);
+  assert.equal(countMatches(html, /<script nonce="[^"]+" src="\/js\/main\.js\?v=[^"]+"><\/script>/g), 1);
   assert.equal(countMatches(html, /id="runProofModal"/g), 1);
   assert.match(html, /class="menu-toggle"/);
   assert.match(html, /id="nav-links"/);
@@ -237,7 +237,7 @@ test('runner submission detail page includes working shared nav scripts once', a
   });
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.equal(countMatches(html, /<script nonce="[^"]+" src="\/js\/main\.js"><\/script>/g), 1);
+  assert.equal(countMatches(html, /<script nonce="[^"]+" src="\/js\/main\.js\?v=[^"]+"><\/script>/g), 1);
   assert.equal(countMatches(html, /id="runProofModal"/g), 1);
   assert.match(html, /class="menu-toggle"/);
   assert.match(html, /id="nav-links"/);

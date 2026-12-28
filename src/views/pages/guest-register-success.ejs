@@ -19,6 +19,19 @@
         <p class="race-pass-bib"><%= registration.confirmationCode %></p>
       </section>
 
+      <% if (locals.amountDueText) { %>
+        <section class="guest-link-card" aria-labelledby="guestPaymentTitle">
+          <h2 id="guestPaymentTitle">Amount due: <%= amountDueText %></h2>
+          <% if (manageToken) { %>
+            <p>Pay, then upload your receipt. The organizer checks it and confirms your payment.</p>
+            <p><a class="nav-signup-btn" href="/guest/registrations/<%= manageToken %>/payment">See how to pay</a></p>
+          <% } else { %>
+            <p>Contact the organizer to find out how to pay.</p>
+          <% } %>
+        </section>
+      <% } %>
+
+      <% if (manageToken) { %>
       <section class="guest-link-card" aria-labelledby="guestLinkTitle">
         <h2 id="guestLinkTitle">Your private link</h2>
         <p>
@@ -33,6 +46,13 @@
         </p>
         <p><a class="nav-signup-btn" href="/guest/registrations/<%= manageToken %>">Open my registration</a></p>
       </section>
+      <% } else { %>
+      <section class="guest-link-card" aria-labelledby="guestLinkTitle">
+        <h2 id="guestLinkTitle">We could not create your private link</h2>
+        <p>Your registration is saved. Keep your confirmation code and
+          <a href="/events/<%= event.slug %>#contact-organiser">ask the organizer</a> for help.</p>
+      </section>
+      <% } %>
 
       <section class="guest-link-card">
         <% if (hasAccount) { %>

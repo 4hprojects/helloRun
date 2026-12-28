@@ -3,6 +3,7 @@
 <head>
   <%- include('../layouts/head', { title: title, seo: typeof seo !== 'undefined' ? seo : null }) %>
   <link rel="stylesheet" href="/css/events.css">
+  <link rel="stylesheet" href="/css/share-menu.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
 </head>
 <body class="<%= locals.isAuthenticated && locals.isRunnerWorkspace ? 'has-runner-mobile-nav' : '' %>">
   <%- include('../layouts/nav') %>
@@ -26,7 +27,7 @@
             <p><%= pageContent?.heroDescription || 'Compare virtual, on-site, and hybrid events to find your next challenge.' %></p>
           </div>
           <div class="events-intro-actions">
-            <%- include('../partials/event-share-menu', {
+            <%- include('../partials/share-menu', {
               instanceId: 'eventsListingShare',
               url: share.url,
               title: share.title,
@@ -219,7 +220,7 @@
                       <span class="tag"><%= event.eventTypeLabel || 'Event' %></span>
                     </div>
                     <div class="event-card-actions">
-                      <%- include('../partials/event-share-menu', {
+                      <%- include('../partials/share-menu', {
                         instanceId: `eventCardShare-${event.slug}`,
                         url: event.share.url,
                         title: event.share.title,
@@ -345,7 +346,7 @@
   <%- include('../layouts/footer') %>
   <div class="events-action-status" data-events-action-status role="status" aria-live="polite" aria-atomic="true"></div>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
-  <script nonce="<%= locals.cspNonce || String() %>" src="/js/event-share.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/share-menu.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script>
   <% if (locals.isAuthenticated) { %><script nonce="<%= locals.cspNonce || String() %>" src="/js/event-save.js"></script><% } %>
   <script nonce="<%= locals.cspNonce || String() %>">if (window.lucide) lucide.createIcons();</script>
 </body>

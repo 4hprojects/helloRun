@@ -1,0 +1,29 @@
+<%
+  // One share control for the whole site. variant: 'menu' (a drop-down) or 'row' (icon buttons).
+  const share = buildShareMenu({ url, title, text: typeof text !== 'undefined' ? text : '' });
+  const shareId = String(instanceId || 'share').replace(/[^a-zA-Z0-9_-]/g, '');
+  const isRow = typeof variant !== 'undefined' && variant === 'row';
+  const shareContainerClass = String(typeof containerClass !== 'undefined' ? containerClass : '').trim();
+  const shareTriggerClass = String(typeof triggerClass !== 'undefined' ? triggerClass : 'btn btn-outline').trim();
+  const shareLabel = String(typeof triggerLabel !== 'undefined' ? triggerLabel : 'Share');
+  const shareAriaLabel = String(typeof ariaLabel !== 'undefined' ? ariaLabel : shareLabel);
+  const showShareText = typeof showTriggerText === 'undefined' || showTriggerText !== false;
+  const itemRole = isRow ? '' : 'menuitem';
+%>
+<<%= isRow ? 'div' : 'details' %> class="<%= isRow ? 'share-row' : 'share-menu' %><%= shareContainerClass ? ` ${shareContainerClass}` : '' %>" data-share data-share-url="<%= share.url %>" data-share-title="<%= share.title %>" data-share-image="<%= share.imagePath %>"<% if (isRow) { %> role="group" aria-label="<%= shareAriaLabel %>"<% } %>>
+  <% if (!isRow) { %>
+    <summary class="<%= shareTriggerClass %> share-menu-trigger" aria-label="<%= shareAriaLabel %>" aria-haspopup="menu" aria-controls="<%= shareId %>Options">
+      <i data-lucide="share-2" aria-hidden="true"></i>
+      <% if (showShareText) { %><span><%= shareLabel %></span><% } %>
+    </summary>
+    <div class="share-menu-options" id="<%= shareId %>Options" role="menu" aria-label="Share options">
+  <% } %>
+  <% share.options.forEach((option) => { %>
+    <% if (option.href) { %>
+      <a class="share-option share-option-<%= option.key %>" href="<%= option.href %>"<% if (option.key !== 'email') { %> target="_blank" rel="noopener noreferrer"<% } %><% if (itemRole) { %> role="<%= itemRole %>"<% } else { %> title="<%= option.label %>"<% } %>><%- include('share-icon', { name: option.key }) %><span><%= option.label %></span></a>
+    <% } else { %>
+      <button type="button" class="share-option share-option-<%= option.key %>" data-share-action="<%= option.action %>"<% if (itemRole) { %> role="<%= itemRole %>"<% } else { %> title="<%= option.label %>"<% } %>><%- include('share-icon', { name: option.key }) %><span><%= option.label %></span></button>
+    <% } %>
+  <% }) %>
+  <% if (!isRow) { %></div><% } %>
+</<%= isRow ? 'div' : 'details' %>>

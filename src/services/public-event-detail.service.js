@@ -8,6 +8,8 @@ const {
   buildChallengeTimingDisplay,
   buildSubmissionTimingDisplay
 } = require('./runner-data.service');
+const { canRunnerSubmitActivity } = require('../utils/payment-workflow');
+const { getHeldRegistrationIds } = require('./payment-hold.service');
 const { isAccumulatedChallenge, resolveChallengeConfig } = require('../utils/challenge-metrics');
 
 async function getPublicEventRunnerState({ event, userId, now = new Date() }) {
@@ -29,7 +31,11 @@ async function getPublicEventRunnerState({ event, userId, now = new Date() }) {
       .sort({ submittedAt: -1, createdAt: -1, _id: -1 })
       .select('status distanceKm steps submittedAt reviewedAt certificate.url certificate.status certificate.revokedAt certificate.finalizedAt')
       .lean(),
-    AccumulatedActivitySubmission.countDocuments({ eventId: event._id, status: 'submitted' })
+    getHeldRegistrationIds(event._id).then((heldRegistrationIds) => AccumulatedActivitySubmission.countDocuments({
+      eventId: event._id,
+      status: 'submitted',
+      registrationId: { $nin: heldRegistrationIds }
+    }))
   ]);
 
   return buildPublicEventRunnerState({ event, registration, activities, eventPendingActivityCount, now });
@@ -195,6 +201,25 @@ function buildPublicEventRunnerState({ event = {}, registration = {}, activities
     primaryAction: null,
     secondaryAction: { type: 'link', label: 'Registration details', href: '/my-registrations' }
   };
+
+  if (!paymentReady && canRunnerSubmitActivity(registration)) {
+    const canAddActivity = !beforeActivityWindow && !submissionTiming.closed;
+    const isUnderReview = registration.paymentStatus === 'proof_submitted';
+    return {
+      ...base,
+      state: 'registration_not_ready',
+      stateLabel: isUnderReview ? 'Payment under review' : 'Payment needed',
+      helperText: canAddActivity
+        ? 'You can add activities now. They count after your payment is approved.'
+        : 'Your activities count after your payment is approved.',
+      primaryAction: isUnderReview
+        ? { type: 'link', label: 'View registration', href: '/my-registrations' }
+        : { type: 'link', label: 'Pay now', href: `/my-registrations/${String(registration._id || '')}/payment` },
+      secondaryAction: canAddActivity
+        ? { type: 'submit', label: 'Add activity', registrationId: String(registration._id || '') }
+        : null
+    };
+  }
 
   if (!registrationReady || !paymentReady) {
     return {

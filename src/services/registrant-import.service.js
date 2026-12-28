@@ -200,7 +200,9 @@ async function applyRegistrantRows({ event, rows, organiser, sendEmails = false 
         form,
         // A bulk import would otherwise mail everyone at once, and the daily email
         // budget is shared with password resets and payment notices.
-        skipConfirmationEmail: !sendEmails
+        skipConfirmationEmail: !sendEmails,
+        // Imported people often paid the organiser elsewhere, so do not email them a bill.
+        skipPaymentPrompt: true
       });
 
       registration.registrationSource = 'organiser_import';

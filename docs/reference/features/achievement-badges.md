@@ -87,13 +87,29 @@ MongoDB:
 - `src/services/badge-progress.service.js`
 - `src/utils/badge-normalization.js`
 
+## Badge Artwork
+
+`src/utils/badge-artwork.js` picks the image for a badge in this order:
+
+1. The event's own badge image.
+2. The image set on the badge definition (`badge_definitions.image_url`).
+3. The built-in artwork in `src/public/images/badges/<badge-code>.webp`, for badges HelloRun
+   itself awards.
+4. No image. The page shows the badge type's icon.
+
+To add artwork for a new platform badge, add its code to `src/utils/badge-artwork.js`, add its design
+to `src/scripts/build-platform-badges.js`, and run that script. It needs the Lato Black font. A unit
+test fails when a platform badge has no artwork.
+
 ## Routes And Screens
 
 Public:
 
 - `GET /runners/:userId/badges`
+- `GET /runners/:userId/badges/share-image.jpg`
 - `GET /runners/:userId/badges/share-image.svg`
 - `GET /badges/:userBadgeId`
+- `GET /badges/:userBadgeId/share-image.jpg`
 - `GET /badges/:userBadgeId/share-image.svg`
 - `GET /badges/:userBadgeId/open-badge.json`
 - `GET /badges/:userBadgeId/verify`
@@ -185,7 +201,7 @@ Production smoke checklist:
 - Register a runner and confirm participant badge award.
 - Approve a result and confirm finisher, distance, and mode badge awards.
 - Publish rankings and confirm top-rank plus distance/mode winner badges.
-- Open a public badge page, verification JSON, Open Badges JSON, and share image SVG.
+- Open a public badge page, verification JSON, Open Badges JSON, and share image JPEG.
 - Confirm runner profile featured badge update works.
 - Confirm `badge.earned` in-app notification is created.
 - With email still disabled, confirm email logs show skipped rather than failed when badge definitions opt in.

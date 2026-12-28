@@ -6,6 +6,7 @@ const { getPostgresClient } = require('../db/postgres');
 const { syncAppUserFromMongoUser } = require('./user-bridge.service');
 const { syncEventShadow } = require('./event-shadow.service');
 const { upsertBadgeDefinition } = require('./badge-definition.service');
+const { resolveBadgeImageUrl } = require('../utils/badge-artwork');
 const { logBadgeAudit } = require('./badge-audit.service');
 const { normalizeBadgeDistanceLabel } = require('../utils/badge-normalization');
 const {
@@ -471,7 +472,7 @@ function formatEventBadgeRow(row) {
     badgeCode: row.badge_code || '',
     name: row.badge_name_override || row.name || '',
     description: row.badge_description_override || row.description || '',
-    imageUrl: row.badge_image_url || row.definition_image_url || '',
+    imageUrl: resolveBadgeImageUrl(row),
     badgeType: row.badge_type || '',
     requirementType: row.requirement_type || '',
     requirementValue: row.requirement_value || null,

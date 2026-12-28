@@ -41,8 +41,8 @@ test('registration card preserves workflows while progressively disclosing detai
   assert.match(view, /accept="\.jpg,\.jpeg,\.png,\.pdf,image\/jpeg,image\/png,application\/pdf"/);
   assert.match(view, /data-registration-form/);
   assert.match(view, /aria-live="polite"/);
-  assert.match(view, /Registration details/);
-  assert.match(view, /<strong>Emergency contact:<\/strong> <%= participant\.emergencyContactName \|\| 'N\/A' %>/);
+  assert.match(view, /Leaderboard and contact details/);
+  assert.match(view, /You can add activities now\. They count after your payment is approved\./);
   assert.doesNotMatch(view, /participant\.emergencyContactNumber/);
   assert.match(view, /Activity and result record/);
   assert.match(view, /Download certificate/);

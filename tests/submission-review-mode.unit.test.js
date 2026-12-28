@@ -327,7 +327,8 @@ const accumulatedEvent = (submissionReviewMode) => ({
   primaryChallengeMetric: 'distance', targetDistanceKm: 50, submissionReviewMode
 });
 
-test('accumulated activities follow the same rule, using the event they were created against', async () => {
+test('accumulated activities follow the same rule, using the event they were created against', async (t) => {
+  t.mock.method(require('../src/models/Registration'), 'findById', () => ({ select: () => ({ lean: async () => ({ paymentStatus: 'paid' }) }) }));
   const activity = (overrides) => makeServerEntry({ runnerId: 'runner-1', registrationId: 'reg-1', ...overrides });
 
   await withServerAutoApproval(async () => {

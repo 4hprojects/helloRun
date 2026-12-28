@@ -3,6 +3,7 @@
 <head>
   <%- include('../layouts/head', { title: title || `${post?.title || 'Blog Post'} - HelloRun`, seo: seo }) %>
   <link rel="stylesheet" href="/css/blog-pages.css">
+  <link rel="stylesheet" href="/css/share-menu.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
   <%
     function safeJson(obj) {
       return JSON.stringify(obj).replace(/<\/script>/gi, '<\\/script>');
@@ -94,7 +95,7 @@
             <a href="#blogComments"><i data-lucide="message-circle" aria-hidden="true"></i><strong id="blogCommentCount"><%= Number(post.commentsCount || 0).toLocaleString('en-US') %></strong> comments</a>
           </div>
         </div>
-        <div class="toast hidden" id="copyToast" role="status" aria-live="polite">Link copied!</div>
+        <div class="toast hidden" id="copyToast" role="status" aria-live="polite"></div>
       </header>
 
       <% if (post.coverImageUrl) { %>
@@ -119,13 +120,13 @@
               <span id="blogLikeLabel"><%= interactionState?.likedByCurrentUser ? 'Unlike' : 'Like' %></span>
               <span class="blog-like-count" id="blogLikeCount"><%= Number(post.likesCount || 0).toLocaleString('en-US') %></span>
             </button>
-            <%- include('../partials/blog-share-menu', {
+            <%- include('../partials/share-menu', {
               instanceId: 'blog',
-              canonicalUrl: seo?.canonicalUrl || '',
-              articleTitle: post.title || '',
+              url: seo?.canonicalUrl || '',
+              title: post.title || '',
               triggerLabel: 'Share',
               containerClass: 'blog-share-rail-menu',
-              triggerClass: 'btn btn-icon share-mobile-toggle'
+              triggerClass: 'btn btn-icon'
             }) %>
             <a href="#blogComments" class="blog-comment-jump"><i data-lucide="message-circle" aria-hidden="true"></i><span>Discuss</span></a>
           </div>
@@ -176,10 +177,10 @@
               <h2 id="blogEndShareTitle">Found this helpful?</h2>
               <p>Share this guide with a runner who could use it.</p>
             </div>
-            <%- include('../partials/blog-share-menu', {
+            <%- include('../partials/share-menu', {
               instanceId: 'endBlog',
-              canonicalUrl: seo?.canonicalUrl || '',
-              articleTitle: post.title || '',
+              url: seo?.canonicalUrl || '',
+              title: post.title || '',
               triggerLabel: 'Share this guide',
               containerClass: 'blog-share-end-menu',
               triggerClass: 'btn btn-secondary blog-end-share-trigger'
@@ -408,6 +409,7 @@
   </div>
 
   <%- include('../layouts/footer') %>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/share-menu.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
   <script nonce="<%= locals.cspNonce || String() %>">
     (function initBlogPostEnhancements() {
@@ -426,14 +428,12 @@
       const galleryPrevBtn = document.getElementById('blogGalleryPrev');
       const galleryNextBtn = document.getElementById('blogGalleryNext');
       const gallerySpinner = document.getElementById('gallerySpinner');
-      const shareWidgets = Array.from(document.querySelectorAll('[data-blog-share]'));
       const likeBtn = document.getElementById('blogLikeBtn');
       const likeLabel = document.getElementById('blogLikeLabel');
       const likeCountEl = document.getElementById('blogLikeCount');
       const reportForm = document.getElementById('blogReportForm');
       
       // ---- Data from EJS ----
-      const canonicalUrl = <%- safeJson(seo?.canonicalUrl || '') %>;
       const postSlug = <%- safeJson(post.slug || '') %>;
       const csrfToken = <%- safeJson(locals.csrfToken || '') %>;
       const galleryButtons = Array.from(document.querySelectorAll('[data-gallery-index][data-gallery-url]'));
@@ -552,55 +552,6 @@
 
       buildToc(tocWrapDesktop, tocListDesktop);
       buildToc(tocWrapMobile, tocListMobile);
-
-      // ---- 3. Reusable share disclosures ----
-      const closeShareMenu = (widget, restoreFocus = false) => {
-        if (!widget?.open) return;
-        widget.open = false;
-        if (restoreFocus) widget.querySelector('summary')?.focus();
-      };
-      const closeOtherShareMenus = (currentWidget) => {
-        shareWidgets.forEach((widget) => {
-          if (widget !== currentWidget) closeShareMenu(widget);
-        });
-      };
-      shareWidgets.forEach((widget) => {
-        const summary = widget.querySelector('summary');
-        const shareItems = Array.from(widget.querySelectorAll('[role="menuitem"]'));
-        widget.addEventListener('toggle', () => {
-          if (!widget.open) return;
-          closeOtherShareMenus(widget);
-          shareItems[0]?.focus();
-        });
-        shareItems.forEach((item) => item.addEventListener('click', () => closeShareMenu(widget)));
-        widget.querySelectorAll('[data-copy-blog-link]').forEach((copyButton) => {
-          copyButton.addEventListener('click', async () => {
-            const url = widget.dataset.shareUrl || canonicalUrl || window.location.href;
-            try {
-              if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-              await navigator.clipboard.writeText(url);
-              showToast('Link copied!');
-            } catch {
-              showToast('Copy failed');
-            }
-          });
-        });
-        summary?.addEventListener('click', () => {
-          if (!widget.open) closeOtherShareMenus(widget);
-        });
-      });
-      document.addEventListener('click', (event) => {
-        shareWidgets.forEach((widget) => {
-          if (!widget.contains(event.target)) closeShareMenu(widget);
-        });
-      });
-      document.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape') return;
-        const openWidget = shareWidgets.find((widget) => widget.open);
-        if (!openWidget) return;
-        event.preventDefault();
-        closeShareMenu(openWidget, true);
-      });
 
       // ---- 4. Gallery with touch, spinner, captions ----
       if (galleryModal && galleryImageEl && galleryButtons.length) {

@@ -34,9 +34,15 @@
 
 .reg-pay-methods { display: grid; gap: 10px; }
 .reg-pay-method { border: 1px solid #dfe7e2; border-radius: 10px; }
-.reg-pay-method[open] { border-color: #176b45; }
-.reg-pay-method summary { min-height: 48px; padding: 12px 16px; font-weight: 700; cursor: pointer; }
-.reg-pay-method summary:focus-visible { outline: 3px solid #176b45; outline-offset: 2px; border-radius: 10px; }
+.reg-pay-method[hidden], .reg-pay-tabs[hidden] { display: none; }
+.reg-pay-method h3 { margin: 0; padding: 12px 16px; font-size: 1rem; text-align: left; }
+.reg-pay-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.reg-pay-tabs [role="tab"] { flex: 1 1 88px; min-height: 48px; padding: 10px 12px; border: 1px solid #b8c7be; border-radius: 10px; color: #17241e; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.reg-pay-tabs [role="tab"]:hover { background: #f2f6f3; }
+.reg-pay-tabs [aria-selected="true"], .reg-pay-tabs [aria-selected="true"]:hover { border-color: #176b45; color: #fff; background: #176b45; }
+.reg-pay-tabs [role="tab"]:focus-visible, .reg-pay-method:focus-visible { outline: 3px solid #176b45; outline-offset: 2px; }
+.reg-pay-methods.is-tabbed h3 { display: none; }
+.reg-pay-methods.is-tabbed .reg-pay-method-body { padding-top: 16px; }
 .reg-pay-method-body { padding: 0 16px 16px; text-align: center; }
 /* Kept large and on plain white: smaller codes are harder for phone cameras to read. */
 .reg-pay-method-body img { display: block; width: min(320px, 100%); height: auto; margin: 0 auto 12px; background: #fff; }
@@ -48,6 +54,14 @@
 .reg-pay label span { display: block; color: #56635b; font-size: 0.9rem; font-weight: 400; }
 .reg-pay input[type="file"] { width: 100%; min-height: 44px; }
 .reg-pay input:not([type="file"]):not([type="hidden"]):not([type="radio"]), .reg-pay select { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 12px; border: 1px solid #b8c7be; border-radius: 8px; background: #fff; font: inherit; font-weight: 400; }
+.reg-pay .receipt-read-status { margin: 0; color: #0e5133; font-weight: 600; }
+.reg-pay .receipt-read-status:empty { display: none; }
+.reg-pay .receipt-when { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.reg-pay .receipt-when legend { padding: 0; font-weight: 600; }
+.reg-pay .receipt-when label { min-width: 0; font-weight: 400; }
+.reg-pay .receipt-when .receipt-no-time { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.reg-pay .receipt-when .receipt-no-time input[type="checkbox"] { width: 20px; min-height: 20px; margin: 0; padding: 0; }
+.reg-pay .receipt-when input:disabled { background: #edf2ee; }
 .reg-pay .btn { min-height: 44px; }
 
 @media (max-width: 480px) {

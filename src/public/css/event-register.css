@@ -1942,6 +1942,207 @@
   margin-top: 0.6rem;
 }
 
+.registration-merch-details[hidden] {
+  display: none;
+}
+
+/* The order summary narrows the form on some laptops, so the layout follows the form's width. */
+.registration-merch-fields {
+  container-type: inline-size;
+}
+
+.registration-merch-item {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.registration-merch-item .registration-merch-details,
+.registration-merch-item .registration-package-size {
+  min-width: 0;
+  margin: 0;
+}
+
+.registration-merch-item .registration-merch-details:not([hidden]) {
+  display: grid;
+  gap: 0.6rem 0.85rem;
+  align-content: start;
+  margin-top: 0.75rem;
+}
+
+.registration-merch-photo {
+  position: relative;
+  display: block;
+  align-self: start;
+  overflow: hidden;
+  border: 1px solid #d7dde6;
+  border-radius: 10px;
+  cursor: zoom-in;
+}
+
+.registration-merch-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.registration-merch-photo span {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.registration-merch-photo:hover,
+.registration-merch-photo:focus-visible {
+  border-color: var(--register-accent);
+}
+
+.registration-merch-photo:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.45);
+  outline-offset: 2px;
+}
+
+.registration-merch-description {
+  min-width: 0;
+}
+
+.registration-merch-description strong,
+.registration-merch-description small {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+@container (min-width: 300px) {
+  .registration-merch-item .registration-merch-details:has(.registration-merch-photo):not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 560px) {
+  .registration-merch-item:has([data-package-size]:not([hidden])) {
+    grid-template-columns: minmax(0, 3fr) minmax(285px, 2fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  /* The size goes under the photo and description. The chart fills the column beside both. */
+  .registration-merch-item .registration-package-size:not([hidden]) {
+    display: contents;
+  }
+
+  .registration-merch-item .registration-size-choice {
+    grid-area: 2 / 1;
+  }
+
+
+  .registration-merch-item .registration-size-chart {
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
+    margin-top: 0.75rem;
+    font-size: 0.76rem;
+  }
+
+  .registration-merch-item .registration-size-chart summary {
+    padding: 0.6rem;
+  }
+
+  .registration-merch-item .registration-size-chart p {
+    padding: 0 0.6rem 0.4rem;
+  }
+
+  .registration-merch-item .registration-size-chart th,
+  .registration-merch-item .registration-size-chart td {
+    padding: 0.35rem 0.4rem;
+  }
+}
+
+.merch-photo-viewer {
+  width: min(1200px, 96vw);
+  max-width: none;
+  height: fit-content;
+  max-height: 94vh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.merch-photo-viewer::backdrop {
+  background: rgba(15, 23, 42, 0.78);
+}
+
+.merch-photo-viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0.35rem 0.35rem 1rem;
+}
+
+.merch-photo-viewer-bar h2 {
+  margin: 0;
+  font-size: 1rem;
+  text-align: left;
+}
+
+.merch-photo-viewer-bar h2::after {
+  display: none;
+}
+
+.merch-photo-viewer-bar button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #0f172a;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.merch-photo-viewer-stage {
+  max-height: calc(94vh - 56px);
+  overflow: auto;
+  text-align: center;
+}
+
+.merch-photo-viewer-stage button {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  vertical-align: top;
+}
+
+.merch-photo-viewer-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(94vh - 56px);
+}
+
+.merch-photo-viewer.is-zoomed .merch-photo-viewer-stage button {
+  width: 200%;
+  cursor: zoom-out;
+}
+
+.merch-photo-viewer.is-zoomed .merch-photo-viewer-stage img {
+  width: 100%;
+  max-height: none;
+}
+
+.merch-photo-viewer button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: -3px;
+}
+
 .registration-merch-details p {
   margin: 0 0 0.35rem;
   color: var(--register-muted);
@@ -1959,6 +2160,8 @@
 }
 
 .registration-shipping-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem 0.75rem;
   margin-top: 0.5rem;
   padding-top: 0;
   border-top: 0;
@@ -1966,10 +2169,55 @@
 
 .registration-shipping-grid .form-group {
   align-content: start;
+  grid-column: span 3;
+  margin: 0;
+}
+
+.registration-shipping-grid .form-group.is-third {
+  grid-column: span 2;
+}
+
+/* The shared green "valid" border would mark only the text fields, beside plain dropdowns. */
+.registration-shipping-grid input:valid:not(:placeholder-shown):not(:focus):not([aria-invalid="true"]) {
+  border-color: #b8c1ce;
+}
+
+.registration-shipping-grid select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.registration-shipping-status {
+  margin: 0.4rem 0 0;
+  color: var(--register-muted);
+  font-size: 0.82rem;
+}
+
+.registration-shipping-status:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .registration-shipping-grid .form-group,
+  .registration-shipping-grid .form-group.is-third {
+    grid-column: 1 / -1;
+  }
+
+  .registration-shipping-grid .form-group:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
 }
 
 .registration-package-size {
-  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.75rem 0 1.5rem;
+}
+
+.registration-size-choice {
+  align-content: start;
+  margin-bottom: 0;
 }
 
 .registration-size-chart {

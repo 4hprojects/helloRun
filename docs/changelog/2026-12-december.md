@@ -13,6 +13,155 @@ default off. Staging, production migration, merge, deployment and activation rem
 owner gates under YIM-01. See [evidence](../plans/year-in-motion/evidence/README.md)
 and [runbook](../plans/year-in-motion/operational-runbook.md).
 
+## December 28 — Register again after a paid registration is cancelled
+
+- The cancelled page now has a Register again button when the registration had a fee, a paid
+  add-on, or a receipt. Before, the runner could only contact the organizer.
+- The runner gets a new registration at the current price. Earlier payments and activities do not
+  carry over, and the page says so before the form opens.
+- The cancelled record keeps its code, receipt, payment status, and order for the organizer. It is
+  taken off the account, so it no longer shows in the runner's My Registrations.
+- The button is hidden when registration is closed, and when an order closed as unpaid has a late
+  receipt. Approving that receipt reopens the earlier registration.
+- No migration, environment variable, or package was added. Not deployed.
+
+## December 28 — Receipt reading and exact payment time
+
+- Choosing a JPG or PNG receipt fills how the runner paid, the amount, date, time, and reference.
+  This covers the payment page for runners, guests, and merch orders, and My Registrations.
+- The picture is read in the browser with the existing Tesseract files. Its text is not logged or
+  sent. Only the four values read (amount, date, time, reference) are saved with the payment record.
+- A detail the runner typed is never replaced, and a failed reading never blocks the receipt.
+  Unclear values, such as the date 03/04/2026, stay empty. PDFs are not read.
+- The payment time is required in Manila time, or the runner ticks "My receipt shows no time".
+- The payment review page shows the time. It flags a missing time and each detail that differs from
+  the reading. The reading comes from the runner's browser, so it is a hint and not proof.
+- New optional fields on `PaymentRecord.stated`: `paidTime`, `timeMissing`, and `read`. No
+  migration, environment variable, or package was added. Browser-checked locally. Not deployed.
+
+## December 28 — BPI in the payment lists
+
+- "How you paid" on the receipt form and the account list on the payment review page now include BPI.
+  Both use the payment tab order: Maya, BPI, GCash, CIMB, then other bank transfer and other.
+- Until this is deployed, BPI payers choose "Other bank transfer".
+- No migration, environment variable, or package was added. Not deployed.
+
+## December 27 — Payment tabs, and activities before payment is approved
+
+- The payment page shows each way to pay as a tab. Without JavaScript, every method is listed.
+- My Registrations has an Add Activity button while payment is pending. Before the activity period
+  opens, it is disabled and shows the opening date.
+- Activities added before payment are held: nobody can approve them, and public leaderboards leave
+  them out. After the payment is approved, they are reviewed as usual. The rule is in
+  `src/services/payment-hold.service.js`. Certificates, badges, bibs, and shipping stay paid-only.
+- Runners can no longer send a cancel request from My Registrations. They contact the organizer, who
+  can still cancel. Earlier requests stay visible. The read-only registration summary is gone;
+  "Leaderboard and contact details" stays.
+- No migration, environment variable, or package was added. Browser-checked locally. Not deployed.
+
+## December 27 — Deploys no longer show old styles
+
+- Every page adds the deployed version to its local CSS and JavaScript addresses. Cloudflare and
+  browsers keep these files for a day, so new pages could show with yesterday's styles.
+- It is added when a page is rendered (`src/utils/versioned-assets.js`), so views need no `?v=`.
+- Images replaced under the same name, and the comments component, can still take a day.
+- No migration or environment variable is needed. Browser-checked locally. Not deployed.
+
+## December 27 — Shirt size sits under the merch item
+
+- On the registration form, the shirt size dropdown is directly below the item's photo and
+  description. The size chart stays beside them, or below the dropdown on phones.
+- No migration or package change is needed. Browser-checked locally. Not deployed.
+
+## December 27 — One share menu everywhere, with Instagram
+
+- Badges, badge collections, runner profiles, certificates, events, and articles use one share menu:
+  Instagram, Facebook, X, LinkedIn, WhatsApp, Email, and Copy link. It replaces seven separate ones.
+- Instagram has no web address that accepts a link. On a phone, the menu passes a ready-made image
+  to the phone's share sheet. On a computer, a window offers the image to download.
+- Each shared page has a 1080 x 1350 `share-image.jpg` that shows only what the public page shows.
+  Revoked badges and certificates, and unpublished events and articles, have none.
+- Badge pages now offer social sites this JPEG as the preview, not an SVG. Old SVG addresses still work.
+- The public runner profile now loads its own styles. It had none, so badge pictures filled the page.
+- No migration, environment variable, or package was added. Browser-checked locally with a simulated
+  phone share sheet; not tested with the Instagram app. Not deployed.
+
+## December 27 — Artwork for HelloRun's own badges
+
+- The 16 badges HelloRun itself awards now have artwork: HelloRun Community, five distance
+  milestones, five Active Quest series badges, and five organizer badges. They showed only an icon.
+- Badges already earned show it too. An event's own image, or one set on the badge, still wins.
+- Badge images on the public collection are larger and no longer cropped.
+- See the [achievement badges reference](../reference/features/achievement-badges.md) for adding one.
+- No migration or production data change is needed. Browser-checked locally. Not deployed.
+
+## December 27 — Screenshot reader setting asks for the password
+
+- Changing "Screenshot reader improvement" on the runner profile, in either direction, needs the
+  account password. Accounts that only sign in with Google have no password, so they change it
+  directly.
+- Wrong passwords share the existing limit of five attempts in 15 minutes with the password form.
+- The button is smaller. It opens a password field with Cancel and Confirm.
+- No migration is needed. Browser-checked locally. Not deployed.
+
+## December 27 — Badge images fit their cards on the runner profile
+
+- Badge artwork on the profile's Achievements section showed at its full file size and covered the
+  page. It now shows at 72px, or 64px on phones, without cropping.
+- Badges without artwork keep their icon, which also shows when an image fails to load.
+- No migration is needed. Browser-checked locally. Not deployed.
+
+## December 27 — Three-column merch item with a photo viewer
+
+- On the registration form, a chosen merch item shows its photo, its description and price, and
+  its shirt size with the size chart open, side by side. Narrow forms put the size below, and
+  the smallest phones stack everything.
+- Selecting the photo opens it larger over the page. Selecting it again zooms in. Without
+  JavaScript, the photo opens in a new tab.
+- The page for adding merch later keeps its card layout.
+- No migration is needed. Browser-checked on local databases. Not deployed.
+
+## December 27 — Compact shipping form with postal code lookup
+
+- The merch shipping form starts with the postal code, which fills or narrows the province and
+  city. The city then lists its barangays. House number, recipient, and mobile number follow.
+- The fields take three rows on wide screens instead of four taller ones. The merch photo sits
+  beside its details. Empty fields no longer show a green border.
+- The same form serves registration and adding merch later.
+- Places that are not listed can be typed, and the form still works if the lists cannot load.
+- Sources and corrections are in the
+  [Philippine address data reference](../reference/features/philippine-address-data.md).
+- No migration is needed. Browser-checked on local databases. Not deployed.
+
+## December 27 — Merch sales card on the event's Manage page
+
+- The Manage page has a Merch sales card with the status, each item and its current price, and
+  anything still missing. It appears only on events with packages that have physical items.
+- The event owner or an admin starts and stops sales there. Starting asks for confirmation.
+  Co-organizers see the status only.
+- Payment Proof Review shows the status and links to the card. It no longer holds the switch.
+- The header buttons on Payment Proof Review no longer overlap on wide screens.
+- No migration is needed. Browser-checked on local databases. Not deployed.
+
+## December 27 — Guest and waitlist registration fixes
+
+- A waitlist offer can be claimed when guest entry is off. No offer is made, and no slot held,
+  once registration has closed or when the event sells only shipped packages.
+- The guest and offer forms show only the participation modes and categories the event has, ask
+  for the package or signup option with its price, and keep typed answers after an error. Guests
+  cannot choose a shipped package; merch stays with accounts.
+- A guest can pay and upload a receipt from the private link. The confirmation email and success
+  page show the amount due, and a rejection email carries a new private link.
+- The organizer of the event can open a guest receipt, and so can the runner after claiming.
+- An error after a registration is saved no longer gives its slot away.
+- A cancelled registration no longer blocks a new guest, waitlist, or walk-in entry unless money
+  was involved. Claiming the new entry detaches the cancelled one from the account.
+- The waitlist link on the registration form names its category. It always failed before.
+- Guest private links are now hidden in server logs. Earlier log files may still contain them.
+- The walk-in desk and the importer still refuse package- and option-priced events. Unpaid guest
+  entries are not closed automatically.
+- No migration is needed. Browser-checked on local databases. Not deployed.
+
 ## December 27 — Merch checkbox on the registration form
 
 - When an event has one entry package and merch is on sale, the registration form shows the

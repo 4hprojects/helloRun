@@ -17,7 +17,8 @@ const { isTrackingSizes, isOfferedSize, normaliseSize } = require('./kit-invento
 const { validateAnswers } = require('./custom-questions.service');
 const { issueToken } = require('./guest-registration-token.service');
 const { renderWaiverTemplate } = require('../utils/waiver');
-const { getInitialRegistrationPaymentStatus } = require('../utils/payment-workflow');
+const { canRunnerSubmitPaymentProof, getInitialRegistrationPaymentStatus } = require('../utils/payment-workflow');
+const { describeOrder } = require('../utils/registration-order');
 const communicationService = require('./communication.service');
 const logger = require('../utils/logger');
 const { issueVirtualBib } = require('./race-bib-assignment.service');
@@ -72,7 +73,10 @@ function validateGuestForm(body = {}, event = null, { requireCustomAnswers = tru
     emergencyContactNumber: clean(body.emergencyContactNumber, 40),
     waiverAccepted: body.waiverAccepted === 'on' || body.waiverAccepted === true,
     waiverSignature: clean(body.waiverSignature, 120),
-    kitSize: normaliseSize(body.kitSize)
+    kitSize: normaliseSize(body.kitSize),
+    // Used only by events priced this way. The price itself is always resolved here.
+    registrationPackageId: clean(body.registrationPackageId, 80),
+    customizedOptionId: clean(body.customizedOptionId, 80)
   };
 
   if (!form.firstName) errors.firstName = 'Enter your first name.';
@@ -138,10 +142,20 @@ function validateGuestForm(body = {}, event = null, { requireCustomAnswers = tru
  * Reasons an event will not take a guest registration right now.
  */
 function getGuestRegistrationBlock(event) {
-  if (!event) return 'Event not found.';
-  if (!event.allowGuestRegistration) {
+  if (event && !event.allowGuestRegistration) {
     return 'This event requires a HelloRun account to register.';
   }
+  return getRegistrationClosedBlock(event);
+}
+
+/**
+ * Reasons an event takes no new entries at all, whoever is asking.
+ *
+ * Separate from the guest setting because a waitlist offer is not self-registration: like a
+ * walk-in, the organiser's event has already decided to give this person a slot.
+ */
+function getRegistrationClosedBlock(event) {
+  if (!event) return 'Event not found.';
   if (event.status !== 'published') return 'This event is not open for registration.';
   const now = Date.now();
   if (event.registrationOpenAt && new Date(event.registrationOpenAt).getTime() > now) {
@@ -209,20 +223,24 @@ async function createGuestRegistration({
   // reserves capacity at the moment it is made — that is what stops somebody registering
   // past a promoted person while they decide — so reserving again here would count one
   // slot twice and shut the category early.
-  skipCapacityReservation = false
+  skipCapacityReservation = false,
+  // The public form sends an account holder back to their account; a desk or an offer does not.
+  accountMustSignIn = false,
+  // The caller is taking the payment itself, so the email must not ask for it.
+  skipPaymentPrompt = false
 }) {
   // Required lazily: walk-in-registration requires this module, so a top-level import
   // would close a cycle and hand back a half-built module at load time.
-  const { findAnyExistingRegistration } = require('./walk-in-registration.service');
+  const { findAnyExistingRegistration, describeExistingRegistration } = require('./walk-in-registration.service');
 
   // Across both kinds of registration, not just guests. The partial unique index is keyed
   // on `userId` being an ObjectId so it never applies to a guest row, and checking only
   // other guests let somebody who already has an account register a second time and turn
   // up as two people for one bib. The walk-in desk has always used this; the public route
   // did not.
-  const existing = await findAnyExistingRegistration(event._id, form.email);
+  const existing = await findAnyExistingRegistration(event._id, form.email, { accountMustSignIn });
   if (existing) {
-    const error = new Error('That email is already registered for this event.');
+    const error = new Error(describeExistingRegistration(existing));
     error.code = 'DUPLICATE_GUEST';
     error.confirmationCode = existing.confirmationCode;
     throw error;
@@ -230,7 +248,9 @@ async function createGuestRegistration({
 
   const resolvedPrice = resolveRegistrationPrice(event, {
     raceDistance: form.raceDistance,
-    participationMode: form.participationMode
+    participationMode: form.participationMode,
+    registrationPackageId: form.registrationPackageId,
+    customizedOptionId: form.customizedOptionId
   });
   if (resolvedPrice?.error) {
     const error = new Error(resolvedPrice.error);
@@ -255,13 +275,14 @@ async function createGuestRegistration({
     if (reservation.reserved) reservedCategoryId = String(resolvedPrice.raceCategoryId);
   }
 
+  let registration;
   try {
     const renderedWaiver = renderWaiverTemplate(event.waiverTemplate, {
       organizerName: event.organiserName,
       eventTitle: event.title
     });
 
-    const registration = new Registration({
+    registration = new Registration({
       eventId: event._id,
       userId: null,
       participantType: 'guest',
@@ -283,9 +304,20 @@ async function createGuestRegistration({
       paymentCurrency: resolvedPrice?.currency || 'PHP',
       pricingSnapshot: {
         pricingMode: resolvedPrice?.pricingMode || '',
+        source: resolvedPrice?.source || '',
+        selectedOptionId: resolvedPrice?.selectedOptionId || '',
+        optionDescription: resolvedPrice?.source === 'customized_option' ? resolvedPrice.label : '',
         raceCategoryId: resolvedPrice?.raceCategoryId || '',
         raceCategoryName: resolvedPrice?.raceCategoryName || '',
+        raceCategoryType: resolvedPrice?.raceCategoryType || '',
         raceDistance: resolvedPrice?.raceDistance || form.raceDistance || '',
+        packageId: resolvedPrice?.packageId || '',
+        packageName: resolvedPrice?.packageName || '',
+        packagePeriodCode: resolvedPrice?.packageId ? resolvedPrice.pricingPeriodCode : '',
+        packagePeriodLabel: resolvedPrice?.packageId ? resolvedPrice.pricingPeriodLabel : '',
+        packageIncludedItems: resolvedPrice?.packageIncludedItems || [],
+        pricingPeriodCode: resolvedPrice?.pricingPeriodCode || '',
+        pricingPeriodLabel: resolvedPrice?.pricingPeriodLabel || '',
         amount: resolvedPrice?.amount ?? 0,
         currency: resolvedPrice?.currency || 'PHP'
       },
@@ -302,29 +334,46 @@ async function createGuestRegistration({
     });
 
     await registration.save();
-    if (event.bibSettings?.releaseStatus === 'released' && registration.participationMode === 'virtual') {
-      issueVirtualBib(registration._id).catch((error) => logger.error(`[GuestRegistration] Bib issuance failed: ${error.message}`));
-    }
-
-    const { token } = await issueToken(registration._id, event._id, 'manage');
-    const hasAccount = await emailBelongsToAccount(form.email);
-
-    // A bulk import would otherwise mail hundreds of people at once, against a daily
-    // budget shared with password resets and payment notices.
-    if (!skipConfirmationEmail) {
-      notifyGuestInBackground({ registration, event, manageToken: token, requestMeta });
-    }
-
-    return { registration, manageToken: token, hasAccount };
   } catch (error) {
     if (reservedCategoryId) {
       await releaseCategorySlot(event._id, reservedCategoryId);
     }
     throw error;
   }
+
+  // From here the registration exists and occupies its slot. Nothing below may release the
+  // slot or report a failure: the person is registered, with or without a working link.
+  if (event.bibSettings?.releaseStatus === 'released' && registration.participationMode === 'virtual') {
+    issueVirtualBib(registration._id).catch((error) => logger.error(`[GuestRegistration] Bib issuance failed: ${error.message}`));
+  }
+
+  let manageToken = '';
+  try {
+    ({ token: manageToken } = await issueToken(registration._id, event._id, 'manage'));
+  } catch (error) {
+    logger.error(`[GuestRegistration] Private link was not created for ${registration._id}: ${error.message}`);
+  }
+  const hasAccount = await emailBelongsToAccount(form.email).catch(() => false);
+  const amountDueText = getAmountDueText(registration);
+
+  // A bulk import would otherwise mail hundreds of people at once, against a daily
+  // budget shared with password resets and payment notices.
+  if (!skipConfirmationEmail && manageToken) {
+    notifyGuestInBackground({
+      registration, event, manageToken, requestMeta, amountDueText: skipPaymentPrompt ? '' : amountDueText
+    });
+  }
+
+  return { registration, manageToken, hasAccount, amountDueText };
 }
 
-function notifyGuestInBackground({ registration, event, manageToken }) {
+/** What a guest still has to pay, in words, or '' when no receipt is expected from them. */
+function getAmountDueText(registration) {
+  const order = describeOrder(registration);
+  return order.amount > 0 && canRunnerSubmitPaymentProof(registration) ? order.amountText : '';
+}
+
+function notifyGuestInBackground({ registration, event, manageToken, amountDueText }) {
   (async () => {
     try {
       const baseUrl = String(process.env.APP_URL || '').replace(/\/$/, '');
@@ -337,6 +386,8 @@ function notifyGuestInBackground({ registration, event, manageToken }) {
           // The only time this link is ever sent. It is not recoverable from the
           // database, so if the email is lost the guest needs a fresh one.
           manageUrl: `${baseUrl}/guest/registrations/${manageToken}`,
+          amountDueText,
+          paymentUrl: amountDueText ? `${baseUrl}/guest/registrations/${manageToken}/payment` : '',
           metadata: {
             registrationId: String(registration._id),
             eventId: String(event._id)
@@ -352,7 +403,10 @@ function notifyGuestInBackground({ registration, event, manageToken }) {
 
 module.exports = {
   validateGuestForm,
+  eventOffersMode,
   getGuestRegistrationBlock,
+  getRegistrationClosedBlock,
+  getAmountDueText,
   createGuestRegistration,
   findExistingGuestRegistration,
   emailBelongsToAccount,

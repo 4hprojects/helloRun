@@ -78,7 +78,8 @@ const {
   getPublishedEventBySlug,
   renderEventNotFound
 } = require('./_shared');
-const { canRegisterAgain, reopenCancelledRegistration } = require('../../utils/re-registration');
+const { canRegisterAgain, canStartNewRegistration, reopenCancelledRegistration } = require('../../utils/re-registration');
+const { detachCancelledRegistration } = require('../../services/guest-registration-claim.service');
 const { attachMerchStatuses, getRunnerMerchStatus } = require('../../services/package-upgrade.service');
 const { getPaymentDeadline } = require('../../utils/registration-order');
 const { isPaymentDue, sendRegistrationMessage } = require('../../services/registration-email.service');
@@ -92,7 +93,6 @@ const { getBibAssignmentsForRegistrations, issueVirtualBib } = require('../../se
 const { reserveCategorySlot, releaseCategorySlot } = require('../../services/category-capacity.service');
 const { isTrackingSizes, isOfferedSize } = require('../../services/kit-inventory.service');
 const { validateAnswers } = require('../../services/custom-questions.service');
-const { requestCancellation } = require('../../services/registration-cancellation.service');
 const {
   getClaimEligibilityError,
   findClaimableRegistrations,
@@ -165,7 +165,9 @@ exports.getEventRegistrationForm = async (req, res) => {
     const previousRegistration = await Registration.findOne({ eventId: event._id, userId: user._id })
       .select('confirmationCode participationMode raceDistance status paymentStatus paymentProof.url paymentProof.uploadedAt unpaidClosedAt pricingSnapshot paymentAmountDue paymentCurrency addOns addOnsSubtotal addOnsCurrency registeredAt');
     const isRegisteringAgain = canRegisterAgain(previousRegistration);
-    const existing = isRegisteringAgain ? null : previousRegistration;
+    const canStartNew = canStartNewRegistration(previousRegistration);
+    const isStartingNew = canStartNew && req.query.again === '1';
+    const existing = isRegisteringAgain || isStartingNew ? null : previousRegistration;
 
     const formData = getRegistrationFormData({
       ...profileSnapshot,
@@ -203,7 +205,11 @@ exports.getEventRegistrationForm = async (req, res) => {
       errors: {},
       message: getPageMessage(req.query) || (isRegisteringAgain
         ? { type: 'success', text: 'Your earlier registration was cancelled. You can register again below.' }
-        : null),
+        : isStartingNew
+          ? { type: 'success', text: 'This is a new registration. Earlier payments and activities do not carry over.' }
+          : null),
+      isStartingNew,
+      canStartNew,
       formData,
       requiresEmergencyContact,
       collectEmergencyContact,
@@ -310,11 +316,15 @@ exports.postEventRegistration = async (req, res) => {
 
     const existingRegistration = await Registration.findOne({ eventId: event._id, userId: user._id });
     const cancelledRegistration = canRegisterAgain(existingRegistration) ? existingRegistration : null;
-    if (existingRegistration && !cancelledRegistration) {
+    // The runner confirmed on the cancelled page that nothing carries over.
+    const replacedRegistration = req.body.registerAgain === '1' && canStartNewRegistration(existingRegistration)
+      ? existingRegistration
+      : null;
+    if (existingRegistration && !cancelledRegistration && !replacedRegistration) {
       const query = new URLSearchParams({
         type: 'error',
         msg: existingRegistration.status === 'cancelled'
-          ? 'Your registration was cancelled. Contact the organizer to register again.'
+          ? 'Your registration was cancelled. See your options below.'
           : 'You are already registered for this event.'
       });
       return res.redirect(`/events/${event.slug}/register?${query.toString()}`);
@@ -417,6 +427,7 @@ exports.postEventRegistration = async (req, res) => {
         countries,
         errors: validationErrors,
         message: null,
+        isStartingNew: Boolean(replacedRegistration),
         formData,
         requiresEmergencyContact,
         collectEmergencyContact,
@@ -507,8 +518,9 @@ exports.postEventRegistration = async (req, res) => {
       confirmationCode,
       registeredAt: new Date()
     };
-    const previousCancellation = cancelledRegistration
-      ? { code: cancelledRegistration.confirmationCode, reason: cancelledRegistration.cancellationReason }
+    const earlierRegistration = cancelledRegistration || replacedRegistration;
+    const previousCancellation = earlierRegistration
+      ? { code: earlierRegistration.confirmationCode, reason: earlierRegistration.cancellationReason }
       : null;
     const registration = cancelledRegistration
       ? reopenCancelledRegistration(cancelledRegistration, registrationValues)
@@ -519,7 +531,19 @@ exports.postEventRegistration = async (req, res) => {
     registration.addOnsCurrency = selectedAddOnsResult.currency;
     registration.paymentDeadlineAt = isPaymentDue(registration) ? getPaymentDeadline(event) : null;
 
-    await registration.save();
+    const restoreReplaced = replacedRegistration
+      ? await detachCancelledRegistration(replacedRegistration, user._id)
+      : null;
+    try {
+      await registration.save();
+    } catch (error) {
+      await restoreReplaced?.().catch((restoreError) => {
+        logger.error('Cancelled registration was not restored:', { registrationId: String(replacedRegistration._id), error: restoreError.message });
+      });
+      throw error;
+    }
+    // The registration now occupies the slot, so a later error must not give it away.
+    reservedCategoryId = '';
     if (previousCancellation) {
       // The earlier order has the earlier price, so it must not be reused.
       await cancelRegistrationOrder(registration._id).catch((error) => {
@@ -532,7 +556,7 @@ exports.postEventRegistration = async (req, res) => {
         targetId: String(registration._id),
         statusFrom: 'cancelled',
         statusTo: registration.status,
-        notes: `Earlier code: ${previousCancellation.code}. Cancellation reason: ${previousCancellation.reason || 'none given'}.`,
+        notes: `Earlier code: ${previousCancellation.code}${replacedRegistration ? ` (kept as ${replacedRegistration._id})` : ''}. Cancellation reason: ${previousCancellation.reason || 'none given'}.`,
         occurredAt: registration.registeredAt
       });
     }
@@ -735,8 +759,6 @@ exports.getMyRegistrations = async (req, res) => {
       leaderboardStateLabel: describeLeaderboardState,
       leaderboardDisplayOptions: LEADERBOARD_DISPLAY_OPTIONS,
       countryName: getCountryName,
-      genderLabel: formatGenderLabel,
-      ageLabel: formatAgeFromDob
     });
   } catch (error) {
     logger.error('Error loading my registrations:', error);
@@ -789,27 +811,6 @@ exports.postClaimRegistration = async (req, res) => {
   } catch (error) {
     return res.redirect(
       `/my-registrations/claim?type=error&msg=${encodeURIComponent(error.message || 'Could not claim that registration.')}`
-    );
-  }
-};
-
-/**
- * A runner asking to cancel. Records the ask and tells the organiser; it does not
- * cancel, because cancelling a paid registration decides what happens to the money.
- */
-exports.postRequestCancellation = async (req, res) => {
-  try {
-    await requestCancellation({
-      registrationId: req.params.registrationId,
-      userId: req.session.userId,
-      reason: req.body?.reason
-    });
-    return res.redirect(
-      `/my-registrations?msg=${encodeURIComponent('We let the organizer know. They will be in touch about anything owed back.')}`
-    );
-  } catch (error) {
-    return res.redirect(
-      `/my-registrations?type=error&msg=${encodeURIComponent(error.message || 'Could not send that request.')}`
     );
   }
 };
@@ -1662,37 +1663,6 @@ function normalizePersonName(value) {
     .trim()
     .replace(/\s+/g, ' ')
     .toLowerCase();
-}
-
-function formatGenderLabel(value) {
-  const normalized = String(value || '').trim();
-  if (!normalized) return 'N/A';
-  if (normalized === 'prefer_not_to_say') return 'Prefer not to say';
-  if (normalized === 'non_binary') return 'Non-binary';
-  if (normalized === 'male') return 'Male';
-  if (normalized === 'female') return 'Female';
-  return normalized;
-}
-
-function formatAgeFromDob(value) {
-  if (!value) return 'N/A';
-  const dob = new Date(value);
-  if (Number.isNaN(dob.getTime())) return 'N/A';
-
-  const today = new Date();
-  let age = today.getFullYear() - dob.getFullYear();
-  const monthDiff = today.getMonth() - dob.getMonth();
-  const dayDiff = today.getDate() - dob.getDate();
-
-  if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
-    age -= 1;
-  }
-
-  if (!Number.isInteger(age) || age < 0 || age > 120) {
-    return 'N/A';
-  }
-
-  return `${age} years old`;
 }
 
 function getUserRegistrationEligibilityError(user) {

@@ -10,6 +10,7 @@ const {
   findActiveEventBadgeDefinitions,
   upsertBadgeDefinition
 } = require('./badge-definition.service');
+const { resolveBadgeImageUrl } = require('../utils/badge-artwork');
 const { logBadgeAudit } = require('./badge-audit.service');
 const { notifyBadgeEarned } = require('./badge-notification.service');
 const {
@@ -268,7 +269,7 @@ async function getRunnerEarnedBadges(mongoUserId, options = {}) {
     badgeCode: row.badge_code || '',
     name: row.badge_name_override || row.name || '',
     description: row.badge_description_override || row.description || '',
-    imageUrl: row.badge_image_url || row.definition_image_url || '',
+    imageUrl: resolveBadgeImageUrl(row),
     badgeScope: row.badge_scope || '',
     badgeType: row.badge_type || '',
     requirementType: row.requirement_type || '',
@@ -357,7 +358,7 @@ async function getPublicBadgeVerification(userBadgeId, options = {}) {
     badgeCode: row.badge_code || '',
     name: row.badge_name_override || row.name || '',
     description: row.badge_description_override || row.description || '',
-    imageUrl: row.badge_image_url || row.definition_image_url || '',
+    imageUrl: resolveBadgeImageUrl(row),
     badgeScope: row.badge_scope || '',
     badgeType: row.badge_type || '',
     requirementType: row.requirement_type || '',

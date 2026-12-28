@@ -3,7 +3,8 @@
 /*
  * Who may open a private payment receipt. The receipt key names the runner who uploaded it,
  * but the key alone proves nothing: the receipt must still belong to a registration, a kept
- * payment decision, or a shop order that this viewer may see.
+ * payment decision, or a shop order that this viewer may see. A guest has no account, so a
+ * guest's receipt key names the registration instead.
  */
 
 const mongoose = require('mongoose');
@@ -33,14 +34,14 @@ async function findShopReceiptEvents(ownerId, key) {
 }
 
 async function findReceiptOwner(filter) {
-  return await Registration.findOne(filter).select('eventId').lean()
+  return await Registration.findOne(filter).select('eventId userId').lean()
     || PackageUpgrade.findOne(filter).select('eventId').lean();
 }
 
 const defaults = {
   findViewer: (id) => User.findById(id).select('role adminTier organizerStatus accountStatus').lean(),
   findRegistration: (ownerId, key) => (mongoose.Types.ObjectId.isValid(ownerId)
-    ? findReceiptOwner({ userId: ownerId, 'paymentProof.key': key })
+    ? findReceiptOwner({ $or: [{ userId: ownerId }, { _id: ownerId }], 'paymentProof.key': key })
     : null),
   findDecision: (key) => ReviewDecision.findOne({ 'evidence.paymentProof.key': key }).select('eventId').lean(),
   findShopReceiptEvents,
@@ -56,6 +57,9 @@ async function canViewPaymentReceipt({ viewerId, key }, overrides = {}) {
   const viewer = await deps.findViewer(viewerId);
   if (!viewer || BLOCKED_ACCOUNT_STATUSES.has(String(viewer.accountStatus || ''))) return false;
   if (viewer.role === 'admin' || String(viewer._id) === receipt.ownerId) return true;
+  const registration = await deps.findRegistration(receipt.ownerId, key);
+  // A guest who has since claimed the registration owns the receipt sent before the claim.
+  if (registration?.userId && String(registration.userId) === String(viewer._id)) return true;
   if (!await deps.hasOrganizerWorkspaceAccess(viewer)) return false;
 
   const canOpenEvent = async (eventId) => Boolean(eventId && await deps.resolveEventAccess({
@@ -65,7 +69,7 @@ async function canViewPaymentReceipt({ viewerId, key }, overrides = {}) {
   }));
 
   if (canReviewRegistrantData(viewer)) {
-    const record = await deps.findRegistration(receipt.ownerId, key) || await deps.findDecision(key);
+    const record = registration || await deps.findDecision(key);
     if (record && await canOpenEvent(record.eventId)) return true;
   }
   for (const eventId of await deps.findShopReceiptEvents(receipt.ownerId, key)) {

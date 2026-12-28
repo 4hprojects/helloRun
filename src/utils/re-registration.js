@@ -5,8 +5,9 @@
  * cancelled record is reused; its earlier code and reason are kept in the audit log.
  *
  * A cancelled registration that involved money is not reused: its payment, order, or refund
- * is still tied to that record, so the organizer has to settle it first. The exception is an
- * order closed for non-payment: no money was confirmed for it.
+ * is still tied to that record, and an earlier receipt must not count toward a new price.
+ * The runner can start a new registration instead, and the record stays with the organizer.
+ * The exception is an order closed for non-payment: no money was confirmed for it.
  */
 function isClosedWithoutPayment(registration) {
   if (!registration.unpaidClosedAt || !['unpaid', 'proof_rejected'].includes(registration.paymentStatus)) return false;
@@ -27,6 +28,16 @@ const NO_SHIPPING = Object.freeze({
   rule: '', shirtSize: '', recipientName: '', mobile: '', street: '', barangay: '',
   city: '', province: '', postalCode: '', country: '', shippedAt: null
 });
+
+/**
+ * A cancelled registration that involved money: keep it as it is and create a new one.
+ * Not while a late receipt is open, because approving that receipt reopens the old record.
+ */
+function canStartNewRegistration(registration) {
+  return registration?.status === 'cancelled'
+    && !canRegisterAgain(registration)
+    && !registration.unpaidClosedAt;
+}
 
 function reopenCancelledRegistration(registration, values) {
   registration.set({
@@ -55,4 +66,4 @@ function reopenCancelledRegistration(registration, values) {
   return registration;
 }
 
-module.exports = { canRegisterAgain, reopenCancelledRegistration };
+module.exports = { canRegisterAgain, canStartNewRegistration, reopenCancelledRegistration };

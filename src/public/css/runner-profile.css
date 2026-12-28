@@ -757,6 +757,20 @@
   color: #047857;
 }
 
+/* Badge artwork is uploaded at any size, so the box sets how large it shows. */
+.profile-badge-icon.badge-placeholder:has(img:not([hidden])) {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.profile-badge-icon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .profile-badge-state {
   display: inline-flex;
   align-items: center;
@@ -1408,6 +1422,10 @@
 .profile-edit-disclosure > summary { width: fit-content; margin-inline: 0 auto; list-style: none; cursor: pointer; }
 .profile-edit-disclosure > summary::-webkit-details-marker { display: none; }
 .profile-edit-disclosure[open] > summary { margin-bottom: .75rem; }
+.profile-password-confirm { max-width: 22rem; gap: .6rem; }
+.profile-password-confirm .runner-profile-form-actions { justify-content: flex-start; margin-top: 0; }
+.profile-password-confirm [aria-invalid="true"] { border-color: #b91c1c; }
+.profile-field-error { margin: 0; color: #b91c1c; font-size: .8rem; }
 .profile-edit-disclosure .runner-profile-form { padding-top: .8rem; border-top: 1px solid #e2e8f0; }
 .profile-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .profile-form-field span { color: #475569; }
@@ -1533,6 +1551,8 @@
   .profile-form-grid,
   .profile-badge-progress-grid,
   .profile-badge-grid { grid-template-columns: 1fr; }
+  .profile-badge-icon.badge-placeholder:has(img:not([hidden])) { width: 4rem; height: 4rem; }
+  .profile-password-confirm { max-width: none; }
   .notif-groups { grid-template-columns: 1fr; }
   .profile-preferences-summary { align-items: center; gap: .55rem; }
   .profile-preferences-summary-state { gap: .35rem; }

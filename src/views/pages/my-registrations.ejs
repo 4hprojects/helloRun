@@ -46,7 +46,7 @@
             </header>
             <div class="my-reg-list">
               <% registrationGroups.nextActions.forEach((item) => { %>
-                <%- include('../partials/my-registration-card', { item, _csrfToken, countryName, genderLabel, ageLabel }) %>
+                <%- include('../partials/my-registration-card', { item, _csrfToken }) %>
               <% }) %>
             </div>
           </section>
@@ -63,7 +63,7 @@
             </header>
             <div class="my-reg-list">
               <% registrationGroups.active.forEach((item) => { %>
-                <%- include('../partials/my-registration-card', { item, _csrfToken, countryName, genderLabel, ageLabel }) %>
+                <%- include('../partials/my-registration-card', { item, _csrfToken }) %>
               <% }) %>
             </div>
           </section>
@@ -84,7 +84,7 @@
             </summary>
             <div class="my-reg-list">
               <% registrationGroups.history.forEach((item) => { %>
-                <%- include('../partials/my-registration-card', { item, _csrfToken, countryName, genderLabel, ageLabel }) %>
+                <%- include('../partials/my-registration-card', { item, _csrfToken }) %>
               <% }) %>
             </div>
           </details>
@@ -103,6 +103,8 @@
   <%- include('../layouts/footer') %>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/my-reg.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/ocr/receipt-parser.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/receipt-ocr.js"></script>
   <script nonce="<%= locals.cspNonce || String() %>">if (window.lucide) lucide.createIcons();</script>
 </body>
 </html>

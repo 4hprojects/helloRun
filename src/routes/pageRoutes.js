@@ -33,6 +33,12 @@ const paymentProofUploadLimiter = createRateLimiter({
   maxRequests: 8,
   message: 'Too many payment receipt submissions. Please wait a few minutes and try again.'
 });
+const shareImageLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  maxRequests: 120,
+  message: 'Too many share image requests. Please wait a few minutes and try again.',
+  keyFn: (req) => `share-image|${getClientIpKey(req)}`
+});
 const contactOrganiserLimiter = createRateLimiter({
   windowMs: 60 * 60 * 1000,
   maxRequests: 5,
@@ -158,7 +164,6 @@ router.get('/my-registrations/:registrationId/bib', requireAuth, requireRunnerWo
 router.get('/my-registrations/:registrationId/bib.:format(png|pdf)', requireAuth, requireRunnerWorkspace, raceBibController.getRunnerBibFile);
 router.get('/my-registrations/:registrationId/bib-share.png', requireAuth, requireRunnerWorkspace, raceBibController.getRunnerBibShare);
 router.post('/my-registrations/:registrationId/bib/preferences', requireAuth, requireRunnerWorkspace, requireCsrfProtection, raceBibController.postRunnerPreference);
-router.post('/my-registrations/:registrationId/request-cancellation', requireAuth, requireRunnerWorkspace, requireCsrfProtection, pageController.postRequestCancellation);
 router.post('/my-registrations/:registrationId/details', requireAuth, requireRunnerWorkspace, requireCsrfProtection, registrationDetailsLimiter, pageController.postRegistrationDetails);
 router.get('/events/:slug/register', requireAuth, requireRunnerWorkspace, pageController.getEventRegistrationForm);
 router.post('/events/:slug/register', requireAuth, requireRunnerWorkspace, requireCsrfProtection, pageController.postEventRegistration);
@@ -221,14 +226,19 @@ router.post(
 );
 router.get('/my-submissions/:submissionId/certificate', requireAuth, requireRunnerWorkspace, pageController.getSubmissionCertificateDownload);
 router.get('/runners/:userId/badges/share-image.svg', pageController.getPublicRunnerBadgeCollectionShareImage);
+router.get('/runners/:userId/badges/share-image.jpg', shareImageLimiter, pageController.getBadgeCollectionShareImage);
+router.get('/runners/:userId/share-image.jpg', shareImageLimiter, pageController.getRunnerProfileShareImage);
 router.get('/runners/:userId/badges', pageController.getPublicRunnerBadgeCollection);
 router.get('/runners/:userId', pageController.getPublicRunnerProfile);
 router.get('/badges/:userBadgeId/share-image.svg', pageController.getPublicBadgeShareImage);
+router.get('/badges/:userBadgeId/share-image.jpg', shareImageLimiter, pageController.getBadgeShareImage);
 router.get('/badges/:userBadgeId/open-badge.json', pageController.getPublicOpenBadgeMetadata);
 router.get('/badges/:userBadgeId/verify', pageController.getPublicBadgeVerification);
 router.get('/badges/:userBadgeId', pageController.getPublicBadgePage);
 router.get('/events/:slug/badges', pageController.getEventBadges);
 router.post('/events/:slug/contact-organiser', requireAuth, requireCsrfProtection, contactOrganiserLimiter, pageController.postContactOrganiser);
+router.get('/events/share-image.jpg', shareImageLimiter, pageController.getEventsListShareImage);
+router.get('/events/:slug/share-image.jpg', shareImageLimiter, pageController.getEventShareImage);
 router.get('/events/:slug', pageController.getEventDetails);
 router.get('/sitemap.xml', pageController.getSitemapXml);
 
@@ -238,6 +248,7 @@ router.get('/blog', pageController.getBlogList);
 router.get('/blog/authors/:authorSlug', pageController.getBlogAuthorPage);
 router.get('/blog/category/:categorySlug', pageController.getBlogCategoryPage);
 router.get('/blog/tag/:tagSlug', pageController.getBlogTagPage);
+router.get('/blog/:slug/share-image.jpg', shareImageLimiter, pageController.getBlogShareImage);
 router.get('/blog/:slug', pageController.getBlogPost);
 
 const commentLimiter = createRateLimiter({

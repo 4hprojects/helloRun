@@ -104,7 +104,7 @@ router.post(
         };
         return res.status(409).json({
           success: false,
-          error: reasons[result.reason] || 'Could not make an offer.',
+          error: result.message || reasons[result.reason] || 'Could not make an offer.',
           reason: result.reason
         });
       }

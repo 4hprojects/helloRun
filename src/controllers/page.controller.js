@@ -7,6 +7,7 @@ module.exports = {
   ...require('./page/active-quest.controller'),
   ...require('./page/event.controller'),
   ...require('./page/badge.controller'),
+  ...require('./page/share-card.controller'),
   ...require('./page/registration.controller'),
   ...require('./page/submission.controller'),
   ...require('./page/blog-public.controller'),

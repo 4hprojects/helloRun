@@ -141,7 +141,7 @@ test('postUploadPaymentProof triggers shadow sync after successful upload', asyn
     uploadError: null,
     file: { mimetype: 'image/png', size: 1234, buffer: Buffer.from('test') },
     params: { registrationId: fakeRegistration._id },
-    body: { paidMethod: 'gcash', paidAmount: '599', paidOn: '2026-12-01', paidReference: '1234 567' }
+    body: { paidMethod: 'gcash', paidAmount: '599', paidOn: '2026-12-01', paidTime: '09:15', paidReference: '1234 567' }
   };
 
   let redirected = null;

@@ -348,6 +348,9 @@
 .my-reg-secondary-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .my-reg-secondary-link svg { width: 13px; height: 13px; }
 
+.my-reg-add-activity p { margin: 6px 0 0; color: #55645b; font-size: .7rem; line-height: 1.45; text-align: center; }
+.my-reg-add-activity .btn:disabled { opacity: .6; cursor: not-allowed; }
+
 .my-reg-disclosures { border-top: 1px solid var(--reg-line); background: #fbfcfb; }
 .my-reg-disclosure + .my-reg-disclosure { border-top: 1px solid var(--reg-line); }
 .my-reg-disclosure > summary {
@@ -408,6 +411,13 @@
 .inline-form input[type="file"] { min-width: 0; width: 100%; min-height: 44px; padding: 8px; border: 1px solid #c9d5cd; border-radius: 8px; color: #44554c; background: #fff; font: inherit; }
 .inline-form > label { grid-column: 1 / -1; }
 .inline-form select, .inline-form input:not([type="file"]):not([type="hidden"]) { width: 100%; min-height: 44px; padding: 8px; border: 1px solid #c9d5cd; border-radius: 8px; color: #24352b; background: #fff; font: inherit; font-size: .85rem; font-weight: 400; }
+.inline-form .receipt-read-status { grid-column: 1 / -1; margin: 0; color: var(--reg-green); font-size: .76rem; font-weight: 700; }
+.inline-form .receipt-read-status:empty { display: none; }
+.inline-form .receipt-when { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.inline-form .receipt-when legend { padding: 0; color: #32463a; font-size: .76rem; font-weight: 800; }
+.inline-form .receipt-when .receipt-no-time { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.inline-form .receipt-when .receipt-no-time input[type="checkbox"] { width: 20px; min-height: 20px; margin: 0; padding: 0; }
+.inline-form .receipt-when input:disabled { background: #edf2ee; }
 .inline-form .form-hint { grid-column: 1 / -1; margin: 0; color: #68776f; font-size: .67rem; line-height: 1.45; }
 .inline-form .my-reg-form-status { grid-column: 1 / -1; min-height: 1px; margin: 0; color: var(--reg-green); font-size: .68rem; font-weight: 700; }
 .inline-form[aria-busy="true"] { cursor: wait; opacity: .75; }
@@ -498,6 +508,8 @@
   .my-reg-action-panel dl { margin: 0; }
   .my-reg-action-panel .btn { width: auto; min-width: 165px; }
   .my-reg-secondary-link { grid-column: 2; }
+  .my-reg-add-activity { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: flex-end; }
+  .my-reg-add-activity p { margin: 0; text-align: left; }
 }
 
 @media (max-width: 520px) {
@@ -527,6 +539,7 @@
   .my-reg-action-panel dd { margin-top: 2px; text-align: left; }
   .my-reg-action-panel .btn { width: 100%; }
   .my-reg-secondary-link { width: 100%; }
+  .my-reg-add-activity p { width: 100%; text-align: center; }
   .my-reg-disclosure > summary { padding-inline: 11px; }
   .my-reg-disclosure > summary > span { display: grid; grid-template-columns: 18px minmax(0, 1fr); }
   .my-reg-disclosure > summary > span > svg { grid-row: 1 / 3; }
@@ -544,17 +557,11 @@
   .page-message { transition: none !important; }
 }
 
-/* Asking to cancel. A request, not a cancellation — the wording says so. */
-.my-reg-cancel-form { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
-.my-reg-cancel-form label { display: flex; flex-direction: column; gap: 4px; font-size: .7rem; color: #55645b; }
-.my-reg-cancel-form input { padding: 8px; border: 1px solid #d5ded8; border-radius: 6px; font-size: .8rem; }
-.my-reg-cancel-form button { align-self: flex-start; min-height: 44px; }
-.my-reg-cancel-requested { margin: 0 0 12px; font-size: .75rem; color: #8a5a12; }
+/* An earlier request to cancel. Runners now contact the organizer instead. */
+.my-reg-cancel-requested { margin: 0; padding: 12px 16px; font-size: .75rem; color: #8a5a12; }
 
 /* A runner editing their own leaderboard choice and event contact details. */
-.my-reg-edit { margin: 0 0 12px; }
-.my-reg-edit > summary { min-height: 44px; display: flex; align-items: center; font-size: .78rem; font-weight: 700; color: #2f3a33; cursor: pointer; }
-.my-reg-edit-form { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+.my-reg-edit-form { display: flex; flex-direction: column; gap: 14px; }
 .my-reg-edit-form fieldset { margin: 0; padding: 0; border: 0; }
 .my-reg-edit-form legend { margin-bottom: 6px; font-size: .7rem; font-weight: 800; color: #2f3a33; text-transform: uppercase; letter-spacing: .04em; }
 .my-reg-edit-form label { display: flex; flex-direction: column; gap: 4px; font-size: .72rem; color: #55645b; }

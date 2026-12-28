@@ -3,11 +3,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ejs = require('ejs');
+const { buildShareMenu } = require('../src/utils/share-links');
 
 const ROOT = path.resolve(__dirname, '..');
 const listingPath = path.join(ROOT, 'src/views/pages/blog.ejs');
 const articlePath = path.join(ROOT, 'src/views/pages/blog-post.ejs');
-const sharePartialPath = path.join(ROOT, 'src/views/partials/blog-share-menu.ejs');
+const sharePartialPath = path.join(ROOT, 'src/views/partials/share-menu.ejs');
 const listing = fs.readFileSync(listingPath, 'utf8');
 const article = fs.readFileSync(articlePath, 'utf8');
 const sharePartial = fs.readFileSync(sharePartialPath, 'utf8');
@@ -80,42 +81,30 @@ test('article uses contributor metadata, centralized actions, and responsive eng
 test('article uses two reusable, server-rendered share menus', () => {
   assert.match(article, /instanceId: 'blog'/);
   assert.match(article, /instanceId: 'endBlog'/);
-  assert.match(sharePartial, /<details class="blog-share-row/);
-  assert.match(sharePartial, /aria-haspopup="menu" aria-controls=/);
-  assert.match(sharePartial, /role="menu" aria-label="Share this article"/);
-  assert.equal((sharePartial.match(/role="menuitem"/g) || []).length, 6);
-  for (const label of ['Copy link', 'Facebook', 'LinkedIn', 'WhatsApp', 'Email']) assert.match(sharePartial, new RegExp(`>${label}<`));
-  for (const destination of ['facebook.com/sharer', 'twitter.com/intent/tweet', 'linkedin.com/sharing', 'api.whatsapp.com/send', 'mailto:']) {
-    assert.match(sharePartial, new RegExp(destination.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  }
-  assert.match(articleCss, /\.blog-engagement-rail \.share-mobile-toggle\s*\{[\s\S]*display:\s*flex/);
-  assert.match(articleCss, /\.blog-engagement-rail \.share-options\s*\{[\s\S]*left:\s*calc\(100% \+ 0\.65rem\)[\s\S]*width:\s*196px/);
-  assert.match(articleCss, /\.blog-engagement-rail \.share-options \.btn-icon\s*\{[\s\S]*width:\s*100%/);
+  assert.equal((article.match(/include\('\.\.\/partials\/share-menu'/g) || []).length, 2);
+  assert.match(article, /\/js\/share-menu\.js/);
+  assert.match(articleCss, /\.blog-engagement-rail \.share-menu-trigger\s*\{[\s\S]*display:\s*flex/);
+  assert.match(articleCss, /\.blog-engagement-rail \.share-menu-options\s*\{[\s\S]*left:\s*calc\(100% \+ 0\.65rem\)[\s\S]*width:\s*196px/);
   assert.match(articleCss, /\.blog-engagement-rail\s*\{[\s\S]*position:\s*relative[\s\S]*z-index:\s*20[\s\S]*overflow:\s*visible/);
-  assert.match(articleCss, /\.blog-engagement-rail:has\(\.blog-share-row\[open\]\)\s*\{\s*z-index:\s*1000/);
-  assert.match(articleCss, /\.blog-engagement-rail \.share-options\s*\{[\s\S]*z-index:\s*1001/);
-  assert.match(article, /closeShareMenu\(openWidget, true\)/);
-  assert.match(article, /closeOtherShareMenus\(widget\)/);
-  assert.match(article, /navigator\.clipboard\?\.writeText/);
+  assert.match(articleCss, /\.blog-engagement-rail:has\(\.share-menu\[open\]\)\s*\{\s*z-index:\s*1000/);
+  assert.match(articleCss, /\.blog-engagement-rail \.share-menu-options\s*\{[\s\S]*z-index:\s*1001/);
 });
 
 test('share partial renders unique controls and encoded canonical destinations', () => {
   const html = ejs.render(sharePartial, {
+    buildShareMenu,
     instanceId: 'endBlog',
-    canonicalUrl: 'https://hellorun.online/blog/example-guide?ref=share',
-    articleTitle: 'Running pace & effort',
+    url: 'https://hellorun.online/blog/example-guide?ref=share',
+    title: 'Running pace & effort',
     triggerLabel: 'Share this guide',
     containerClass: 'blog-share-end-menu',
     triggerClass: 'btn btn-secondary blog-end-share-trigger'
   }, { filename: sharePartialPath });
 
-  assert.match(html, /id="endBlogShareRow"/);
-  assert.match(html, /id="endBlogShareToggle"/);
-  assert.match(html, /id="endBlogShareOptions"/);
-  assert.match(html, /id="endBlogCopyLinkBtn"/);
+  assert.match(html, /id="endBlogOptions"/);
   assert.match(html, /https%3A%2F%2Fhellorun\.online%2Fblog%2Fexample-guide%3Fref%3Dshare/);
   assert.match(html, /Running%20pace%20%26%20effort/);
-  assert.equal((html.match(/role="menuitem"/g) || []).length, 6);
+  assert.equal((html.match(/role="menuitem"/g) || []).length, 7);
 });
 
 test('end-of-reading share prompt precedes the next-step action without repeating hashtags', () => {
@@ -136,7 +125,6 @@ test('article preserves interaction hooks and adds live and busy feedback', () =
   for (const id of ['blogLikeBtn', 'blogLikeCount', 'blogComments', 'blogReportForm', 'blogGalleryModal', 'blogPostTocListDesktop']) {
     assert.match(article, new RegExp(`id="${id}"`));
   }
-  assert.match(sharePartial, /data-copy-blog-link/);
   assert.match(article, /<threaded-comments><\/threaded-comments>/);
   assert.match(commentsClient, /threaded-comments-component\.js/);
   assert.match(article, /aria-live="polite"/);

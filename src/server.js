@@ -35,10 +35,12 @@ const { sendJsonServerError } = require('./utils/json-error-response');
 const { sendHttpError } = require('./utils/http-error-response');
 const { getLifecycleStatus } = require('./utils/lifecycle-status');
 const { resolveServiceWorkerVersion } = require('./utils/service-worker');
+const { createVersionedEjsEngine } = require('./utils/versioned-assets');
 
 const app = express();
 app.locals.getLifecycleStatus = getLifecycleStatus;
 app.locals.buildNavigation = require('./config/navigation').buildNavigation;
+app.locals.buildShareMenu = require('./utils/share-links').buildShareMenu;
 app.locals.submissionReviewModeOptions = require('./utils/submission-review-mode').SUBMISSION_REVIEW_MODE_OPTIONS;
 app.locals.paymentMethodOptions = require('./utils/payment-record').PAYMENT_METHODS;
 app.locals.runningAppSyncAvailable = require('./utils/event-public-view').isRunningAppSyncAvailable();
@@ -61,13 +63,13 @@ if (Sentry) {
 /**
  * A URL safe to write to a log.
  *
- * A waitlist offer link and a transfer link put the credential in the path, so logging
- * `req.url` verbatim files a live token that anyone with log access can use. Both route
+ * A guest registration link, a waitlist offer link and a transfer link put the credential in the path, so logging
+ * `req.url` verbatim files a live token that anyone with log access can use. The route
  * files promise the token is never logged; this is what keeps that true.
  */
 function redactUrlForLogs(url) {
   return String(url || '').replace(
-    /\/(waitlist\/offers|transfers)\/[^/?#]+/g,
+    /\/(waitlist\/offers|transfers|guest\/registrations)\/[^/?#]+/g,
     (_match, prefix) => `/${prefix}/[redacted]`
   );
 }
@@ -219,6 +221,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
 
 // ===== STEP 2: VIEW ENGINE =====
 app.set('view engine', 'ejs');
+app.engine('ejs', createVersionedEjsEngine(app.locals.assetVersion));
 app.set('views', path.join(__dirname, 'views'));
 
 // ===== STEP 3: DATABASE CONNECTION =====

@@ -13,6 +13,28 @@ const Submission = require('../models/Submission');
 const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
 const TrainingSample = require('../models/TrainingSample');
 const { recordOcrAudit } = require('../services/ocr/ocr-audit.service');
+const passwordService = require('../services/password.service');
+const { checkPasswordUpdateThrottle, registerPasswordUpdateAttempt } = require('../utils/password-attempt-throttle');
+
+const OCR_PASSWORD_ERRORS = Object.freeze({
+  missing: 'Enter your password to change this setting.',
+  incorrect: 'That password is incorrect. Your setting was not changed.',
+  locked: 'Too many incorrect passwords. Wait up to 15 minutes and try again.'
+});
+
+exports.getOcrPasswordError = (code) => (Object.hasOwn(OCR_PASSWORD_ERRORS, String(code)) ? OCR_PASSWORD_ERRORS[code] : '');
+
+/** Returns an error code, or '' when the change may go ahead. */
+async function checkOcrPreferencePassword(user, req) {
+  // Accounts that only sign in with Google have no password to check.
+  if (!user.passwordHash) return '';
+  if (!checkPasswordUpdateThrottle(req.session).allowed) return 'locked';
+  const password = typeof req.body?.currentPassword === 'string' ? req.body.currentPassword : '';
+  if (!password) return 'missing';
+  const matches = await passwordService.comparePassword(password, user.passwordHash);
+  registerPasswordUpdateAttempt(req.session, matches);
+  return matches ? '' : 'incorrect';
+}
 
 exports.withdrawOcrTrainingConsent = async (req, res) => {
   const submissionId = String(req.params.submissionId || '');
@@ -51,6 +73,7 @@ exports.withdrawOcrTrainingConsent = async (req, res) => {
 
 /**
  * Account-level objection (opt-out) to OCR improvement use, for past and future entries.
+ * Changing it needs the account password, when the account has one.
  * Opting out excludes every existing sample from this runner from future datasets.
  */
 exports.updateOcrTrainingPreference = async (req, res) => {
@@ -60,6 +83,10 @@ exports.updateOcrTrainingPreference = async (req, res) => {
     const { excludeSamplesForRunner } = require('../services/ocr/training-sample.service');
     const runnerId = req.session?.userId;
     const optedOut = String(req.body?.optedOut || '') === '1';
+    const user = await User.findById(runnerId).select('passwordHash').lean();
+    if (!user) return res.redirect('/login');
+    const passwordError = await checkOcrPreferencePassword(user, req);
+    if (passwordError) return res.redirect(`/runner/profile?section=notifications&ocrPassword=${passwordError}#ocr-training`);
     const result = await User.updateOne(
       { _id: runnerId },
       { $set: { ocrTrainingOptOut: { optedOut, at: new Date() } } }
