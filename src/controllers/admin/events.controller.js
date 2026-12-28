@@ -27,6 +27,7 @@ const {
   isCampaignStalled
 } = require('../../services/event-promotion.service');
 const promotionQueue = require('../../services/promotion-queue.service');
+const { getDateKey } = require('../../services/email-budget.service');
 const {
   normalizeAdminEventsReturnTo,
   appendAdminEditMessage
@@ -1131,13 +1132,18 @@ async function resolveQueueablePromotionRecipients({ event, audience, selectedEm
   return { selected, recipients, alreadyQueuedCount: eligible.length - recipients.length };
 }
 
+// Counts all provider email by UTC day, unlike the promotion limit, which uses Manila days.
+async function getPlatformEmailUsage() {
+  const DailyEmailUsage = require('../../models/DailyEmailUsage');
+  const usage = await DailyEmailUsage.findOne({ dateKey: getDateKey(), provider: 'resend' }).lean();
+  return { platformSent: Number(usage?.sentCount || 0), platformLimit: Number(usage?.totalLimit ?? 100) };
+}
+
 exports.promotePage = async (req, res) => {
   try {
     const EventPromotion = require('../../models/EventPromotion');
-    const DailyEmailUsage = require('../../models/DailyEmailUsage');
-    const dateKey = new Date().toISOString().slice(0, 10);
 
-    const [events, recentCampaigns, dailyUsage, liveCampaigns, viewer, queue] = await Promise.all([
+    const [events, recentCampaigns, platformUsage, liveCampaigns, viewer, queue] = await Promise.all([
       Event.find({ isDeleted: { $ne: true }, status: { $ne: 'archived' } })
         .select('_id title slug status organizerId organizerDisplayName')
         .sort({ updatedAt: -1 })
@@ -1150,7 +1156,7 @@ exports.promotePage = async (req, res) => {
         .populate('eventId', 'title')
         .populate('organizerId', 'firstName lastName')
         .lean(),
-      DailyEmailUsage.findOne({ dateKey }).lean(),
+      getPlatformEmailUsage(),
       EventPromotion.find({ status: { $in: ['sending', 'scheduled'] } }).select('_id').sort({ createdAt: -1 }).limit(LIVE_PROMOTION_MAX_IDS).lean(),
       User.findById(req.session.userId).select('adminTier').lean(),
       promotionQueue.getPromotionQueueOverview()
@@ -1167,8 +1173,7 @@ exports.promotePage = async (req, res) => {
         ...c,
         waitingCount: c.status === 'scheduled' ? promotionQueue.countWaiting(c) : 0
       })),
-      platformSent: Number(dailyUsage?.sentCount || 0),
-      platformLimit: Number(dailyUsage?.totalLimit || 100),
+      ...platformUsage,
       queue,
       liveCampaignIds: Array.from(liveCampaignIds).slice(0, LIVE_PROMOTION_MAX_IDS),
       canViewDeliveries: isFullAdminTier(viewer),
@@ -1227,20 +1232,22 @@ exports.promoteLive = async (req, res) => {
 
     const active = { status: { $in: ['sending', 'scheduled'] } };
     const filter = requestedIds.length ? { $or: [active, { _id: { $in: requestedIds } }] } : active;
-    const [campaigns, queue] = await Promise.all([
+    const [campaigns, queue, platformUsage] = await Promise.all([
       EventPromotion.find(filter)
         .sort({ createdAt: -1 })
         .limit(LIVE_PROMOTION_MAX_IDS)
         .populate('eventId', 'title')
         .populate('organizerId', 'firstName lastName')
         .lean(),
-      promotionQueue.getPromotionQueueOverview()
+      promotionQueue.getPromotionQueueOverview(),
+      getPlatformEmailUsage()
     ]);
 
     const now = new Date();
     res.set('Cache-Control', 'no-store');
     return res.json({
       queue: {
+        ...platformUsage,
         usedToday: queue.usedToday,
         dailyLimit: queue.dailyLimit,
         isLimitUsed: queue.isLimitUsed,

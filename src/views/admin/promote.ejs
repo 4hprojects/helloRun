@@ -110,7 +110,7 @@
           <div class="platform-quota">
             <strong>Promotion emails today: <span id="queue-used" style="font-size:inherit;color:inherit;"><%= queue.usedToday %></span> / <%= queue.dailyLimit %></strong>
             <span>Shared by all admin campaigns. New batches start from 9:00 AM Philippine time.</span>
-            <span>All platform email today: <%= platformSent %> / <%= platformLimit %></span>
+            <span>All platform email today: <span id="platform-used" style="font-size:inherit;"><%= platformSent %></span> / <span id="platform-limit" style="font-size:inherit;"><%= platformLimit %></span>. Resets at 8:00 AM Philippine time.</span>
             <span class="queue-paused" id="queue-paused"><%= queue.pausedReason ? 'Sending is paused: ' + queue.pausedReason : '' %></span>
           </div>
 
@@ -362,6 +362,8 @@
       const WAITING_POLL_MS = 60000;
       const DELIVERY_LABELS = { pending: 'waiting', queued: 'retrying', cancelled: 'not sent' };
       const usedEl = document.getElementById('queue-used');
+      const platformUsedEl = document.getElementById('platform-used');
+      const platformLimitEl = document.getElementById('platform-limit');
       const pausedEl = document.getElementById('queue-paused');
       const cancelForm = document.getElementById('promote-cancel-form');
       const AUDIENCE_LABELS = {
@@ -513,6 +515,8 @@
           blocks.forEach(function (block) { listEl.appendChild(block.root); });
         }
         usedEl.textContent = queue.usedToday;
+        platformUsedEl.textContent = queue.platformSent;
+        platformLimitEl.textContent = queue.platformLimit;
         pausedEl.textContent = queue.pausedReason ? 'Sending is paused: ' + queue.pausedReason : '';
         const active = campaigns.filter(function (c) { return (c.isSending && !queue.pausedReason) || (c.status === 'sending' && !c.stalled); }).length;
         summaryEl.textContent = active

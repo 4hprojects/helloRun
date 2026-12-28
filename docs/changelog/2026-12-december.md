@@ -14,6 +14,18 @@ reused. No production database writes, asset uploads or feature-flag changes wer
 performed. Deployment and authenticated publication remain pending under `REL-11`.
 See the [release runbook](../operations/active-quest/january-2027-release-runbook.md).
 
+## December 29 — Live platform email count on the promotion page
+
+`/admin/promote` showed "All platform email today: 3 / 100" after 20 promotions had been
+sent. The stored count was correct at 22. The page wrote it once at load.
+
+- The platform count now updates with the promotion queue.
+- The page says that the platform count resets at 8:00 AM Philippine time. The promotion
+  limit resets at midnight.
+
+The daily promotion queue below is live. Its first production campaign stopped at 20 emails
+on December 29. This count fix is not deployed.
+
 ## December 29 — Daily queue for admin promotions
 
 An admin promotion used to send at once, up to the platform quota left that day. Runners
@@ -31,7 +43,7 @@ beyond the quota were dropped. `/admin/promote` now queues the full audience.
 - An interrupted send is marked failed and is not repeated.
 - Admin campaigns no longer use the organizer's own limit of 25 per day.
 
-Organizer and automatic publish promotions send as before. Not deployed.
+Organizer and automatic publish promotions send as before. Merged in PR #104 and deployed December 29.
 
 ## December 29 — Admin submission review modal
 
