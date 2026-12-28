@@ -34,11 +34,6 @@ AdSense rejected the site for "Low value content" on or before December 28, 2026
 blog discovery, finished events, and proof guides are repository-complete but not deployed.
 Do not request another review until the gate under REL-08 passes.
 
-The homepage hero leaderboard became a carousel of active and upcoming public events in
-the repository December 28, 2026, replacing one hardcoded event. Unit tests and a local
-preview with in-memory events pass. Database-backed and deployed checks remain pending
-under HOME-01.
-
 **Forward priorities and the tracked checklist:** [ROADMAP.md](ROADMAP.md)
 
 **Deploying, verifying or rolling back:** [operations/deployment-runbook.md](operations/deployment-runbook.md)

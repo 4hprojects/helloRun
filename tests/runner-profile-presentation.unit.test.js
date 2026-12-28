@@ -31,10 +31,10 @@ test('notification choices are unique and respect email opt-outs', () => {
   const result = buildRunnerProfilePresentation({ user: { notificationPreferences: { emailOptOut: ['badge.earned'] } } });
   assert.equal(result.notificationOptions.find((item) => item.key === 'badge.earned').enabled, false);
   assert.equal(result.notificationOptions.find((item) => item.key === 'result.approved').enabled, true);
-  assert.equal(result.notificationPreferences.enabledCount, 8);
-  assert.equal(result.notificationPreferences.totalCount, 9);
+  assert.equal(result.notificationPreferences.enabledCount, 9);
+  assert.equal(result.notificationPreferences.totalCount, 10);
   assert.deepEqual(result.notificationPreferences.groups.map((group) => group.label), ['Results & recognition', 'Event communication']);
-  assert.equal(result.notificationPreferences.groups.flatMap((group) => group.options).length, 9);
+  assert.equal(result.notificationPreferences.groups.flatMap((group) => group.options).length, 10);
 });
 
 test('account and Strava states are normalized for presentation', () => {
