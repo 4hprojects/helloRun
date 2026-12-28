@@ -11,5 +11,7 @@ verification procedures. They do not prove that a procedure ran.
   Screenshot, Link and Sync tabs.
 - [`activity-file-import-rollout.md`](activity-file-import-rollout.md): enabling `.FIT` and
   `.TCX` import for run results.
+- [`kickstart-run/`](kickstart-run/README.md): publishing and rolling back the annual
+  Kickstart Run.
 - [`active-quest/`](active-quest/README.md): Active Quest release and post-launch
   verification.

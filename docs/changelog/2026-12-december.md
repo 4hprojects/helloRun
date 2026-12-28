@@ -1,5 +1,16 @@
 # December 2026 Changelog
 
+## December 29 — Kickstart Run 2027
+
+Added HelloRun's annual opening virtual event, not yet deployed or published.
+
+- One builder and script serve every year: `npm run event:create-kickstart-run -- --year 2027`.
+  A second run leaves an existing event unchanged.
+- Artwork is drawn by `src/scripts/build-kickstart-artwork.js` into
+  `docs/campaigns/kickstart-run-2027/`.
+- Events accept optional `seoTitle` and `metaDescription`. A virtual event publishes Event
+  structured data only when `virtualEventSchema` is on, which only Kickstart Run sets.
+
 ## December 29 — January Active Quest 2027 preparation
 
 The existing monthly generator now applies January's requested introduction,

@@ -34,6 +34,11 @@ AdSense rejected the site for "Low value content" on or before December 28, 2026
 blog discovery, finished events, and proof guides are repository-complete but not deployed.
 Do not request another review until the gate under REL-08 passes.
 
+Kickstart Run 2027 is repository-complete but not deployed and not yet created in
+production. Unit tests and static checks pass; an end-to-end run against local databases was
+not performed. Publishing steps are under
+[operations/kickstart-run](operations/kickstart-run/README.md) (REL-12).
+
 **Forward priorities and the tracked checklist:** [ROADMAP.md](ROADMAP.md)
 
 **Deploying, verifying or rolling back:** [operations/deployment-runbook.md](operations/deployment-runbook.md)

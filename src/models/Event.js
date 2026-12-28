@@ -861,6 +861,12 @@ const eventSchema = new mongoose.Schema(
       type: String,
       trim: true
     },
+    // Search and link-preview wording. Empty means the page title and the opening of the
+    // description are used.
+    seoTitle: { type: String, trim: true, maxlength: 120, default: '' },
+    metaDescription: { type: String, trim: true, maxlength: 200, default: '' },
+    // Lets a virtual event publish Event structured data with a virtual location.
+    virtualEventSchema: { type: Boolean, default: false },
     // Landscape 1200 x 630 image used only for link previews.
     socialImageUrl: {
       type: String,

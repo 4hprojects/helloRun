@@ -1,0 +1,279 @@
+'use strict';
+
+/*
+ * Draws the artwork for one Kickstart Run edition. This file is the editable source.
+ *
+ *   node src/scripts/build-kickstart-artwork.js --year 2027
+ *   ... --distances 5,10,21    distances shown on the artwork
+ *   ... --fee "FREE REGISTRATION"
+ *   ... --out <dir>            default docs/campaigns/kickstart-run-<year>
+ *
+ * The text uses the Lato Black font, which must be installed. The app only needs the
+ * exported images. The HelloRun logo is placed as it is, only scaled.
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+const sharp = require('sharp');
+const { DEFAULT_DISTANCES_KM, TAGLINE, getEdition } = require('../content/events/kickstart-run');
+
+const ROOT = path.resolve(__dirname, '../..');
+const LOGO_PATH = path.join(__dirname, '../public/images/helloRun-icon.png');
+const COLOR = Object.freeze({
+  navy: '#07182f', blue: '#0f4c81', sky: '#5bb6e8', orange: '#f26b1d', amber: '#ff9a2e', aqua: '#2ee6c9', white: '#ffffff'
+});
+
+const escapeXml = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function text(x, y, size, value, { fill = COLOR.white, anchor = 'start', italic = true, spacing = 0, weight = 900 } = {}) {
+  return `<text x="${x}" y="${y}" font-family="Lato" font-weight="${weight}" font-style="${italic ? 'italic' : 'normal'}" font-size="${size}" letter-spacing="${spacing}" text-anchor="${anchor}" fill="${fill}">${escapeXml(value)}</text>`;
+}
+
+/** Contour lines: nested closed curves with a gentle wobble. */
+function topography(cx, cy, rings, step, opacity) {
+  let paths = '';
+  for (let ring = 1; ring <= rings; ring += 1) {
+    const points = [];
+    for (let i = 0; i <= 90; i += 1) {
+      const angle = (i / 90) * Math.PI * 2;
+      const radius = ring * step * (1 + 0.14 * Math.sin(angle * 3 + ring * 0.45) + 0.07 * Math.cos(angle * 5 - ring * 0.3));
+      points.push(`${(cx + radius * Math.cos(angle) * 1.25).toFixed(1)},${(cy + radius * Math.sin(angle)).toFixed(1)}`);
+    }
+    paths += `<polygon points="${points.join(' ')}"/>`;
+  }
+  return `<g fill="none" stroke="${COLOR.sky}" stroke-width="1.6" opacity="${opacity}">${paths}</g>`;
+}
+
+/** Running-track bend: concentric lanes around one centre. */
+function track(cx, cy, inner, lane, lanes) {
+  let art = `<circle cx="${cx}" cy="${cy}" r="${inner + (lane * lanes) / 2}" fill="none" stroke="${COLOR.orange}" stroke-width="${lane * lanes}"/>`;
+  for (let i = 0; i <= lanes; i += 1) {
+    art += `<circle cx="${cx}" cy="${cy}" r="${inner + lane * i}" fill="none" stroke="${COLOR.white}" stroke-width="${Math.max(2, lane * 0.07)}" opacity="0.85"/>`;
+  }
+  return art;
+}
+
+/** A GPS route with a start dot and a finish pin. */
+function route(points, width) {
+  const d = points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
+  const [startX, startY] = points[0];
+  const [endX, endY] = points[points.length - 1];
+  const r = width * 2;
+  return `<path d="${d}" fill="none" stroke="${COLOR.navy}" stroke-width="${width * 2.4}" stroke-linejoin="round" stroke-linecap="round" opacity="0.55"/>
+    <path d="${d}" fill="none" stroke="${COLOR.aqua}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${width * 2.6} ${width * 1.8}"/>
+    <circle cx="${startX}" cy="${startY}" r="${r}" fill="${COLOR.aqua}" stroke="${COLOR.white}" stroke-width="${width * 0.7}"/>
+    <path d="M${endX} ${endY} c ${-r * 0.5} ${-r * 1.1} ${-r * 1.4} ${-r * 1.7} ${-r * 1.4} ${-r * 2.8} a ${r * 1.4} ${r * 1.4} 0 1 1 ${r * 2.8} 0 c 0 ${r * 1.1} ${-r * 0.9} ${r * 1.7} ${-r * 1.4} ${r * 2.8} z" fill="${COLOR.orange}" stroke="${COLOR.white}" stroke-width="${width * 0.7}"/>
+    <circle cx="${endX}" cy="${endY - r * 2.8}" r="${r * 0.55}" fill="${COLOR.white}"/>`;
+}
+
+/** Chequered starting line. */
+function startLine(x, y, width, cell) {
+  let art = '';
+  for (let i = 0; i * cell < width; i += 1) {
+    for (let row = 0; row < 2; row += 1) {
+      art += `<rect x="${x + i * cell}" y="${y + row * cell}" width="${cell}" height="${cell}" fill="${(i + row) % 2 ? COLOR.navy : COLOR.white}"/>`;
+    }
+  }
+  return art;
+}
+
+function svg(width, height, body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+    <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${COLOR.navy}"/><stop offset="1" stop-color="${COLOR.blue}"/>
+    </linearGradient></defs>
+    <rect width="${width}" height="${height}" fill="url(#bg)"/>${body}</svg>`;
+}
+
+/** Distance chips. Returns the markup; `x` is the left edge, or the centre when centred. */
+function chips(x, y, height, distances, { centred = false } = {}) {
+  const width = height * 2.15;
+  const gap = height * 0.28;
+  const left = centred ? x - (distances.length * width + (distances.length - 1) * gap) / 2 : x;
+  return distances.map((km, i) => {
+    const cx = left + i * (width + gap);
+    return `<rect x="${cx}" y="${y}" width="${width}" height="${height}" rx="${height * 0.22}" fill="${COLOR.white}"/>
+      ${text(cx + width / 2, y + height * 0.73, height * 0.62, `${km}K`, { fill: COLOR.navy, anchor: 'middle' })}`;
+  }).join('');
+}
+
+function pill(x, y, width, height, label) {
+  return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${height / 2}" fill="${COLOR.orange}"/>
+    ${text(x + width / 2, y + height * 0.69, height * 0.5, label, { anchor: 'middle' })}`;
+}
+
+/** White tile behind the logo, so the unaltered mark keeps its contrast. */
+function logoLockup(x, y, size) {
+  return {
+    markup: `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${size * 0.22}" fill="${COLOR.white}"/>
+      ${text(x + size * 1.2, y + size * 0.69, size * 0.54, 'HelloRun', { italic: false })}`,
+    logo: { left: Math.round(x + size * 0.12), top: Math.round(y + size * 0.12), size: Math.round(size * 0.76) }
+  };
+}
+
+const TAGLINE_UPPER = TAGLINE.toUpperCase();
+
+function coverDesign({ year, distances, fee, dates }) {
+  const lockup = logoLockup(90, 52, 72);
+  return {
+    width: 1800,
+    height: 600,
+    logo: lockup.logo,
+    body: `${topography(1420, 180, 16, 34, 0.22)}
+      ${track(1840, 700, 250, 56, 4)}
+      ${route([[1080, 500], [1180, 420], [1170, 310], [1290, 250], [1420, 300], [1500, 190], [1640, 160]], 9)}
+      ${lockup.markup}
+      ${text(82, 262, 138, 'KICKSTART')}
+      ${text(82, 388, 138, `RUN ${year}`, { fill: COLOR.amber })}
+      ${text(92, 444, 34, TAGLINE_UPPER, { fill: COLOR.aqua, spacing: 1 })}
+      ${text(92, 490, 27, `VIRTUAL RUN  •  ${dates}`, { italic: false, spacing: 1 })}
+      ${chips(92, 510, 54, distances)}
+      ${pill(540, 510, 360, 54, fee)}
+      ${text(1740, 574, 30, 'hellorun.online', { anchor: 'end', italic: false })}`
+  };
+}
+
+function squareDesign({ year, distances, fee, dates }) {
+  const lockup = logoLockup(70, 62, 84);
+  return {
+    width: 1080,
+    height: 1080,
+    logo: lockup.logo,
+    body: `${topography(850, 210, 18, 32, 0.22)}
+      ${track(1140, 1190, 300, 50, 4)}
+      ${route([[600, 205], [690, 165], [745, 200], [850, 120], [900, 155], [990, 110]], 8)}
+      ${lockup.markup}
+      ${text(62, 390, 182, 'KICKSTART')}
+      ${text(62, 550, 182, `RUN ${year}`, { fill: COLOR.amber })}
+      ${text(72, 622, 46, TAGLINE_UPPER, { fill: COLOR.aqua })}
+      ${startLine(0, 660, 620, 18)}
+      ${text(72, 752, 40, 'VIRTUAL RUN', { italic: false, spacing: 3 })}
+      ${text(72, 808, 46, dates, { italic: false })}
+      ${chips(72, 842, 80, distances)}
+      ${pill(72, 950, 520, 78, fee)}
+      <rect x="760" y="974" width="300" height="56" rx="28" fill="${COLOR.navy}"/>
+      ${text(910, 1012, 32, 'hellorun.online', { anchor: 'middle', italic: false })}`
+  };
+}
+
+function storyDesign({ year, distances, fee, dates }) {
+  const lockup = logoLockup(330, 180, 104);
+  const centre = { anchor: 'middle' };
+  return {
+    width: 1080,
+    height: 1920,
+    logo: lockup.logo,
+    body: `${topography(880, 420, 24, 34, 0.2)}
+      ${track(540, 2240, 450, 62, 4)}
+      ${route([[150, 1475], [270, 1405], [360, 1455], [500, 1390], [640, 1465], [780, 1400], [930, 1430]], 10)}
+      ${lockup.markup}
+      ${text(540, 560, 176, 'KICKSTART', centre)}
+      ${text(540, 724, 176, `RUN ${year}`, { ...centre, fill: COLOR.amber })}
+      ${text(540, 808, 47, TAGLINE_UPPER, { ...centre, fill: COLOR.aqua })}
+      ${startLine(0, 862, 1080, 24)}
+      ${text(540, 1000, 50, 'VIRTUAL RUN', { ...centre, italic: false, spacing: 4 })}
+      ${text(540, 1070, 56, dates, { ...centre, italic: false })}
+      ${chips(540, 1112, 104, distances, { centred: true })}
+      ${pill(230, 1248, 620, 100, fee)}
+      <rect x="340" y="1515" width="400" height="76" rx="38" fill="${COLOR.navy}"/>
+      ${text(540, 1566, 42, 'hellorun.online', { ...centre, italic: false })}`
+  };
+}
+
+function linkDesign({ year, distances, fee, dates }) {
+  const lockup = logoLockup(64, 40, 68);
+  return {
+    width: 1200,
+    height: 630,
+    logo: lockup.logo,
+    body: `${topography(960, 180, 14, 30, 0.22)}
+      ${track(1260, 720, 210, 46, 4)}
+      ${route([[760, 460], [830, 390], [820, 300], [920, 260], [1000, 300], [1060, 200], [1140, 170]], 8)}
+      ${lockup.markup}
+      ${text(56, 238, 124, 'KICKSTART')}
+      ${text(56, 350, 124, `RUN ${year}`, { fill: COLOR.amber })}
+      ${text(64, 405, 34, TAGLINE_UPPER, { fill: COLOR.aqua })}
+      ${text(64, 462, 30, `VIRTUAL RUN  •  ${dates}`, { italic: false })}
+      ${chips(64, 486, 58, distances)}
+      ${pill(64, 558, 400, 54, fee)}
+      ${text(500, 595, 30, 'hellorun.online', { italic: false })}`
+  };
+}
+
+/** Text-free: the event page draws its own title over the left side. */
+function heroDesign(width, height) {
+  const s = height / 667;
+  const scaled = (points) => points.map(([x, y]) => [Math.round(width - (2000 - x) * s), Math.round(y * s)]);
+  return {
+    width,
+    height,
+    body: `${topography(width * 0.74, height * 0.34, 18, 36 * s, 0.26)}
+      ${track(width * 1.01, height * 1.2, 290 * s, 64 * s, 4)}
+      ${route(scaled([[1150, 520], [1290, 420], [1270, 300], [1420, 240], [1570, 310], [1660, 180], [1860, 130]]), 11 * s)}
+      <g transform="rotate(-8 ${width * 0.62} ${height * 0.9})">${startLine(width * 0.45, height * 0.86, width * 0.3, 26 * s)}</g>`
+  };
+}
+
+/** Circular finisher badge on a transparent background, drawn at 1024. */
+function badgeSvg(year) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+    <circle cx="512" cy="512" r="500" fill="${COLOR.orange}"/>
+    <circle cx="512" cy="512" r="456" fill="${COLOR.white}"/>
+    <circle cx="512" cy="512" r="432" fill="${COLOR.navy}"/>
+    <circle cx="512" cy="512" r="400" fill="none" stroke="${COLOR.aqua}" stroke-width="14" stroke-dasharray="44 30"/>
+    ${text(512, 330, 128, 'KICKSTART', { anchor: 'middle' })}
+    ${text(500, 600, 300, year, { fill: COLOR.amber, anchor: 'middle' })}
+    <rect x="90" y="650" width="844" height="150" rx="30" fill="${COLOR.aqua}"/>
+    ${text(512, 767, 118, 'FINISHER', { fill: COLOR.navy, anchor: 'middle' })}
+    ${text(512, 885, 62, 'HelloRun', { anchor: 'middle', italic: false })}
+  </svg>`;
+}
+
+async function render(design) {
+  const layers = [];
+  if (design.logo) {
+    const { left, top, size } = design.logo;
+    const input = await sharp(LOGO_PATH).resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer();
+    layers.push({ input, left, top });
+  }
+  const base = await sharp(Buffer.from(svg(design.width, design.height, design.body))).png().toBuffer();
+  return sharp(base).composite(layers);
+}
+
+async function buildArtwork({ year, distancesKm = DEFAULT_DISTANCES_KM, fee = 'FREE REGISTRATION', outputDirectory }) {
+  getEdition(year);
+  const directory = outputDirectory || path.join(ROOT, `docs/campaigns/kickstart-run-${year}`);
+  fs.mkdirSync(directory, { recursive: true });
+  const details = { year, distances: distancesKm, fee, dates: `JANUARY 1-14, ${year}` };
+  const file = (suffix) => path.join(directory, `kickstart-run-${year}-${suffix}`);
+  const jpeg = { quality: 88, mozjpeg: true };
+
+  await (await render(coverDesign(details))).webp({ quality: 86 }).toFile(file('cover.webp'));
+  await (await render(squareDesign(details))).jpeg(jpeg).toFile(file('square.jpg'));
+  await (await render(storyDesign(details))).jpeg(jpeg).toFile(file('story.jpg'));
+  await (await render(linkDesign(details))).jpeg(jpeg).toFile(file('link-preview.jpg'));
+  await (await render(heroDesign(2000, 667))).webp({ quality: 84 }).toFile(file('hero-wide.webp'));
+  await (await render(heroDesign(900, 576))).webp({ quality: 84 }).toFile(file('hero-phone.webp'));
+
+  const badge = Buffer.from(badgeSvg(year));
+  await sharp(badge).png({ compressionLevel: 9, palette: true }).toFile(file('badge-1024.png'));
+  await sharp(badge).resize(200, 200).png({ compressionLevel: 9 }).toFile(file('badge-200.png'));
+  return fs.readdirSync(directory).filter((name) => name.startsWith(`kickstart-run-${year}-`)).map((name) => path.join(directory, name));
+}
+
+if (require.main === module) {
+  const readArg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
+  buildArtwork({
+    year: Number(readArg('--year')),
+    distancesKm: readArg('--distances')?.split(',').map(Number),
+    fee: readArg('--fee'),
+    outputDirectory: readArg('--out') && path.resolve(readArg('--out'))
+  }).then((files) => {
+    for (const name of files) console.log(`${path.relative(ROOT, name)}  ${Math.round(fs.statSync(name).size / 1024)} KB`);
+  }).catch((error) => {
+    console.error(error.stack || error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { buildArtwork };

@@ -532,9 +532,9 @@ function isFinishedEvent(event, now = new Date()) {
 
 function buildPublicEventSeo(event, baseUrl = '', now = new Date()) {
   const campaign = isJanuaryActiveQuestEdition(event) ? CAMPAIGN : null;
-  const title = campaign?.seoTitle || `${event.title || 'HelloRun Event'} - HelloRun`;
+  const title = String(event.seoTitle || '').trim() || campaign?.seoTitle || `${event.title || 'HelloRun Event'} - HelloRun`;
   const canonicalUrl = baseUrl && event.slug ? `${baseUrl.replace(/\/+$/, '')}/events/${event.slug}` : '';
-  const description = campaign?.metaDescription || htmlToPlainText(event.description || event.eventDetailsMarkdown || '').slice(0, 160);
+  const description = String(event.metaDescription || '').trim() || campaign?.metaDescription || htmlToPlainText(event.description || event.eventDetailsMarkdown || '').slice(0, 160);
   const socialImage = String(event.socialImageUrl || '').trim();
   const preferredImage = socialImage || event.posterImageUrl || event.bannerImageUrl || '/images/helloRun-icon.webp';
   const ogImage = /^https?:\/\//i.test(preferredImage)
@@ -564,7 +564,10 @@ function buildPublicEventSeo(event, baseUrl = '', now = new Date()) {
 
 function buildEventStructuredDataJson(event, options = {}) {
   const eventType = String(event.eventType || '').trim();
-  if (!['onsite', 'hybrid'].includes(eventType)) return '';
+  // Virtual events carry no Event schema unless the event opts in; it then declares online
+  // attendance, never a physical place.
+  const isVirtual = eventType === 'virtual' && event.virtualEventSchema === true;
+  if (!isVirtual && !['onsite', 'hybrid'].includes(eventType)) return '';
 
   const startDate = parseDate(event.eventStartAt);
   const endDate = parseDate(event.eventEndAt);
@@ -573,7 +576,7 @@ function buildEventStructuredDataJson(event, options = {}) {
   const addressLocality = String(event.city || '').trim();
   const addressRegion = String(event.province || '').trim();
   const addressCountry = getCountryName(event.country) || String(event.country || '').trim();
-  if (!startDate || !endDate || (!locationName && !streetAddress && !addressLocality)) return '';
+  if (!startDate || !endDate || (!isVirtual && !locationName && !streetAddress && !addressLocality)) return '';
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -583,10 +586,8 @@ function buildEventStructuredDataJson(event, options = {}) {
     startDate: startDate.toISOString(),
     endDate: endDate.toISOString(),
     eventStatus: 'https://schema.org/EventScheduled',
-    eventAttendanceMode: eventType === 'hybrid'
-      ? 'https://schema.org/MixedEventAttendanceMode'
-      : 'https://schema.org/OfflineEventAttendanceMode',
-    location: {
+    eventAttendanceMode: `https://schema.org/${{ hybrid: 'Mixed', virtual: 'Online' }[eventType] || 'Offline'}EventAttendanceMode`,
+    location: isVirtual ? { '@type': 'VirtualLocation', url: options.canonicalUrl || undefined } : {
       '@type': 'Place',
       name: locationName || streetAddress || addressLocality,
       address: {
