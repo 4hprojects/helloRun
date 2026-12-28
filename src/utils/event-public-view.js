@@ -1,4 +1,5 @@
 const { markdownToHtml } = require('./markdown');
+const { CAMPAIGN, isJanuaryActiveQuestEdition } = require('../content/events/january-active-quest-2027');
 const { isCapabilityAllowed } = require('../services/provider-policy.service');
 const { sanitizeHtml, htmlToPlainText } = require('./sanitize');
 const { getCountryName } = require('./country');
@@ -530,8 +531,10 @@ function isFinishedEvent(event, now = new Date()) {
 }
 
 function buildPublicEventSeo(event, baseUrl = '', now = new Date()) {
+  const campaign = isJanuaryActiveQuestEdition(event) ? CAMPAIGN : null;
+  const title = campaign?.seoTitle || `${event.title || 'HelloRun Event'} - HelloRun`;
   const canonicalUrl = baseUrl && event.slug ? `${baseUrl.replace(/\/+$/, '')}/events/${event.slug}` : '';
-  const description = htmlToPlainText(event.description || event.eventDetailsMarkdown || '').slice(0, 160);
+  const description = campaign?.metaDescription || htmlToPlainText(event.description || event.eventDetailsMarkdown || '').slice(0, 160);
   const socialImage = String(event.socialImageUrl || '').trim();
   const preferredImage = socialImage || event.posterImageUrl || event.bannerImageUrl || '/images/helloRun-icon.webp';
   const ogImage = /^https?:\/\//i.test(preferredImage)
@@ -539,11 +542,12 @@ function buildPublicEventSeo(event, baseUrl = '', now = new Date()) {
     : (baseUrl ? `${baseUrl.replace(/\/+$/, '')}/${preferredImage.replace(/^\/+/, '')}` : preferredImage);
 
   return {
+    title,
     description,
     canonicalUrl,
     robots: isFinishedEvent(event, now) ? 'noindex, follow' : '',
-    ogTitle: `${event.title || 'HelloRun Event'} - HelloRun`,
-    twitterTitle: `${event.title || 'HelloRun Event'} - HelloRun`,
+    ogTitle: title,
+    twitterTitle: title,
     ogType: 'article',
     ogImage,
     // Only the dedicated social image has known dimensions; null omits the size tags.

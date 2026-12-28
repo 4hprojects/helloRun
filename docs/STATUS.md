@@ -398,6 +398,21 @@ production services.
   records, and December reward and certificate finalization remain unverified.
   `REL-11` owns those checks.
 
+  January Active Quest 2027 campaign configuration is repository-prepared using
+  the existing monthly generator, frozen rules, reward gates and approval flow.
+  January's requested copy survives publication-time date refresh; December and
+  other events retain their template content. Exact SEO title, description and
+  social metadata are scoped to January's series identity and slug. Live January
+  returned HTTP 404 and was absent from the public listing during the December 29
+  read-only check. Node 22 validation passed 233 DB-free tests, repository syntax
+  and format checks, Markdown audit and ten approved asset checks. Eight local
+  Chromium detail/registration views at 320, 390, 768 and 1440 px showed no
+  horizontal overflow or JavaScript errors; all six free categories were selectable.
+  These synthetic checks do not establish live activity processing or rewards.
+  Deployment and full-admin generation/publication remain pending
+  under `REL-11`; no production data was changed. See the
+  [January release runbook](operations/active-quest/january-2027-release-runbook.md).
+
 - Platform-aware OCR, optional activity-link review, immutable extraction history,
   reviewer-labelled training samples, dataset snapshots, manually initiated training,
   model activation/rollback, reminders, analytics, and research export are merged into

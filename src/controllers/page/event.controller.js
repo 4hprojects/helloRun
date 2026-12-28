@@ -219,10 +219,11 @@ exports.getEventDetails = async (req, res) => {
       disableAdLocals(res);
     }
 
+    const seo = buildPublicEventSeo(event, baseUrl, now);
     return res.render('pages/event-details', {
-      title: `${event.title} - HelloRun`,
+      title: seo.title,
       merchStatus: runnerAccessNotice ? null : await getRunnerMerchStatus({ event, userId: req.session?.userId }),
-      seo: buildPublicEventSeo(event, baseUrl, now),
+      seo,
       share: {
         url: `${baseUrl}/events/${event.slug}`,
         title: `${event.title} - HelloRun`,

@@ -57,8 +57,9 @@ function buildMockEvent() {
 }
 
 // --- Stub the barrel and DB-backed services (must happen before the require) ---
+let currentEvent = buildMockEvent();
 stub('../src/controllers/page/_shared', {
-  getPublishedEventBySlug: async () => buildMockEvent(),
+  getPublishedEventBySlug: async () => currentEvent,
   renderEventNotFound: (res) => res.status(404).render('error', {}),
   Registration: { countDocuments: async () => 0 },
   User: { findById: () => ({ select: () => ({ lean: async () => null }) }) },
@@ -116,4 +117,23 @@ test('getEventDetails renders the event page for a signed-out visitor without th
   assert.equal(res.headers['X-Robots-Tag'], 'noindex, follow');
   assert.equal(captured.options.seo.robots, 'noindex, follow');
   assert.equal(res.locals.ads.loadConsentScript, false);
+});
+
+test('January campaign SEO title reaches the public page controller render', async () => {
+  currentEvent = {
+    ...buildMockEvent(),
+    seriesKey: 'active-quest', seriesYear: 2027, seriesMonth: 1,
+    slug: 'january-active-quest-2027', title: 'January Active Quest 2027',
+    eventStartAt: '2027-01-01T00:00:00+08:00', eventEndAt: '2027-01-31T23:59:59+08:00'
+  };
+  try {
+    const { req, res, captured } = createGuestReqRes();
+    req.params.slug = currentEvent.slug;
+    await eventController.getEventDetails(req, res);
+    assert.equal(captured.view, 'pages/event-details');
+    assert.equal(captured.options.title, 'January Active Quest 2027 | Free Virtual Challenge | HelloRun');
+    assert.equal(captured.options.seo.title, captured.options.title);
+  } finally {
+    currentEvent = buildMockEvent();
+  }
 });

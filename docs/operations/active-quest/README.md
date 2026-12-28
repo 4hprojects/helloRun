@@ -8,3 +8,6 @@
 database, backup, flag, audit, and final reward evidence remains unverified
 
 See the [`November 2026 release runbook`](november-2026-release-runbook.md).
+
+January preparation and publication steps are in the
+[`January 2027 release runbook`](january-2027-release-runbook.md).
