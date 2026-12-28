@@ -1,11 +1,244 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><%- include('../layouts/head', { title }) %><link rel="stylesheet" href="/css/year-in-motion.css"></head>
-<body class="yim-shell"><%- include('../layouts/nav') %><main class="yim-page" id="main-content">
-<header class="yim-header"><div><a href="/admin/dashboard">Admin dashboard</a><h1>Year in Motion operations</h1><p>Full-admin controls and aggregate health. Personal recaps are not listed.</p></div></header>
-<section class="yim-panel"><h2>Rollout switches</h2><p>Operator switch: <%= operatorEnabled ? 'enabled' : 'disabled' %>. Production activation requires the approved release record.</p><form action="/admin/year-in-motion/settings" method="POST"><input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>"><input type="hidden" name="version" value="<%= settings.version %>"><% [['enabled', 'Runner feature'], ['exportEnabled', 'Image export'], ['campaignEnabled', 'Public campaign'], ['analyticsEnabled', 'Consent-based telemetry']].forEach(([key, label]) => { %><label><input type="checkbox" name="<%= key %>" <%= settings[key] ? 'checked' : '' %>><%= label %></label><% }); %><label for="campaign-copy">Public campaign copy</label><textarea id="campaign-copy" name="publicCopy" maxlength="500" required><%= settings.publicCopy || 'Your approved HelloRun activity, one year at a time.' %></textarea><label for="settings-reason">Reason for change</label><input id="settings-reason" name="reason" required minlength="5" maxlength="500"><button type="submit" class="btn btn-primary">Save rollout settings</button></form></section>
-<section class="yim-panel"><h2>Process health</h2><dl class="yim-metrics"><% Object.entries(health).forEach(([key, value]) => { %><div><dt><%= key %></dt><dd><%= value === null ? 'Unavailable' : value %></dd></div><% }); %></dl><p>Counts are per process since restart. Compute and render durations are milliseconds. Staging benchmarks provide percentiles.</p><ul><% jobs.forEach(job => { %><li><%= job._id %>: <%= job.count %></li><% }); %></ul></section>
-<section class="yim-panel"><h2>Bounded recompute</h2><p>Recompute warms a private derived cache. It does not edit activity or event credit.</p><form action="/admin/year-in-motion/recompute" method="POST"><input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>"><label for="recompute-runner">Runner reference</label><input id="recompute-runner" name="runnerId" required pattern="[a-fA-F0-9]{24}"><label for="recompute-year">Year</label><input id="recompute-year" type="number" name="year" min="2026" required><label for="recompute-reason">Reason</label><input id="recompute-reason" name="reason" required minlength="5" maxlength="500"><button type="submit" class="btn btn-outline">Queue recompute</button></form></section>
-<section class="yim-panel"><h2>Campaign counts</h2><p>Consent-eligible sessions only. Repeat events are deduplicated per session/day; cohorts below five are suppressed. Disabled or missing tracking is unknown, not zero. Visits are not proof of QR scans. Signup completion is separate from existing-account activation.</p><table><caption>Recent campaign events</caption><thead><tr><th scope="col">Day / campaign</th><th scope="col">Event</th><th scope="col">Count</th></tr></thead><tbody><% analytics.forEach(row => { %><tr><th scope="row"><%= row.day %> / <%= row.campaign %></th><td><%= row.event %></td><td><%= row.count === null ? 'Suppressed' : row.count %></td></tr><% }); %></tbody></table></section>
-<section class="yim-panel"><h2>Resolve an activity identity</h2><p>Use source references from an existing moderation case. Link only confirmed duplicates with matching metrics. This changes annual identity references, never event credit or proof. MongoDB transactions and a working audit ledger are required.</p><form action="/admin/year-in-motion/identity" method="POST"><input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>"><label for="identity-first">First source reference</label><input id="identity-first" name="firstId" pattern="[a-fA-F0-9]{24}" required><label for="identity-second">Second source reference</label><input id="identity-second" name="secondId" pattern="[a-fA-F0-9]{24}" required><label for="identity-decision">Reviewed relationship</label><select id="identity-decision" name="decision"><option value="linked">Confirmed duplicate activity</option><option value="distinct">Confirmed distinct activities</option></select><label for="identity-reason">Evidence-based reason</label><input id="identity-reason" name="reason" minlength="5" maxlength="500" required><button type="submit" class="btn btn-outline">Record identity decision</button></form></section>
-</main><%- include('../layouts/footer') %><script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script><script nonce="<%= locals.cspNonce || String() %>" src="/js/year-in-motion.js"></script></body></html>
+<head>
+  <%- include('../layouts/head', { title }) %>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <%- include('../layouts/nav') %>
+  <%
+    const failed = (form) => locals.failure?.form === form ? locals.failure : null;
+    const typed = (form, name) => failed(form)?.values[name] || '';
+    const settingsFailure = failed('settings');
+    // Keep typed switches only while they still belong to the submitted version.
+    const draft = settingsFailure && !settingsFailure.conflict ? settingsFailure.values : null;
+    const defaultCopy = 'Your approved HelloRun activity, one year at a time.';
+    const switchOn = (key) => draft ? ['on', 'true'].includes(draft[key]) : Boolean(settings[key]);
+    const switches = [
+      ['enabled', 'Runner feature', 'Opens the private dashboard, recap and studio to runners. In December and January it also sends in-app announcements and up to 30 emails per Manila day.'],
+      ['exportEnabled', 'Image export', 'Lets runners download their year as an image.'],
+      ['campaignEnabled', 'Public campaign', 'Shows the campaign as available on the public Year in Motion page.'],
+      ['analyticsEnabled', 'Campaign tracking', 'Counts campaign events only for visitors who accepted analytics cookies.']
+    ];
+    const state = !settings.enabled
+      ? { label: 'Off', badge: 'closed', text: 'The runner feature switch is off. Runners cannot open Year in Motion.' }
+      : operatorEnabled
+        ? { label: 'Live', badge: 'live', text: 'Runners can open Year in Motion.' }
+        : { label: 'Blocked by operator switch', badge: 'pending', text: 'The runner feature is on, but YEAR_IN_MOTION_ENABLED is not true on the server. Runners cannot open Year in Motion.' };
+    const processMetrics = [['reads', 'Summary reads'], ['cacheHits', 'Cache hits'], ['failures', 'Failed reads'], ['lastComputeMs', 'Last compute', ' ms'], ['renders', 'Images rendered'], ['renderFailures', 'Failed renders'], ['lastRenderMs', 'Last render', ' ms']];
+    const jobStates = [['pending', 'Pending'], ['running', 'Running'], ['succeeded', 'Succeeded'], ['failed', 'Failed']];
+    const eventLabels = { campaign_landing_view: 'Landing page viewed', CTA_click: 'Campaign link opened', signup_completed: 'Signup completed', dashboard_opened: 'Dashboard opened', recap_started: 'Recap started', recap_completed: 'Recap completed', studio_opened: 'Studio opened', export_succeeded: 'Image exported', share_requested: 'Share requested' };
+    const formIds = { settings: 'rollout', recompute: 'recompute', identity: 'identity' };
+  %>
+  <main class="admin-page yim-admin-page" id="main-content">
+    <section class="section admin-shell">
+      <div class="admin-header-row">
+        <div>
+          <h1>Year in Motion</h1>
+          <p>Control the rollout and check aggregate health. Personal recaps are not listed here.</p>
+        </div>
+        <a href="/admin/dashboard" class="btn btn-secondary">Admin Dashboard</a>
+      </div>
+
+      <% if (locals.failure) { %>
+        <div class="admin-alert admin-alert-error" role="alert"><%= failure.text %> <a href="#<%= formIds[failure.form] %>">Review the form</a></div>
+      <% } else if (locals.message) { %>
+        <div class="admin-alert admin-alert-<%= message.type %>" role="<%= message.type === 'error' ? 'alert' : 'status' %>"><%= message.text %></div>
+      <% } %>
+
+      <section class="yim-admin-status" aria-label="Current status">
+        <div>
+          <span class="status-badge status-badge-<%= state.badge %>"><%= state.label %></span>
+          <p><%= state.text %></p>
+        </div>
+        <dl>
+          <div><dt>Operator switch</dt><dd><%= operatorEnabled ? 'On' : 'Off' %></dd></div>
+          <% switches.forEach(([key, label]) => { %>
+            <div><dt><%= label %></dt><dd><%= settings[key] ? 'On' : 'Off' %></dd></div>
+          <% }); %>
+        </dl>
+      </section>
+
+      <section class="carousel-admin-panel yim-admin-panel" id="rollout" aria-labelledby="rollout-title">
+        <div class="carousel-admin-panel-heading">
+          <div>
+            <h2 id="rollout-title">Rollout</h2>
+            <p>Image export, campaign and tracking take effect only while the feature is live. Production activation requires the approved release record.</p>
+          </div>
+        </div>
+        <% if (settingsFailure) { %>
+          <div class="admin-alert admin-alert-error"><%= settingsFailure.text %></div>
+          <% if (settingsFailure.conflict) { %>
+            <div class="admin-alert admin-alert-warning">
+              The switches and copy below are the currently saved values. Make your changes again before saving.
+              <% if (settingsFailure.values.publicCopy) { %><br>Your unsaved copy: <%= settingsFailure.values.publicCopy %><% } %>
+            </div>
+          <% } %>
+        <% } %>
+        <form action="/admin/year-in-motion/settings" method="POST" data-high-risk-confirm
+          data-confirm-title="Save rollout settings?"
+          data-confirm-target="Year in Motion for all runners"
+          data-confirm-impact="Applies immediately. While the feature is live, December and January announcements are sent to eligible runners."
+          data-confirm-reversibility="Switches can be changed back. Sent announcements cannot be recalled."
+          data-confirm-privilege="Full administrator"
+          data-confirm-warning="Check each switch before continuing."
+          data-confirm-button="Save settings">
+          <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+          <input type="hidden" name="version" value="<%= draft ? draft.version : settings.version %>">
+          <div class="yim-admin-toggles">
+            <% switches.forEach(([key, label, effect]) => { %>
+              <label class="carousel-toggle-card">
+                <input type="checkbox" name="<%= key %>" <%= switchOn(key) ? 'checked' : '' %>>
+                <span class="carousel-toggle-ui" aria-hidden="true"></span>
+                <span><strong><%= label %></strong><small><%= effect %></small></span>
+              </label>
+            <% }); %>
+          </div>
+          <div class="yim-admin-fields">
+            <label class="admin-form-field admin-form-field-wide">
+              <span>Public campaign copy</span>
+              <textarea name="publicCopy" rows="2" maxlength="500" required><%= draft ? draft.publicCopy : settings.publicCopy || defaultCopy %></textarea>
+              <small class="metric-helper">Plain text, up to 500 characters. Shown on the public page.</small>
+            </label>
+            <label class="admin-form-field admin-form-field-wide">
+              <span>Reason for change</span>
+              <input name="reason" value="<%= typed('settings', 'reason') %>" required minlength="5" maxlength="500">
+              <small class="metric-helper">5 to 500 characters. Saved in the audit trail.</small>
+            </label>
+          </div>
+          <button type="submit" class="btn">Save settings</button>
+        </form>
+      </section>
+
+      <section class="carousel-admin-panel yim-admin-panel" aria-labelledby="health-title">
+        <h2 id="health-title">Health</h2>
+        <h3>This server process since restart</h3>
+        <div class="dashboard-grid">
+          <% processMetrics.forEach(([key, label, unit]) => { const empty = health[key] === null || health[key] === undefined; %>
+            <article class="metric-card">
+              <p class="metric-label"><%= label %></p>
+              <p class="metric-value <%= empty ? 'is-empty' : '' %>"><%= empty ? 'No data yet' : `${health[key]}${unit || ''}` %></p>
+            </article>
+          <% }); %>
+        </div>
+        <h3>Recompute jobs</h3>
+        <% if (jobs) { %>
+          <div class="dashboard-grid">
+            <% jobStates.forEach(([key, label]) => { %>
+              <article class="metric-card">
+                <p class="metric-label"><%= label %></p>
+                <p class="metric-value"><%= jobs.find((job) => job._id === key)?.count || 0 %></p>
+              </article>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <p class="admin-alert admin-alert-warning">Job counts are unavailable. Reload to try again.</p>
+        <% } %>
+      </section>
+
+      <section class="carousel-admin-panel yim-admin-panel" aria-labelledby="campaign-title">
+        <h2 id="campaign-title">Campaign counts</h2>
+        <details class="yim-admin-details">
+          <summary>How to read these numbers</summary>
+          <p>Only sessions that accepted analytics are counted, once per event per day. Counts below five are hidden. Missing or disabled tracking means unknown, not zero.</p>
+          <p>Visits do not prove QR scans. Signup completed does not include existing accounts that return.</p>
+        </details>
+        <% if (!analytics) { %>
+          <p class="admin-alert admin-alert-warning">Campaign counts are unavailable. Reload to try again.</p>
+        <% } else if (!analytics.length) { %>
+          <p class="metric-helper">No campaign events recorded in the last 30 days.<%= settings.analyticsEnabled ? '' : ' Campaign tracking is off.' %></p>
+        <% } else { %>
+          <div class="yim-admin-table-scroll" tabindex="0" role="region" aria-labelledby="campaign-title">
+            <table class="admin-table">
+              <thead><tr><th scope="col">Day (UTC)</th><th scope="col">Campaign</th><th scope="col">Event</th><th scope="col">Sessions</th></tr></thead>
+              <tbody>
+                <% analytics.forEach((row) => { %>
+                  <tr>
+                    <td><%= row.day %></td>
+                    <td><%= row.campaign %></td>
+                    <td><%= eventLabels[row.event] || row.event %></td>
+                    <td><%= row.count === null ? 'Fewer than 5' : row.count %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="carousel-admin-panel yim-admin-panel" aria-labelledby="tools-title">
+        <h2 id="tools-title">Maintenance tools</h2>
+        <p class="metric-helper">For support cases. Neither tool changes event credit or proof.</p>
+
+        <details class="yim-admin-details yim-admin-tool" id="recompute" <%= failed('recompute') ? 'open' : '' %>>
+          <summary>Recompute a runner's year</summary>
+          <p>Refreshes the private cached summary. It does not edit activity.</p>
+          <% if (failed('recompute')) { %><div class="admin-alert admin-alert-error"><%= failure.text %></div><% } %>
+          <form action="/admin/year-in-motion/recompute" method="POST">
+            <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+            <div class="yim-admin-fields">
+              <label class="admin-form-field">
+                <span>Runner reference</span>
+                <input name="runnerId" value="<%= typed('recompute', 'runnerId') %>" required pattern="[a-fA-F0-9]{24}" title="24 characters, 0-9 and a-f" autocomplete="off" spellcheck="false">
+                <small class="metric-helper">24-character account ID, from the address of the user's admin page.</small>
+              </label>
+              <label class="admin-form-field">
+                <span>Year</span>
+                <input type="number" name="year" value="<%= typed('recompute', 'year') %>" min="2026" required>
+                <small class="metric-helper">2026 or later, up to the current year.</small>
+              </label>
+              <label class="admin-form-field admin-form-field-wide">
+                <span>Reason</span>
+                <input name="reason" value="<%= typed('recompute', 'reason') %>" required minlength="5" maxlength="500">
+              </label>
+            </div>
+            <button type="submit" class="btn btn-secondary">Queue recompute</button>
+          </form>
+        </details>
+
+        <details class="yim-admin-details yim-admin-tool" id="identity" <%= failed('identity') ? 'open' : '' %>>
+          <summary>Resolve an activity identity</summary>
+          <p>Use source references from an existing moderation case. Link only confirmed duplicates with matching metrics. This changes annual identity references, never event credit or proof. MongoDB transactions and a working audit ledger are required.</p>
+          <% if (failed('identity')) { %><div class="admin-alert admin-alert-error"><%= failure.text %></div><% } %>
+          <form action="/admin/year-in-motion/identity" method="POST" data-high-risk-confirm
+            data-confirm-title="Record identity decision?"
+            data-confirm-target="The two source references entered"
+            data-confirm-impact="Changes how these activities count in the runner's annual summary. Event credit and proof stay the same."
+            data-confirm-reversibility="A linked pair can be separated later. Larger linked groups cannot be separated here."
+            data-confirm-privilege="Full administrator"
+            data-confirm-warning="Check both references and the selected relationship."
+            data-confirm-button="Record decision">
+            <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+            <div class="yim-admin-fields">
+              <% [['firstId', 'First source reference'], ['secondId', 'Second source reference']].forEach(([name, label]) => { %>
+                <label class="admin-form-field">
+                  <span><%= label %></span>
+                  <input name="<%= name %>" value="<%= typed('identity', name) %>" pattern="[a-fA-F0-9]{24}" title="24 characters, 0-9 and a-f" autocomplete="off" spellcheck="false" required>
+                  <small class="metric-helper">24-character submission ID.</small>
+                </label>
+              <% }); %>
+              <label class="admin-form-field admin-form-field-wide">
+                <span>Reviewed relationship</span>
+                <select name="decision" required>
+                  <option value="" <%= typed('identity', 'decision') ? '' : 'selected' %>>Choose a decision</option>
+                  <option value="linked" <%= typed('identity', 'decision') === 'linked' ? 'selected' : '' %>>Confirmed duplicate activity</option>
+                  <option value="distinct" <%= typed('identity', 'decision') === 'distinct' ? 'selected' : '' %>>Confirmed distinct activities</option>
+                </select>
+              </label>
+              <label class="admin-form-field admin-form-field-wide">
+                <span>Evidence-based reason</span>
+                <input name="reason" value="<%= typed('identity', 'reason') %>" minlength="5" maxlength="500" required>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-secondary">Record identity decision</button>
+          </form>
+        </details>
+      </section>
+    </section>
+  </main>
+
+  <%- include('../layouts/footer') %>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>">if (window.lucide) lucide.createIcons();</script>
+</body>
+</html>

@@ -1,5 +1,22 @@
 # December 2026 Implementation History
 
+## December 28 — Year in Motion admin page
+
+Reorganized `/admin/year-in-motion` in the standard admin style. The page now opens with
+one status: Live, Blocked by operator switch, or Off. Rollout, health, and campaign
+counts follow. Recompute and identity review are collapsed under Maintenance tools.
+
+Saves now show a success message. Failed submissions return to the page with typed values
+kept. After a version conflict the page shows the saved switches, so a second save cannot
+silently overwrite another administrator's change. Saving rollout settings and recording an
+identity decision now ask for confirmation. The runner switch states that it also starts the
+December and January announcements. If job or campaign counts fail to load, the rollout
+controls stay available.
+
+Access, validation, and audit rules are unchanged. Checked with DB-free unit tests and a
+local browser preview using invented data. It has not been checked against a database or
+deployed. See ROADMAP YIM-01.
+
 ## December 28 — Homepage event leaderboard carousel
 
 The homepage hero showed standings for one hardcoded event, 2026K, which ends
