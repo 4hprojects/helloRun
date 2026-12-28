@@ -80,6 +80,32 @@ const {
 } = require('./_shared');
 const { formatBlogAuthorName } = require('../../utils/blog-author');
 
+const HOMEPAGE_POST_LIMIT = 4;
+const ORGANIZER_GUIDE_CATEGORY = 'Organizer Guide';
+
+function findRecentHomepagePosts(categoryFilter, limit) {
+  return Blog.find(getEligiblePublicBlogQuery({
+    status: 'published',
+    isDeleted: { $ne: true },
+    ...categoryFilter
+  }))
+    .populate('authorId', 'displayName firstName lastName')
+    .sort({ publishedAt: -1, createdAt: -1 })
+    .limit(limit)
+    .select('title slug excerpt category customCategory coverImageUrl readingTime publishedAt createdAt')
+    .lean();
+}
+
+// Newest first, with at most one organizer guide so runners stay the main audience.
+function mergeHomepagePosts(runnerPosts = [], organizerGuides = []) {
+  const publishedTime = (post) => new Date(post.publishedAt || post.createdAt || 0).getTime();
+  return [...runnerPosts, ...organizerGuides.slice(0, 1)]
+    .sort((a, b) => publishedTime(b) - publishedTime(a))
+    .slice(0, HOMEPAGE_POST_LIMIT);
+}
+
+exports.mergeHomepagePosts = mergeHomepagePosts;
+
 exports.getHome = async (req, res) => {
   try {
     const now = new Date();
@@ -87,7 +113,7 @@ exports.getHome = async (req, res) => {
     const canonicalUrl = baseUrl ? `${baseUrl}/` : '';
     const ogImage = baseUrl ? `${baseUrl}/images/helloRun-icon.webp` : '';
 
-    const [activeEventsCount, approvedFinishersCount, approvedOrganizersCount, recentPostsRaw, carouselSettings, homeLeaderboardSlides] = await Promise.all([
+    const [activeEventsCount, approvedFinishersCount, approvedOrganizersCount, runnerPosts, organizerGuides, carouselSettings, homeLeaderboardSlides] = await Promise.all([
       Event.countDocuments({
         ...getPublicEventVisibilityQuery(now),
         $or: [
@@ -101,15 +127,8 @@ exports.getHome = async (req, res) => {
         role: 'organiser',
         organizerStatus: 'approved'
       }),
-      Blog.find(getEligiblePublicBlogQuery({
-        status: 'published',
-        isDeleted: { $ne: true }
-      }))
-        .populate('authorId', 'displayName firstName lastName')
-        .sort({ publishedAt: -1, createdAt: -1 })
-        .limit(3)
-        .select('title slug excerpt category customCategory coverImageUrl readingTime publishedAt createdAt')
-        .lean(),
+      findRecentHomepagePosts({ category: { $ne: ORGANIZER_GUIDE_CATEGORY } }, HOMEPAGE_POST_LIMIT),
+      findRecentHomepagePosts({ category: ORGANIZER_GUIDE_CATEGORY }, 1),
       getHomepageCarouselSettings(),
       getHomepageLeaderboardSlides({ now }).catch((error) => {
         logger.warn('Homepage leaderboard unavailable; rendering fallback hero.', {
@@ -119,7 +138,7 @@ exports.getHome = async (req, res) => {
       })
     ]);
     const featuredEvents = carouselSettings.enabled
-      ? await listHomepagePromotedEvents({ now, limit: carouselSettings.maxItems })
+      ? await listHomepagePromotedEvents({ now, limit: carouselSettings.maxItems, joinableOnly: true })
       : [];
 
     const stats = [
@@ -143,7 +162,7 @@ exports.getHome = async (req, res) => {
       }
     ];
 
-    const recentPosts = recentPostsRaw.map((post) => ({
+    const recentPosts = mergeHomepagePosts(runnerPosts, organizerGuides).map((post) => ({
       ...post,
       categoryLabel: post.category === 'Other' && post.customCategory ? post.customCategory : post.category,
       publishedLabel: formatDateOnly(post.publishedAt || post.createdAt),

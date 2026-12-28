@@ -270,6 +270,7 @@ async function listHomepagePromotedEvents(options = {}) {
   // Array sort is stable, so featured rank and closing order hold within each state.
   return selected
     .map((event) => normalizeHomepageEventCard(event, now))
+    .filter((event) => !options.joinableOnly || event.displayState.key !== 'closed')
     .sort((a, b) => a.displayState.priority - b.displayState.priority)
     .slice(0, limit);
 }
@@ -288,6 +289,12 @@ function getTimeValue(value) {
   const date = new Date(value);
   const time = date.getTime();
   return Number.isNaN(time) ? Number.POSITIVE_INFINITY : time;
+}
+
+function formatHomepageDateRange(event) {
+  const start = formatPlatformDate(event.eventStartAt, 'Start date not listed');
+  const end = event.eventStartAt ? formatPlatformDate(event.eventEndAt, '') : '';
+  return end && end !== start ? `${start} – ${end}` : start;
 }
 
 function normalizeHomepageEventCard(event, now = new Date()) {
@@ -309,7 +316,7 @@ function normalizeHomepageEventCard(event, now = new Date()) {
     distanceLabel: raceDistances.join(', ') || 'Distances not listed',
     imageUrl: event.bannerImageUrl || DEFAULT_EVENT_IMAGE_URL,
     fallbackImageUrl: DEFAULT_EVENT_IMAGE_URL,
-    dateLabel: formatPlatformDate(event.eventStartAt, 'Start date not listed'),
+    dateLabel: formatHomepageDateRange(event),
     locationLabel: buildPublicLocationLabel(event, countryLabel),
     displayState: getEventCardDisplayState(event, now),
     isFeatured: Boolean(event.homeFeatured)

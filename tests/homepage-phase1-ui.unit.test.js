@@ -235,6 +235,30 @@ test('homepage fixes background ownership and exposes carousel status accessibly
   assert.match(css, /\.featured-events-dot \{[\s\S]*width: 44px;[\s\S]*height: 44px/);
 });
 
+test('homepage blog keeps the newest posts with at most one organizer guide', () => {
+  const { mergeHomepagePosts } = require('../src/controllers/page/home.controller');
+  const post = (slug, publishedAt) => ({ slug, publishedAt });
+  const runner = [post('r1', '2026-12-23'), post('r2', '2026-12-21'), post('r3', '2026-12-19'), post('r4', '2026-12-17')];
+
+  assert.deepEqual(
+    mergeHomepagePosts(runner, [post('g1', '2026-12-27'), post('g2', '2026-12-25')]).map((item) => item.slug),
+    ['g1', 'r1', 'r2', 'r3']
+  );
+  assert.deepEqual(mergeHomepagePosts(runner, [post('old', '2026-12-01')]).map((item) => item.slug), ['r1', 'r2', 'r3', 'r4']);
+  assert.deepEqual(mergeHomepagePosts([], []), []);
+});
+
+test('featured event controls stay outside the cards and hide when nothing scrolls', () => {
+  const view = read('src/views/pages/home.ejs');
+  const css = read('src/public/css/helloRun.css');
+  const js = read('src/public/js/main.js');
+
+  assert.match(view, /data-carousel-controls hidden>[\s\S]*data-carousel-prev[\s\S]*data-carousel-dots[\s\S]*data-carousel-next/);
+  assert.match(js, /controls\.hidden = pageCount <= 1/);
+  assert.doesNotMatch(css, /\.featured-events-nav \{[^}]*position: absolute/);
+  assert.match(css, /\.featured-event-description \{[^}]*-webkit-line-clamp: 3/);
+});
+
 test('audience section presents distinct runner and organizer journey cards', () => {
   const view = read('src/views/pages/home.ejs');
   const css = read('src/public/css/helloRun.css');

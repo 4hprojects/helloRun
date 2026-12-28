@@ -96,11 +96,7 @@
           </div>
 
           <div class="featured-events-carousel" data-event-carousel data-carousel-loop="<%= carouselSettings?.loopEnabled === false ? '0' : '1' %>" role="region" aria-roledescription="carousel" aria-labelledby="featuredEventsTitle">
-            <button type="button" class="featured-events-nav featured-events-nav-prev" data-carousel-prev aria-label="Previous featured events">
-              <i data-lucide="chevron-left" aria-hidden="true"></i>
-            </button>
-
-            <div class="featured-events-track" data-carousel-track tabindex="0" aria-label="Featured event cards">
+            <div class="featured-events-track<%= featuredEvents.length < 3 ? ` featured-events-track-${featuredEvents.length}` : '' %>" data-carousel-track tabindex="0" aria-label="Featured event cards">
               <% featuredEvents.forEach((event) => { %>
                 <article class="featured-event-card">
                   <a href="<%= event.href %>" class="featured-event-image-link" aria-label="<%= event.title %>">
@@ -131,21 +127,25 @@
 
                     <p class="featured-event-description"><%= event.description %></p>
 
-                    <a href="<%= event.href %>" class="featured-event-link">
-                      <span>View Event</span>
+                    <a href="<%= event.href %>" class="featured-event-link" aria-label="<%= event.displayState?.ctaLabel || 'View event' %>: <%= event.title %>">
+                      <span><%= event.displayState?.ctaLabel || 'View event' %></span>
                       <i data-lucide="arrow-right" aria-hidden="true"></i>
                     </a>
                   </div>
                 </article>
               <% }) %>
             </div>
+          </div>
 
+          <div class="featured-events-controls" data-carousel-controls hidden>
+            <button type="button" class="featured-events-nav featured-events-nav-prev" data-carousel-prev aria-label="Previous featured events">
+              <i data-lucide="chevron-left" aria-hidden="true"></i>
+            </button>
+            <div class="featured-events-dots" data-carousel-dots role="group" aria-label="Featured event pages"></div>
             <button type="button" class="featured-events-nav featured-events-nav-next" data-carousel-next aria-label="Next featured events">
               <i data-lucide="chevron-right" aria-hidden="true"></i>
             </button>
           </div>
-
-          <div class="featured-events-dots" data-carousel-dots aria-label="Featured event pages"></div>
           <p class="home-sr-only" data-carousel-status aria-live="polite" aria-atomic="true"></p>
         </div>
       </section>
@@ -236,33 +236,36 @@
             </a>
           </div>
 
-          <div class="home-blog-grid">
-            <% recentPosts.forEach((post) => { %>
-              <article class="home-blog-card">
-                <a href="/blog/<%= post.slug %>" class="home-blog-image" aria-label="<%= post.title %>">
-                  <img
-                    src="<%= post.coverImageUrl || '/images/helloRun-icon.webp' %>"
-                    alt=""
-                    loading="lazy"
-                    data-fallback-src="/images/helloRun-icon.webp">
-                </a>
-                <div class="home-blog-body">
-                  <div class="home-blog-meta">
-                    <span><i data-lucide="calendar"></i><%= post.publishedLabel %></span>
-                    <span><i data-lucide="clock-3"></i><%= post.readingTime || 1 %> min read</span>
-                  </div>
-                  <div class="home-blog-title-row">
-                    <span class="home-blog-category"><%= post.categoryLabel %></span>
-                    <h3><a href="/blog/<%= post.slug %>"><%= post.title %></a></h3>
-                  </div>
-                  <p><%= post.excerpt || 'Read the latest story from the HelloRun community.' %></p>
-                  <div class="home-blog-footer">
-                    <span>By <strong><%= post.authorName %></strong></span>
-                    <a href="/blog/<%= post.slug %>" class="home-blog-link">Read post</a>
-                  </div>
-                </div>
-              </article>
-            <% }) %>
+          <div class="home-blog-layout<%= recentPosts.length === 1 ? ' home-blog-layout-single' : '' %>">
+            <% const leadPost = recentPosts[0]; %>
+            <article class="home-blog-lead">
+              <a href="/blog/<%= leadPost.slug %>" class="home-blog-image" tabindex="-1" aria-hidden="true">
+                <img src="<%= leadPost.coverImageUrl || '/images/helloRun-icon.webp' %>" alt="" loading="lazy" data-fallback-src="/images/helloRun-icon.webp">
+              </a>
+              <div class="home-blog-body">
+                <span class="home-blog-category"><%= leadPost.categoryLabel %></span>
+                <h3><a href="/blog/<%= leadPost.slug %>"><%= leadPost.title %></a></h3>
+                <p class="home-blog-excerpt"><%= leadPost.excerpt || 'Read the latest story from the HelloRun community.' %></p>
+                <p class="home-blog-meta">By <%= leadPost.authorName %> · <%= leadPost.publishedLabel %> · <%= leadPost.readingTime || 1 %> min read</p>
+              </div>
+            </article>
+
+            <% if (recentPosts.length > 1) { %>
+              <ul class="home-blog-list">
+                <% recentPosts.slice(1).forEach((post) => { %>
+                  <li class="home-blog-row">
+                    <a href="/blog/<%= post.slug %>" class="home-blog-image" tabindex="-1" aria-hidden="true">
+                      <img src="<%= post.coverImageUrl || '/images/helloRun-icon.webp' %>" alt="" loading="lazy" data-fallback-src="/images/helloRun-icon.webp">
+                    </a>
+                    <div>
+                      <span class="home-blog-category"><%= post.categoryLabel %></span>
+                      <h3><a href="/blog/<%= post.slug %>"><%= post.title %></a></h3>
+                      <p class="home-blog-meta"><%= post.publishedLabel %> · <%= post.readingTime || 1 %> min read</p>
+                    </div>
+                  </li>
+                <% }) %>
+              </ul>
+            <% } %>
           </div>
         </div>
       </section>

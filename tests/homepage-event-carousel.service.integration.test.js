@@ -90,6 +90,11 @@ test('homepage promoted events list open events before upcoming and closed ones'
 
   const promoted = await listHomepagePromotedEvents({ now, limit: 2 });
   assert.deepEqual(promoted.map((event) => event.slug), ['open', 'opens-later']);
+
+  const everything = await listHomepagePromotedEvents({ now });
+  assert.equal(everything.at(-1).slug, 'closed-featured');
+  const joinable = await listHomepagePromotedEvents({ now, joinableOnly: true });
+  assert.deepEqual(joinable.map((event) => event.slug), ['open', 'opens-later']);
 });
 
 test('normalizeHomepageEventCard provides image fallback and public event link', () => {
@@ -107,6 +112,7 @@ test('normalizeHomepageEventCard provides image fallback and public event link',
   assert.equal(card.imageUrl, '/images/helloRun-icon.webp');
   assert.equal(card.fallbackImageUrl, '/images/helloRun-icon.webp');
   assert.equal(card.distanceLabel, '5K, 10K');
+  assert.equal(card.dateLabel, 'Jun 1, 2026 – Jun 30, 2026');
   assert.match(card.locationLabel, /Manila/);
 });
 
