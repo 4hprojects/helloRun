@@ -342,7 +342,7 @@
   function updateListCard(submissionId, decision) {
     var card = document.querySelector('[data-submission-id="' + submissionId + '"]');
     if (!card) return;
-    var badge = card.querySelector('.status-badge');
+    var badge = card.querySelector('[data-submission-status-badge]') || card.querySelector('.status-badge');
     if (badge) {
       badge.className = 'status-badge status-badge-' + decision;
       badge.textContent = decision === 'approved' ? 'Approved' : 'Rejected';
@@ -402,6 +402,8 @@
   document.addEventListener('click', function (event) {
     var link = event.target.closest('[data-submission-modal-link]');
     if (!link) return;
+    // Without an ID there is no panel to load, so let the link open the full review page.
+    if (!link.dataset.submissionId) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     openModal(link);
