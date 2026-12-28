@@ -36,6 +36,10 @@ pending:
   scenarios plus 25 focused tests cover access, ownership, opt-outs, quotas,
   duplicate rejection, signed unsubscribe, escaping, and outcome behavior.
 
+Update, December 29, 2026: admin campaigns no longer stop at the platform quota. They
+queue the full audience and send up to 20 emails per Manila day in total. See the
+[implementation record](../../implementation/event-promotion.md). This is not deployed.
+
 The existing audience meanings were not expanded or reinterpreted. Geographic
 or interest segmentation remains a future product decision, not an implicit
 recipient change. A supervised provider send remains required before closing

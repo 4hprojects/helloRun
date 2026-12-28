@@ -54,6 +54,7 @@ route table.
 | `/admin/applications/:id/approve` | POST | admin | any | yes | adminModerationLimiter | n/a |
 | `/admin/applications/:id/reject` | POST | admin | any | yes | adminModerationLimiter | n/a |
 | `/admin/promote` | POST | admin | **full** | yes | adminPromotionLimiter | n/a |
+| `/admin/promote/:id/cancel` | POST | admin | **full** | yes | adminContentSettingsLimiter | n/a |
 | `/admin/communications/settings` | POST | admin | **full** | yes | adminContentSettingsLimiter | n/a |
 | `/admin/communications/events/:eventKey` | POST | admin | **full** | yes | adminContentSettingsLimiter | n/a |
 | `/admin/communications/test-email` | POST | admin | **full** | yes | adminTestEmailLimiter | n/a |

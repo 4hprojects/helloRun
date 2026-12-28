@@ -58,7 +58,8 @@ test('promotion sends record outcome summaries instead of immediate background c
   assert.match(service, /dispatchEventPromotionCampaign/);
   assert.match(service, /dispatchAndFinalizeEventPromotionCampaign/);
   assert.match(service, /campaign\.sentCount = summary\.sentCount/);
-  assert.match(adminController, /dispatchEventPromotionCampaignInBackground/);
+  assert.match(adminController, /runPromotionQueueInBackground/);
+  assert.doesNotMatch(adminController, /dispatchEventPromotionCampaignInBackground/);
   assert.match(organizerRoutes, /dispatchEventPromotionCampaignInBackground/);
   assert.doesNotMatch(adminController, /notifyWithRetryInBackground\('event\.promotion'/);
   assert.doesNotMatch(organizerRoutes, /notifyWithRetryInBackground\('event\.promotion'/);
@@ -67,7 +68,7 @@ test('promotion sends record outcome summaries instead of immediate background c
 test('promotion dispatch is throttled and campaigns count toward quota at creation', () => {
   const service = read('src/services/event-promotion.service.js');
   const retryService = read('src/services/reliable-communication.service.js');
-  const adminController = read('src/controllers/admin/events.controller.js');
+  const queueService = read('src/services/promotion-queue.service.js');
   const organizerRoutes = read('src/routes/organiser/event-management.js');
 
   // Sequential throttled sends — a concurrent Promise.allSettled dispatch trips the
@@ -81,9 +82,10 @@ test('promotion dispatch is throttled and campaigns count toward quota at creati
 
   // recipientCount is written at campaign creation so daily-quota sums see
   // in-flight background campaigns.
-  assert.match(adminController, /recipientCount: recipients\.length/);
+  assert.match(queueService, /recipientCount: recipients\.length/);
+  assert.match(organizerRoutes, /adminTriggered: \{ \$ne: true \}/);
   assert.match(organizerRoutes, /recipientCount: recipients\.length/);
-  assert.match(adminController, /buildPromotionDuplicateKey/);
+  assert.match(queueService, /buildPromotionDuplicateKey/);
   assert.match(organizerRoutes, /buildPromotionDuplicateKey/);
   assert.match(read('src/models/EventPromotion.js'), /duplicateKey/);
 });

@@ -21,7 +21,7 @@ test('high-risk admin and organizer surfaces opt into governed confirmation', ()
     ['src/views/admin/application-details.ejs', 'Approve organizer application'],
     ['src/views/admin/submissions.ejs', 'Reject selected submissions'],
     ['src/views/admin/badges.ejs', 'Revoke badge award'],
-    ['src/views/admin/promote.ejs', 'Send event promotion'],
+    ['src/views/admin/promote.ejs', 'Queue event promotion'],
     ['src/views/admin/privacy-policy-list.ejs', 'Publish policy version'],
     ['src/views/organizer/event-promote.ejs', 'Send event promotion'],
     ['src/views/organizer/payment-proof-review.ejs', 'Reverse payment approval']

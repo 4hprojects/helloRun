@@ -4,7 +4,9 @@ const DELIVERY_STATUSES = ['pending', 'sending', 'sent', 'failed', 'skipped', 's
 
 const deliverySchema = new mongoose.Schema(
   {
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     email: { type: String, default: '', trim: true },
+    firstName: { type: String, default: '', trim: true },
     status: { type: String, enum: DELIVERY_STATUSES, default: 'pending' },
     reason: { type: String, default: '', trim: true },
     updatedAt: { type: Date, default: null }
@@ -33,8 +35,11 @@ const eventPromotionSchema = new mongoose.Schema(
     deliveryListTruncated: { type: Boolean, default: false },
     lastProgressAt: { type: Date, default: null },
     completedAt: { type: Date, default: null },
+    cancelledAt: { type: Date, default: null },
+    stopReason: { type: String, default: '', trim: true },
     dateKey: { type: String, required: true },
-    status: { type: String, enum: ['sending', 'completed', 'partial', 'failed'], default: 'sending' },
+    // 'scheduled' campaigns are sent in daily batches by promotion-queue.service.js.
+    status: { type: String, enum: ['scheduled', 'sending', 'completed', 'partial', 'failed', 'cancelled'], default: 'sending' },
     adminTriggered: { type: Boolean, default: false },
     source: {
       type: String,

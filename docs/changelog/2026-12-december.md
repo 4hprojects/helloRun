@@ -1,5 +1,24 @@
 # December 2026 Changelog
 
+## December 29 — Daily queue for admin promotions
+
+An admin promotion used to send at once, up to the platform quota left that day. Runners
+beyond the quota were dropped. `/admin/promote` now queues the full audience.
+
+- All admin campaigns share 20 emails per Manila calendar day, split evenly between active
+  campaigns. `ADMIN_PROMOTION_DAILY_LIMIT` can change the limit.
+- The first batch starts on submit if the day's limit is not used. Later batches start from
+  9:00 AM Philippine time.
+- When the platform email budget blocks a send, runners keep waiting instead of being skipped.
+- Admins can cancel waiting emails. A campaign also stops when its event is deleted,
+  unpublished, ended, or closed for registration. New campaigns for such events are refused.
+- A runner already waiting for the same event is not queued twice. A runner reached by a
+  campaign cancelled in the last 30 days is also left out.
+- An interrupted send is marked failed and is not repeated.
+- Admin campaigns no longer use the organizer's own limit of 25 per day.
+
+Organizer and automatic publish promotions send as before. Not deployed.
+
 ## December 29 — Admin submission review modal
 
 **Open Review** on `/admin/submissions` opened a modal that stayed on "Loading submission…".

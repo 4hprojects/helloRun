@@ -21,12 +21,12 @@ const {
   buildExportFilename
 } = require('../../utils/tabular-export');
 const {
-  dispatchEventPromotionCampaignInBackground,
+  PROMOTION_DELIVERY_TRACKING_CAP,
   hydrateSelectedPromotionRecipients,
   resolveAdminPromotionRecipients,
-  isCampaignStalled,
-  buildPromotionDuplicateKey
+  isCampaignStalled
 } = require('../../services/event-promotion.service');
+const promotionQueue = require('../../services/promotion-queue.service');
 const {
   normalizeAdminEventsReturnTo,
   appendAdminEditMessage
@@ -1081,8 +1081,19 @@ exports.userCaseView = async (req, res) => {
 
 const LIVE_PROMOTION_MAX_IDS = 20;
 
-function serializeLivePromotionCampaign(campaign, now = new Date()) {
+const PROMOTION_AUDIENCES = ['previous_participants', 'non_participants', 'all_runners', 'selected_emails'];
+
+// Covers the pause between two sends and the moment before a new campaign's first send.
+function isQueueCampaignSending(campaign, now) {
+  if (campaign.status !== 'scheduled') return false;
+  const lastActivity = new Date(campaign.lastProgressAt || campaign.createdAt || 0);
+  return now - lastActivity < 15000;
+}
+
+function serializeLivePromotionCampaign(campaign, now = new Date(), estimate = null) {
   const organiser = campaign.organizerId && typeof campaign.organizerId === 'object' ? campaign.organizerId : null;
+  const deliveries = campaign.deliveries || [];
+  const isCancelled = campaign.status === 'cancelled';
   return {
     id: String(campaign._id),
     eventTitle: campaign.eventId?.title || 'Event',
@@ -1091,7 +1102,11 @@ function serializeLivePromotionCampaign(campaign, now = new Date()) {
     source: campaign.source || 'manual',
     adminTriggered: Boolean(campaign.adminTriggered),
     status: campaign.status,
+    stopReason: campaign.stopReason || '',
     stalled: isCampaignStalled(campaign, now),
+    isSending: isQueueCampaignSending(campaign, now),
+    waitingCount: campaign.status === 'scheduled' ? promotionQueue.countWaiting(campaign) : 0,
+    finishText: estimate?.finishDateKey ? promotionQueue.formatPromotionDate(estimate.finishDateKey) : '',
     selectedCount: Number(campaign.selectedCount || campaign.recipientCount || 0),
     processedCount: Number(campaign.processedCount || 0),
     sentCount: Number(campaign.sentCount || 0),
@@ -1100,13 +1115,20 @@ function serializeLivePromotionCampaign(campaign, now = new Date()) {
     queuedCount: Number(campaign.queuedCount || 0),
     lastProgressAt: campaign.lastProgressAt || null,
     completedAt: campaign.completedAt || null,
-    deliveryListTruncated: Boolean(campaign.deliveryListTruncated),
-    deliveries: (campaign.deliveries || []).map((d) => ({
+    deliveryListTruncated: Boolean(campaign.deliveryListTruncated) || deliveries.length > PROMOTION_DELIVERY_TRACKING_CAP,
+    deliveries: deliveries.slice(0, PROMOTION_DELIVERY_TRACKING_CAP).map((d) => ({
       email: d.email,
-      status: d.status,
+      status: isCancelled && d.status === 'pending' ? 'cancelled' : d.status,
       reason: d.reason || ''
     }))
   };
+}
+
+async function resolveQueueablePromotionRecipients({ event, audience, selectedEmails }) {
+  const selected = audience === 'selected_emails' ? await hydrateSelectedPromotionRecipients(selectedEmails) : null;
+  const eligible = selected ? selected.recipients : await resolveAdminPromotionRecipients({ event, audience });
+  const recipients = await promotionQueue.excludeQueuedRecipients({ eventId: event._id, recipients: eligible });
+  return { selected, recipients, alreadyQueuedCount: eligible.length - recipients.length };
 }
 
 exports.promotePage = async (req, res) => {
@@ -1115,37 +1137,39 @@ exports.promotePage = async (req, res) => {
     const DailyEmailUsage = require('../../models/DailyEmailUsage');
     const dateKey = new Date().toISOString().slice(0, 10);
 
-    const [events, recentCampaigns, dailyUsage, liveCampaigns, viewer] = await Promise.all([
+    const [events, recentCampaigns, dailyUsage, liveCampaigns, viewer, queue] = await Promise.all([
       Event.find({ isDeleted: { $ne: true }, status: { $ne: 'archived' } })
         .select('_id title slug status organizerId organizerDisplayName')
         .sort({ updatedAt: -1 })
         .limit(200)
         .lean(),
       EventPromotion.find({})
+        .select('-deliveries.email -deliveries.firstName -deliveries.userId')
         .sort({ createdAt: -1 })
         .limit(10)
         .populate('eventId', 'title')
         .populate('organizerId', 'firstName lastName')
         .lean(),
       DailyEmailUsage.findOne({ dateKey }).lean(),
-      EventPromotion.find({ status: 'sending' }).select('_id').sort({ createdAt: -1 }).limit(LIVE_PROMOTION_MAX_IDS).lean(),
-      User.findById(req.session.userId).select('adminTier').lean()
+      EventPromotion.find({ status: { $in: ['sending', 'scheduled'] } }).select('_id').sort({ createdAt: -1 }).limit(LIVE_PROMOTION_MAX_IDS).lean(),
+      User.findById(req.session.userId).select('adminTier').lean(),
+      promotionQueue.getPromotionQueueOverview()
     ]);
 
     const liveCampaignIds = new Set(liveCampaigns.map((c) => String(c._id)));
     const requestedCampaignId = String(req.query.campaign || '');
     if (mongoose.Types.ObjectId.isValid(requestedCampaignId)) liveCampaignIds.add(requestedCampaignId);
 
-    const platformSent = Number(dailyUsage?.sentCount || 0);
-    const platformLimit = Number(dailyUsage?.totalLimit || 100);
-
     return res.render('admin/promote', {
       title: 'Promote Event - Admin',
       events,
-      recentCampaigns,
-      platformSent,
-      platformRemaining: Math.max(0, platformLimit - platformSent),
-      platformLimit,
+      recentCampaigns: recentCampaigns.map((c) => ({
+        ...c,
+        waitingCount: c.status === 'scheduled' ? promotionQueue.countWaiting(c) : 0
+      })),
+      platformSent: Number(dailyUsage?.sentCount || 0),
+      platformLimit: Number(dailyUsage?.totalLimit || 100),
+      queue,
       liveCampaignIds: Array.from(liveCampaignIds).slice(0, LIVE_PROMOTION_MAX_IDS),
       canViewDeliveries: isFullAdminTier(viewer),
       message: getAdminPageMessage(req.query)
@@ -1158,38 +1182,33 @@ exports.promotePage = async (req, res) => {
 exports.promotePreview = async (req, res) => {
   try {
     const { eventId, audience, selectedEmails } = req.query;
-    const validAudiences = ['previous_participants', 'non_participants', 'all_runners', 'selected_emails'];
-    if (!eventId || !validAudiences.includes(audience)) {
+    if (!mongoose.Types.ObjectId.isValid(String(eventId || '')) || !PROMOTION_AUDIENCES.includes(audience)) {
       return res.json({ count: 0 });
     }
-    const event = await Event.findById(eventId).select('_id organizerId slug').lean();
+    const event = await Event.findById(eventId).select(promotionQueue.PROMOTABLE_EVENT_FIELDS).lean();
     if (!event) return res.status(404).json({ error: 'Event not found.' });
 
-    const DailyEmailUsage = require('../../models/DailyEmailUsage');
-    const dateKey = new Date().toISOString().slice(0, 10);
-    const dailyUsage = await DailyEmailUsage.findOne({ dateKey }).lean();
-    const platformRemaining = Math.max(0, Number(dailyUsage?.totalLimit || 100) - Number(dailyUsage?.sentCount || 0));
+    const blockedReason = promotionQueue.getPromotionBlockReason(event);
+    if (blockedReason) return res.json({ count: 0, blockedReason });
 
-    if (audience === 'selected_emails') {
-      const parsed = await hydrateSelectedPromotionRecipients(selectedEmails);
-      return res.json({
-        count: Math.min(parsed.recipients.length, platformRemaining),
-        rawCount: parsed.recipients.length,
-        invalidCount: parsed.invalid.length,
-        optedOutCount: parsed.optedOutCount || 0,
-        capped: parsed.capped,
-        limit: parsed.limit,
-        platformRemaining,
-        platformCapped: parsed.recipients.length > platformRemaining
-      });
-    }
-
-    const recipients = await resolveAdminPromotionRecipients({ event, audience });
+    const { selected, recipients, alreadyQueuedCount } = await resolveQueueablePromotionRecipients({ event, audience, selectedEmails });
+    const queue = await promotionQueue.getPromotionQueueOverview({ newCount: recipients.length });
+    const { todayCount, finishDateKey } = queue.newEstimate;
     return res.json({
-      count: Math.min(recipients.length, platformRemaining),
-      rawCount: recipients.length,
-      platformRemaining,
-      platformCapped: recipients.length > platformRemaining
+      count: recipients.length,
+      alreadyQueuedCount,
+      todayCount,
+      dailyLimit: queue.dailyLimit,
+      finishText: finishDateKey ? promotionQueue.formatPromotionDate(finishDateKey) : '',
+      finishesAfterRegistration: Boolean(finishDateKey && event.registrationCloseAt
+        && finishDateKey > promotionQueue.getPromotionDay(new Date(event.registrationCloseAt)).dateKey),
+      pausedReason: queue.pausedReason,
+      ...(selected ? {
+        invalidCount: selected.invalid.length,
+        optedOutCount: selected.optedOutCount || 0,
+        capped: selected.capped,
+        limit: selected.limit
+      } : {})
     });
   } catch (error) {
     logger.error('Admin promote preview error:', error);
@@ -1206,100 +1225,90 @@ exports.promoteLive = async (req, res) => {
       .filter((id) => mongoose.Types.ObjectId.isValid(id))
       .slice(0, LIVE_PROMOTION_MAX_IDS);
 
-    const filter = requestedIds.length
-      ? { $or: [{ status: 'sending' }, { _id: { $in: requestedIds } }] }
-      : { status: 'sending' };
-    const campaigns = await EventPromotion.find(filter)
-      .sort({ createdAt: -1 })
-      .limit(LIVE_PROMOTION_MAX_IDS)
-      .populate('eventId', 'title')
-      .populate('organizerId', 'firstName lastName')
-      .lean();
+    const active = { status: { $in: ['sending', 'scheduled'] } };
+    const filter = requestedIds.length ? { $or: [active, { _id: { $in: requestedIds } }] } : active;
+    const [campaigns, queue] = await Promise.all([
+      EventPromotion.find(filter)
+        .sort({ createdAt: -1 })
+        .limit(LIVE_PROMOTION_MAX_IDS)
+        .populate('eventId', 'title')
+        .populate('organizerId', 'firstName lastName')
+        .lean(),
+      promotionQueue.getPromotionQueueOverview()
+    ]);
 
     const now = new Date();
     res.set('Cache-Control', 'no-store');
-    return res.json({ campaigns: campaigns.map((c) => serializeLivePromotionCampaign(c, now)) });
+    return res.json({
+      queue: {
+        usedToday: queue.usedToday,
+        dailyLimit: queue.dailyLimit,
+        isLimitUsed: queue.isLimitUsed,
+        waitingCount: queue.waitingCount,
+        nextBatchText: queue.nextBatchText,
+        pausedReason: queue.pausedReason
+      },
+      campaigns: campaigns.map((c) => serializeLivePromotionCampaign(c, now, queue.estimates[String(c._id)]))
+    });
   } catch (error) {
     logger.error('Admin promote live status error:', error);
     return res.status(500).json({ error: 'Live status unavailable.' });
   }
 };
 
+function redirectToPromote(res, type, msg, extra = {}) {
+  return res.redirect(`/admin/promote?${new URLSearchParams({ type, msg, ...extra })}`);
+}
+
 exports.promoteSend = async (req, res) => {
-  const redirectBase = '/admin/promote';
   try {
-    const EventPromotion = require('../../models/EventPromotion');
     const { eventId, audience, selectedEmails } = req.body;
-    const validAudiences = ['previous_participants', 'non_participants', 'all_runners', 'selected_emails'];
-    if (!eventId || !validAudiences.includes(audience)) {
-      const q = new URLSearchParams({ type: 'error', msg: 'Invalid promotion request.' });
-      return res.redirect(`${redirectBase}?${q}`);
+    if (!mongoose.Types.ObjectId.isValid(String(eventId || '')) || !PROMOTION_AUDIENCES.includes(audience)) {
+      return redirectToPromote(res, 'error', 'Invalid promotion request.');
     }
 
-    const event = await Event.findById(eventId).select('_id title slug organizerId organizerDisplayName posterImageUrl bannerImageUrl').lean();
-    if (!event) {
-      const q = new URLSearchParams({ type: 'error', msg: 'Event not found.' });
-      return res.redirect(`${redirectBase}?${q}`);
-    }
+    const event = await Event.findById(eventId).select(promotionQueue.PROMOTABLE_EVENT_FIELDS).lean();
+    if (!event) return redirectToPromote(res, 'error', 'Event not found.');
+    const blockedReason = promotionQueue.getPromotionBlockReason(event);
+    if (blockedReason) return redirectToPromote(res, 'error', `Promotion not queued. ${blockedReason}`);
 
-    const selectedEmailResult = audience === 'selected_emails'
-      ? await hydrateSelectedPromotionRecipients(selectedEmails)
-      : null;
-    if (selectedEmailResult && selectedEmailResult.invalid.length) {
-      const q = new URLSearchParams({ type: 'error', msg: `${selectedEmailResult.invalid.length} invalid email${selectedEmailResult.invalid.length === 1 ? '' : 's'} found. Please fix the selected email list.` });
-      return res.redirect(`${redirectBase}?${q}`);
+    const { selected, recipients, alreadyQueuedCount } = await resolveQueueablePromotionRecipients({ event, audience, selectedEmails });
+    if (selected?.invalid.length) {
+      return redirectToPromote(res, 'error', `${selected.invalid.length} invalid email${selected.invalid.length === 1 ? '' : 's'} found. Please fix the selected email list.`);
     }
-
-    const eligibleRecipients = selectedEmailResult
-      ? selectedEmailResult.recipients
-      : await resolveAdminPromotionRecipients({ event, audience });
-    const DailyEmailUsage = require('../../models/DailyEmailUsage');
-    const dateKey = new Date().toISOString().slice(0, 10);
-    const dailyUsage = await DailyEmailUsage.findOne({ dateKey }).lean();
-    const platformRemaining = Math.max(0, Number(dailyUsage?.totalLimit || 100) - Number(dailyUsage?.sentCount || 0));
-    const recipients = eligibleRecipients.slice(0, platformRemaining);
     if (!recipients.length) {
-      const message = eligibleRecipients.length ? 'The platform email quota is exhausted for today.' : 'No eligible recipients found.';
-      const q = new URLSearchParams({ type: 'error', msg: message });
-      return res.redirect(`${redirectBase}?${q}`);
+      return redirectToPromote(res, 'error', alreadyQueuedCount
+        ? 'Every eligible runner is already queued or was already emailed for this event.'
+        : 'No eligible recipients found.');
     }
 
-    // recipientCount is set up front so daily-quota sums include in-flight campaigns.
-    const campaign = await EventPromotion.create({
-      organizerId: event.organizerId,
-      eventId: event._id,
-      audience,
-      recipientCount: recipients.length,
-      selectedCount: recipients.length,
-      dateKey,
-      status: 'sending',
-      adminTriggered: true,
-      duplicateKey: buildPromotionDuplicateKey({ eventId: event._id, audience, recipients, dateKey }),
-      sentAt: new Date()
-    });
+    const { newEstimate, dailyLimit, pausedReason } = await promotionQueue.getPromotionQueueOverview({ newCount: recipients.length });
+    const campaign = await promotionQueue.enqueueAdminPromotion({ event, audience, recipients });
+    // The worker sends later batches. This starts today's share without waiting for it.
+    promotionQueue.runPromotionQueueInBackground();
 
-    const organiserName = event.organizerDisplayName || 'an organiser';
-
-    // Sends are throttled to respect the email provider's rate limit, so a large
-    // campaign takes minutes — dispatch in the background and redirect immediately.
-    dispatchEventPromotionCampaignInBackground({
-      campaign,
-      recipients,
-      event,
-      organiserName,
-      source: 'event.promotion.admin',
-      adminTriggered: true
-    });
-
-    const resultText = `Promotion started for ${recipients.length} runner${recipients.length !== 1 ? 's' : ''}. Live progress appears under Live Send Status.`;
-    const q = new URLSearchParams({ type: 'success', msg: resultText, campaign: String(campaign._id) });
-    return res.redirect(`${redirectBase}?${q}`);
+    const queuedText = `Promotion queued for ${recipients.length} runner${recipients.length !== 1 ? 's' : ''}.`;
+    const scheduleText = pausedReason
+      ? `Sending is paused: ${pausedReason}`
+      : `About ${newEstimate.todayCount} can go today. All admin promotions share ${dailyLimit} per day, so this should finish about ${promotionQueue.formatPromotionDate(newEstimate.finishDateKey)}.`;
+    return redirectToPromote(res, 'success', `${queuedText} ${scheduleText}`, { campaign: String(campaign._id) });
   } catch (error) {
     logger.error('Admin promote send error:', error);
-    const message = error?.code === 11000 && error?.keyPattern?.duplicateKey
+    return redirectToPromote(res, 'error', error?.code === 11000 && error?.keyPattern?.duplicateKey
       ? 'This event promotion was already started for the same audience today.'
-      : 'An error occurred while sending the promotion.';
-    const q = new URLSearchParams({ type: 'error', msg: message });
-    return res.redirect(`${redirectBase}?${q}`);
+      : 'An error occurred while queueing the promotion.');
+  }
+};
+
+exports.promoteCancel = async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return redirectToPromote(res, 'error', 'Promotion not found.');
+    const isCancelled = await promotionQueue.cancelPromotionCampaign(req.params.id);
+    return isCancelled
+      ? redirectToPromote(res, 'success', 'Promotion cancelled. Waiting runners will not be emailed.', { campaign: req.params.id })
+      : redirectToPromote(res, 'error', 'This promotion has already finished or was cancelled.');
+  } catch (error) {
+    logger.error('Admin promote cancel error:', error);
+    return redirectToPromote(res, 'error', 'An error occurred while cancelling the promotion.');
   }
 };

@@ -23,8 +23,10 @@
     .selected-email-panel textarea { width: 100%; min-height: 120px; resize: vertical; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; font-size: 0.85rem; color: #1e293b; }
     .selected-email-panel textarea:focus { outline: none; border-color: #FA9A4B; box-shadow: 0 0 0 3px rgba(250,154,75,0.15); }
     .selected-email-help { font-size: 0.75rem; color: #64748b; margin: 6px 0 0; line-height: 1.4; }
-    .platform-quota { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .platform-quota { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; display: grid; gap: 4px; }
     .platform-quota strong { font-size: 0.9rem; color: #166534; }
+    .platform-quota .queue-paused { color: #92400e; font-weight: 600; }
+    .platform-quota .queue-paused:empty { display: none; }
     .platform-quota span { font-size: 0.82rem; color: #15803d; }
     .recipient-preview { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; text-align: center; }
     .recipient-count { font-size: 2.2rem; font-weight: 700; color: #FA9A4B; line-height: 1; }
@@ -32,7 +34,7 @@
     .submit-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #FA9A4B 0%, #E0A46A 100%); color: #fff; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
     .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .submit-btn:not(:disabled):hover { opacity: 0.9; }
-    .campaigns-section { margin-top: 28px; }
+    .campaigns-section { margin-top: 28px; overflow-x: auto; }
     .campaigns-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     .campaigns-table th { text-align: left; padding: 8px 10px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
     .campaigns-table td { padding: 10px; color: #374151; border-bottom: 1px solid #f1f5f9; }
@@ -42,9 +44,13 @@
     .status-badge.sending { background: #fef3c7; color: #92400e; }
     .status-badge.partial { background: #dbeafe; color: #1d4ed8; }
     .status-badge.failed { background: #fee2e2; color: #991b1b; }
+    .status-badge.scheduled { background: #e0e7ff; color: #3730a3; }
+    .status-badge.cancelled { background: #e2e8f0; color: #475569; }
+    .live-cancel { margin-top: 12px; }
+    .live-cancel[hidden] { display: none !important; }
     .admin-badge { background: #ede9fe; color: #5b21b6; border-radius: 3px; padding: 1px 5px; font-size: 0.7rem; font-weight: 600; margin-left: 4px; }
     .empty-state { text-align: center; padding: 28px; color: #94a3b8; font-size: 0.85rem; }
-    .promote-side { display: flex; flex-direction: column; gap: 24px; }
+    .promote-side { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
     .live-empty { text-align: center; padding: 18px; color: #94a3b8; font-size: 0.85rem; }
     .live-note { font-size: 0.78rem; color: #94a3b8; margin: 0; line-height: 1.5; }
     .live-campaign { border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; }
@@ -83,7 +89,7 @@
         <div>
           <p class="admin-page-eyebrow">Admin</p>
           <h1>Promote Event</h1>
-          <p class="admin-page-subtitle">Send event promotion emails to runner audiences.</p>
+          <p class="admin-page-subtitle">Queue event promotion emails to runner audiences. Up to <%= queue.dailyLimit %> are sent each day.</p>
         </div>
         <a href="/admin/dashboard" class="btn btn-outline btn-sm">← Dashboard</a>
       </header>
@@ -99,21 +105,23 @@
       <div class="promote-layout">
         <!-- Left: Form -->
         <div class="promote-card">
-          <h2>Send Promotion</h2>
+          <h2>Queue Promotion</h2>
 
           <div class="platform-quota">
-            <strong>Platform email quota</strong>
-            <span><%= platformSent %> / <%= platformLimit %> used today &bull; <%= platformRemaining %> remaining</span>
+            <strong>Promotion emails today: <span id="queue-used" style="font-size:inherit;color:inherit;"><%= queue.usedToday %></span> / <%= queue.dailyLimit %></strong>
+            <span>Shared by all admin campaigns. New batches start from 9:00 AM Philippine time.</span>
+            <span>All platform email today: <%= platformSent %> / <%= platformLimit %></span>
+            <span class="queue-paused" id="queue-paused"><%= queue.pausedReason ? 'Sending is paused: ' + queue.pausedReason : '' %></span>
           </div>
 
           <form method="POST" action="/admin/promote" id="promote-form"
             data-high-risk-confirm
-            data-confirm-title="Send event promotion"
+            data-confirm-title="Queue event promotion"
             data-confirm-target="The selected event and previewed audience"
-            data-confirm-impact="Starts an email campaign immediately for the eligible recipients shown in the preview."
-            data-confirm-reversibility="Sent messages cannot be recalled. Verify the event, audience, and recipient count first."
+            data-confirm-impact="Starts sending now if today's limit is not used, then continues in daily batches until every recipient is emailed."
+            data-confirm-reversibility="You can cancel the waiting emails. Sent messages cannot be recalled."
             data-confirm-privilege="Full administrator"
-            data-confirm-button="Start promotion">
+            data-confirm-button="Queue promotion">
             <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
 
             <div class="form-group">
@@ -170,7 +178,7 @@
             </div>
 
             <button type="submit" class="submit-btn" id="promote-submit" disabled>
-              Send Promotion
+              Queue Promotion
             </button>
           </form>
         </div>
@@ -185,17 +193,20 @@
             <div class="selected-email-help" id="recipient-extra" style="display:none;"></div>
           </div>
           <p style="font-size:0.78rem;color:#94a3b8;margin:12px 0 0;line-height:1.5;">
-            Runners who opted out of event.promotion emails are excluded. All sends count against the platform daily quota.
+            Runners who opted out of event.promotion emails are excluded. Runners already waiting for the same event are also excluded.
           </p>
         </div>
 
         <div class="promote-card" id="live-status-card"
           data-can-view="<%= canViewDeliveries ? 'true' : 'false' %>"
           data-campaign-ids="<%= (liveCampaignIds || []).join(',') %>">
-          <h2>Live Send Status</h2>
+          <h2>Promotion Queue</h2>
           <% if (canViewDeliveries) { %>
             <div id="live-status-summary" aria-live="polite" class="live-note"></div>
-            <div id="live-status-list"><div class="live-empty">No campaigns sending right now.</div></div>
+            <div id="live-status-list"><div class="live-empty">No promotions are queued.</div></div>
+            <form method="POST" id="promote-cancel-form" hidden>
+              <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+            </form>
           <% } else { %>
             <p class="live-note">Per-recipient send status is available to full administrators.</p>
           <% } %>
@@ -239,13 +250,14 @@
                     <strong><%= sentDisplay %></strong> sent
                     <div style="font-size:0.72rem;color:#94a3b8;">
                       <%= c.selectedCount || c.recipientCount || 0 %> selected
-                      <% if ((c.queuedCount || 0) > 0) { %> &bull; <%= c.queuedCount %> queued<% } %>
+                      <% if (c.waitingCount > 0) { %> &bull; <span data-role="waiting-count"><%= c.waitingCount %></span> waiting<% } %>
+                      <% if ((c.queuedCount || 0) > 0) { %> &bull; <%= c.queuedCount %> retrying<% } %>
                       <% if (((c.skippedCount || 0) + (c.suppressedCount || 0)) > 0) { %> &bull; <%= (c.skippedCount || 0) + (c.suppressedCount || 0) %> skipped<% } %>
                       <% if ((c.failedCount || 0) > 0) { %> &bull; <%= c.failedCount %> failed<% } %>
                     </div>
                   </td>
                   <td><%= c.sentAt ? new Date(c.sentAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : '—' %></td>
-                  <td><span class="status-badge <%= c.status %>" data-role="status-badge"><%= c.status %></span></td>
+                  <td><span class="status-badge <%= c.status %>" data-role="status-badge" title="<%= c.stopReason || '' %>"><%= c.status %></span></td>
                 </tr>
               <% }); %>
             </tbody>
@@ -316,7 +328,13 @@
             if (data.optedOutCount) details.push(`${data.optedOutCount} opted out`);
             if (data.capped) details.push(`capped at ${data.limit}`);
           }
-          if (data.platformCapped) details.push(`capped by platform quota (${data.platformRemaining} remaining)`);
+          if (data.blockedReason) details.push(data.blockedReason);
+          if (data.alreadyQueuedCount) details.push(`${data.alreadyQueuedCount} already queued or emailed`);
+          if (count) {
+            details.push(`${data.todayCount} today, then a share of ${data.dailyLimit} per day`);
+            details.push(`finishes about ${data.finishText}`);
+          }
+          if (data.finishesAfterRegistration) details.push('Registration closes before the last batch. Later emails will not be sent.');
           extraEl.textContent = details.join(' • ');
           extraEl.style.display = details.length ? 'block' : 'none';
           submitBtn.disabled = count === 0;
@@ -341,6 +359,11 @@
       const summaryEl = document.getElementById('live-status-summary');
       const POLL_MS = 3000;
       const ERROR_POLL_MS = 10000;
+      const WAITING_POLL_MS = 60000;
+      const DELIVERY_LABELS = { pending: 'waiting', queued: 'retrying', cancelled: 'not sent' };
+      const usedEl = document.getElementById('queue-used');
+      const pausedEl = document.getElementById('queue-paused');
+      const cancelForm = document.getElementById('promote-cancel-form');
       const AUDIENCE_LABELS = {
         previous_participants: 'Prev. Participants',
         non_participants: 'Non-Participants',
@@ -378,14 +401,29 @@
         const counters = el('div', 'live-counters');
         const list = el('ul', 'live-list');
         const truncated = el('div', 'live-truncated');
-        root.append(head, progress, progressText, counters, list, truncated);
-        return { root, badge, fill, progressText, counters, list, truncated, rows: [], lastSendingIndex: -1 };
+        const cancelBtn = el('button', 'btn btn-outline btn-sm live-cancel', 'Cancel waiting emails');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', async function () {
+          const confirmed = await window.helloRunConfirm({
+            title: 'Cancel promotion',
+            target: c.eventTitle,
+            impact: 'Runners who are still waiting will not be emailed.',
+            reversibility: 'Emails already sent cannot be recalled. You can queue the remaining runners again later.',
+            privilege: 'Full administrator',
+            confirmLabel: 'Cancel waiting emails'
+          }, cancelBtn);
+          if (!confirmed) return;
+          cancelForm.action = '/admin/promote/' + encodeURIComponent(c.id) + '/cancel';
+          cancelForm.submit();
+        });
+        root.append(head, progress, progressText, counters, list, truncated, cancelBtn);
+        return { root, cancelBtn, badge, fill, progressText, counters, list, truncated, rows: [], lastSendingIndex: -1 };
       }
 
       function renderCounters(container, c) {
         container.replaceChildren();
         [['sent', c.sentCount, 'sent'], ['failed', c.failedCount, 'failed'],
-          ['', c.skippedCount, 'skipped'], ['queued', c.queuedCount, 'queued']]
+          ['', c.skippedCount, 'skipped'], ['queued', c.queuedCount, 'retrying'], ['', c.waitingCount, 'waiting']]
           .forEach(function (item) {
             if (item[2] !== 'sent' && !item[1]) return;
             container.appendChild(el('span', 'live-chip ' + item[0], item[1] + ' ' + item[2]));
@@ -408,7 +446,7 @@
           if (row.status !== d.status) {
             row.status = d.status;
             row.pill.className = 'live-pill ' + d.status;
-            row.pill.textContent = d.status;
+            row.pill.textContent = DELIVERY_LABELS[d.status] || d.status;
             row.li.classList.toggle('is-sending', d.status === 'sending');
           }
           row.li.title = d.reason || '';
@@ -431,9 +469,11 @@
         }
         const sentCell = tr.querySelector('[data-role="sent-cell"] strong');
         if (sentCell) sentCell.textContent = c.sentCount;
+        const waiting = tr.querySelector('[data-role="waiting-count"]');
+        if (waiting) waiting.textContent = c.waitingCount;
       }
 
-      function render(campaigns) {
+      function render(campaigns, queue) {
         const seen = new Set();
         campaigns.forEach(function (c) {
           seen.add(c.id);
@@ -446,9 +486,12 @@
           block.badge.className = 'status-badge ' + statusLabel;
           block.badge.textContent = statusLabel;
           block.badge.title = c.stalled ? 'No progress for over 2 minutes; the sending process may have restarted.' : '';
+          block.cancelBtn.hidden = c.status !== 'scheduled';
           const pct = c.selectedCount ? Math.min(100, Math.round((c.processedCount / c.selectedCount) * 100)) : 0;
           block.fill.style.width = pct + '%';
-          block.progressText.textContent = c.processedCount + ' / ' + c.selectedCount + ' processed (' + pct + '%)';
+          block.progressText.textContent = c.processedCount + ' / ' + c.selectedCount + ' processed (' + pct + '%)'
+            + (c.finishText && !queue.pausedReason ? '. Finishes about ' + c.finishText + '.' : '')
+            + (c.stopReason ? '. ' + c.stopReason : '');
           renderCounters(block.counters, c);
           renderRows(block, c.deliveries || []);
           block.truncated.textContent = c.deliveryListTruncated
@@ -465,14 +508,18 @@
 
         listEl.replaceChildren();
         if (!blocks.size) {
-          listEl.appendChild(el('div', 'live-empty', 'No campaigns sending right now.'));
+          listEl.appendChild(el('div', 'live-empty', 'No promotions are queued.'));
         } else {
           blocks.forEach(function (block) { listEl.appendChild(block.root); });
         }
-        const active = campaigns.filter(function (c) { return c.status === 'sending' && !c.stalled; }).length;
+        usedEl.textContent = queue.usedToday;
+        pausedEl.textContent = queue.pausedReason ? 'Sending is paused: ' + queue.pausedReason : '';
+        const active = campaigns.filter(function (c) { return (c.isSending && !queue.pausedReason) || (c.status === 'sending' && !c.stalled); }).length;
         summaryEl.textContent = active
           ? active + ' campaign' + (active === 1 ? '' : 's') + ' sending. Updates every few seconds.'
-          : (campaigns.length ? 'All tracked campaigns have finished.' : '');
+          : (queue.waitingCount
+            ? queue.waitingCount + ' waiting. ' + (queue.pausedReason ? 'Sending is paused.' : 'Next batch: ' + queue.nextBatchText + '.')
+            : (campaigns.length ? 'All tracked campaigns have finished.' : ''));
         return active;
       }
 
@@ -494,12 +541,14 @@
           const data = await resp.json();
           const campaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
           campaigns.forEach(function (c) { trackedIds.add(c.id); });
-          const active = render(campaigns);
+          const active = render(campaigns, data.queue);
           if (active) {
             schedule(POLL_MS);
           } else if (campaigns.some(function (c) { return c.status === 'sending'; })) {
             // Only stalled campaigns remain; keep checking slowly in case sending resumes.
             schedule(ERROR_POLL_MS);
+          } else if (data.queue.waitingCount) {
+            schedule(WAITING_POLL_MS);
           } else {
             clearTimeout(timer);
           }

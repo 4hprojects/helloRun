@@ -456,6 +456,7 @@ const { startAccumulatedCertificateWorker } = require('./workers/accumulated-cer
 const { startPolicyNoticeWorker } = require('./workers/policy-notice-worker');
 const { startEventPromotionWorker } = require('./workers/event-promotion-worker');
 const { startWaitlistOfferWorker } = require('./workers/waitlist-offer-worker');
+const { startPromotionQueueWorker } = require('./workers/promotion-queue-worker');
 const { startMerchOfferWorker } = require('./workers/merch-offer-worker');
 const { startUnpaidOrderWorker } = require('./workers/unpaid-order-worker');
 const { startEventActivationReminderWorker } = require('./workers/event-activation-reminder-worker');
@@ -473,6 +474,7 @@ async function startServer() {
   startAccumulatedCertificateWorker();
   startPolicyNoticeWorker();
   startEventPromotionWorker();
+  startPromotionQueueWorker();
   startWaitlistOfferWorker();
   startUnpaidOrderWorker();
   startMerchOfferWorker();
