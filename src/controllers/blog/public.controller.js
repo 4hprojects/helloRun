@@ -18,7 +18,7 @@ const {
   sanitizeHtml,
   htmlToPlainText,
   getCanonicalBlogSlug,
-  getEligiblePublicBlogQuery,
+  getSearchIndexablePublicBlogQuery,
   getPublicBlogQuery,
   BlogReport,
   analyzePostSpamSignals,
@@ -177,7 +177,7 @@ exports.getGuidesAndResources = async (req, res) => {
 exports.getBlogFeed = async (req, res) => {
   try {
     const Feed = await loadFeedCtor();
-    const posts = await Blog.find(getEligiblePublicBlogQuery({
+    const posts = await Blog.find(getSearchIndexablePublicBlogQuery({
       status: 'published',
       isDeleted: { $ne: true },
       publishedAt: { $lte: new Date() }
@@ -236,7 +236,7 @@ exports.getTopWritersLeaderboard = async (req, res) => {
 exports.getTrendingBlogs = async (req, res) => {
   try {
     const limit = Math.max(1, Math.min(Number(req.query.limit) || 10, 50));
-    const posts = await Blog.find(getEligiblePublicBlogQuery({
+    const posts = await Blog.find(getSearchIndexablePublicBlogQuery({
       status: 'published',
       isDeleted: { $ne: true },
       publishedAt: { $lte: new Date() }

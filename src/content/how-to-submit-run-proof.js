@@ -1,6 +1,7 @@
 'use strict';
 
 const { sanitizeHtml, htmlToPlainText } = require('../utils/sanitize');
+const { insertEvidence } = require('./run-proof-evidence');
 
 const CANONICAL_SLUG = 'how-to-submit-run-proof-correctly-hellorun';
 
@@ -338,8 +339,23 @@ const REQUIRED_LINKS = Object.freeze([
   'ico.org.uk/for-organisations'
 ]);
 
+const EVIDENCE_SECTIONS = Object.freeze([
+  {
+    beforeHeading: 'Connected Strava activities are private',
+    label: 'HelloRun screenshot upload preview',
+    images: ['uploadPreview'],
+    note: 'The preview uses an anonymized copy of a real approved activity. For more before-and-after crops, see [common GPS screenshot problems](/blog/common-gps-screenshot-problems-virtual-run).'
+  },
+  {
+    beforeHeading: 'Saved drafts and proof privacy',
+    label: 'Submitted values compared with a screenshot',
+    images: ['reviewComparison'],
+    note: 'This rejected record shows why the values must match the image. Read the [lessons from reviewing real proof submissions](/blog/virtual-run-proof-submission-lessons) for the full example.'
+  }
+]);
+
 function buildArticlePayload(existingPost = {}) {
-  const contentHtml = sanitizeHtml(RAW_CONTENT_HTML);
+  const contentHtml = insertEvidence(sanitizeHtml(RAW_CONTENT_HTML), EVIDENCE_SECTIONS);
   const contentText = htmlToPlainText(contentHtml);
   const coverImageUrl = String(existingPost.coverImageUrl || '').trim();
   const payload = {

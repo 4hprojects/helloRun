@@ -64,6 +64,17 @@ function createEmptyAdLocals() {
   };
 }
 
+function disableAdLocals(res) {
+  const ads = res.locals.ads || {};
+  res.locals.ads = {
+    ...ads,
+    loadConsentScript: false,
+    renderScript: false,
+    canRender: () => false
+  };
+}
+
 module.exports = {
+  disableAdLocals,
   populateAdLocals
 };

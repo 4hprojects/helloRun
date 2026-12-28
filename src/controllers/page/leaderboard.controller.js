@@ -47,6 +47,7 @@ const {
   getMyStanding,
   buildEventLeaderboardPresentation,
   buildPublicEventSeo,
+  isFinishedEvent,
   buildPublicEventView,
   renderEventDetailsContent,
   getCustomizedRegistrationOptions,
@@ -141,6 +142,9 @@ exports.getEventLeaderboardPage = async (req, res) => {
       baseUrl: getAppBaseUrl()
     });
 
+    const isFinished = isFinishedEvent(data.event);
+    if (isFinished) res.setHeader('X-Robots-Tag', 'noindex, follow');
+
     return res.render('pages/event-leaderboard', {
       title: `${data.event.title} Leaderboard - HelloRun`,
       leaderboard: data,
@@ -148,7 +152,8 @@ exports.getEventLeaderboardPage = async (req, res) => {
       presentation,
       seo: {
         canonicalUrl: presentation.seo.canonicalUrl,
-        description: `View official ${data.event.title} standings, verified results, and runner positions.`
+        description: `View official ${data.event.title} standings, verified results, and runner positions.`,
+        robots: isFinished ? 'noindex, follow' : ''
       }
     });
   } catch (error) {

@@ -19,6 +19,7 @@ const assert = require('node:assert/strict');
 const {
   buildPublicEventView,
   buildPublicEventSeo,
+  isFinishedEvent,
   renderEventDetailsContent
 } = require('../src/utils/event-public-view');
 
@@ -74,6 +75,7 @@ stub('../src/controllers/page/_shared', {
   // Keep the view builders REAL — they produce the CTA under test.
   buildPublicEventView,
   buildPublicEventSeo,
+  isFinishedEvent,
   renderEventDetailsContent,
   logger: { warn() {}, error() {}, info() {} }
 });
@@ -102,6 +104,8 @@ async function renderFor(locals) {
   const res = {
     locals,
     statusCode: 200,
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
     status(code) { this.statusCode = code; return this; },
     render(view, options) { captured.view = view; captured.options = options; return this; }
   };

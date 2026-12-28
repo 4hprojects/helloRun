@@ -1,5 +1,7 @@
 'use strict';
 
+const { disableAdLocals } = require('../../middleware/ad.middleware');
+
 const {
   crypto,
   Event,
@@ -46,6 +48,7 @@ const {
   getEventLeaderboard,
   getMyStanding,
   buildPublicEventSeo,
+  isFinishedEvent,
   buildPublicEventView,
   renderEventDetailsContent,
   getCustomizedRegistrationOptions,
@@ -210,10 +213,16 @@ exports.getEventDetails = async (req, res) => {
       res.locals.renderRunProofModal = true;
     }
 
+    // Finished events stay viewable, but are kept out of search and ad surfaces.
+    if (isFinishedEvent(event, now)) {
+      res.setHeader('X-Robots-Tag', 'noindex, follow');
+      disableAdLocals(res);
+    }
+
     return res.render('pages/event-details', {
       title: `${event.title} - HelloRun`,
       merchStatus: runnerAccessNotice ? null : await getRunnerMerchStatus({ event, userId: req.session?.userId }),
-      seo: buildPublicEventSeo(event, baseUrl),
+      seo: buildPublicEventSeo(event, baseUrl, now),
       share: {
         url: `${baseUrl}/events/${event.slug}`,
         title: `${event.title} - HelloRun`,

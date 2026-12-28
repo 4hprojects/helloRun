@@ -2,7 +2,7 @@
 // Service to fetch grouped guides and organizer resources
 
 const Blog = require('../models/Blog');
-const { getEligiblePublicBlogQuery } = require('../utils/blog-canonical');
+const { getSearchIndexablePublicBlogQuery } = require('../utils/blog-canonical');
 
 /**
  * Returns grouped guides and organizer resources.
@@ -20,7 +20,7 @@ async function getGuidesAndResources({ limitPerGroup = 12 } = {}) {
     'Motivation',
     'Personal Stories'
   ];
-  const guides = await Blog.find(getEligiblePublicBlogQuery({
+  const guides = await Blog.find(getSearchIndexablePublicBlogQuery({
     status: 'published',
     isDeleted: { $ne: true },
     publishedAt: { $lte: new Date() },
@@ -32,7 +32,7 @@ async function getGuidesAndResources({ limitPerGroup = 12 } = {}) {
     .populate('authorId', 'displayName firstName lastName authorSlug authorRole');
 
   // Organizer resources: category = 'Organizer Guide'
-  const organizerResources = await Blog.find(getEligiblePublicBlogQuery({
+  const organizerResources = await Blog.find(getSearchIndexablePublicBlogQuery({
     status: 'published',
     isDeleted: { $ne: true },
     publishedAt: { $lte: new Date() },

@@ -1,11 +1,12 @@
 const Blog = require('../models/Blog');
 const User = require('../models/User');
 const { BLOG_CATEGORIES } = require('../utils/blog');
-const { getEligiblePublicBlogQuery } = require('../utils/blog-canonical');
+const { getSearchIndexablePublicBlogQuery } = require('../utils/blog-canonical');
 const { getTopWriters } = require('./blog-top-writers.service');
 const { formatBlogAuthorName } = require('../utils/blog-author');
 
 const BLOG_PAGE_SIZE = 12;
+const MIN_INDEXABLE_CATEGORY_POSTS = 3;
 const BLOG_SORTS = new Set(['latest', 'oldest', 'popular']);
 const BLOG_AUTHOR_FIELDS = 'displayName firstName lastName avatarUrl authorSlug authorRole authorBio';
 const BLOG_CARD_FIELDS = 'title slug excerpt category customCategory tags coverImageUrl readingTime views trendingScore likesCount commentsCount featured publishedAt createdAt';
@@ -22,7 +23,7 @@ async function buildPublicBlogListPage(queryParams = {}, options = {}) {
   const authorProfile = options.authorProfile || null;
   const categorySlug = String(options.categorySlug || '').trim();
   const baseUrl = String(options.baseUrl || '').trim().replace(/\/+$/, '');
-  const query = getEligiblePublicBlogQuery({ status: 'published', isDeleted: { $ne: true } });
+  const query = getSearchIndexablePublicBlogQuery({ status: 'published', isDeleted: { $ne: true } });
 
   if (filters.category) query.category = filters.category;
   if (filters.author) query.authorId = filters.author;
@@ -50,7 +51,7 @@ async function buildPublicBlogListPage(queryParams = {}, options = {}) {
 
   const [spotlightCandidate, availableCategoriesRaw, selectedAuthorUser] = await Promise.all([
     spotlightQuery || Promise.resolve(null),
-    Blog.distinct('category', getEligiblePublicBlogQuery({ status: 'published', isDeleted: { $ne: true } })),
+    Blog.distinct('category', getSearchIndexablePublicBlogQuery({ status: 'published', isDeleted: { $ne: true } })),
     filters.author
       ? User.findById(filters.author).select(BLOG_AUTHOR_FIELDS).lean()
       : Promise.resolve(null)
@@ -88,6 +89,7 @@ async function buildPublicBlogListPage(queryParams = {}, options = {}) {
   const isAuthorProfile = listingKind === 'author' && Boolean(authorProfile?.authorSlug);
   const isStableCategoryPage = listingKind === 'category' && Boolean(categorySlug) && Boolean(filters.category);
   const isThinFilteredListing = (hasDiscoveryFilters && !isAuthorProfile && !isStableCategoryPage)
+    || (isStableCategoryPage && totalMatchingPosts < MIN_INDEXABLE_CATEGORY_POSTS)
     || filters.sort !== 'latest'
     || currentPage > 1;
   const spotlight = showCommunityModules && spotlightCandidate

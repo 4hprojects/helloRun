@@ -1,6 +1,7 @@
 'use strict';
 
 const { sanitizeHtml, htmlToPlainText } = require('../utils/sanitize');
+const { insertEvidence } = require('./run-proof-evidence');
 
 const CANONICAL_SLUG = 'why-a-virtual-run-submission-may-be-rejected';
 
@@ -223,8 +224,23 @@ const REQUIRED_LINKS = Object.freeze([
   'ico.org.uk/for-organisations'
 ]);
 
+const EVIDENCE_SECTIONS = Object.freeze([
+  {
+    beforeHeading: 'Why screenshot evidence may need correction',
+    label: 'Anonymized rejected proof examples',
+    images: ['wrongActivity', 'duplicate'],
+    note: 'Both screenshots are readable, but neither could count. The [lessons from reviewing real proof submissions](/blog/virtual-run-proof-submission-lessons) explain more of these decisions.'
+  },
+  {
+    beforeHeading: 'GPS interruptions, treadmills, and device disagreements',
+    label: 'Submitted values compared with a screenshot',
+    images: ['reviewComparison'],
+    note: 'The comparison is a signal for the reviewer, who makes the final decision. To avoid capture mistakes, see [common GPS screenshot problems](/blog/common-gps-screenshot-problems-virtual-run).'
+  }
+]);
+
 function buildArticlePayload(existingPost = {}) {
-  const contentHtml = sanitizeHtml(RAW_CONTENT_HTML);
+  const contentHtml = insertEvidence(sanitizeHtml(RAW_CONTENT_HTML), EVIDENCE_SECTIONS);
   const contentText = htmlToPlainText(contentHtml);
   const coverImageUrl = String(existingPost.coverImageUrl || '').trim();
   const payload = {

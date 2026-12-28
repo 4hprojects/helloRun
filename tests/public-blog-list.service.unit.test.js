@@ -16,7 +16,7 @@ const {
 const { getBlogArticlePresentation } = require('../src/services/public-blog-presentation.service');
 const { getEligiblePublicBlogQuery, getSearchIndexablePublicBlogQuery } = require('../src/utils/blog-canonical');
 
-test('public listings include reviewed noindex articles while sitemap queries require indexing review', () => {
+test('the eligible query allows reviewed noindex articles while the search-indexable query requires indexing review', () => {
   const listingQuery = JSON.stringify(getEligiblePublicBlogQuery({ status: 'published' }));
   const sitemapQuery = JSON.stringify(getSearchIndexablePublicBlogQuery({ status: 'published' }));
 

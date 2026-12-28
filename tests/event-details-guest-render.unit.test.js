@@ -21,6 +21,7 @@ const path = require('node:path');
 const {
   buildPublicEventView,
   buildPublicEventSeo,
+  isFinishedEvent,
   renderEventDetailsContent
 } = require('../src/utils/event-public-view');
 
@@ -71,6 +72,7 @@ stub('../src/controllers/page/_shared', {
   // Keep the view builders REAL — they are part of the render path under test.
   buildPublicEventView,
   buildPublicEventSeo,
+  isFinishedEvent,
   renderEventDetailsContent,
   logger: { warn() {}, error() {}, info() {} }
 });
@@ -92,6 +94,8 @@ function createGuestReqRes() {
   const res = {
     locals: { user: null }, // signed-out visitor
     statusCode: 200,
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
     status(code) { this.statusCode = code; return this; },
     render(view, options) { captured.view = view; captured.options = options; return this; }
   };
@@ -108,4 +112,8 @@ test('getEventDetails renders the event page for a signed-out visitor without th
   assert.equal(captured.options.event.slug, 'move-more-challenge-2026');
   // Runner-specific state must be absent for a guest.
   assert.equal(captured.options.runnerEventState, null);
+  // The mock event ended in February 2026, so it stays viewable but out of search and ads.
+  assert.equal(res.headers['X-Robots-Tag'], 'noindex, follow');
+  assert.equal(captured.options.seo.robots, 'noindex, follow');
+  assert.equal(res.locals.ads.loadConsentScript, false);
 });
