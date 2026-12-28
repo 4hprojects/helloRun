@@ -11,6 +11,9 @@
 .yim-page .btn-primary { background: var(--yim-action); color: #fffdf8; border-color: var(--yim-action); }
 .yim-page .btn-outline { color: var(--yim-ink); background: var(--yim-surface); border-color: #94a3b8; }
 .yim-page :is(a, button, input, select, summary):focus-visible { outline: 3px solid #075f87; outline-offset: 4px; }
+.yim-page :is(a, button, input, select, summary) { scroll-margin-block: 96px; }
+/* Shared button rules use !important; dark panels need a contrasting indicator. */
+.yim-hero .btn:focus, .yim-slide .btn:focus { outline: 3px solid #fffdf8 !important; outline-offset: 4px; }
 .yim-context { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: .875rem; color: var(--yim-muted); margin: 0 0 24px; }
 .yim-hero { background: #075f87; color: #fffdf8; padding: 32px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 32px; margin-bottom: 32px; }
 .yim-hero strong { display: block; font-size: clamp(3rem, 9vw, 5rem); line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -.03em; overflow-wrap: anywhere; }
@@ -62,4 +65,4 @@
   .yim-preview-wrap { position: static; grid-row: 1; }
   .yim-page :is(th, td) { padding: 8px 4px; font-size: .75rem; }
 }
-@media (prefers-reduced-motion: reduce) { .yim-page *, .yim-page *::before, .yim-page *::after { animation: none; transition: none; scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .yim-page *, .yim-page *::before, .yim-page *::after { animation: none; transition: none; scroll-behavior: auto; } }
