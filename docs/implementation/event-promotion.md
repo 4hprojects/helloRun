@@ -32,7 +32,7 @@ Organisers and admins can email runner audiences about upcoming events directly 
 | 6 | Refinement: event-promotion opt-out UI, unsubscribe route, opt-out-aware recipient preview/send | ✅ Done | Jul 3, 2026 |
 | 7 | Refinement: campaign outcome counts for sent/skipped/suppressed/failed/queued sends | ✅ Done | Jul 3, 2026 |
 | 8 | Admin selected email recipient mode for `/admin/promote` | ✅ Done | Jul 3, 2026 |
-| 9 | Admin daily promotion queue, 20 emails/day shared | ✅ Done, not deployed | Dec 29, 2026 |
+| 9 | Admin daily promotion queue, 20 emails/day shared | ✅ Done, live | Dec 29, 2026 |
 
 ---
 

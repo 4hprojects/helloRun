@@ -125,8 +125,8 @@ core platform:
   atomic same-day duplicate prevention, hardened email URLs/subjects, and
   direct admin/organizer route coverage. Admin campaigns now queue their full
   audience and send up to 20 emails per day in total, split evenly between active
-  campaigns, with cancellation. The queue is repository-complete but not deployed;
-  a supervised deployed provider send remains pending;
+  campaigns, with cancellation. The queue is live, and its first production campaign stopped at
+  20 on December 29. The next daily batch, after 9:00 AM December 30, is unconfirmed;
 - event scheduling now interprets organizer wall-clock input in Asia/Manila
   independently of the Node process timezone. Critical registration, dashboard,
   history, and confirmation-email times show confirmed runner-local and official

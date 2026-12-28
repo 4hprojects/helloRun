@@ -104,6 +104,9 @@ test('admin preview excludes opt-outs, queues the full audience, and supports ca
   // No provider key is set in this test, so nobody is emailed and everyone keeps waiting.
   assert.equal(liveCampaign.waitingCount, 2);
   assert.match(live.queue.pausedReason, /not configured/);
+  const usage = await DailyEmailUsage.findOne({ dateKey: fixture.dateKey, provider: 'resend' }).lean();
+  assert.equal(live.queue.platformSent, usage.sentCount);
+  assert.equal(live.queue.platformLimit, 1);
 
   const supportCookie = await login(fixture.support.email, fixture.password);
   assert.equal((await postForm(`/admin/promote/${campaign._id}/cancel`, supportCookie, {})).status, 403);

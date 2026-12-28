@@ -176,6 +176,9 @@ test('admin promote page exposes a full-admin promotion queue card', () => {
   assert.match(model, /processedCount/);
 
   assert.match(view, /id="live-status-card"/);
+  assert.match(controller, /queue: \{\s*\.\.\.platformUsage/);
+  assert.match(view, /platformUsedEl\.textContent = queue\.platformSent/);
+  assert.match(view, /platformLimitEl\.textContent = queue\.platformLimit/);
   assert.match(view, /Promotion Queue/);
   assert.match(view, /\/admin\/promote\/live\?/);
   assert.match(view, /data-campaign-id="<%= c\._id %>"/);

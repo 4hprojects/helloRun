@@ -38,7 +38,7 @@ pending:
 
 Update, December 29, 2026: admin campaigns no longer stop at the platform quota. They
 queue the full audience and send up to 20 emails per Manila day in total. See the
-[implementation record](../../implementation/event-promotion.md). This is not deployed.
+[implementation record](../../implementation/event-promotion.md). This is live.
 
 The existing audience meanings were not expanded or reinterpreted. Geographic
 or interest segmentation remains a future product decision, not an implicit
