@@ -1,0 +1,106 @@
+<%# Homepage hero carousel. Expects a non-empty `slides` array from getHomepageLeaderboardSlides(). %>
+<aside class="home-leaderboard" aria-label="Active and upcoming event standings"<% if (slides.length > 1) { %> aria-roledescription="carousel" data-leaderboard-carousel<% } %>>
+  <div class="home-leaderboard-track" data-leaderboard-track>
+    <% slides.forEach((slide, index) => { %>
+      <section class="home-leaderboard-slide home-leaderboard-slide-<%= slide.type %>" data-leaderboard-slide data-slide-title="<%= slide.eventTitle %>" role="group"<% if (slides.length > 1) { %> aria-roledescription="slide"<% } %> aria-label="<%= index + 1 %> of <%= slides.length %>: <%= slide.eventTitle %>">
+        <header class="home-leaderboard-header">
+          <div class="home-leaderboard-utility">
+            <span class="home-leaderboard-lifecycle home-leaderboard-lifecycle-<%= slide.lifecycle %>"><%= slide.lifecycleLabel %></span>
+            <% if (slide.type === 'standings') { %>
+              <span class="home-leaderboard-verified"><i data-lucide="badge-check" aria-hidden="true"></i>Verified results</span>
+            <% } %>
+          </div>
+          <h2><%= slide.eventTitle %></h2>
+          <% if (slide.type === 'standings') { %>
+            <p class="home-leaderboard-context"><%= slide.rankingExplanation %></p>
+          <% } %>
+        </header>
+
+        <% if (slide.type === 'standings') { %>
+          <div class="home-leaderboard-table-wrap">
+            <table class="home-leaderboard-table">
+              <caption>Top verified standings for <%= slide.eventTitle %><% if (slide.categoryLabel) { %>, <%= slide.categoryLabel %><% } %></caption>
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Runner</th>
+                  <th scope="col">Verified result</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% slide.entries.forEach((entry) => { %>
+                  <tr>
+                    <td class="home-leaderboard-rank-cell"><span class="home-leaderboard-rank home-leaderboard-rank-<%= entry.rank %>"><%= entry.rank %></span></td>
+                    <th scope="row" class="home-leaderboard-runner"><%= entry.runnerName %></th>
+                    <td class="home-leaderboard-metrics">
+                      <strong><%= entry.primaryMetric %></strong>
+                      <% if (entry.secondaryMetric) { %><small><%= entry.secondaryMetric %></small><% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <% if (slide.lastUpdatedAt) { %>
+            <p class="home-leaderboard-updated">Updated <time datetime="<%= new Date(slide.lastUpdatedAt).toISOString() %>"><%= slide.lastUpdatedLabel %></time></p>
+          <% } %>
+        <% } else { %>
+          <ul class="home-leaderboard-details">
+            <li><i data-lucide="calendar" aria-hidden="true"></i><span><%= slide.dateLabel %></span></li>
+            <li><i data-lucide="map-pin" aria-hidden="true"></i><span><%= slide.modeLabel %></span></li>
+            <li><i data-lucide="flag" aria-hidden="true"></i><span><%= slide.distanceLabel %></span></li>
+            <li><i data-lucide="clock-3" aria-hidden="true"></i><span><%= slide.registrationHelper %></span></li>
+          </ul>
+          <% if (slide.bannerUrl) { %>
+            <div class="home-leaderboard-banner"><img src="<%= slide.bannerUrl %>" alt="" data-fallback-src="/images/helloRun-icon.webp"></div>
+          <% } %>
+          <div class="home-leaderboard-empty">
+            <% if (slide.hasVerifiedResults) { %>
+              <strong>Standings are not available yet.</strong>
+            <% } else { %>
+              <strong>No verified results yet.</strong>
+              <% if (!slide.isRegistrationClosed) { %><span>Be the first on the board.</span><% } %>
+            <% } %>
+          </div>
+        <% } %>
+
+        <footer class="home-leaderboard-footer">
+          <% if (slide.type === 'standings') { %>
+            <a href="<%= slide.href %>" class="home-leaderboard-link" aria-label="View full standings for <%= slide.eventTitle %>">
+              <span>View full standings</span>
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </a>
+            <% if (slide.isRegistrationOpen) { %>
+              <a href="<%= slide.eventHref %>" class="home-leaderboard-link home-leaderboard-link-primary" aria-label="Join event: <%= slide.eventTitle %>">Join event</a>
+            <% } %>
+          <% } else { %>
+            <a href="<%= slide.eventHref %>" class="home-leaderboard-link<%= slide.isRegistrationOpen ? ' home-leaderboard-link-primary' : '' %>" aria-label="<%= slide.isRegistrationOpen ? 'View & register' : 'View event' %>: <%= slide.eventTitle %>">
+              <span><%= slide.isRegistrationOpen ? 'View & register' : 'View event' %></span>
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </a>
+          <% } %>
+        </footer>
+      </section>
+    <% }) %>
+  </div>
+
+  <% if (slides.length > 1) { %>
+    <div class="home-leaderboard-controls" data-leaderboard-controls hidden>
+      <button type="button" class="home-leaderboard-control" data-leaderboard-toggle aria-label="Pause automatic slides">
+        <span class="home-leaderboard-icon-pause"><i data-lucide="pause" aria-hidden="true"></i></span>
+        <span class="home-leaderboard-icon-play"><i data-lucide="play" aria-hidden="true"></i></span>
+      </button>
+      <div class="home-leaderboard-dots">
+        <% slides.forEach((slide, index) => { %>
+          <button type="button" class="home-leaderboard-dot" data-leaderboard-dot aria-label="Show event <%= index + 1 %>: <%= slide.eventTitle %>"></button>
+        <% }) %>
+      </div>
+      <span class="home-leaderboard-count" aria-hidden="true"><span data-leaderboard-current>1</span> / <%= slides.length %></span>
+      <div class="home-leaderboard-steps">
+        <button type="button" class="home-leaderboard-control" data-leaderboard-prev aria-label="Previous event"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+        <button type="button" class="home-leaderboard-control" data-leaderboard-next aria-label="Next event"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <p class="home-sr-only" data-leaderboard-status aria-live="polite" aria-atomic="true"></p>
+  <% } %>
+</aside>

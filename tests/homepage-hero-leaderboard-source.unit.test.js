@@ -2,74 +2,110 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const ejs = require('ejs');
 
 const ROOT = path.resolve(__dirname, '..');
+const read = (relativePath) => fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
+const PARTIAL = path.join(ROOT, 'src/views/pages/partials/home-leaderboard-carousel.ejs');
+const render = (slides) => ejs.renderFile(PARTIAL, { slides });
 
-test('homepage hero renders a scoped leaderboard and retains a card-free fallback', () => {
-  const view = fs.readFileSync(path.join(ROOT, 'src/views/pages/home.ejs'), 'utf8');
+const base = {
+  eventTitle: 'Tom & Bea <Run>',
+  eventSlug: 'run',
+  eventHref: '/events/run',
+  lifecycle: 'active',
+  lifecycleLabel: 'Active',
+  dateLabel: 'Dec 1, 2026 – Dec 31, 2026',
+  modeLabel: 'Virtual',
+  distanceLabel: '10K',
+  registrationHelper: 'Registration closes in 2 days.',
+  isRegistrationOpen: true,
+  isRegistrationClosed: false
+};
+const standings = {
+  ...base,
+  type: 'standings',
+  href: '/events/run/leaderboard?distance=10K',
+  categoryLabel: '10K',
+  rankingExplanation: 'Ranked by fastest verified time.',
+  lastUpdatedAt: '2026-12-20T08:00:00Z',
+  lastUpdatedLabel: 'Dec 20, 2026',
+  entries: [{ rank: 1, runnerName: 'Ari S.', primaryMetric: '00:44:00', secondaryMetric: '4:24/km' }]
+};
+const eventOnly = { ...base, type: 'event', hasVerifiedResults: false };
 
-  assert.match(view, /homeLeaderboard \? ' has-leaderboard' : ''/);
-  assert.match(view, /if \(homeLeaderboard\)/);
-  assert.match(view, /Verified results/);
-  assert.match(view, /homeLeaderboard\.eventTitle/);
-  assert.match(view, /homeLeaderboard\.categoryLabel/);
-  assert.match(view, /homeLeaderboard\.rankingExplanation/);
-  assert.match(view, /homeLeaderboard\.entries\.forEach/);
-  assert.match(view, /<table class="home-leaderboard-table">/);
-  assert.match(view, /<caption>Top verified standings for/);
-  assert.match(view, /aria-label="Top <%= homeLeaderboard\.entries\.length %> verified standings; scroll for more results"/);
-  assert.match(view, /scope="col">Rank/);
-  assert.match(view, /scope="row" class="home-leaderboard-runner"/);
-  assert.match(view, /View full standings/);
-  assert.doesNotMatch(view, /home-leaderboard-trophy/);
-  assert.doesNotMatch(view, /home-leaderboard-live-dot/);
-  assert.doesNotMatch(view, /home-leaderboard-entry/);
-  assert.doesNotMatch(view, /hero-result-card/);
-  assert.doesNotMatch(view, /June Active Quest 5K/);
+test('homepage hero includes the carousel only when slides exist', () => {
+  const view = read('src/views/pages/home.ejs');
+  assert.match(view, /homeLeaderboardSlides\.length \? ' has-leaderboard' : ''/);
+  assert.match(view, /if \(homeLeaderboardSlides\.length\)[\s\S]*include\('\.\/partials\/home-leaderboard-carousel'/);
+});
+
+test('three slides render standings, event details and hidden-until-ready controls', async () => {
+  const html = await render([standings, eventOnly, { ...eventOnly, lifecycle: 'upcoming', lifecycleLabel: 'Upcoming' }]);
+
+  assert.equal((html.match(/data-leaderboard-slide /g) || []).length, 3);
+  assert.equal((html.match(/data-leaderboard-dot /g) || []).length, 3);
+  assert.match(html, /data-leaderboard-controls hidden/);
+  assert.match(html, /aria-label="Pause automatic slides"/);
+  assert.match(html, /<caption>Top verified standings for/);
+  assert.match(html, /View full standings/);
+  assert.match(html, />Join event</);
+  assert.match(html, /No verified results yet\.[\s\S]*Be the first on the board\./);
+  assert.match(html, /View &amp; register/);
+  assert.match(html, /Tom &amp; Bea &lt;Run&gt;/);
+  assert.doesNotMatch(html, /<Run>/);
+});
+
+test('a single slide renders without carousel controls', async () => {
+  const html = await render([standings]);
+  assert.doesNotMatch(html, /data-leaderboard-carousel|data-leaderboard-controls|aria-roledescription/);
+});
+
+test('closed registration removes joining prompts', async () => {
+  const closed = { isRegistrationOpen: false, isRegistrationClosed: true };
+  const html = await render([{ ...standings, ...closed }, { ...eventOnly, ...closed }]);
+  assert.doesNotMatch(html, /Join event|View &amp; register|Be the first/);
+  assert.match(html, /<span>View event<\/span>/);
+});
+
+test('event slides show a banner only when the event has one', async () => {
+  assert.match(await render([{ ...eventOnly, bannerUrl: '/uploads/run.webp' }]), /<img src="\/uploads\/run\.webp" alt=""/);
+  assert.doesNotMatch(await render([eventOnly]), /<img/);
+});
+
+test('withheld standings do not claim there are no results', async () => {
+  const html = await render([{ ...eventOnly, hasVerifiedResults: true }]);
+  assert.match(html, /Standings are not available yet\./);
+  assert.doesNotMatch(html, /No verified results yet/);
 });
 
 test('homepage controller degrades leaderboard failures without failing the page', () => {
-  const controller = fs.readFileSync(path.join(ROOT, 'src/controllers/page/home.controller.js'), 'utf8');
-
-  assert.match(controller, /getHomepageLeaderboard\(\)\.catch/);
-  assert.match(controller, /return null/);
-  assert.match(controller, /homeLeaderboard/);
+  const controller = read('src/controllers/page/home.controller.js');
+  assert.match(controller, /getHomepageLeaderboardSlides\(\{ now \}\)\.catch[\s\S]*return \[\];/);
 });
 
-test('homepage leaderboard is scoped to the 2026K event', () => {
-  const service = fs.readFileSync(path.join(ROOT, 'src/services/leaderboard.service.js'), 'utf8');
-
-  assert.match(service, /HOMEPAGE_LEADERBOARD_EVENT_SLUG = '2026k-hellorun-challenge-4'/);
-  assert.match(service, /eventSlug: HOMEPAGE_LEADERBOARD_EVENT_SLUG/);
-  assert.match(service, /const challengeConfig = resolveChallengeConfig\(event\)/);
-  assert.match(service, /challengeConfig\.accumulated[\s\S]*\? 'accumulated_challenge'/);
+test('homepage leaderboard is not tied to one event', () => {
+  assert.doesNotMatch(read('src/services/leaderboard.service.js'), /2026k-hellorun-challenge/);
 });
 
-test('homepage leaderboard CSS provides a compact responsive sports table', () => {
-  const css = fs.readFileSync(path.join(ROOT, 'src/public/css/helloRun.css'), 'utf8');
-
-  assert.match(css, /\.hero-container\.has-leaderboard[\s\S]*grid-template-columns/);
-  assert.match(css, /@media \(max-width: 1199px\)[\s\S]*\.hero-container\.has-leaderboard[\s\S]*display: block/);
-  assert.match(css, /\.home-leaderboard\s*\{[\s\S]*max-width:\s*430px/);
-  assert.match(css, /\.home-leaderboard-table\s*\{[\s\S]*table-layout:\s*fixed/);
-  assert.match(css, /\.home-leaderboard-table-wrap\s*\{[\s\S]*max-height:\s*314px;[\s\S]*overflow-y:\s*auto/);
-  assert.match(css, /\.home-leaderboard-table thead\s*\{[\s\S]*position:\s*sticky/);
-  assert.match(css, /\.home-leaderboard-table tbody tr \+ tr th,[\s\S]*border-top:/);
-  assert.match(css, /\.home-leaderboard-rank-1[\s\S]*\.home-leaderboard-rank-2[\s\S]*\.home-leaderboard-rank-3/);
-  assert.match(css, /\.home-leaderboard h2\s*\{[\s\S]*padding:\s*0;[\s\S]*text-align:\s*left/);
-  assert.match(css, /\.home-leaderboard h2::after\s*\{[\s\S]*display:\s*none/);
-  assert.match(css, /\.hero \.home-leaderboard-context\s*\{[\s\S]*font-size:\s*0\.72rem/);
-  assert.match(css, /\.home-leaderboard-link\s*\{[\s\S]*min-height:\s*44px/);
-  assert.match(css, /@media \(max-width: 480px\)[\s\S]*\.home-leaderboard-table thead th:last-child[\s\S]*width:\s*45%/);
+test('carousel script supports pausing, reduced motion and track-only scrolling', () => {
+  const js = read('src/public/js/main.js');
+  const source = js.slice(js.indexOf('function initLeaderboardCarousel'));
+  assert.match(source, /prefers-reduced-motion: reduce/);
+  assert.match(source, /track\.scrollTo/);
+  assert.match(source, /slide\.inert = /);
+  assert.match(source, /IntersectionObserver/);
+  assert.doesNotMatch(source, /\.scrollIntoView\(/);
 });
 
-test('desktop hero balances two-line copy against the fixed-width standings card', () => {
-  const css = fs.readFileSync(path.join(ROOT, 'src/public/css/helloRun.css'), 'utf8');
-
+test('homepage CSS keeps the balanced hero, AA highlight colour and left-aligned underline', () => {
+  const css = read('src/public/css/helloRun.css');
+  assert.match(css, /\.highlight\s*\{\s*color: var\(--home-orange\)/);
+  assert.match(css, /\.section-title-left::after\s*\{\s*left: 0;\s*transform: none/);
   assert.match(css, /\.hero-container\.has-leaderboard\s*\{[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\) 430px/);
-  assert.match(css, /\.hero-container\.has-leaderboard \.hero-text\s*\{[\s\S]*text-align:\s*left/);
-  assert.match(css, /\.hero-container\.has-leaderboard \.hero-title \.highlight\s*\{[\s\S]*display:\s*block;[\s\S]*white-space:\s*nowrap/);
-  assert.match(css, /\.hero-container\.has-leaderboard \.hero-cta-row\s*\{[\s\S]*justify-content:\s*flex-start/);
-  assert.match(css, /@media \(max-width: 1199px\)[\s\S]*\.hero-container\.has-leaderboard \.hero-text[\s\S]*text-align:\s*center/);
-  assert.match(css, /@media \(max-width: 1199px\)[\s\S]*\.hero-container\.has-leaderboard \.hero-title \.highlight[\s\S]*white-space:\s*normal/);
+  assert.match(css, /@media \(max-width: 1199px\)[\s\S]*\.hero-container\.has-leaderboard\s*\{\s*display: block/);
+  assert.match(css, /\.home-leaderboard-track\s*\{[\s\S]*?scroll-snap-type: x mandatory/);
+  assert.match(css, /\.home-leaderboard-control,\s*\.home-leaderboard-dot\s*\{[\s\S]*?width: 44px;\s*height: 44px/);
+  assert.match(css, /\.home-leaderboard-link\s*\{[^}]*min-height: 44px/);
+  assert.doesNotMatch(css, /max-height: 314px/);
 });
