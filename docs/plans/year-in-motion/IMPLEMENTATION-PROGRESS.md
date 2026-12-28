@@ -13,7 +13,7 @@ Status: implementation started on 2026-12-24. Canonical owner: ROADMAP YIM-01.
 | 5 Goals/achievements | passed | 2026-12-24: owner/version/CSRF/concurrency and independent 2027K tests; dual-target completion date fixture | Real local PostgreSQL earned/revoked award parity passes |
 | 6 Campaign | passed | 2026-12-27: real signup persistence/rejection/retry proof; consent-off, expiry and outage fixtures pass | Retention and activation approval required |
 | 7 Hardening | passed | 2026-12-27: 17 isolated feature integration tests and 22 focused units pass; ownership, CSRF, versions, leases, quotas, deletion and PWA exclusion | Real local PostgreSQL audit/awards and Redis interoperability pass; production remains gated |
-| 8 Release ready | in progress | 2026-12-27: 2,948 local units, 584 isolated integrations and 61 smoke checks pass without failures/skips; 30 browser scenarios; synthetic PNG/QR/query/rollback evidence; review PR uses existing CI | Local review package complete. Remote staging, Safari/devices/assistive technology, policy, production migration/deploy and activation require owner action |
+| 8 Release ready | blocked | 2026-12-28: 3,037 units, 580 general integrations, 48 dedicated OCR integrations, 61 smoke checks, 14 real-store checks, 51 browser scenarios and eight QR decodes pass; CI green on f2464ce | Automated local rehearsal complete. Owner accepted no-staging substitute. Physical Safari/human screen reader unavailable; merge-with-flags-off exception requested. Production activation remains separate |
 Allowed states: not started, in progress, blocked, failed, passed. A passing gate requires actual evidence. Record date, tests, failures, next phase and commit hash per update.
 
 ## Phase 8 continuation — December 28, 2026
@@ -27,3 +27,10 @@ browser coverage is 51 scenarios: Chromium 15, Firefox 15, WebKit 15 and native
 Firefox 200% browser zoom six. Physical Safari and human screen-reader usability
 remain unavailable; the isolated AT-SPI guard stopped before reading unowned apps.
 These are activation gates, not claimed passes. Production remains untouched.
+
+Final clean general regression: 580 tests pass, zero failures/skipped tests. Seven
+OCR suite safety guards are covered by the separate 48-test OCR invocation.
+Warm 9,001-row summary p95 is 359.70 ms (20 samples after five warmups; Redis off);
+real HTTP export p95 is 934.99 ms (four samples). These are local measurements.
+No unresolved automated test failure remains. Main is unchanged pending the
+requested manual-check exception; switches and production data remain untouched.

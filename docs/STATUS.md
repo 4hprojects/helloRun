@@ -19,7 +19,8 @@ security and performance evidence is available in the
 PostgreSQL award/audit, Redis, binary backup/restore and 51 automated browser
 scenarios pass. Physical Safari and human screen-reader checks remain unavailable.
 Production migration, manual activation checks and activation remain owner gates
-under YIM-01; main push is conditional on final regression and gate review.
+under YIM-01; 3,037 units, 580 general integrations, 48 OCR integrations and 61 smoke checks
+pass. Main push awaits the requested manual-check exception; production stays off.
 
 **Forward priorities and the tracked checklist:** [ROADMAP.md](ROADMAP.md)
 

@@ -55,8 +55,10 @@ The [phase 8 real-store rehearsal](phase8-stack.json) passes 14 checks against
 dedicated local MongoDB 7, PostgreSQL 16 and Redis 7. It proves real PostgreSQL
 award/revocation, audit idempotency, transactional identity correction, Redis cache
 isolation/invalidation and quota sharing, audited flag rollback, PostgreSQL outage
-fail-closed behavior, stalled-Redis fallback and scoped deletion. Eight simultaneous
-preview requests admit two renders and reject six. No remote staging exists; owner
+fail-closed behavior, stalled-Redis fallback and scoped deletion. Eight concurrent
+preview requests complete three renders and reject five in the latest run; slots
+may be reused as renders finish. The focused limiter fixture proves a maximum of
+two active renders. No remote staging exists; owner
 approved this isolated substitute. Local proof does not establish production capacity.
 
 ## Performance and migration proof
@@ -95,3 +97,8 @@ claim now receives 60 seconds from its own claim time. Production child-process
 testing proves automatic collection/index DDL is off for seven feature-owned or
 augmented models. WebKit exposed low-contrast focus on blue buttons and sticky-nav
 interception; scoped focus, scroll margin and reduced-motion fixes pass.
+
+Final clean regression: 3,037 unit tests, 580 general integration tests, 48 dedicated
+OCR integration tests and 61 smoke checks pass. No unresolved automated failures.
+Warm source summary p95 is 359.70 ms; real HTTP export p95 is 934.99 ms.
+See the verification record for environment guards, CI skips and manual gates.
