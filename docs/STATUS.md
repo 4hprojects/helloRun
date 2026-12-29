@@ -123,6 +123,9 @@ May Active Quest 2027 was published December 30, 2026. Registration opens
 April 24, 2027. See
 [the release runbook](operations/active-quest/may-2027-release-runbook.md) (REL-30).
 
+Manggagawa Run 2027 (May 1 to 7) is prepared for publication. See
+[operations/manggagawa-run](operations/manggagawa-run/README.md) (REL-31).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.
