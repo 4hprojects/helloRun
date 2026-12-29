@@ -19,11 +19,23 @@ const ROOT = path.resolve(__dirname, '../..');
 const PREFIX = CAMPAIGN.slug;
 const LOGO_PATH = path.join(ROOT, 'assets/events/active-quest/active-quest-logo.webp');
 const HELLORUN_LOGO_PATH = path.join(ROOT, 'src/public/images/helloRun-icon.png');
-const COLOR = Object.freeze({
-  navy: '#0b1b3a', dusk: '#1f3566', amber: '#ffb000', gold: '#ffd36b', ember: '#e8741e', white: '#ffffff'
-});
-const DATES = 'JANUARY 1–31, 2027';
 const DISTANCES = '25K  50K  75K  100K  150K  200K';
+
+/** What one edition changes. `scene` draws the background picture around (cx, horizon). */
+const JANUARY = Object.freeze({
+  slug: PREFIX,
+  month: 'JANUARY',
+  dates: 'JANUARY 1–31, 2027',
+  tagline: CAMPAIGN.tagline,
+  colors: Object.freeze({
+    navy: '#0b1b3a', dusk: '#1f3566', ridge: '#14274f', amber: '#ffb000', gold: '#ffd36b', ember: '#e8741e', white: '#ffffff'
+  }),
+  scene: null
+});
+
+// Set from the edition before drawing.
+let EDITION = JANUARY;
+let COLOR = JANUARY.colors;
 const escapeXml = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function text(x, y, size, value, { fill = COLOR.white, anchor = 'start', spacing = 0, weight = 900 } = {}) {
@@ -41,6 +53,7 @@ function pill(x, y, width, height, label, { fill = COLOR.amber, color = COLOR.na
  * the bottom edge toward it. `horizon` is the y of the sun's centre.
  */
 function sunrise(width, height, cx, horizon, r) {
+  if (EDITION.scene) return EDITION.scene({ width, height, cx, horizon, r, colors: COLOR });
   let rays = '';
   for (let i = 0; i <= 10; i += 1) {
     const angle = Math.PI + (i / 10) * Math.PI;
@@ -56,7 +69,7 @@ function sunrise(width, height, cx, horizon, r) {
   return `<circle cx="${cx}" cy="${horizon}" r="${r * 1.9}" fill="url(#glow)"/>
     <path d="${rays}" stroke="${COLOR.gold}" stroke-width="${r * 0.08}" stroke-linecap="round"/>
     <circle cx="${cx}" cy="${horizon}" r="${r}" fill="url(#sun)"/>
-    ${ridge(0.12, COLOR.dusk)}${ridge(0.45, '#14274f')}
+    ${ridge(0.12, COLOR.dusk)}${ridge(0.45, COLOR.ridge)}
     <path d="M${cx - r * 0.05} ${horizon + depth * 0.1} C ${cx + r * 0.9} ${horizon + depth * 0.4} ${cx - r * 1.1} ${horizon + depth * 0.6} ${cx - r * 0.75} ${height}
       L ${cx + r * 0.75} ${height} C ${cx - r * 0.45} ${horizon + depth * 0.6} ${cx + r * 1.15} ${horizon + depth * 0.4} ${cx + r * 0.05} ${horizon + depth * 0.1} Z" fill="${COLOR.amber}"/>
     <path d="M${cx} ${horizon + depth * 0.1} C ${cx + r * 1.02} ${horizon + depth * 0.4} ${cx - r * 0.78} ${horizon + depth * 0.6} ${cx} ${height}"
@@ -101,10 +114,10 @@ function coverDesign() {
     height: 600,
     logos: [logo(296, 22, 150), mark.logo],
     body: `${sunrise(1800, 600, 1290, 390, 185)}${mark.markup}
-      ${text(300, 262, 118, 'JANUARY')}
+      ${text(300, 262, 118, EDITION.month)}
       ${text(300, 376, 118, '2027', { fill: COLOR.amber })}
-      ${text(304, 432, 34, CAMPAIGN.tagline, { fill: COLOR.gold })}
-      ${text(304, 476, 27, `${DATES}  •  25K–200K`, { spacing: 1 })}
+      ${text(304, 432, 34, EDITION.tagline, { fill: COLOR.gold })}
+      ${text(304, 476, 27, `${EDITION.dates}  •  25K–200K`, { spacing: 1 })}
       ${pill(300, 500, 350, 58, 'FREE REGISTRATION')}
       ${pill(668, 500, 270, 58, 'hellorun.online', { fill: COLOR.white })}`
   };
@@ -118,11 +131,11 @@ function posterDesign() {
     height: 1620,
     logos: [logo(410, 26, 260), mark.logo],
     body: `${sunrise(1080, 1620, 540, 1105, 240)}
-      ${text(540, 430, 180, 'JANUARY', mid)}
+      ${text(540, 430, 180, EDITION.month, mid)}
       ${text(540, 600, 180, '2027', { ...mid, fill: COLOR.amber })}
-      ${text(540, 672, 46, CAMPAIGN.tagline, { ...mid, fill: COLOR.gold })}
+      ${text(540, 672, 46, EDITION.tagline, { ...mid, fill: COLOR.gold })}
       <rect x="60" y="1250" width="960" height="250" rx="40" fill="${COLOR.navy}" opacity="0.92"/>
-      ${text(540, 1318, 52, DATES, mid)}
+      ${text(540, 1318, 52, EDITION.dates, mid)}
       ${text(540, 1378, 40, DISTANCES, { ...mid, fill: COLOR.gold })}
       ${pill(230, 1404, 620, 82, 'FREE REGISTRATION')}
       ${mark.markup}`
@@ -137,11 +150,11 @@ function squareDesign() {
     height: 1080,
     logos: [logo(56, 26, 170), mark.logo],
     body: `${sunrise(1080, 1080, 540, 750, 145)}${mark.markup}
-      ${text(540, 300, 150, 'JANUARY', mid)}
+      ${text(540, 300, 150, EDITION.month, mid)}
       ${text(540, 440, 150, '2027', { ...mid, fill: COLOR.amber })}
-      ${text(540, 504, 42, CAMPAIGN.tagline, { ...mid, fill: COLOR.gold })}
+      ${text(540, 504, 42, EDITION.tagline, { ...mid, fill: COLOR.gold })}
       <rect x="60" y="820" width="960" height="232" rx="40" fill="${COLOR.navy}" opacity="0.92"/>
-      ${text(540, 882, 46, DATES, mid)}
+      ${text(540, 882, 46, EDITION.dates, mid)}
       ${text(540, 938, 36, DISTANCES, { ...mid, fill: COLOR.gold })}
       ${pill(250, 960, 580, 72, 'FREE REGISTRATION')}`
   };
@@ -156,11 +169,11 @@ function storyDesign() {
     height: 1920,
     logos: [logo(430, 250, 220), mark.logo],
     body: `${sunrise(1080, 1920, 540, 1220, 200)}
-      ${text(540, 630, 180, 'JANUARY', mid)}
+      ${text(540, 630, 180, EDITION.month, mid)}
       ${text(540, 800, 180, '2027', { ...mid, fill: COLOR.amber })}
-      ${text(540, 872, 46, CAMPAIGN.tagline, { ...mid, fill: COLOR.gold })}
+      ${text(540, 872, 46, EDITION.tagline, { ...mid, fill: COLOR.gold })}
       <rect x="60" y="1320" width="960" height="250" rx="40" fill="${COLOR.navy}" opacity="0.92"/>
-      ${text(540, 1388, 52, DATES, mid)}
+      ${text(540, 1388, 52, EDITION.dates, mid)}
       ${text(540, 1448, 40, DISTANCES, { ...mid, fill: COLOR.gold })}
       ${pill(230, 1472, 620, 82, 'FREE REGISTRATION')}
       ${mark.markup}`
@@ -174,10 +187,10 @@ function linkDesign() {
     height: 630,
     logos: [logo(56, 24, 150), mark.logo],
     body: `${sunrise(1200, 630, 930, 410, 170)}${mark.markup}
-      ${text(56, 270, 122, 'JANUARY')}
+      ${text(56, 270, 122, EDITION.month)}
       ${text(56, 388, 122, '2027', { fill: COLOR.amber })}
-      ${text(62, 446, 34, CAMPAIGN.tagline, { fill: COLOR.gold })}
-      ${text(62, 492, 28, `${DATES}  •  25K–200K`, { spacing: 1 })}
+      ${text(62, 446, 34, EDITION.tagline, { fill: COLOR.gold })}
+      ${text(62, 492, 28, `${EDITION.dates}  •  25K–200K`, { spacing: 1 })}
       ${pill(56, 520, 360, 62, 'FREE REGISTRATION')}
       ${pill(434, 520, 250, 62, 'hellorun.online', { fill: COLOR.white })}`
   };
@@ -209,12 +222,14 @@ async function render(design) {
   return sharp(base).composite(layers);
 }
 
-async function buildArtwork({ outputDirectory = path.join(ROOT, 'docs/campaigns', PREFIX) } = {}) {
+async function buildArtwork({ edition = JANUARY, outputDirectory = path.join(ROOT, 'docs/campaigns', edition.slug) } = {}) {
+  EDITION = edition;
+  COLOR = edition.colors;
   fs.mkdirSync(outputDirectory, { recursive: true });
   const files = [];
   for (const [suffix, design] of Object.entries(DESIGNS)) {
     const image = await render(design());
-    const target = path.join(outputDirectory, `${PREFIX}-${suffix}`);
+    const target = path.join(outputDirectory, `${edition.slug}-${suffix}`);
     await (suffix.endsWith('.jpg') ? image.jpeg({ quality: 88, mozjpeg: true }) : image.webp({ quality: 86 })).toFile(target);
     files.push(target);
   }
@@ -231,4 +246,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { PREFIX, buildArtwork };
+module.exports = { PREFIX, JANUARY, buildArtwork };

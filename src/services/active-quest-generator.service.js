@@ -6,7 +6,7 @@ const CertificateTemplate = require('../models/CertificateTemplate');
 const User = require('../models/User');
 const { DEFAULT_WAIVER_TEMPLATE } = require('../utils/waiver');
 const { ACTIVE_QUEST_SERIES_KEY } = require('../config/active-quest');
-const { getJanuaryActiveQuestCampaign } = require('../content/events/january-active-quest-2027');
+const { getActiveQuestCampaign } = require('../content/events/active-quest-campaigns');
 const {
   assertFullAdmin,
   buildSeriesEditionProvenance
@@ -206,7 +206,7 @@ function buildActiveQuestEventPayload({
   content,
   rewardReadiness
 }) {
-  const campaign = getJanuaryActiveQuestCampaign({ year, monthName });
+  const campaign = getActiveQuestCampaign({ year, monthName });
   const categories = provenance.seriesSnapshot.categories.map((category) => ({
     categoryId: `${slug}-${category.key}`,
     name: `${category.targetKm}K ${monthName} ${category.label}`,

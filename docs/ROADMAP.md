@@ -66,6 +66,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-12 | verification pending | S | Kickstart Run 2027 (January 1-14, 2027) was published December 29, 2026. Verify the signed-in flows and the awards. | Registration and proof submission with a real account; one submission selecting Kickstart and another challenge; approval, progress and leaderboard; badges and certificates after January 28. | [Runbook](operations/kickstart-run/README.md) |
 | REL-13 | ready | S | 20.26K Year-End Run: deploy, publish with `npm run event:create-year-end-run-2026`, and verify. | Deployed SHA; dry run and apply output; live event, listing, artwork and sitemap checks; one signed-in registration and submission. | [December changelog](changelog/2026-12-december.md) |
 | REL-14 | verification pending | S | Miles for Learning 2027 (January 18-24, 2027) was published December 29, 2026. Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after February 7. | [Runbook](operations/miles-for-learning/README.md) |
+| REL-15 | verification pending | S | February Active Quest 2027 was published December 29, 2026. Verify registration opening and the signed-in flows. | Registration opens January 25, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after March 14. | [Runbook](operations/active-quest/february-2027-release-runbook.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 

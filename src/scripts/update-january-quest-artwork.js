@@ -28,9 +28,9 @@ const ASSET_FILES = Object.freeze({
   heroPhone: 'hero-phone.webp'
 });
 
-function readAssets(directory) {
+function readAssets(directory, slug = CAMPAIGN.slug) {
   return Object.fromEntries(Object.entries(ASSET_FILES).map(([key, suffix]) => {
-    const name = `${CAMPAIGN.slug}-${suffix}`;
+    const name = `${slug}-${suffix}`;
     const filePath = path.join(directory, name);
     if (!fs.existsSync(filePath)) throw new Error(`Missing asset: ${filePath}`);
     const buffer = fs.readFileSync(filePath);
@@ -48,9 +48,11 @@ function currentImages(event) {
   };
 }
 
-async function replaceArtwork(event, files, uploads = uploadService) {
-  if (!isJanuaryActiveQuestEdition(event) || event.isDeleted) {
-    throw new Error('The event found is not the January Active Quest 2027 edition.');
+async function replaceArtwork(event, files, uploads = uploadService, isEdition = isJanuaryActiveQuestEdition) {
+  if (!isEdition(event) || event.isDeleted) {
+    throw new Error(isEdition === isJanuaryActiveQuestEdition
+      ? 'The event found is not the January Active Quest 2027 edition.'
+      : 'The event found is not the expected Active Quest edition.');
   }
   const userId = event.organizerId;
   const slug = event.slug;

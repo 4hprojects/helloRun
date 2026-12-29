@@ -39,10 +39,10 @@ function snapshot(template) {
 }
 
 /** Applies the edition design to a template document without saving it. */
-async function applyDesign(template, { artworkUrl, badgeUrl }) {
+async function applyDesign(template, { artworkUrl, badgeUrl }, design = DESIGN) {
   if (!artworkUrl || !badgeUrl) throw new Error('The edition hero photo and badge are required.');
   Object.assign(template.assets, { eventArtworkUrl: artworkUrl, backgroundImageUrl: artworkUrl, eventLogoUrl: badgeUrl });
-  return updateTemplate(template, DESIGN);
+  return updateTemplate(template, design);
 }
 
 async function main(argv = process.argv) {

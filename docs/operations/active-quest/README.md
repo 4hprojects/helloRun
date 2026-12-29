@@ -11,3 +11,6 @@ See the [`November 2026 release runbook`](november-2026-release-runbook.md).
 
 January preparation and publication steps are in the
 [`January 2027 release runbook`](january-2027-release-runbook.md).
+
+February publication steps are in the
+[`February 2027 release runbook`](february-2027-release-runbook.md).
