@@ -197,7 +197,8 @@ function buildRenderTemplate(template) {
     id: String(template?._id || ''),
     layoutKey: normalizeLayoutKey(template?.layoutKey, 'verified_achievement'),
     assets: template?.assets || {},
-    content: template?.content || {},
+    // A Mongoose nested object cannot be spread: its fields are lost. Hand on a plain copy.
+    content: template?.content?.toObject?.() || template?.content || {},
     displayOptions: template?.displayOptions || {},
     styleOptions: template?.styleOptions || {}
   };

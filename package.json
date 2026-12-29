@@ -41,6 +41,7 @@
     "event:reconcile-date-copy": "node src/scripts/reconcile-event-date-copy.js",
     "event:create-year-end-run-2026": "node src/scripts/create-year-end-run-2026.js",
     "event:create-kickstart-run": "node src/scripts/create-kickstart-run.js",
+    "event:create-miles-for-learning": "node src/scripts/create-miles-for-learning.js",
     "event:create-bayani-run-2026": "node src/scripts/create-bayani-run-2026.js",
     "event:create-october-active-run-2026": "node src/scripts/create-october-active-run-2026.js",
     "event:update-october-active-run-2026-artwork": "node src/scripts/update-october-active-run-2026-artwork.js",

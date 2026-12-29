@@ -1,5 +1,19 @@
 # December 2026 Changelog
 
+## December 29 — Miles for Learning 2027 and two reward fixes
+
+Added the event builder, artwork source, campaign files and publish command for Miles for
+Learning 2027. Not yet deployed or published.
+
+- Accumulated distance events other than Active Quest now award the finisher,
+  selected-distance and mode badges after final review. A badge is revoked if the verified
+  distance falls below the goal. Past finishers receive the badges after deployment.
+- Certificates now use a template's saved heading, body and footer. These were dropped
+  during rendering, so newly generated or regenerated certificates can read differently.
+  Issued PDFs are not changed.
+- A local rehearsal on loopback databases covered pending, approval, certificate, badges
+  and a repeat run. Registration and proof upload through the web pages were not exercised.
+
 ## December 29 — Blog link previews use a JPEG copy of the artwork
 
 Facebook showed the HelloRun icon when a blog article was shared, although the page already

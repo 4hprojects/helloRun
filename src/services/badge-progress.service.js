@@ -27,6 +27,7 @@ const { resolveAccumulatedTargetDistanceKm } = require('./accumulated-target.ser
 const { ACTIVE_QUEST_SERIES_KEY } = require('../config/active-quest');
 
 const GLOBAL_DISTANCE_MILESTONES_KM = [5, 50, 100, 500, 1000];
+const COMPLETION_UNMET_REVOKE_REASON = 'Verified distance fell below the selected goal.';
 
 async function refreshAccumulatedChallengeProgress(registrationOrId, options = {}) {
   if (!process.env.DATABASE_URL) return null;
@@ -62,11 +63,18 @@ async function refreshAccumulatedChallengeProgress(registrationOrId, options = {
         performedBy: options.performedBy || null
       })
     : [];
+  const completionRevoked = await revokeUnmetCompletionBadges(context, {
+    sql,
+    performedBy: options.performedBy || null
+  });
+  const completionAwards = options.finalReviewComplete === true
+    ? await awardCompletionBadges(context, { sql, performedBy: options.performedBy || null })
+    : [];
 
   return {
     progressRows,
-    awards: [...awards, ...selectedCategoryAwards],
-    revoked: [...revoked, ...selectedCategoryRevoked],
+    awards: [...awards, ...selectedCategoryAwards, ...completionAwards],
+    revoked: [...revoked, ...selectedCategoryRevoked, ...completionRevoked],
     currentValue: context.currentValue,
     targetValue: context.eventTargetValue,
     progressPercent: context.eventProgressPercent
@@ -227,6 +235,7 @@ async function buildProgressContext({ registration, event, sql }) {
     eventTargetDistanceKm,
     selectedTargetDistanceKm,
     selectedRaceDistance: resolveSelectedRaceDistance(registration, event, selectedTargetDistanceKm),
+    participationMode: String(registration.participationMode || ''),
     eventSeriesKey: String(event.seriesKey || ''),
     eventTargetSteps: challengeConfig.targetSteps,
     eventTargetValue,
@@ -474,6 +483,95 @@ async function awardCompletedActiveQuestCategoryBadge(context, options = {}) {
   const badge = badges.find((item) => isActiveQuestCategoryBadgeEligible(context, item));
   if (!badge) return [];
 
+  return awardFinalReviewBadge(context, badge, {
+    sql,
+    performedBy: options.performedBy,
+    restoreReason: ACTIVE_QUEST_CATEGORY_UNMET_REVOKE_REASON
+  });
+}
+
+/**
+ * Finisher, selected-distance and mode badges for accumulated distance events other than
+ * Active Quest, which has its own category rule above. They need the selected goal to be met.
+ */
+function isCompletionBadgeEligible(context, badge) {
+  const target = Number(context?.selectedTargetDistanceKm || 0);
+  if (context?.eventSeriesKey === ACTIVE_QUEST_SERIES_KEY || context?.primaryMetric !== 'distance') return false;
+  if (!target || Number(context.approvedDistanceKm || 0) < target) return false;
+
+  const requirement = badge?.requirement_value || {};
+  if (badge?.requirement_type === 'result_approved') return true;
+  if (badge?.requirement_type === 'distance_completed') {
+    return normalizeBadgeDistanceLabel(requirement.raceDistance) === normalizeBadgeDistanceLabel(context.selectedRaceDistance);
+  }
+  if (badge?.requirement_type === 'mode_completed') {
+    return String(requirement.mode || '') === context.participationMode;
+  }
+  return false;
+}
+
+const COMPLETION_REQUIREMENT_TYPES = ['result_approved', 'distance_completed', 'mode_completed'];
+
+async function awardCompletionBadges(context, options = {}) {
+  if (context.eventSeriesKey === ACTIVE_QUEST_SERIES_KEY) return [];
+  const sql = options.sql || getPostgresClient();
+  const badges = await findActiveEventBadgeDefinitions(context.eventCoreId, COMPLETION_REQUIREMENT_TYPES, { sql });
+  const awarded = [];
+
+  for (const badge of badges.filter((item) => isCompletionBadgeEligible(context, item))) {
+    awarded.push(...await awardFinalReviewBadge(context, badge, {
+      sql,
+      performedBy: options.performedBy,
+      restoreReason: COMPLETION_UNMET_REVOKE_REASON,
+      // A badge an admin revoked stays revoked.
+      respectRevocation: true
+    }));
+  }
+  return awarded;
+}
+
+async function revokeUnmetCompletionBadges(context, options = {}) {
+  if (context.eventSeriesKey === ACTIVE_QUEST_SERIES_KEY || context.primaryMetric !== 'distance') return [];
+  const sql = options.sql || getPostgresClient();
+  const badges = await findActiveEventBadgeDefinitions(context.eventCoreId, COMPLETION_REQUIREMENT_TYPES, { sql });
+  const unmetIds = badges.filter((badge) => !isCompletionBadgeEligible(context, badge)).map((badge) => badge.id);
+  if (!unmetIds.length) return [];
+
+  const revoked = await sql`
+    UPDATE user_badges
+    SET verification_status = 'revoked',
+        revoke_reason = ${COMPLETION_UNMET_REVOKE_REASON},
+        is_featured = false,
+        updated_at = NOW()
+    WHERE runner_user_id = ${context.runnerUserId}
+      AND event_core_id = ${context.eventCoreId}
+      AND badge_definition_id = ANY(${unmetIds})
+      AND verification_status = 'verified'
+      AND source = 'system_auto_award'
+    RETURNING *
+  `;
+  const performedBy = await resolveAppUserId(options.performedBy, { sql });
+  for (const row of revoked) {
+    await logBadgeAudit({
+      badgeDefinitionId: row.badge_definition_id,
+      userBadgeId: row.id,
+      eventCoreId: context.eventCoreId,
+      runnerUserId: context.runnerUserId,
+      action: 'badge_revoked',
+      performedBy,
+      reason: COMPLETION_UNMET_REVOKE_REASON,
+      metadata: {
+        approvedDistanceKm: context.approvedDistanceKm,
+        targetDistanceKm: context.selectedTargetDistanceKm,
+        mongoRegistrationId: context.mongoRegistrationId
+      }
+    }, { sql });
+  }
+  return revoked;
+}
+
+async function awardFinalReviewBadge(context, badge, options = {}) {
+  const { sql, restoreReason } = options;
   const awardedByAppUserId = await resolveAppUserId(options.performedBy, { sql });
   const restoredRows = await sql`
     UPDATE user_badges
@@ -486,12 +584,20 @@ async function awardCompletedActiveQuestCategoryBadge(context, options = {}) {
       AND event_core_id = ${context.eventCoreId}
       AND verification_status = 'revoked'
       AND source = 'system_auto_award'
-      AND revoke_reason = ${ACTIVE_QUEST_CATEGORY_UNMET_REVOKE_REASON}
+      AND revoke_reason = ${restoreReason}
     RETURNING *
   `;
   let userBadge = restoredRows[0] || null;
   let action = 'badge_restored';
   if (!userBadge) {
+    if (options.respectRevocation && await hasRevokedBadge({
+      runnerUserId: context.runnerUserId,
+      badgeDefinitionId: badge.id,
+      eventCoreId: context.eventCoreId,
+      sql
+    })) {
+      return [];
+    }
     const rows = await sql`
       INSERT INTO user_badges (
         runner_user_id, badge_definition_id, event_core_id, registration_id,
@@ -968,6 +1074,7 @@ module.exports = {
   isEligibleChallengeEvent,
   resolveSelectedRaceDistance,
   isActiveQuestCategoryBadgeEligible,
+  isCompletionBadgeEligible,
   awardCompletedActiveQuestCategoryBadge,
   revokeInvalidActiveQuestCategoryBadges,
   ACTIVE_QUEST_CATEGORY_UNMET_REVOKE_REASON
