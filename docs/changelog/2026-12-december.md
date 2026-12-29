@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — Sakura Strides 2027
+
+Added the content, artwork and publish command.
+
 ## December 29 — March Active Quest 2027
 
 Added the Forest Quest copy, artwork, badge art and publish command. The February and March
