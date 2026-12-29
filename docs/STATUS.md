@@ -95,6 +95,10 @@ World Strides Challenge (March 15 to 28) was published December 30, 2026 and is 
 registration. See
 [operations/world-strides-challenge](operations/world-strides-challenge/README.md) (REL-23).
 
+April Active Quest 2027 is prepared for publication; registration is scheduled to open
+March 25, 2027. See
+[the release runbook](operations/active-quest/april-2027-release-runbook.md) (REL-24).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.
