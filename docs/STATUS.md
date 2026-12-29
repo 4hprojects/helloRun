@@ -79,6 +79,10 @@ Flower Festival Run 2027 exists only as a private draft until the official 2027 
 schedule is published. See
 [operations/flower-festival-run](operations/flower-festival-run/README.md) (REL-19).
 
+March Active Quest 2027 is prepared for publication; registration is scheduled to open
+February 22, 2027. See
+[the release runbook](operations/active-quest/march-2027-release-runbook.md) (REL-20).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.
