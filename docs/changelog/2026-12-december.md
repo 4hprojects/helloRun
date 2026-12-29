@@ -1,5 +1,11 @@
 # December 2026 Changelog
 
+## December 29 — January Active Quest sunrise artwork
+
+Added edition artwork (amber and navy sunrise), captions, alt text, research note and a
+command that replaces only this edition's banner, poster, social image and hero photos.
+Series artwork, badges, certificate and event text are unchanged.
+
 ## December 29 — Miles for Learning 2027 and two reward fixes
 
 Added the event builder, artwork source, campaign files and publish command for Miles for
