@@ -1,5 +1,10 @@
 # December 2026 Changelog
 
+## December 29 — Explore More Run 2027
+
+Added the event content, route-map artwork, campaign files and publish command, using the
+shared accumulated-challenge payload, runner and layouts.
+
 ## December 29 — December Active Quest 2026 refresh
 
 The live edition showed November text and a registration range that ended before it began.
