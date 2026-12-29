@@ -111,7 +111,8 @@ Next Generation Run (April 8 to 11) was published December 30, 2026 and is open 
 registration. See
 [operations/next-generation-run](operations/next-generation-run/README.md) (REL-27).
 
-Run for the Planet 2027 (April 9 to 22) is prepared for publication. See
+Run for the Planet 2027 (April 9 to 22) was published December 30, 2026 and is open for
+registration. See
 [operations/run-for-the-planet](operations/run-for-the-planet/README.md) (REL-28).
 
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
