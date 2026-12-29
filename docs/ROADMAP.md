@@ -69,6 +69,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-15 | verification pending | S | February Active Quest 2027 was published December 29, 2026. Verify registration opening and the signed-in flows. | Registration opens January 25, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after March 14. | [Runbook](operations/active-quest/february-2027-release-runbook.md) |
 | REL-16 | verification pending | S | Lunar Run 2027 (February 1-7, 2027) was published December 29, 2026. Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after February 21. | [Runbook](operations/lunar-run/README.md) |
 | REL-17 | verification pending | S | Run with Love 2027 (February 8-14, 2027) was published December 29, 2026. Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after February 28. | [Runbook](operations/run-with-love/README.md) |
+| REL-18 | verification pending | S | Explore More Run 2027 (February 11-17, 2027) was published December 29, 2026. Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after March 3. | [Runbook](operations/explore-more-run/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 

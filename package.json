@@ -243,7 +243,8 @@
     "event:create-february-active-quest": "node src/scripts/create-february-active-quest.js",
     "event:create-lunar-run": "node src/scripts/create-lunar-run.js",
     "event:create-run-with-love": "node src/scripts/create-run-with-love.js",
-    "event:update-december-quest-2026": "node src/scripts/update-december-quest-2026.js"
+    "event:update-december-quest-2026": "node src/scripts/update-december-quest-2026.js",
+    "event:create-explore-more-run": "node src/scripts/create-explore-more-run.js"
   },
   "keywords": [
     "running",
