@@ -1,5 +1,11 @@
 # December 2026 Changelog
 
+## December 29 — Lunar Run 2027
+
+Added the event content, red and gold lantern artwork, campaign files and publish command.
+Miles for Learning's payload, publish steps and artwork layouts are now shared with it; the
+Miles payload and artwork are unchanged.
+
 ## December 29 — February Active Quest 2027
 
 Added the edition's copy, rose and lavender artwork and badges, certificate design, campaign
