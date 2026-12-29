@@ -3,6 +3,15 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-27](../../ROADMAP.md)
 
+## Publication record
+
+Published December 30, 2026 (Asia/Manila). Event `6b3410ebb757cdf98511c537`, reference `NGR-262912`,
+certificate template `6b3410ecb757cdf98511c53e`, 13 badges.
+
+Signed-out checks passed: event page, images, events listing, sitemap, leaderboard and the
+registration redirect to login. A sample certificate was rendered; none was issued.
+Signed-in registration, proof, approval and award flows have not been exercised.
+
 ## Contract
 
 - Slug: `next-generation-run-2027`. Free. 5K, 10K and 21K, accumulated distance.

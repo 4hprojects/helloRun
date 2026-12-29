@@ -107,7 +107,8 @@ Valor Run 2027 (April 3 to 9) was published December 30, 2026 and is open for
 registration. See
 [operations/valor-run](operations/valor-run/README.md) (REL-26).
 
-Next Generation Run (April 8 to 11) is prepared for publication. See
+Next Generation Run (April 8 to 11) was published December 30, 2026 and is open for
+registration. See
 [operations/next-generation-run](operations/next-generation-run/README.md) (REL-27).
 
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
