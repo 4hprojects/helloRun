@@ -87,7 +87,8 @@ Sakura Strides 2027 (March 1-14) was published December 30, 2026 and is open for
 registration. See
 [operations/sakura-strides](operations/sakura-strides/README.md) (REL-21).
 
-Women in Motion 2027 (March 2 to 8) is prepared for publication. See
+Women in Motion 2027 (March 2 to 8) was published December 30, 2026 and is open for
+registration. See
 [operations/women-in-motion](operations/women-in-motion/README.md) (REL-22).
 
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
