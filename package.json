@@ -252,7 +252,8 @@
     "event:create-women-in-motion": "node src/scripts/create-women-in-motion.js",
     "event:create-world-strides-challenge": "node src/scripts/create-world-strides-challenge.js",
     "event:create-peace-in-motion": "node src/scripts/create-peace-in-motion.js",
-    "event:create-valor-run": "node src/scripts/create-valor-run.js"
+    "event:create-valor-run": "node src/scripts/create-valor-run.js",
+    "event:create-next-generation-run": "node src/scripts/create-next-generation-run.js"
   },
   "keywords": [
     "running",
