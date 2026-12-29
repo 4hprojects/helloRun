@@ -3,6 +3,16 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-21](../../ROADMAP.md)
 
+## Publication record
+
+Published December 30, 2026 (Asia/Manila). Event `6b33ddd9353a0021740b1d6e`, reference
+`SS2-262912`, certificate template `6b33ddd9353a0021740b1d76`, 15 badges. The wide hero was
+replaced the same day so the blossoms sit clear of the registration card.
+
+Signed-out checks passed: event page, images, events listing, sitemap, leaderboard and the
+registration redirect to login. A sample certificate was rendered; none was issued.
+Signed-in registration, proof, approval and award flows have not been exercised.
+
 ## Contract
 
 - Slug: `sakura-strides-2027`. Free. 5K, 10K, 21K and 50K, accumulated distance.

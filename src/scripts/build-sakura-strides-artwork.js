@@ -47,8 +47,8 @@ const SAKURA = Object.freeze({
   distances: [5, 10, 21, 50],
   scene: (x, y, scale) => branch(x, y - 30 * scale, scale),
   emblem: (x, y) => branch(x, y + 30, 0.62),
-  wideHeroInset: 805,
-  wideHeroScale: 0.76
+  wideHeroInset: 850,
+  wideHeroScale: 0.66
 });
 
 if (require.main === module) {
