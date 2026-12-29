@@ -83,6 +83,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-29 | blocked | M | Songkran Splash Run 2027 is a private draft with provisional dates (April 10-16, 2027). Publish after the 2027 festival schedule is confirmed. | Official schedule source; dates and copy updated; artwork with dates; badges; signed-out checks. | [Runbook](operations/songkran-splash-run/README.md) |
 | REL-30 | verification pending | S | May Active Quest 2027 (May 1-31). Verify registration opening and the signed-in flows. | Registration opens April 24, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after June 14. | [Runbook](operations/active-quest/may-2027-release-runbook.md) |
 | REL-31 | verification pending | S | Manggagawa Run 2027 (May 1 to 7, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after May 21. | [Runbook](operations/manggagawa-run/README.md) |
+| REL-32 | verification pending | S | Miles for Mom 2027 (May 3 to 9, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after May 23. | [Runbook](operations/miles-for-mom/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 
