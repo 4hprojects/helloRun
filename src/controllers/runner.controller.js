@@ -76,6 +76,7 @@ const stravaService = require('../services/strava.service');
 const corosStravaBridgeService = require('../services/coros-strava-bridge.service');
 const { buildRunnerProfilePresentation } = require('../services/runner-profile-presentation.service');
 const { buildRunnerGroupsPresentation } = require('../services/runner-groups-presentation.service');
+const { getActiveAnnouncement } = require('../config/platform-announcements');
 const {
   listAnnouncements: listRunningGroupAnnouncements,
   REPORT_REASONS: runningGroupReportReasons
@@ -110,8 +111,9 @@ exports.getDashboard = async (req, res) => {
       isFirstLogin,
       showCommunityCard: !user.communityBadgeClaimedAt,
       profileCompleteness,
-      yearInMotionAnnouncement: res.locals.yearInMotionEnabled && !['restricted', 'suspended', 'closed'].includes(user.accountStatus)
-        ? require('../services/year-in-motion-announcement-window').announcementForDate() : null,
+      platformAnnouncement: getActiveAnnouncement({
+        yearInMotionEnabled: res.locals.yearInMotionEnabled === true && !['restricted', 'suspended', 'closed'].includes(user.accountStatus)
+      }),
       ...dashboardViewData
     });
   } catch (error) {

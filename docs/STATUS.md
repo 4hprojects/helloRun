@@ -24,6 +24,11 @@ pass. Owner approved merge with all switches off after automated gates pass.
 Physical Safari and human screen-reader checks remain required before activation;
 production-data and activation approvals remain separate.
 
+A runner-dashboard announcement card for the year summary, and a production index script for
+Year in Motion, are repository-complete but not deployed (December 29). Year in Motion is
+still not activated; the owner steps are in the
+[operational runbook](plans/year-in-motion/operational-runbook.md).
+
 The homepage hero leaderboard is a carousel of active and upcoming public events. It was
 deployed December 28, 2026, and the signed-out live check passed at desktop and mobile
 widths, including 2026K standings that match its leaderboard page. A real-phone swipe

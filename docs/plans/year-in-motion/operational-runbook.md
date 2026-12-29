@@ -71,6 +71,42 @@ Safari/mobile browsers and human assistive-technology usability before activatio
 Local measurements do not establish production capacity.
 First edition stays 2026 after year rollover. Release has no fixed January deadline.
 
+## Production activation checklist
+
+Owner steps, in order. Nothing here has been run against production.
+
+1. Back up MongoDB.
+2. Deploy the merged SHA with HelloDeploy.
+3. On a host with the production `MONGODB_URI`, create the collections and indexes. Run the
+   dry run first and read the database name it prints.
+
+   ```bash
+   DOTENV_CONFIG_PATH=.env node src/scripts/create-year-in-motion-indexes.js
+   DOTENV_CONFIG_PATH=.env node src/scripts/create-year-in-motion-indexes.js --apply --confirm=<database>
+   ```
+
+4. Check a real iPhone or Mac Safari and a screen reader on a local or isolated instance.
+5. Set `YEAR_IN_MOTION_ENABLED=true` on the main server and the Render backup.
+6. At `/admin/year-in-motion`, turn on `enabled` and `exportEnabled` together. The dashboard
+   card offers a summary image, so it must not show while export is off. Leave campaign and
+   analytics off until O03 is approved.
+7. With an account that has approved runs, open the dashboard card, create a summary,
+   download it and share it. An account with no approved runs cannot export.
+
+Turning on `enabled` starts the announcements described below: in-app notices, plus up to 30
+emails per day. Sent messages cannot be recalled. Enabling before January 1 sends the
+year-to-date preview, and January 1 then starts a second, full-year message.
+
+The production backfill is not available (`backfill-year-in-motion.js` refuses production).
+A runner whose older records have unclear dates or identity sees an incomplete summary and
+cannot export it.
+
+## Dashboard announcement card
+
+`src/config/platform-announcements.js` holds the runner dashboard hero announcements. The
+first active entry is shown. Adding one needs a code change and a deployment. The year
+summary entry appears in December and January while Year in Motion is enabled.
+
 ## Freshness and failure handling
 
 Every summary read validates current account capability, source records, registration
