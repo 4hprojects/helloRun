@@ -115,6 +115,10 @@ Run for the Planet 2027 (April 9 to 22) was published December 30, 2026 and is o
 registration. See
 [operations/run-for-the-planet](operations/run-for-the-planet/README.md) (REL-28).
 
+Songkran Splash Run 2027 exists only as a private draft until the 2027 festival schedule is
+confirmed. See
+[operations/songkran-splash-run](operations/songkran-splash-run/README.md) (REL-29).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.
