@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <%- include('../layouts/head', { title: 'Dashboard - HelloRun' }) %>
-  <link rel="stylesheet" href="/css/runner-dashboard.css">
+  <link rel="stylesheet" href="/css/runner-dashboard.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
   <link rel="stylesheet" href="/css/share-menu.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
 </head>
 <body>
@@ -25,6 +25,7 @@
             </div>
             <p class="header-subtitle"><%= runnerDashboardPresentation.subtitle %></p>
           </div>
+          <% if (locals.platformAnnouncement) { %><%- include('partials/dashboard-announcement', { announcement: locals.platformAnnouncement }) %><% } %>
           <div class="header-actions">
             <div class="header-buttons">
               <% const heroJourney = runnerDashboardPresentation.primaryJourney; %>
@@ -37,14 +38,11 @@
                 <a href="<%= heroAction?.href || '/events' %>" class="btn btn-primary" aria-label="<%= heroAction?.label || 'Browse Events' %>" title="<%= heroAction?.label || 'Browse Events' %>"><i data-lucide="arrow-right" class="btn-icon" aria-hidden="true"></i><span class="btn-label"><%= heroAction?.label || 'Browse Events' %></span></a>
               <% } %>
               <a href="/my-registrations" class="btn btn-outline-light" aria-label="My Registrations" title="My Registrations"><i data-lucide="clipboard-list" class="btn-icon" aria-hidden="true"></i><span class="btn-label">My Registrations</span></a>
-              <% if (locals.yearInMotionEnabled) { %><a href="/runner/year-in-motion" class="btn btn-outline-light">Year in Motion</a><% } %>
+              <% if (locals.yearInMotionEnabled) { %><a href="/runner/year-in-motion" class="btn btn-outline-light" aria-label="Year in Motion" title="Year in Motion"><i data-lucide="activity" class="btn-icon" aria-hidden="true"></i><span class="btn-label">Year in Motion</span></a><% } %>
             </div>
           </div>
         </div>
       </section>
-
-      <% const yimAnnouncement = locals.yearInMotionAnnouncement; %>
-      <% if (yimAnnouncement) { %><aside class="dashboard-account-alert alert" aria-labelledby="year-in-motion-announcement"><span><strong id="year-in-motion-announcement"><%= yimAnnouncement.title %></strong> <%= yimAnnouncement.message %></span><a href="<%= yimAnnouncement.href %>">View Year in Motion</a></aside><% } %>
 
       <% if (message) { %><div class="alert alert-<%= message.type === 'error' ? 'danger' : message.type %>" role="<%= message.type === 'error' ? 'alert' : 'status' %>" aria-live="<%= message.type === 'error' ? 'assertive' : 'polite' %>"><%= message.text %></div><% } %>
       <% if (errors && Object.keys(errors).length) { %><div class="alert alert-danger" role="alert" aria-live="assertive"><%= Object.values(errors).join(' ') %></div><% } %>

@@ -1,5 +1,17 @@
 # December 2026 Changelog
 
+## December 29 — Dashboard announcement card
+
+Added an announcement card in the blue runner-dashboard header, not yet deployed.
+
+- Announcements live in `src/config/platform-announcements.js`.
+- The first one is the Year in Motion summary. It replaces the earlier strip below the header
+  and stays hidden while Year in Motion is off.
+- `src/scripts/create-year-in-motion-indexes.js` creates the collections and indexes that
+  production does not build itself. It has run only against a local database.
+- The Year in Motion header button now has an icon, so it stays usable when header buttons
+  shrink to icons.
+
 ## December 29 — 20.26K Year-End Run
 
 Added a free year-end challenge for December 25-31, 2026, not yet published.
