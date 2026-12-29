@@ -127,6 +127,9 @@ Manggagawa Run 2027 (May 1 to 7) was published December 30, 2026 and is open for
 registration. See
 [operations/manggagawa-run](operations/manggagawa-run/README.md) (REL-31).
 
+Miles for Mom 2027 (May 3 to 9) is prepared for publication. See
+[operations/miles-for-mom](operations/miles-for-mom/README.md) (REL-32).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.
