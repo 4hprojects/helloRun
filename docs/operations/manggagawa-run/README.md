@@ -3,6 +3,15 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-31](../../ROADMAP.md)
 
+## Publication record
+
+Published December 30, 2026 (Asia/Manila). Event `6b34311e24499d4d49c95dc4`, reference `MR2-262912`,
+certificate template `6b34311f24499d4d49c95dcb`, 13 badges.
+
+Signed-out checks passed: event page, images, events listing, sitemap, leaderboard and the
+registration redirect to login. A sample certificate was rendered; none was issued.
+Signed-in registration, proof, approval and award flows have not been exercised.
+
 ## Contract
 
 - Slug: `manggagawa-run-2027`. Free. 5K, 10K and 21K, accumulated distance.
