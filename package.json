@@ -244,7 +244,8 @@
     "event:create-lunar-run": "node src/scripts/create-lunar-run.js",
     "event:create-run-with-love": "node src/scripts/create-run-with-love.js",
     "event:update-december-quest-2026": "node src/scripts/update-december-quest-2026.js",
-    "event:create-explore-more-run": "node src/scripts/create-explore-more-run.js"
+    "event:create-explore-more-run": "node src/scripts/create-explore-more-run.js",
+    "event:create-flower-festival-run-draft": "node src/scripts/create-flower-festival-run-draft.js"
   },
   "keywords": [
     "running",

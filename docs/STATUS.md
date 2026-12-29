@@ -75,6 +75,10 @@ Explore More Run 2027 (February 11-17) was published December 29, 2026 and is op
 registration. See [operations/explore-more-run](operations/explore-more-run/README.md)
 (REL-18).
 
+Flower Festival Run 2027 exists only as a private draft until the official 2027 Panagbenga
+schedule is published. See
+[operations/flower-festival-run](operations/flower-festival-run/README.md) (REL-19).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.

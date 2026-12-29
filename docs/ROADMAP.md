@@ -70,6 +70,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-16 | verification pending | S | Lunar Run 2027 (February 1-7, 2027) was published December 29, 2026. Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after February 21. | [Runbook](operations/lunar-run/README.md) |
 | REL-17 | verification pending | S | Run with Love 2027 (February 8-14, 2027) was published December 29, 2026. Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after February 28. | [Runbook](operations/run-with-love/README.md) |
 | REL-18 | verification pending | S | Explore More Run 2027 (February 11-17, 2027) was published December 29, 2026. Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after March 3. | [Runbook](operations/explore-more-run/README.md) |
+| REL-19 | blocked | M | Flower Festival Run 2027 is a private draft with provisional dates (February 1-28, 2027). Publish after the official Panagbenga 2027 schedule is confirmed. | Official schedule source; dates and copy updated; artwork with dates; badges; signed-out checks. | [Runbook](operations/flower-festival-run/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 

@@ -1,5 +1,10 @@
 # December 2026 Changelog
 
+## December 29 — Flower Festival Run 2027 draft
+
+Added content, artwork and a command that saves the event as a private draft. The official
+2027 Panagbenga schedule was not published, so it cannot be published yet.
+
 ## December 29 — Explore More Run 2027
 
 Added the event content, route-map artwork, campaign files and publish command, using the
