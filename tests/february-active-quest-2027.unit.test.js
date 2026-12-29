@@ -14,10 +14,10 @@ const { BADGES } = require('../src/scripts/build-january-quest-badges');
 
 const ASSET_DIR = path.join(__dirname, '../docs/campaigns', CAMPAIGN.slug);
 
-test('only the editions up to April 2027 have their own copy', () => {
+test('only the editions up to May 2027 have their own copy', () => {
   assert.equal(getActiveQuestCampaign({ year: 2027, monthName: 'February' }), CAMPAIGN);
   assert.equal(getActiveQuestCampaign({ year: 2027, monthName: 'January' }).slug, 'january-active-quest-2027');
-  assert.equal(getActiveQuestCampaign({ year: 2027, monthName: 'May' }), null);
+  assert.equal(getActiveQuestCampaign({ year: 2027, monthName: 'June' }), null);
   assert.equal(getActiveQuestCampaign({ year: 2028, monthName: 'February' }), null);
 });
 
