@@ -65,7 +65,8 @@ const FEBRUARY = Object.freeze({
   colors: Object.freeze({
     navy: '#2a1238', dusk: '#5b3475', ridge: '#43225a', amber: '#ff8fab', gold: '#e5c7ff', ember: '#d6336c', white: '#ffffff'
   }),
-  scene: garden
+  scene: garden,
+  wideHeroInset: 850
 });
 
 const FEBRUARY_BADGES = Object.freeze({
