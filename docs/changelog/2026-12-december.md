@@ -4,7 +4,10 @@
 
 Added edition artwork (amber and navy sunrise), captions, alt text, research note and a
 command that replaces only this edition's banner, poster, social image and hero photos.
-Series artwork, badges, certificate and event text are unchanged.
+Series artwork, certificate and event text are unchanged.
+
+The edition's 19 badges now use January 2027 versions of the series badge art, recoloured
+to navy. No badge had been earned when they changed.
 
 ## December 29 — Miles for Learning 2027 and two reward fixes
 

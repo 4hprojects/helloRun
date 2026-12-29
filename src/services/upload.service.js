@@ -427,6 +427,14 @@ exports.uploadOrganizerDocsToR2 = async ({ userId, idProofFile, businessProofFil
   return { idProof, businessProof };
 };
 
+// Artwork for one edition's badges. The caller points the event badge rows at the result.
+exports.uploadEventBadgeImageToR2 = async ({ userId, label, file }) => {
+  assertR2Configured();
+  return uploadFileToR2({
+    userId, file, category: 'event-branding/badge', label, convertImagesToWebp: false
+  });
+};
+
 // Link-preview image. Kept in its original format because some crawlers still reject WebP.
 exports.uploadEventSocialImageToR2 = async ({ userId, slug, file }) => {
   assertR2Configured();
