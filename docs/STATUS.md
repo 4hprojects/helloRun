@@ -91,6 +91,9 @@ Women in Motion 2027 (March 2 to 8) was published December 30, 2026 and is open 
 registration. See
 [operations/women-in-motion](operations/women-in-motion/README.md) (REL-22).
 
+World Strides Challenge (March 15 to 28) is prepared for publication. See
+[operations/world-strides-challenge](operations/world-strides-challenge/README.md) (REL-23).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.
