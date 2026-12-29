@@ -9,6 +9,12 @@ The event is a private draft. Do not publish it until the official 2027 Panagben
 is confirmed. The dates on the draft (February 1-28, proof by March 14, 2027) are
 provisional.
 
+## Production record
+
+Saved as a draft on December 29, 2026: event `6b33c8023a625b42e9b38e58`, certificate
+template `6b33c8033a625b42e9b38e5f`. Signed out, the event page returned 404 and the event
+listing and sitemap did not mention it. No badges exist yet.
+
 ## Create the draft
 
 ```bash
