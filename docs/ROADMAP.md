@@ -74,6 +74,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-20 | verification pending | S | March Active Quest 2027 (March 1-31). Verify registration opening and the signed-in flows. | Registration opens February 22, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after April 14. | [Runbook](operations/active-quest/march-2027-release-runbook.md) |
 | REL-21 | verification pending | S | Sakura Strides 2027 (March 1-14). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after March 28. | [Runbook](operations/sakura-strides/README.md) |
 | REL-22 | verification pending | S | Women in Motion 2027 (March 2 to 8, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after March 22. | [Runbook](operations/women-in-motion/README.md) |
+| REL-23 | verification pending | S | World Strides Challenge (March 15 to 28, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after April 11. | [Runbook](operations/world-strides-challenge/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 
