@@ -83,7 +83,8 @@ March Active Quest 2027 was published December 29, 2026. Registration opens
 February 22, 2027. See
 [the release runbook](operations/active-quest/march-2027-release-runbook.md) (REL-20).
 
-Sakura Strides 2027 (March 1-14) is prepared for publication. See
+Sakura Strides 2027 (March 1-14) was published December 30, 2026 and is open for
+registration. See
 [operations/sakura-strides](operations/sakura-strides/README.md) (REL-21).
 
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
