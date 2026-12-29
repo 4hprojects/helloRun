@@ -4,6 +4,7 @@ const { buildPublicBlogListPage } = require('../../services/public-blog-list.ser
 const { getBlogArticlePresentation } = require('../../services/public-blog-presentation.service');
 const { formatBlogAuthorName } = require('../../utils/blog-author');
 const { isSearchIndexableBlog, hasCompleteExpertReviewer } = require('../../utils/blog-indexing');
+const { resolvePictureSource } = require('../../services/share-card.service');
 const { getClientIp } = require('../../utils/client-ip');
 const { disableAdLocals } = require('../../middleware/ad.middleware');
 
@@ -240,6 +241,11 @@ exports.getBlogPost = async (req, res) => {
       .slice(0, 280) || 'Read this HelloRun community blog post.';
     const seoTitle = String(post.seoTitle || post.title || '').trim();
     const ogImage = String(post.ogImageUrl || post.coverImageUrl || '').trim();
+    // Facebook does not reliably show WebP, so link previews get a JPEG copy. The hash changes with the artwork.
+    const hasLinkImage = Boolean(canonicalUrl && resolvePictureSource(ogImage));
+    const linkImage = hasLinkImage
+      ? `${canonicalUrl}/og-image.jpg?v=${crypto.createHash('sha256').update(ogImage).digest('hex').slice(0, 12)}`
+      : ogImage;
     const likedByCurrentUser = currentUserId
       ? Boolean(await BlogLike.exists({ blogId: post._id, userId: currentUserId }))
       : false;
@@ -273,7 +279,8 @@ exports.getBlogPost = async (req, res) => {
         canonicalUrl,
         ogTitle: seoTitle || `${post.title} - HelloRun Blog`,
         twitterTitle: seoTitle || `${post.title} - HelloRun Blog`,
-        ogImage: ogImage || '',
+        ogImage: linkImage,
+        ogImageType: hasLinkImage ? 'image/jpeg' : '',
         robots: searchIndexable ? '' : 'noindex, follow'
       }
     });

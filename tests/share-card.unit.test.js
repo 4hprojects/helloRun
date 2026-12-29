@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const sharp = require('sharp');
 
 process.env.R2_PUBLIC_BASE_URL = 'https://files.hellorun.test';
-const { renderShareCard, resolvePictureSource } = require('../src/services/share-card.service');
+const { renderShareCard, renderLinkImage, resolvePictureSource } = require('../src/services/share-card.service');
 
 // The controller reads these when it loads, so they are replaced first.
 const shared = require('../src/controllers/page/_shared');
@@ -19,7 +19,7 @@ shared.getPublishedEventBySlug = async () => state.event;
 shared.User.findOne = (query) => { state.runnerQuery = query; return found(state.runner); };
 shared.Blog.findOne = (query) => { state.blogQuery = query; return found(state.post); };
 certificates.verifyCertificateNumber = async () => state.certificate;
-const controller = require('../src/controllers/page/share-card.controller');
+const { getBlogLinkImage, ...controller } = require('../src/controllers/page/share-card.controller');
 
 test.beforeEach(() => {
   Object.assign(state, {
@@ -106,4 +106,20 @@ test('the same card is drawn once', async () => {
   const card = { kicker: 'A', title: 'B', details: [], imageUrl: '' };
   assert.equal(renderShareCard(card), renderShareCard({ ...card }));
   await renderShareCard(card);
+});
+
+test('a blog link preview is a 1200 by 630 JPEG', async () => {
+  state.post = { title: 'How to pace', coverImageUrl: '/images/badges/global-distance-50k.webp' };
+  const response = await request(getBlogLinkImage);
+  assert.equal(response.type, 'image/jpeg');
+  const { format, width, height } = await sharp(response.body).metadata();
+  assert.deepEqual({ format, width, height }, { format: 'jpeg', width: 1200, height: 630 });
+});
+
+test('a link preview needs a published post with allowed artwork', async () => {
+  assert.equal(await renderLinkImage('https://evil.test/a.png'), null);
+  for (const post of [null, { coverImageUrl: '' }, { coverImageUrl: 'https://evil.test/a.png' }]) {
+    state.post = post;
+    assert.equal((await request(getBlogLinkImage)).statusCode, 404);
+  }
 });

@@ -249,6 +249,7 @@ router.get('/blog/authors/:authorSlug', pageController.getBlogAuthorPage);
 router.get('/blog/category/:categorySlug', pageController.getBlogCategoryPage);
 router.get('/blog/tag/:tagSlug', pageController.getBlogTagPage);
 router.get('/blog/:slug/share-image.jpg', shareImageLimiter, pageController.getBlogShareImage);
+router.get('/blog/:slug/og-image.jpg', shareImageLimiter, pageController.getBlogLinkImage);
 // These hubs have no public page yet. Keep them before /blog/:slug, which would 404.
 router.get(['/blog/guides', '/blog/top-writers', '/blog/trending'], (_req, res) => res.redirect('/blog'));
 router.get('/blog/:slug', pageController.getBlogPost);

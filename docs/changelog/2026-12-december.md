@@ -1,5 +1,14 @@
 # December 2026 Changelog
 
+## December 29 — Blog link previews use a JPEG copy of the artwork
+
+Facebook showed the HelloRun icon when a blog article was shared, although the page already
+sent the artwork (WebP) in `og:image`. Not yet deployed.
+
+- `/blog/:slug/og-image.jpg` serves the whole artwork as a 1200 x 630 JPEG, and article
+  `og:image` and `twitter:image` point to it.
+- The cause is not proven. After deploy, check the article in Facebook Sharing Debugger.
+
 ## December 29 — Year in Motion activation preparation
 
 - Unsent year summary emails are now dropped once their December or January window has passed,
