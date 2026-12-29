@@ -88,18 +88,11 @@ function pill(x, y, width, height, label) {
     ${text(x + width / 2, y + height * 0.68, height * 0.46, label, { anchor: 'middle', fill: C.night })}`;
 }
 
-/**
- * The unaltered mark beside the name. Editions with `bareLogo` place it directly on the
- * background; otherwise a white tile sits behind it.
- */
+/** The unaltered mark, directly on the background, beside its name. */
 function lockup(x, y, size) {
-  const bare = EDITION.bareLogo === true;
-  const tile = bare ? '' : `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${size * 0.22}" fill="${C.white}"/>`;
-  const inset = bare ? 0 : 0.12;
   return {
-    markup: `${tile}
-      ${text(x + size * 1.2, y + size * 0.69, size * 0.54, 'HelloRun')}`,
-    logo: { left: Math.round(x + size * inset), top: Math.round(y + size * inset), size: Math.round(size * (1 - inset * 2)) }
+    markup: text(x + size * 1.2, y + size * 0.69, size * 0.54, 'HelloRun'),
+    logo: { left: Math.round(x), top: Math.round(y), size }
   };
 }
 

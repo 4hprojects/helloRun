@@ -76,12 +76,11 @@ function sunrise(width, height, cx, horizon, r) {
       fill="none" stroke="${COLOR.navy}" stroke-width="${r * 0.045}" stroke-linecap="round" stroke-dasharray="${r * 0.17} ${r * 0.13}"/>`;
 }
 
-/** White tile behind the HelloRun mark, so the unaltered logo keeps its contrast. */
+/** The unaltered HelloRun mark, directly on the background, beside its name. */
 function lockup(x, y, size) {
   return {
-    markup: `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${size * 0.22}" fill="${COLOR.white}"/>
-      ${text(x + size * 1.2, y + size * 0.69, size * 0.54, 'HelloRun')}`,
-    logo: { file: HELLORUN_LOGO_PATH, left: Math.round(x + size * 0.12), top: Math.round(y + size * 0.12), size: Math.round(size * 0.76) }
+    markup: text(x + size * 1.2, y + size * 0.69, size * 0.54, 'HelloRun'),
+    logo: { file: HELLORUN_LOGO_PATH, left: Math.round(x), top: Math.round(y), size }
   };
 }
 
