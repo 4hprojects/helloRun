@@ -22,6 +22,9 @@ const LOGO_PATH = path.join(__dirname, '../public/images/helloRun-icon.png');
 let EDITION;
 let C;
 
+/** Editions with a long name shrink the title. */
+const nameScale = () => EDITION.nameScale || 1;
+
 function text(x, y, size, value, { fill = C.white, anchor = 'start', spacing = 0, weight = 900 } = {}) {
   return `<text x="${x}" y="${y}" font-family="Lato" font-weight="${weight}" font-size="${size}" letter-spacing="${spacing}" text-anchor="${anchor}" fill="${fill}">${value}</text>`;
 }
@@ -73,10 +76,11 @@ function frame(width, height, body) {
 }
 
 function chips(x, y, height, { centred = false } = {}) {
+  const distances = EDITION.distances || [5, 10, 21];
   const width = height * 2.15;
   const gap = height * 0.28;
-  const left = centred ? x - (3 * width + 2 * gap) / 2 : x;
-  return [5, 10, 21].map((km, i) => {
+  const left = centred ? x - (distances.length * width + (distances.length - 1) * gap) / 2 : x;
+  return distances.map((km, i) => {
     const cx = left + i * (width + gap);
     return `<rect x="${cx}" y="${y}" width="${width}" height="${height}" rx="${height * 0.22}" fill="${C.white}"/>
       ${text(cx + width / 2, y + height * 0.72, height * 0.58, `${km}K`, { fill: C.night, anchor: 'middle' })}`;
@@ -107,13 +111,13 @@ function cover() {
     height: 600,
     logo: mark.logo,
     body: `${EDITION.scene(1360, 540, 0.82)}${mark.markup}
-      ${text(306, 228, 98, EDITION.name[0])}
-      ${text(306, 332, 98, `${EDITION.name[1]} 2027`, { fill: C.amber })}
+      ${text(306, 228, 98 * nameScale(), EDITION.name[0])}
+      ${text(306, 332, 98 * nameScale(), `${EDITION.name[1]} 2027`, { fill: C.amber })}
       ${text(312, 386, 30, EDITION.tagline, { fill: C.mint })}
       ${text(312, 432, 27, `VIRTUAL RUN  •  ${EDITION.dates}`, { spacing: 1 })}
       ${text(312, 470, 24, EDITION.occasion, { fill: C.shade, spacing: 2, weight: 700 })}
       ${chips(312, 500, 54)}
-      ${pill(760, 500, 340, 54, 'FREE REGISTRATION')}`
+      ${pill(EDITION.distances?.length > 3 ? 850 : 760, 500, 340, 54, 'FREE REGISTRATION')}`
   };
 }
 
@@ -124,8 +128,8 @@ function square() {
     height: 1080,
     logo: mark.logo,
     body: `${EDITION.scene(850, 660, 0.8)}${mark.markup}
-      ${text(66, 330, 112, EDITION.name[0])}
-      ${text(66, 450, 112, EDITION.name[1], { fill: C.amber })}
+      ${text(66, 330, 112 * nameScale(), EDITION.name[0])}
+      ${text(66, 450, 112 * nameScale(), EDITION.name[1], { fill: C.amber })}
       ${text(66, 570, 112, '2027')}
       ${text(72, 726, 44, EDITION.tagline, { fill: C.mint })}
       ${text(72, 790, 46, `VIRTUAL RUN  •  ${EDITION.dates}`, { weight: 700 })}
@@ -143,8 +147,8 @@ function portrait() {
     height: 1350,
     logo: mark.logo,
     body: `${mark.markup}
-      ${text(66, 330, 140, EDITION.name[0])}
-      ${text(66, 476, 140, EDITION.name[1], { fill: C.amber })}
+      ${text(66, 330, 140 * nameScale(), EDITION.name[0])}
+      ${text(66, 476, 140 * nameScale(), EDITION.name[1], { fill: C.amber })}
       ${text(66, 622, 140, '2027')}
       ${text(72, 696, 44, EDITION.tagline, { fill: C.mint })}
       ${EDITION.scene(780, 1010, 0.8)}
@@ -165,8 +169,8 @@ function story() {
     height: 1920,
     logo: mark.logo,
     body: `${mark.markup}
-      ${text(540, 530, 150, EDITION.name[0], mid)}
-      ${text(540, 690, 150, EDITION.name[1], { ...mid, fill: C.amber })}
+      ${text(540, 530, 150 * nameScale(), EDITION.name[0], mid)}
+      ${text(540, 690, 150 * nameScale(), EDITION.name[1], { ...mid, fill: C.amber })}
       ${text(540, 850, 150, '2027', mid)}
       ${text(540, 930, 46, EDITION.tagline, { ...mid, fill: C.mint })}
       ${EDITION.scene(520, 1335, 0.66)}
@@ -185,8 +189,8 @@ function link() {
     height: 630,
     logo: mark.logo,
     body: `${EDITION.scene(940, 560, 0.92)}${mark.markup}
-      ${text(60, 212, 96, EDITION.name[0])}
-      ${text(60, 314, 96, `${EDITION.name[1]} 2027`, { fill: C.amber })}
+      ${text(60, 212, 96 * nameScale(), EDITION.name[0])}
+      ${text(60, 314, 96 * nameScale(), `${EDITION.name[1]} 2027`, { fill: C.amber })}
       ${text(64, 368, 31, EDITION.tagline, { fill: C.mint })}
       ${text(64, 420, 30, `VIRTUAL RUN  •  ${EDITION.dates}`, { weight: 700 })}
       ${text(64, 460, 24, EDITION.occasion, { fill: C.shade, spacing: 2, weight: 700 })}
@@ -211,8 +215,8 @@ function badge() {
     <circle cx="512" cy="512" r="456" fill="${C.white}"/>
     <circle cx="512" cy="512" r="432" fill="${C.indigo}"/>
     <circle cx="512" cy="512" r="400" fill="none" stroke="${C.mint}" stroke-width="14" stroke-dasharray="44 30"/>
-    ${text(512, 232, 70, EDITION.name[0], { anchor: 'middle' })}
-    ${text(512, 330, 100, EDITION.name[1], { anchor: 'middle', fill: C.amber })}
+    ${text(512, 232, 70 * nameScale(), EDITION.name[0], { anchor: 'middle' })}
+    ${text(512, 330, 100 * nameScale(), EDITION.name[1], { anchor: 'middle', fill: C.amber })}
     ${EDITION.emblem(512, 575, 1.05)}
     <rect x="90" y="630" width="844" height="140" rx="30" fill="${C.mint}"/>
     ${text(512, 736, 108, 'FINISHER', { fill: C.night, anchor: 'middle' })}
