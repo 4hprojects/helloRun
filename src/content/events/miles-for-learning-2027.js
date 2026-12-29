@@ -1,4 +1,4 @@
-const { DEFAULT_WAIVER_TEMPLATE } = require('../../utils/waiver');
+const { buildAccumulatedChallengePayload } = require('./accumulated-challenge-payload');
 
 /*
  * Miles for Learning 2027: a free virtual distance challenge for the International Day of
@@ -11,9 +11,7 @@ const TITLE = 'Miles for Learning 2027';
 const SLUG = 'miles-for-learning-2027';
 const TAGLINE = 'Every Step Opens a Page.';
 const DISTANCES_KM = Object.freeze([5, 10, 21]);
-const ACCEPTED_RUN_TYPES = Object.freeze(['run', 'walk', 'hike', 'trail_run', 'treadmill']);
 const AWARENESS_SOURCE_URL = 'https://www.unesco.org/en/days/education';
-const REWARDS_DESCRIPTION = 'Digital finisher badge and certificate after your approved distance reaches the selected target.';
 
 const EDITION = Object.freeze({
   title: TITLE,
@@ -83,111 +81,17 @@ The leaderboard is public and shows your first name and last initial.
 Choose a distance that fits your current fitness, rest when you need to, stay hydrated and stop if you feel pain or dizziness. Follow local traffic and weather advisories.
 `.trim();
 
-function buildMilesForLearningPayload({
-  organizerId,
-  approvedBy,
-  referenceCode,
-  registrationOpenAt,
-  media = {},
-  now = new Date()
-}) {
-  const openAt = new Date(registrationOpenAt || NaN);
-  if (Number.isNaN(openAt.getTime())) throw new Error('The publication instant (registrationOpenAt) is required.');
-  if (openAt >= EDITION.registrationCloseAt) throw new Error('Registration must open before the registration close.');
+const PAYLOAD_EDITION = Object.freeze({
+  ...EDITION,
+  tagline: TAGLINE,
+  description: DESCRIPTION,
+  details: DETAILS,
+  metaDescription: 'Mark the International Day of Education with a free virtual run or walk, January 18 to 24, 2027. Choose 5K, 10K or 21K and earn a badge and certificate.',
+  distancesKm: DISTANCES_KM,
+  categoryPrefix: 'miles-for-learning'
+});
 
-  return {
-    organizerId,
-    slug: SLUG,
-    referenceCode,
-    title: TITLE,
-    organiserName: 'HelloRun',
-    tagline: TAGLINE,
-    description: DESCRIPTION,
-    eventDetailsMarkdown: DETAILS,
-    seoTitle: `${TITLE} | Free Virtual Run | HelloRun`,
-    metaDescription: 'Mark the International Day of Education with a free virtual run or walk, January 18 to 24, 2027. Choose 5K, 10K or 21K and earn a badge and certificate.',
-    virtualEventSchema: true,
-    status: 'published',
-    eventType: 'virtual',
-    eventTypesAllowed: ['virtual'],
-    raceDistances: DISTANCES_KM.map((km) => `${km}K`),
-    raceCategories: DISTANCES_KM.map((distanceKm) => ({
-      categoryId: `miles-for-learning-${distanceKm}k`,
-      name: `${distanceKm}K`,
-      type: 'distance',
-      distanceLabel: `${distanceKm}K`,
-      distanceKm,
-      slots: null,
-      cutoffTime: '',
-      ageGroup: '',
-      rewardsDescription: REWARDS_DESCRIPTION
-    })),
-    registrationOpenAt: openAt,
-    registrationCloseAt: EDITION.registrationCloseAt,
-    publicListingAvailableAt: null,
-    autoEmailPromotionEnabled: false,
-    autoEmailPromotionStatus: 'disabled',
-    eventStartAt: EDITION.activityStartAt,
-    eventEndAt: EDITION.activityEndAt,
-    virtualWindow: { startAt: EDITION.activityStartAt, endAt: EDITION.activityEndAt },
-    venueName: 'Anywhere',
-    city: '',
-    province: '',
-    country: '',
-    proofTypesAllowed: ['running_app_sync', 'photo'],
-    virtualCompletionMode: 'accumulated_activity',
-    challengeMetrics: ['distance'],
-    primaryChallengeMetric: 'distance',
-    targetDistanceKm: DISTANCES_KM[DISTANCES_KM.length - 1],
-    targetSteps: null,
-    minimumActivityDistanceKm: 1,
-    acceptedRunTypes: [...ACCEPTED_RUN_TYPES],
-    finalSubmissionDeadlineAt: EDITION.submissionDeadlineAt,
-    milestoneDistancesKm: [...DISTANCES_KM],
-    recognitionMode: 'completion_with_optional_ranking',
-    leaderboardMode: 'finishers_and_top_metric',
-    allowGuestRegistration: false,
-    waitlistEnabled: false,
-    feeMode: 'free',
-    feeAmount: null,
-    feeCurrency: 'PHP',
-    pricingMode: 'free',
-    digitalBadgeEnabled: true,
-    digitalCertificateEnabled: true,
-    leaderboardRecognitionEnabled: true,
-    leaderboardSettings: {
-      enabled: true,
-      type: 'accumulated_challenge',
-      rankingBasis: 'highest_verified_distance',
-      visibility: 'public',
-      showPending: false,
-      hideFlagged: true,
-      nameDisplayMode: 'first_name_last_initial',
-      visibleColumns: ['rank', 'runner', 'category', 'distance', 'status']
-    },
-    physicalRewardsEnabled: false,
-    deliveryFeeEnabled: false,
-    requiresDeliveryAddress: false,
-    internationalRunnersAllowed: true,
-    bannerImageUrl: media.bannerImageUrl || '',
-    logoUrl: media.logoUrl || '',
-    badgeImageUrl: media.badgeImageUrl || '',
-    posterImageUrl: media.posterImageUrl || '',
-    socialImageUrl: media.socialImageUrl || '',
-    heroPhoto: media.heroPhoto || { wideUrl: '', phoneUrl: '' },
-    galleryImageUrls: [],
-    waiverTemplate: DEFAULT_WAIVER_TEMPLATE,
-    waiverVersion: 1,
-    approvedAt: now,
-    approvedBy,
-    approvalSource: 'admin',
-    submittedForReviewAt: now,
-    isDeleted: false,
-    isPersonalRecord: false,
-    isTestData: false,
-    excludeFromSitemap: false
-  };
-}
+const buildMilesForLearningPayload = (input) => buildAccumulatedChallengePayload(PAYLOAD_EDITION, input);
 
 module.exports = {
   TITLE,

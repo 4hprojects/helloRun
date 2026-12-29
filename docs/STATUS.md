@@ -62,6 +62,9 @@ February Active Quest 2027 was published December 29, 2026 with its own artwork,
 certificate. Registration opens January 25, 2027. See
 [the release runbook](operations/active-quest/february-2027-release-runbook.md) (REL-15).
 
+Lunar Run 2027 (February 1-7) was published December 29, 2026 and is open for registration.
+See [operations/lunar-run](operations/lunar-run/README.md) (REL-16).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.

@@ -240,7 +240,8 @@
     "test:admin": "node src/scripts/run-test-group.js tests/admin*.test.js tests/blog-admin-workflow.integration.test.js tests/organiser-application-review.integration.test.js",
     "test:services": "node src/scripts/run-test-group.js tests/*.service.unit.test.js tests/*.service.integration.test.js tests/*shadow*.test.js tests/*bridge*.test.js",
     "test:smoke": "npm run test:audit && node src/scripts/run-test-group.js tests/*.smoke.test.js",
-    "event:create-february-active-quest": "node src/scripts/create-february-active-quest.js"
+    "event:create-february-active-quest": "node src/scripts/create-february-active-quest.js",
+    "event:create-lunar-run": "node src/scripts/create-lunar-run.js"
   },
   "keywords": [
     "running",

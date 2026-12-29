@@ -17,11 +17,10 @@ const sharp = require('sharp');
 const ROOT = path.resolve(__dirname, '../..');
 const PREFIX = 'miles-for-learning-2027';
 const LOGO_PATH = path.join(__dirname, '../public/images/helloRun-icon.png');
-const C = Object.freeze({
-  night: '#141043', indigo: '#322a8c', violet: '#8f86e8', amber: '#ffc247', paper: '#fdf8ec', shade: '#d9d0f0', mint: '#7fe3c4', white: '#ffffff'
-});
-const DATES = 'JANUARY 18-24, 2027';
-const OCCASION = 'INTERNATIONAL DAY OF EDUCATION';
+
+// Set from the edition before drawing.
+let EDITION;
+let C;
 
 function text(x, y, size, value, { fill = C.white, anchor = 'start', spacing = 0, weight = 900 } = {}) {
   return `<text x="${x}" y="${y}" font-family="Lato" font-weight="${weight}" font-size="${size}" letter-spacing="${spacing}" text-anchor="${anchor}" fill="${fill}">${value}</text>`;
@@ -61,7 +60,7 @@ function road(x1, y1, x2, y2, width) {
 }
 
 /** The book with the path rising out of its spine. */
-function scene(x, y, scale) {
+function bookScene(x, y, scale) {
   return `${road(x, y - 140 * scale, x + 90 * scale, y - 520 * scale, 120 * scale)}${book(x, y, scale)}`;
 }
 
@@ -108,18 +107,16 @@ function cover() {
     width: 1800,
     height: 600,
     logo: mark.logo,
-    body: `${scene(1360, 540, 0.82)}${mark.markup}
-      ${text(306, 228, 98, 'MILES FOR')}
-      ${text(306, 332, 98, 'LEARNING 2027', { fill: C.amber })}
-      ${text(312, 386, 30, TAGLINE_TEXT, { fill: C.mint })}
-      ${text(312, 432, 27, `VIRTUAL RUN  •  ${DATES}`, { spacing: 1 })}
-      ${text(312, 470, 24, OCCASION, { fill: C.shade, spacing: 2, weight: 700 })}
+    body: `${EDITION.scene(1360, 540, 0.82)}${mark.markup}
+      ${text(306, 228, 98, EDITION.name[0])}
+      ${text(306, 332, 98, `${EDITION.name[1]} 2027`, { fill: C.amber })}
+      ${text(312, 386, 30, EDITION.tagline, { fill: C.mint })}
+      ${text(312, 432, 27, `VIRTUAL RUN  •  ${EDITION.dates}`, { spacing: 1 })}
+      ${text(312, 470, 24, EDITION.occasion, { fill: C.shade, spacing: 2, weight: 700 })}
       ${chips(312, 500, 54)}
       ${pill(760, 500, 340, 54, 'FREE REGISTRATION')}`
   };
 }
-
-const TAGLINE_TEXT = 'EVERY STEP OPENS A PAGE';
 
 function square() {
   const mark = lockup(70, 58, 84);
@@ -127,13 +124,13 @@ function square() {
     width: 1080,
     height: 1080,
     logo: mark.logo,
-    body: `${scene(850, 660, 0.8)}${mark.markup}
-      ${text(66, 330, 112, 'MILES FOR')}
-      ${text(66, 450, 112, 'LEARNING', { fill: C.amber })}
+    body: `${EDITION.scene(850, 660, 0.8)}${mark.markup}
+      ${text(66, 330, 112, EDITION.name[0])}
+      ${text(66, 450, 112, EDITION.name[1], { fill: C.amber })}
       ${text(66, 570, 112, '2027')}
-      ${text(72, 726, 44, TAGLINE_TEXT, { fill: C.mint })}
-      ${text(72, 790, 46, `VIRTUAL RUN  •  ${DATES}`, { weight: 700 })}
-      ${text(72, 842, 32, OCCASION, { fill: C.shade, spacing: 3, weight: 700 })}
+      ${text(72, 726, 44, EDITION.tagline, { fill: C.mint })}
+      ${text(72, 790, 46, `VIRTUAL RUN  •  ${EDITION.dates}`, { weight: 700 })}
+      ${text(72, 842, 32, EDITION.occasion, { fill: C.shade, spacing: 3, weight: 700 })}
       ${chips(72, 872, 80)}
       ${pill(72, 978, 520, 74, 'FREE REGISTRATION')}
       ${text(1010, 1026, 32, 'hellorun.online', { anchor: 'end' })}`
@@ -147,13 +144,13 @@ function portrait() {
     height: 1350,
     logo: mark.logo,
     body: `${mark.markup}
-      ${text(66, 330, 140, 'MILES FOR')}
-      ${text(66, 476, 140, 'LEARNING', { fill: C.amber })}
+      ${text(66, 330, 140, EDITION.name[0])}
+      ${text(66, 476, 140, EDITION.name[1], { fill: C.amber })}
       ${text(66, 622, 140, '2027')}
-      ${text(72, 696, 44, TAGLINE_TEXT, { fill: C.mint })}
-      ${scene(780, 1010, 0.8)}
-      ${text(72, 1088, 50, `VIRTUAL RUN  •  ${DATES}`, { weight: 700 })}
-      ${text(72, 1140, 32, OCCASION, { fill: C.shade, spacing: 3, weight: 700 })}
+      ${text(72, 696, 44, EDITION.tagline, { fill: C.mint })}
+      ${EDITION.scene(780, 1010, 0.8)}
+      ${text(72, 1088, 50, `VIRTUAL RUN  •  ${EDITION.dates}`, { weight: 700 })}
+      ${text(72, 1140, 32, EDITION.occasion, { fill: C.shade, spacing: 3, weight: 700 })}
       ${chips(72, 1170, 72)}
       ${pill(72, 1262, 500, 68, 'FREE REGISTRATION')}
       ${text(1010, 1308, 32, 'hellorun.online', { anchor: 'end' })}`
@@ -169,13 +166,13 @@ function story() {
     height: 1920,
     logo: mark.logo,
     body: `${mark.markup}
-      ${text(540, 530, 150, 'MILES FOR', mid)}
-      ${text(540, 690, 150, 'LEARNING', { ...mid, fill: C.amber })}
+      ${text(540, 530, 150, EDITION.name[0], mid)}
+      ${text(540, 690, 150, EDITION.name[1], { ...mid, fill: C.amber })}
       ${text(540, 850, 150, '2027', mid)}
-      ${text(540, 930, 46, TAGLINE_TEXT, { ...mid, fill: C.mint })}
-      ${scene(520, 1335, 0.66)}
-      ${text(540, 1408, 56, DATES, mid)}
-      ${text(540, 1464, 34, OCCASION, { ...mid, fill: C.shade, spacing: 2, weight: 700 })}
+      ${text(540, 930, 46, EDITION.tagline, { ...mid, fill: C.mint })}
+      ${EDITION.scene(520, 1335, 0.66)}
+      ${text(540, 1408, 56, EDITION.dates, mid)}
+      ${text(540, 1464, 34, EDITION.occasion, { ...mid, fill: C.shade, spacing: 2, weight: 700 })}
       ${chips(540, 1496, 88, { centred: true })}
       ${pill(250, 1610, 580, 90, 'FREE REGISTRATION')}
       ${text(540, 1800, 40, 'hellorun.online', mid)}`
@@ -188,12 +185,12 @@ function link() {
     width: 1200,
     height: 630,
     logo: mark.logo,
-    body: `${scene(940, 560, 0.92)}${mark.markup}
-      ${text(60, 212, 96, 'MILES FOR')}
-      ${text(60, 314, 96, 'LEARNING 2027', { fill: C.amber })}
-      ${text(64, 368, 31, TAGLINE_TEXT, { fill: C.mint })}
-      ${text(64, 420, 30, `VIRTUAL RUN  •  ${DATES}`, { weight: 700 })}
-      ${text(64, 460, 24, OCCASION, { fill: C.shade, spacing: 2, weight: 700 })}
+    body: `${EDITION.scene(940, 560, 0.92)}${mark.markup}
+      ${text(60, 212, 96, EDITION.name[0])}
+      ${text(60, 314, 96, `${EDITION.name[1]} 2027`, { fill: C.amber })}
+      ${text(64, 368, 31, EDITION.tagline, { fill: C.mint })}
+      ${text(64, 420, 30, `VIRTUAL RUN  •  ${EDITION.dates}`, { weight: 700 })}
+      ${text(64, 460, 24, EDITION.occasion, { fill: C.shade, spacing: 2, weight: 700 })}
       ${chips(64, 482, 58)}
       ${pill(64, 558, 400, 52, 'FREE REGISTRATION')}
       ${text(500, 594, 28, 'hellorun.online')}`
@@ -203,7 +200,7 @@ function link() {
 /** Text-free: the event page and the certificate draw their own text over the left side. */
 function hero(width, height) {
   const scale = height / 667;
-  return { width, height, body: scene(width - 420 * scale, height - 50 * scale, 1.05 * scale) };
+  return { width, height, body: EDITION.scene(width - 420 * scale, height - 50 * scale, 1.05 * scale) };
 }
 
 /** Circular finisher badge on a transparent background, drawn at 1024. */
@@ -213,9 +210,9 @@ function badge() {
     <circle cx="512" cy="512" r="456" fill="${C.white}"/>
     <circle cx="512" cy="512" r="432" fill="${C.indigo}"/>
     <circle cx="512" cy="512" r="400" fill="none" stroke="${C.mint}" stroke-width="14" stroke-dasharray="44 30"/>
-    ${text(512, 232, 70, 'MILES FOR', { anchor: 'middle' })}
-    ${text(512, 330, 100, 'LEARNING', { anchor: 'middle', fill: C.amber })}
-    ${book(512, 575, 1.05)}
+    ${text(512, 232, 70, EDITION.name[0], { anchor: 'middle' })}
+    ${text(512, 330, 100, EDITION.name[1], { anchor: 'middle', fill: C.amber })}
+    ${EDITION.emblem(512, 575, 1.05)}
     <rect x="90" y="630" width="844" height="140" rx="30" fill="${C.mint}"/>
     ${text(512, 736, 108, 'FINISHER', { fill: C.night, anchor: 'middle' })}
     ${text(512, 856, 72, '2027', { anchor: 'middle' })}
@@ -233,10 +230,25 @@ async function render(design) {
   return sharp(base).composite(layers);
 }
 
-async function buildArtwork({ outputDirectory } = {}) {
-  const directory = outputDirectory || path.join(ROOT, 'docs/campaigns', PREFIX);
+const MILES = Object.freeze({
+  slug: PREFIX,
+  name: ['MILES FOR', 'LEARNING'],
+  tagline: 'EVERY STEP OPENS A PAGE',
+  dates: 'JANUARY 18-24, 2027',
+  occasion: 'INTERNATIONAL DAY OF EDUCATION',
+  colors: Object.freeze({
+    night: '#141043', indigo: '#322a8c', violet: '#8f86e8', amber: '#ffc247', paper: '#fdf8ec', shade: '#d9d0f0', mint: '#7fe3c4', white: '#ffffff'
+  }),
+  scene: bookScene,
+  emblem: book
+});
+
+async function buildArtwork({ edition = MILES, outputDirectory } = {}) {
+  EDITION = edition;
+  C = edition.colors;
+  const directory = outputDirectory || path.join(ROOT, 'docs/campaigns', edition.slug);
   fs.mkdirSync(directory, { recursive: true });
-  const file = (suffix) => path.join(directory, `${PREFIX}-${suffix}`);
+  const file = (suffix) => path.join(directory, `${edition.slug}-${suffix}`);
   const jpeg = { quality: 88, mozjpeg: true };
 
   await (await render(cover())).webp({ quality: 86 }).toFile(file('cover.webp'));
@@ -263,4 +275,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { buildArtwork };
+module.exports = { buildArtwork, text };
