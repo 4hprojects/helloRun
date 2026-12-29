@@ -200,7 +200,9 @@ function link() {
 /** Text-free: the event page and the certificate draw their own text over the left side. */
 function hero(width, height) {
   const scale = height / 667;
-  return { width, height, body: EDITION.scene(width - 420 * scale, height - 50 * scale, 1.05 * scale) };
+  // Wide layouts may move the motif left, clear of the event page's registration card.
+  const inset = width > 1500 && EDITION.wideHeroInset ? EDITION.wideHeroInset : 420;
+  return { width, height, body: EDITION.scene(width - inset * scale, height - 50 * scale, 1.05 * scale) };
 }
 
 /** Circular finisher badge on a transparent background, drawn at 1024. */
