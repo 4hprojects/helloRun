@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — Peace in Motion 2027
+
+Added the content, artwork and publish command.
+
 ## December 30 — April Active Quest 2027
 
 Added the Coastal Run copy, artwork, badge art and publish command.

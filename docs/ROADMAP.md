@@ -76,6 +76,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-22 | verification pending | S | Women in Motion 2027 (March 2 to 8, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after March 22. | [Runbook](operations/women-in-motion/README.md) |
 | REL-23 | verification pending | S | World Strides Challenge (March 15 to 28, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after April 11. | [Runbook](operations/world-strides-challenge/README.md) |
 | REL-24 | verification pending | S | April Active Quest 2027 (April 1-30). Verify registration opening and the signed-in flows. | Registration opens March 25, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after May 14. | [Runbook](operations/active-quest/april-2027-release-runbook.md) |
+| REL-25 | verification pending | S | Peace in Motion 2027 (April 1 to 7, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after April 21. | [Runbook](operations/peace-in-motion/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 

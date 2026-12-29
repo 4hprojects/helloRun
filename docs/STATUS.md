@@ -99,6 +99,9 @@ April Active Quest 2027 was published December 30, 2026. Registration opens
 March 25, 2027. See
 [the release runbook](operations/active-quest/april-2027-release-runbook.md) (REL-24).
 
+Peace in Motion 2027 (April 1 to 7) is prepared for publication. See
+[operations/peace-in-motion](operations/peace-in-motion/README.md) (REL-25).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.
