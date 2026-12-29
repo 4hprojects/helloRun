@@ -7,7 +7,12 @@ command that replaces only this edition's banner, poster, social image and hero 
 Series artwork, certificate and event text are unchanged.
 
 The edition's 19 badges now use January 2027 versions of the series badge art, recoloured
-to navy. No badge had been earned when they changed.
+to navy. No badge had been earned when they changed. One participant badge was earned later
+the same day.
+
+The edition's certificate template now uses the same navy and amber colours, the January
+hero art and badge, and January body text. No certificate had been issued. The body text
+shows only after the certificate rendering fix is deployed.
 
 ## December 29 — Miles for Learning 2027 and two reward fixes
 
