@@ -1,5 +1,10 @@
 # December 2026 Changelog
 
+## December 29 — March Active Quest 2027
+
+Added the Forest Quest copy, artwork, badge art and publish command. The February and March
+commands now share one edition publisher.
+
 ## December 29 — Flower Festival Run 2027 draft
 
 Added content, artwork and a command that saves the event as a private draft. The official
