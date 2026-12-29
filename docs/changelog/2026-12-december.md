@@ -6,6 +6,20 @@
   so preview emails cannot go out ahead of the January recap.
 - Owner confirmed the physical Safari and screen-reader checks and approved activation.
 
+## December 29 — January Active Quest published
+
+Published January Active Quest 2027 through the existing generator and full-admin
+approval services at 1:06 PM Asia/Manila. Event `6b333fc0c6595d8d87be0552` is
+listed publicly with free registration, six categories, 19 badge definitions and
+an active certificate template. Approved evergreen artwork is reused.
+
+The live detail, listing, 2027 archive, sitemap and leaderboard passed. Requested
+SEO and social metadata are served. Mobile/desktop Chromium checks passed, and
+repeat generation returned the same event. Signed-out registration redirects
+to login as intended. No schema, feature flags or participant activity data changed.
+The served build SHA and post-deadline reward issuance remain separate checks.
+See the [publication record](../operations/active-quest/january-2027-release-runbook.md#publication-record).
+
 ## December 29 — Dashboard announcement card
 
 Added an announcement card in the blue runner-dashboard header, not yet deployed.

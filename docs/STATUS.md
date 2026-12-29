@@ -414,19 +414,28 @@ production services.
   records, and December reward and certificate finalization remain unverified.
   `REL-11` owns those checks.
 
-  January Active Quest 2027 campaign configuration is repository-prepared using
-  the existing monthly generator, frozen rules, reward gates and approval flow.
-  January's requested copy survives publication-time date refresh; December and
-  other events retain their template content. Exact SEO title, description and
-  social metadata are scoped to January's series identity and slug. Live January
-  returned HTTP 404 and was absent from the public listing during the December 29
-  read-only check. Node 22 validation passed 233 DB-free tests, repository syntax
+  January Active Quest 2027 was published December 29, 2026 at 1:06 PM Asia/Manila
+  through the existing generator and full-admin approval application services,
+  with the configured full administrator and approved organizer verified first.
+  Event `6b333fc0c6595d8d87be0552` uses frozen template version 2, six free
+  categories, 19 badge definitions and active certificate template
+  `6b333fc0c6595d8d87be055b`. Registration is open through January 22; activities
+  count January 1–31, 2027; proofs close February 14, all Asia/Manila.
+  The live detail, listing, 2027 archive, sitemap and leaderboard passed. Exact
+  title, tagline, canonical and social metadata were verified on the served page.
+  Signed-out registration redirects to login as expected. Live Chromium checks
+  at 390 and 1440 px found no horizontal overflow or JavaScript errors. Repeated
+  generation returned the same edition without creating another event. Generation,
+  submission, publication and sitemap-inclusion audit records were verified.
+  No schema, feature flags, other events or participant activity records were changed.
+  The served build SHA remains unreported by `/healthz`; source deployment identity
+  and post-deadline finisher issuance remain separate verification items under `REL-11`.
+  Node 22 preparation validation passed 233 DB-free tests, repository syntax
   and format checks, Markdown audit and ten approved asset checks. Eight local
   Chromium detail/registration views at 320, 390, 768 and 1440 px showed no
   horizontal overflow or JavaScript errors; all six free categories were selectable.
-  These synthetic checks do not establish live activity processing or rewards.
-  Deployment and full-admin generation/publication remain pending
-  under `REL-11`; no production data was changed. See the
+  Synthetic checks do not establish live activity processing or final reward issuance.
+  See the
   [January release runbook](operations/active-quest/january-2027-release-runbook.md).
 
 - Platform-aware OCR, optional activity-link review, immutable extraction history,

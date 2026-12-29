@@ -4,6 +4,46 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-11](../../ROADMAP.md)
 
+## Publication record
+
+Published December 29, 2026 at **1:06:10 PM Asia/Manila**
+(`2026-12-29T05:06:10.424Z`) under the operator's explicit publication request.
+
+- Event ID: `6b333fc0c6595d8d87be0552`; status: `published`.
+- Approved by configured full administrator `698f1cb67748262281092639`.
+- Organizer: existing approved Active Quest account `69941482ab1333984de6c96c`.
+- Frozen template version: `2` (`6aea1524c6bb3660b69559bb`).
+- Certificate template: `6b333fc0c6595d8d87be055b`; status: `active`.
+- Badge definitions: `19`, including all six category finishers.
+- Registration opened at publication and closes January 22, 2027, 23:59:59.999 PHT.
+- Activity and proof windows match the event contract below.
+- `excludeFromSitemap` is false. Scheduler, auto-publication and auto email
+  promotion remain unchanged and disabled.
+- Repeated generation returned `created: false` and the same event ID.
+- Persisted audit actions include `active_quest.edition_generated`,
+  `event.submitted_for_review`, `event.published` and `event.sitemap_included`.
+
+The application release CLI used the existing `generateActiveQuestEdition`,
+`getActiveQuestPublicationErrors` and `publishEvent` services after verifying
+the production target, actual full-admin role, organizer, frozen template,
+unique indexes and all ten public artwork URLs. The event followed draft,
+pending-review and full-admin publication states. Normal certificate, badge,
+audit and Postgres shadow services completed. No schema changes, authentication
+bypasses, handcrafted sessions, participant registrations or test activities
+were used. Existing December and 2027K events still return HTTP 200.
+
+Live detail, public listing, 2027 series archive, sitemap and leaderboard checks
+passed. Title, canonical, tagline, Open Graph/Twitter metadata and registration
+CTA were verified. Signed-out registration returns HTTP 302 to `/login` as
+expected for account-required registration. Chromium checks at 390 and 1440 px
+returned HTTP 200 with no horizontal overflow or JavaScript errors.
+
+The release is publicly observable, but `/healthz` still reports an unknown
+build commit. Do not infer an exact served SHA from these checks. Actual runner
+activity validation and final badge/certificate issuance remain governed by
+the January activity period and February closeout; no production dates or
+runner records were altered to simulate them.
+
 ## Event contract
 
 | Field | Value |
@@ -17,7 +57,7 @@
 | Type and location | Virtual |
 | Challenge | Accumulated approved distance |
 | Categories | 25, 50, 75, 100, 150, 200 km |
-| Registration | Free; open immediately when approved for publication now |
+| Registration | Free; open since December 29, 2026, 1:06 PM Asia/Manila |
 | Activity period | January 1–31, 2027, Asia/Manila |
 
 The requested tagline, short description, full description, call to action, SEO
@@ -140,9 +180,11 @@ No schema migration or production database script is required.
    Record real production acceptance separately; do not create synthetic runner
    activities or alter dates in production to simulate January or February.
 
-HelloDeploy activation and authenticated admin publication require an operator
-session unavailable in this environment. A code push alone does not create,
-publish or open registration for a database-backed event.
+A code push alone does not create or publish a database-backed event. The
+initial preparation incorrectly treated the unavailable browser session as the
+only release path. Authorized application release scripts already exist in the
+repository. The publication above used the same generator, actual full-admin
+checks and audited approval services, without a browser session or login bypass.
 
 ## Rollback
 
@@ -154,8 +196,9 @@ Do not delete the edition or regenerate it under a different identity.
 
 ## Validation evidence
 
-- Read-only public review: December detail HTTP 200 and listed; January detail
-  HTTP 404 and absent from the public listing on December 29, 2026, Asia/Manila.
+- Initial read-only review: December detail HTTP 200 and listed; January detail
+  HTTP 404 before publication on December 29, 2026, Asia/Manila. The publication
+  record above supersedes that initial January result.
 - DB-free January tests validate requested copy, stale-summary isolation, exact
   Manila boundaries, free selectable categories, publication refresh, public
   visibility, metadata rendering, reward readiness and concurrent idempotency.
@@ -164,9 +207,10 @@ Do not delete the edition or regenerate it under a different identity.
 - Approved ten-file asset manifest passed checksum, dimensions, MIME and alpha
   validation in dry-run mode with `mutation: false`.
 
-These checks do not establish live registration, activity processing, reward
-issuance or private production configuration. See the delivery status for final
-test and browser results.
+Preparation checks alone did not establish production state. The publication
+record above supplies direct production configuration and public-page evidence;
+it does not claim completed runner activities or final reward issuance. See the
+delivery status for final test and browser results.
 
 ## Repository files changed
 
