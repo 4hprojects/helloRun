@@ -79,7 +79,7 @@ Flower Festival Run 2027 exists only as a private draft until the official 2027 
 schedule is published. See
 [operations/flower-festival-run](operations/flower-festival-run/README.md) (REL-19).
 
-March Active Quest 2027 is prepared for publication; registration is scheduled to open
+March Active Quest 2027 was published December 29, 2026. Registration opens
 February 22, 2027. See
 [the release runbook](operations/active-quest/march-2027-release-runbook.md) (REL-20).
 
