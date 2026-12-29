@@ -22,3 +22,15 @@ unchanged.
 
 Set the event to draft in the admin event pages. It leaves public view and keeps its
 registrations. Do not delete an event that has registrations.
+
+## Publication record
+
+Published December 29, 2026 at 4:40 PM Asia/Manila with `event:create-miles-for-learning`.
+
+- Event `6b33720416601d63f052ed09`, reference `MFL-262912`, status `published`.
+- Certificate template `6b33720416601d63f052ed10`, active; 13 badges linked.
+- Signed-out checks: page 200 with title, canonical, description and link-preview image;
+  five images load; events listing and sitemap include it; leaderboard 200; registration
+  redirects to login. A sample certificate rendered from the live template.
+- Deployed `afba433f` per the owner; `/healthz` reports no commit.
+- Not exercised in production: signed-in registration, proof, approval and awards.
