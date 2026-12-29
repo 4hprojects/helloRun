@@ -1,5 +1,5 @@
 const { sanitizeHtml } = require('../utils/sanitize');
-const { getJanuaryActiveQuestCampaign } = require('../content/events/january-active-quest-2027');
+const { getActiveQuestCampaign } = require('../content/events/active-quest-campaigns');
 
 const ACTIVITY_LABELS = Object.freeze({
   run: 'running and jogging',
@@ -20,7 +20,7 @@ function buildActiveQuestContent({ monthName, year, templateSnapshot, schedule, 
   const faqOverride = getEditorialBlock(templateSnapshot, 'faq');
   const categoryLabels = categories.map((category) => `${category.targetKm}K ${category.label}`);
   const rewardText = buildRewardText(rewardReadiness);
-  const campaign = getJanuaryActiveQuestCampaign({ monthName, year });
+  const campaign = getActiveQuestCampaign({ monthName, year });
   const description = sanitizePlainText(
     campaign?.description || summaryOverride ||
     `Choose one ${monthName} distance quest and build your approved total through eligible movement at your own pace. ` +
@@ -83,7 +83,7 @@ ${rewardText}
 
 **Am I enrolled next month?** No. Every edition requires a separate registration.
 
-${campaign ? `**Can my January activities count toward the 2027K HelloRun Challenge?** ${campaign.dualCounting}\n\n` : ''}${faqOverride ? sanitizeEditorialMarkdown(faqOverride) : ''}
+${campaign ? `**Can my ${monthName} activities count toward the 2027K HelloRun Challenge?** ${campaign.dualCounting}\n\n` : ''}${faqOverride ? sanitizeEditorialMarkdown(faqOverride) : ''}
 
 Policy template version: ${templateSnapshot.version}. Effective ${formatEffectiveDate(templateSnapshot.effectiveAt)}.
   `.trim();

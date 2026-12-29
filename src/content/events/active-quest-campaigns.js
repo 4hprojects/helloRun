@@ -1,0 +1,18 @@
+/*
+ * Editions of Active Quest that carry their own copy. Every other month uses the series
+ * template's text.
+ */
+
+const { CAMPAIGN: JANUARY_2027 } = require('./january-active-quest-2027');
+const { CAMPAIGN: FEBRUARY_2027 } = require('./february-active-quest-2027');
+
+const CAMPAIGNS = Object.freeze({
+  '2027-January': JANUARY_2027,
+  '2027-February': FEBRUARY_2027
+});
+
+function getActiveQuestCampaign({ year, monthName }) {
+  return CAMPAIGNS[`${Number(year)}-${monthName}`] || null;
+}
+
+module.exports = { getActiveQuestCampaign };

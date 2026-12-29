@@ -51,12 +51,18 @@ async function main(argv = process.argv) {
   }, null, 2));
   if (!apply) return;
 
+  const urls = await repointBadges(event, plan, { slug: CAMPAIGN.slug, directory: ASSET_DIR });
+  console.log(JSON.stringify({ updated: plan.length, urls }, null, 2));
+}
+
+/** Uploads each piece of art once and points the planned badges at it. */
+async function repointBadges(event, plan, { slug, directory }) {
   const urls = {};
   for (const art of new Set(plan.map((item) => item.art))) {
-    const buffer = fs.readFileSync(path.join(ASSET_DIR, `${art}.webp`));
+    const buffer = fs.readFileSync(path.join(directory, `${art}.webp`));
     const uploaded = await uploadService.uploadEventBadgeImageToR2({
       userId: event.organizerId,
-      label: `${CAMPAIGN.slug}-badge-${art}`,
+      label: `${slug}-badge-${art}`,
       file: { buffer, mimetype: 'image/webp', originalname: `${art}.webp`, size: buffer.length }
     });
     urls[art] = uploaded.url;
@@ -68,7 +74,7 @@ async function main(argv = process.argv) {
       updates: { imageUrl: urls[art], isVisible: badge.isVisibleOnEventPage, isActive: badge.isActive }
     });
   }
-  console.log(JSON.stringify({ updated: plan.length, urls }, null, 2));
+  return urls;
 }
 
 if (require.main === module) {
@@ -83,4 +89,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { artworkFor, main };
+module.exports = { artworkFor, repointBadges, main };

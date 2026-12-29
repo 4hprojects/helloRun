@@ -1,5 +1,11 @@
 # December 2026 Changelog
 
+## December 29 — February Active Quest 2027
+
+Added the edition's copy, rose and lavender artwork and badges, certificate design, campaign
+files and a command that generates and publishes it. January and February now share one
+copy registry, and the FAQ names the edition's month. Registration opens January 25, 2027.
+
 ## December 29 — January Active Quest sunrise artwork
 
 Added edition artwork (amber and navy sunrise), captions, alt text, research note and a
