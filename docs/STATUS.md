@@ -131,7 +131,8 @@ Miles for Mom 2027 (May 3 to 9) was published December 30, 2026 and is open for
 registration. See
 [operations/miles-for-mom](operations/miles-for-mom/README.md) (REL-32).
 
-Asia in Motion 2027 (May 28 to June 2) is prepared for publication. See
+Asia in Motion 2027 (May 28 to June 2) was published December 30, 2026 and is open for
+registration. See
 [operations/asia-in-motion](operations/asia-in-motion/README.md) (REL-33).
 
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
