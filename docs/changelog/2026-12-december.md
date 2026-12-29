@@ -1,5 +1,10 @@
 # December 2026 Changelog
 
+## December 29 — Run with Love 2027
+
+Added the event content, rose and coral trail artwork, campaign files and publish command,
+using the shared accumulated-challenge payload, runner and layouts.
+
 ## December 29 — Lunar Run 2027
 
 Added the event content, red and gold lantern artwork, campaign files and publish command.
