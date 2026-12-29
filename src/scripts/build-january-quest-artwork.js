@@ -199,7 +199,9 @@ function linkDesign() {
 /** Text-free: the event page draws its own title over the left side. */
 function heroDesign(width, height) {
   const r = height * 0.3;
-  return { width, height, body: sunrise(width, height, width - r * 1.8, height * 0.62, r) };
+  // Wide layouts may move the motif left, clear of the event page's registration card.
+  const inset = width > 1500 && EDITION.wideHeroInset ? EDITION.wideHeroInset : r * 1.8;
+  return { width, height, body: sunrise(width, height, width - inset, height * 0.62, r) };
 }
 
 const DESIGNS = Object.freeze({
