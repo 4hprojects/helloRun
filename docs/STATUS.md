@@ -46,14 +46,17 @@ artwork, events listing and sitemap. Signed-in registration, proof submission, a
 award flows have not been exercised, locally or in production. Steps and rollback are under
 [operations/kickstart-run](operations/kickstart-run/README.md) (REL-12).
 
-Miles for Learning 2027 (January 18-24, 2027) is repository-complete and not yet
-published. Publication steps are under
-[operations/miles-for-learning](operations/miles-for-learning/README.md). The same change
-fixes two shared problems that need a deployment: finisher badges were not awarded on
-accumulated distance events other than Active Quest, and certificates ignored a template's
-saved heading, body and footer. After deployment the certificate worker also awards the
-missing badges to past finishers, with an in-app notification (owner approved December 29,
-2026).
+Miles for Learning 2027 (January 18-24, 2027) was published in production December 29,
+2026 and is open for registration. Signed-out checks passed. Signed-in registration, proof
+submission, approval and award flows have not been exercised in production. See
+[operations/miles-for-learning](operations/miles-for-learning/README.md) (REL-14).
+
+On December 29 the owner deployed `afba433f`; `/healthz` reports no commit, so the served
+SHA is not proven. Other items described above as not deployed were not rechecked. Past
+finishers of accumulated events now hold their finisher badges.
+
+January Active Quest 2027 now has its own sunrise artwork, January badges and a navy and
+amber certificate template.
 
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal

@@ -17,7 +17,7 @@ shows only after the certificate rendering fix is deployed.
 ## December 29 — Miles for Learning 2027 and two reward fixes
 
 Added the event builder, artwork source, campaign files and publish command for Miles for
-Learning 2027. Not yet deployed or published.
+Learning 2027. Deployed and published December 29, 2026.
 
 - Accumulated distance events other than Active Quest now award the finisher,
   selected-distance and mode badges after final review. A badge is revoked if the verified
