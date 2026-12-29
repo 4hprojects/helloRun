@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — Run for the Planet 2027
+
+Added the content, artwork and publish command.
+
 ## December 30 — Next Generation Run
 
 Added the content, artwork and publish command.
