@@ -25,7 +25,8 @@ Physical Safari and human screen-reader checks remain required before activation
 production-data and activation approvals remain separate.
 
 A runner-dashboard announcement card for the year summary, and a production index script for
-Year in Motion, are repository-complete but not deployed (December 29). Year in Motion is
+Year in Motion, are repository-complete but not deployed (December 29). Owner confirmed on December 29 that
+the physical Safari and screen-reader checks are done and approved activation. Year in Motion is
 still not activated; the owner steps are in the
 [operational runbook](plans/year-in-motion/operational-runbook.md).
 

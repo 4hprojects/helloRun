@@ -62,4 +62,12 @@ test('announcements deduplicate and concurrent email attempts obey the daily cap
   assert.equal((await Delivery.findOne({ runnerId: retryUser })).state, 'sent');
   assert.equal(attempts[0].idempotencyKey, attempts[1].idempotencyKey);
   assert.equal(+new Date(attempts[0].firstAttemptAt), +new Date(attempts[1].firstAttemptAt));
+  const beforeJanuary = attempts.length;
+  const stale = new mongoose.Types.ObjectId();
+  await User.collection.insertOne({ _id: stale, role: 'runner', accountStatus: 'active', emailVerified: true, email: 'stale@example.test' });
+  await Delivery.create({ runnerId: stale, year: 2026, period: 'preview' });
+  await announcements.processEmail(new Date('2027-01-01T01:00:00Z'));
+  assert.equal((await Delivery.findOne({ runnerId: stale })).state, 'suppressed');
+  assert.equal(attempts.length, beforeJanuary);
+  assert.equal(await DailyQuota.countDocuments({ date: '2027-01-01' }), 0);
 });

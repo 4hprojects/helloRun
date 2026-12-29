@@ -62,6 +62,11 @@ async function processEmail(now = new Date()) {
     if (!eligible(user) || !user.emailVerified || !user.email || user.notificationPreferences?.emailOptOut?.includes(EVENT)) {
       await finish({ state: 'suppressed', claimUntil: null }); return true;
     }
+    // A message queued for an earlier window is out of date, so it must not use the daily cap.
+    const current = announcementForDate(now);
+    if (current?.year !== delivery.year || current?.period !== delivery.period) {
+      await finish({ state: 'suppressed', claimUntil: null }); return true;
+    }
     // Resend's idempotency window is finite. An unresolved send beyond that window needs review.
     if (delivery.firstAttemptAt && now - new Date(delivery.firstAttemptAt) > SAFE_RETRY_MS) {
       await finish({ state: 'review', claimUntil: null, lastError: 'Delivery outcome unresolved; review before retrying.' }); return true;

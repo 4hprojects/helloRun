@@ -1,5 +1,11 @@
 # December 2026 Changelog
 
+## December 29 — Year in Motion activation preparation
+
+- Unsent year summary emails are now dropped once their December or January window has passed,
+  so preview emails cannot go out ahead of the January recap.
+- Owner confirmed the physical Safari and screen-reader checks and approved activation.
+
 ## December 29 — January Active Quest published
 
 Published January Active Quest 2027 through the existing generator and full-admin
