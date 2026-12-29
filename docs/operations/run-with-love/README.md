@@ -3,6 +3,16 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-17](../../ROADMAP.md)
 
+## Publication record
+
+Published December 29, 2026 (Asia/Manila). Event `6b33aff183b1945aa91ccd24`, reference
+`RWL-262912`, certificate template `6b33aff183b1945aa91ccd2b`, 13 badges. The wide hero was
+replaced once so it clears the title and registration card.
+
+Signed-out checks passed: event page, images, events listing, sitemap, leaderboard and the
+registration redirect to login. A sample certificate was rendered; none was issued.
+Signed-in registration, proof, approval and award flows have not been exercised.
+
 ## Contract
 
 - Slug: `run-with-love-2027`. Free. 5K, 10K and 21K, accumulated distance.
