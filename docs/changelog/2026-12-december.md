@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — Women in Motion 2027
+
+Added the content, artwork and publish command.
+
 ## December 30 — Sakura Strides 2027
 
 Added the content, artwork and publish command.

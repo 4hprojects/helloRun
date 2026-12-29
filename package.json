@@ -247,7 +247,8 @@
     "event:update-december-quest-2026": "node src/scripts/update-december-quest-2026.js",
     "event:create-explore-more-run": "node src/scripts/create-explore-more-run.js",
     "event:create-sakura-strides": "node src/scripts/create-sakura-strides.js",
-    "event:create-flower-festival-run-draft": "node src/scripts/create-flower-festival-run-draft.js"
+    "event:create-flower-festival-run-draft": "node src/scripts/create-flower-festival-run-draft.js",
+    "event:create-women-in-motion": "node src/scripts/create-women-in-motion.js"
   },
   "keywords": [
     "running",
