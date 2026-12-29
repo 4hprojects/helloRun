@@ -103,6 +103,9 @@ Peace in Motion 2027 (April 1 to 7) was published December 30, 2026 and is open 
 registration. See
 [operations/peace-in-motion](operations/peace-in-motion/README.md) (REL-25).
 
+Valor Run 2027 (April 3 to 9) is prepared for publication. See
+[operations/valor-run](operations/valor-run/README.md) (REL-26).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.
