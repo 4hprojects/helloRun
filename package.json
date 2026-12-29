@@ -242,7 +242,8 @@
     "test:smoke": "npm run test:audit && node src/scripts/run-test-group.js tests/*.smoke.test.js",
     "event:create-february-active-quest": "node src/scripts/create-february-active-quest.js",
     "event:create-lunar-run": "node src/scripts/create-lunar-run.js",
-    "event:create-run-with-love": "node src/scripts/create-run-with-love.js"
+    "event:create-run-with-love": "node src/scripts/create-run-with-love.js",
+    "event:update-december-quest-2026": "node src/scripts/update-december-quest-2026.js"
   },
   "keywords": [
     "running",

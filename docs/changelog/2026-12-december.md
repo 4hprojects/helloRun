@@ -1,5 +1,11 @@
 # December 2026 Changelog
 
+## December 29 — December Active Quest 2026 refresh
+
+The live edition showed November text and a registration range that ended before it began.
+Corrected both and gave the edition year-end fireworks artwork, December 2026 badges and a
+matching certificate design. Dates, categories, rules and runner records are unchanged.
+
 ## December 29 — Run with Love 2027
 
 Added the event content, rose and coral trail artwork, campaign files and publish command,

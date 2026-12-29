@@ -114,7 +114,7 @@ function coverDesign() {
     logos: [logo(296, 22, 150), mark.logo],
     body: `${sunrise(1800, 600, 1290, 390, 185)}${mark.markup}
       ${text(300, 262, 118, EDITION.month)}
-      ${text(300, 376, 118, '2027', { fill: COLOR.amber })}
+      ${text(300, 376, 118, EDITION.year || '2027', { fill: COLOR.amber })}
       ${text(304, 432, 34, EDITION.tagline, { fill: COLOR.gold })}
       ${text(304, 476, 27, `${EDITION.dates}  •  25K–200K`, { spacing: 1 })}
       ${pill(300, 500, 350, 58, 'FREE REGISTRATION')}
@@ -131,7 +131,7 @@ function posterDesign() {
     logos: [logo(410, 26, 260), mark.logo],
     body: `${sunrise(1080, 1620, 540, 1105, 240)}
       ${text(540, 430, 180, EDITION.month, mid)}
-      ${text(540, 600, 180, '2027', { ...mid, fill: COLOR.amber })}
+      ${text(540, 600, 180, EDITION.year || '2027', { ...mid, fill: COLOR.amber })}
       ${text(540, 672, 46, EDITION.tagline, { ...mid, fill: COLOR.gold })}
       <rect x="60" y="1250" width="960" height="250" rx="40" fill="${COLOR.navy}" opacity="0.92"/>
       ${text(540, 1318, 52, EDITION.dates, mid)}
@@ -150,7 +150,7 @@ function squareDesign() {
     logos: [logo(56, 26, 170), mark.logo],
     body: `${sunrise(1080, 1080, 540, 750, 145)}${mark.markup}
       ${text(540, 300, 150, EDITION.month, mid)}
-      ${text(540, 440, 150, '2027', { ...mid, fill: COLOR.amber })}
+      ${text(540, 440, 150, EDITION.year || '2027', { ...mid, fill: COLOR.amber })}
       ${text(540, 504, 42, EDITION.tagline, { ...mid, fill: COLOR.gold })}
       <rect x="60" y="820" width="960" height="232" rx="40" fill="${COLOR.navy}" opacity="0.92"/>
       ${text(540, 882, 46, EDITION.dates, mid)}
@@ -169,7 +169,7 @@ function storyDesign() {
     logos: [logo(430, 250, 220), mark.logo],
     body: `${sunrise(1080, 1920, 540, 1220, 200)}
       ${text(540, 630, 180, EDITION.month, mid)}
-      ${text(540, 800, 180, '2027', { ...mid, fill: COLOR.amber })}
+      ${text(540, 800, 180, EDITION.year || '2027', { ...mid, fill: COLOR.amber })}
       ${text(540, 872, 46, EDITION.tagline, { ...mid, fill: COLOR.gold })}
       <rect x="60" y="1320" width="960" height="250" rx="40" fill="${COLOR.navy}" opacity="0.92"/>
       ${text(540, 1388, 52, EDITION.dates, mid)}
@@ -187,7 +187,7 @@ function linkDesign() {
     logos: [logo(56, 24, 150), mark.logo],
     body: `${sunrise(1200, 630, 930, 410, 170)}${mark.markup}
       ${text(56, 270, 122, EDITION.month)}
-      ${text(56, 388, 122, '2027', { fill: COLOR.amber })}
+      ${text(56, 388, 122, EDITION.year || '2027', { fill: COLOR.amber })}
       ${text(62, 446, 34, EDITION.tagline, { fill: COLOR.gold })}
       ${text(62, 492, 28, `${EDITION.dates}  •  25K–200K`, { spacing: 1 })}
       ${pill(56, 520, 360, 62, 'FREE REGISTRATION')}
