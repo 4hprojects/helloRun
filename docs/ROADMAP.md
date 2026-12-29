@@ -79,6 +79,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-25 | verification pending | S | Peace in Motion 2027 (April 1 to 7, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after April 21. | [Runbook](operations/peace-in-motion/README.md) |
 | REL-26 | verification pending | S | Valor Run 2027 (April 3 to 9, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after April 23. | [Runbook](operations/valor-run/README.md) |
 | REL-27 | verification pending | S | Next Generation Run (April 8 to 11, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after April 25. | [Runbook](operations/next-generation-run/README.md) |
+| REL-28 | verification pending | S | Run for the Planet 2027 (April 9 to 22, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after May 6. | [Runbook](operations/run-for-the-planet/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 
