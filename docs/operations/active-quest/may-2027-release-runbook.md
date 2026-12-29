@@ -3,6 +3,15 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-30](../../ROADMAP.md)
 
+## Publication record
+
+Published December 30, 2026 (Asia/Manila). Event `6b3429121249db067aea3586`, certificate
+template `6b3429121249db067aea358f`, 19 badges, included in the sitemap.
+
+Signed-out checks passed: event page, images, the scheduled registration opening, events
+listing, sitemap and leaderboard. Registration redirects to login. A sample certificate was
+rendered; none was issued. Signed-in flows have not been exercised.
+
 ## Contract
 
 - Slug: `may-active-quest-2027`. Free. 25K, 50K, 75K, 100K, 150K and 200K.
