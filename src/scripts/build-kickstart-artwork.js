@@ -109,12 +109,11 @@ function pill(x, y, width, height, label) {
     ${text(x + width / 2, y + height * 0.69, height * 0.5, label, { anchor: 'middle' })}`;
 }
 
-/** White tile behind the logo, so the unaltered mark keeps its contrast. */
+/** The unaltered mark, directly on the background, beside its name. */
 function logoLockup(x, y, size) {
   return {
-    markup: `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${size * 0.22}" fill="${COLOR.white}"/>
-      ${text(x + size * 1.2, y + size * 0.69, size * 0.54, 'HelloRun', { italic: false })}`,
-    logo: { left: Math.round(x + size * 0.12), top: Math.round(y + size * 0.12), size: Math.round(size * 0.76) }
+    markup: text(x + size * 1.2, y + size * 0.69, size * 0.54, 'HelloRun', { italic: false }),
+    logo: { left: Math.round(x), top: Math.round(y), size }
   };
 }
 
