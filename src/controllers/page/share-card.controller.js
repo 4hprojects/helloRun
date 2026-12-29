@@ -4,7 +4,7 @@ const {
   Blog, User, logger, formatDateOnly, getPublishedEventBySlug,
   getRunnerEarnedBadges, getRunnerPerformanceSnapshot, loadPublicBadgeVerification
 } = require('./_shared');
-const { renderShareCard } = require('../../services/share-card.service');
+const { renderShareCard, renderLinkImage, resolvePictureSource } = require('../../services/share-card.service');
 const { verifyCertificateNumber } = require('../../services/certificateVerification.service');
 const { formatPlatformDate } = require('../../utils/platform-date');
 
@@ -90,10 +90,14 @@ async function buildEventsListCard() {
   return { kicker: 'HelloRun events', title: 'Find your next finish line', details: ['Virtual, on-site, and hybrid running events'], imageUrl: '' };
 }
 
-async function buildBlogCard({ params }) {
-  const post = await Blog.findOne({
-    slug: String(params.slug || '').trim(), status: 'published', isDeleted: { $ne: true }, publishedAt: { $lte: new Date() }
+function findPublicPost(slug) {
+  return Blog.findOne({
+    slug: String(slug || '').trim(), status: 'published', isDeleted: { $ne: true }, publishedAt: { $lte: new Date() }
   }).select('title coverImageUrl ogImageUrl').lean();
+}
+
+async function buildBlogCard({ params }) {
+  const post = await findPublicPost(params.slug);
   return post && { kicker: 'HelloRun blog', title: post.title, details: [], imageUrl: post.coverImageUrl || post.ogImageUrl || '' };
 }
 
@@ -112,7 +116,31 @@ function sendShareImage(buildCard) {
   };
 }
 
+/* Link preview for Facebook and similar. It uses the same artwork as the article's og:image. */
+async function getBlogLinkImage(req, res) {
+  try {
+    const post = await findPublicPost(req.params.slug);
+    const source = String(post?.ogImageUrl || post?.coverImageUrl || '').trim();
+    if (!source) return res.status(404).type('text/plain').send('Share image not found.');
+    const image = await renderLinkImage(source).catch((error) => {
+      logger.warn('Link preview image could not be drawn:', { error: error.message });
+      return null;
+    });
+    if (!image) {
+      return resolvePictureSource(source)
+        ? res.redirect(source)
+        : res.status(404).type('text/plain').send('Share image not found.');
+    }
+    res.set('Cache-Control', 'public, max-age=86400');
+    return res.type('image/jpeg').send(image);
+  } catch (error) {
+    logger.error('Link preview image error:', error);
+    return res.status(500).type('text/plain').send('Share image is unavailable right now.');
+  }
+}
+
 module.exports = {
+  getBlogLinkImage,
   getBadgeShareImage: sendShareImage(buildBadgeCard),
   getBadgeCollectionShareImage: sendShareImage(buildCollectionCard),
   getRunnerProfileShareImage: sendShareImage(buildRunnerCard),

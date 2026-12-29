@@ -9,7 +9,7 @@
       return JSON.stringify(obj).replace(/<\/script>/gi, '<\\/script>');
     }
     const _postCanonical = (seo && seo.canonicalUrl) || '';
-    const _postImage = (seo && seo.ogImage) ? seo.ogImage : (post.coverImageUrl || '');
+    const _postImage = post.ogImageUrl || post.coverImageUrl || '';
     const _postDesc = (seo && seo.description) || post.excerpt || '';
     const _postPublished = post.publishedAt ? new Date(post.publishedAt).toISOString() : new Date(post.createdAt).toISOString();
     const _postModified = post.updatedAt ? new Date(post.updatedAt).toISOString() : _postPublished;

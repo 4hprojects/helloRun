@@ -189,6 +189,23 @@ async function drawCard({ kicker, title, details = [], imageUrl }) {
     .toBuffer();
 }
 
+/**
+ * The 1200 x 630 JPEG that social networks show under a shared link. The whole artwork stays visible.
+ * Returns null when the picture is not allowed or cannot be loaded.
+ */
+async function renderLinkImage(imageUrl) {
+  const input = await loadPicture(imageUrl);
+  if (!input) return null;
+  const size = { width: 1200, height: 630 };
+  const { data } = await sharp(input, { limitInputPixels: 50_000_000 }).rotate()
+    .flatten({ background: '#ffffff' }).png().toBuffer({ resolveWithObject: true });
+  const front = await sharp(data).resize({ ...size, fit: 'inside' }).png().toBuffer();
+  return sharp(data).resize({ ...size, fit: 'cover' }).blur(28).modulate({ brightness: 0.8 })
+    .composite([{ input: front, gravity: 'centre' }])
+    .jpeg({ quality: 86 })
+    .toBuffer();
+}
+
 const cards = new Map();
 
 /** Identical cards are drawn once. Simultaneous requests share the same drawing. */
@@ -209,4 +226,4 @@ function renderShareCard(card) {
   return drawing;
 }
 
-module.exports = { WIDTH, HEIGHT, renderShareCard, resolvePictureSource };
+module.exports = { WIDTH, HEIGHT, renderShareCard, renderLinkImage, resolvePictureSource };
