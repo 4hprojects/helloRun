@@ -119,6 +119,10 @@ Songkran Splash Run 2027 exists only as a private draft until the 2027 festival 
 confirmed. See
 [operations/songkran-splash-run](operations/songkran-splash-run/README.md) (REL-29).
 
+May Active Quest 2027 is prepared for publication; registration is scheduled to open
+April 24, 2027. See
+[the release runbook](operations/active-quest/may-2027-release-runbook.md) (REL-30).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.

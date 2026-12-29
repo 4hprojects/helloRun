@@ -20,3 +20,6 @@ March publication steps are in the
 
 April publication steps are in the
 [`April 2027 release runbook`](april-2027-release-runbook.md).
+
+May publication steps are in the
+[`May 2027 release runbook`](may-2027-release-runbook.md).

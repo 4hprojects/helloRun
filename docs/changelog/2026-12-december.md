@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — May Active Quest 2027
+
+Added the Island Quest copy, artwork, badge art and publish command.
+
 ## December 30 — Songkran Splash Run 2027 draft
 
 Added content, artwork and a command that saves the event as a private draft, because the

@@ -1,0 +1,36 @@
+# May 2027 Release Runbook
+
+**Delivery status:** [STATUS.md](../../STATUS.md)
+**Operational owner:** [REL-30](../../ROADMAP.md)
+
+## Contract
+
+- Slug: `may-active-quest-2027`. Free. 25K, 50K, 75K, 100K, 150K and 200K.
+- Registration April 24 to May 22, 2027; activities May 1-31; proof by
+  June 14. All Asia/Manila.
+
+## Publish
+
+```bash
+npm run event:create-may-active-quest              # dry run, writes nothing
+npm run event:create-may-active-quest -- --apply   # generate and publish
+```
+
+`HELLORUN_ADMIN_EMAIL` names the full admin. The command generates the edition, adds its
+artwork, publishes it, then applies the badge and certificate art. If the last step fails the
+event returns to draft; run the command again. Running it on the published edition only
+completes what is missing. No deployment is needed to publish.
+
+Publishing before April 24 keeps that date as the registration opening.
+
+## Verify
+
+Event page, events listing, sitemap, 2027 series page, the five event images, 19 badges and
+a sample certificate. Registration must not be possible before April 24.
+
+## Roll back
+
+Set only this event back to draft. Delete nothing.
+
+The admin editor's event badge image can overwrite all 19 badge images. Running the command
+with `--apply` again restores the May art.
