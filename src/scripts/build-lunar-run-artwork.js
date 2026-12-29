@@ -53,7 +53,8 @@ const LUNAR = Object.freeze({
   occasion: 'CHINESE NEW YEAR',
   colors: C,
   scene,
-  emblem
+  emblem,
+  wideHeroInset: 850
 });
 
 if (require.main === module) {
