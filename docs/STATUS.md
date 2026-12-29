@@ -119,7 +119,7 @@ Songkran Splash Run 2027 exists only as a private draft until the 2027 festival 
 confirmed. See
 [operations/songkran-splash-run](operations/songkran-splash-run/README.md) (REL-29).
 
-May Active Quest 2027 is prepared for publication; registration is scheduled to open
+May Active Quest 2027 was published December 30, 2026. Registration opens
 April 24, 2027. See
 [the release runbook](operations/active-quest/may-2027-release-runbook.md) (REL-30).
 
