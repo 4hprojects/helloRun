@@ -39,7 +39,8 @@ const RUN_WITH_LOVE = Object.freeze({
   colors: C,
   scene: (x, y, scale) => heart(x, y - 10 * scale, 0.92 * scale),
   emblem: (x, y) => heart(x, y + 40, 0.56),
-  wideHeroInset: 850,
+  wideHeroInset: 805,
+  wideHeroScale: 0.76,
   bareLogo: true
 });
 
