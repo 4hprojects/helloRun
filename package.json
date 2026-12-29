@@ -254,7 +254,8 @@
     "event:create-peace-in-motion": "node src/scripts/create-peace-in-motion.js",
     "event:create-valor-run": "node src/scripts/create-valor-run.js",
     "event:create-next-generation-run": "node src/scripts/create-next-generation-run.js",
-    "event:create-run-for-the-planet": "node src/scripts/create-run-for-the-planet.js"
+    "event:create-run-for-the-planet": "node src/scripts/create-run-for-the-planet.js",
+    "event:create-songkran-splash-run-draft": "node src/scripts/create-songkran-splash-run-draft.js"
   },
   "keywords": [
     "running",

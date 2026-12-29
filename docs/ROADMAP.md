@@ -80,6 +80,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-26 | verification pending | S | Valor Run 2027 (April 3 to 9, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after April 23. | [Runbook](operations/valor-run/README.md) |
 | REL-27 | verification pending | S | Next Generation Run (April 8 to 11, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after April 25. | [Runbook](operations/next-generation-run/README.md) |
 | REL-28 | verification pending | S | Run for the Planet 2027 (April 9 to 22, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after May 6. | [Runbook](operations/run-for-the-planet/README.md) |
+| REL-29 | blocked | M | Songkran Splash Run 2027 is a private draft with provisional dates (April 10-16, 2027). Publish after the 2027 festival schedule is confirmed. | Official schedule source; dates and copy updated; artwork with dates; badges; signed-out checks. | [Runbook](operations/songkran-splash-run/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 

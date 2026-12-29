@@ -1,5 +1,10 @@
 # December 2026 Changelog
 
+## December 30 — Songkran Splash Run 2027 draft
+
+Added content, artwork and a command that saves the event as a private draft, because the
+2027 festival schedule is not confirmed. Draft commands now share one helper.
+
 ## December 30 — Run for the Planet 2027
 
 Added the content, artwork and publish command.
