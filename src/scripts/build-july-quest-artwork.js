@@ -17,6 +17,8 @@ const ROOT = path.resolve(__dirname, '../..');
 
 /** The scene below the text: mountain peaks above clouds, pine trees and a winding trail. */
 function scene({ width, height, cx, horizon, r, colors }) {
+  // The 2000x667 hero draws a smaller scene so the peaks clear the registration card.
+  if (height === 667) r *= 0.75;
   const depth = height - horizon;
   // Scenery stays right of the text on wide layouts.
   const from = width > height ? cx - r * 1.5 : 0;
@@ -56,7 +58,7 @@ const JULY = Object.freeze({
     navy: '#122a2a', dusk: '#47677a', ridge: '#2f6b4f', amber: '#f2c46d', gold: '#e6f0ea', ember: '#d9822b', white: '#ffffff'
   }),
   scene,
-  wideHeroInset: 850
+  wideHeroInset: 900
 });
 
 const JULY_BADGES = Object.freeze({
