@@ -2,8 +2,9 @@
 
 ## December 30 — 20.26K Year-End Run publication
 
-The desktop hero route now sits left of the registration card. Dates are unchanged,
-December 25-31.
+Published `20-26k-year-end-run-2026` (event `6b347499c44d4bf9d5e21bb2`), dates December 25-31.
+The desktop hero route now sits left of the registration card. Page, images, listing,
+sitemap, leaderboard and registration redirect passed signed out; no certificate issued.
 
 ## December 30 — July Active Quest 2027
 
