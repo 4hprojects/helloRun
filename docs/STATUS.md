@@ -239,6 +239,9 @@ December Active Quest 2027 was published December 31, 2026. Registration opens
 November 24, 2027. See
 [the release runbook](operations/active-quest/december-2027-release-runbook.md) (REL-59).
 
+Miles for a Cause 2027 (December 1 to 7) is prepared for publication. See
+[operations/miles-for-a-cause](operations/miles-for-a-cause/README.md) (REL-60).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
