@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — July Active Quest 2027
+
+Added the Highland Quest copy, artwork, badge art and publish command.
+
 ## December 30 — Miles for Dad 2027
 
 Added the content, artwork and publish command.

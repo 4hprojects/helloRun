@@ -26,3 +26,6 @@ May publication steps are in the
 
 June publication steps are in the
 [`June 2027 release runbook`](june-2027-release-runbook.md).
+
+July publication steps are in the
+[`July 2027 release runbook`](july-2027-release-runbook.md).
