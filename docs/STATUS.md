@@ -163,7 +163,8 @@ Run Together 2027 (July 24 to 30) was published December 30, 2026 and is open fo
 registration. See
 [operations/run-together](operations/run-together/README.md) (REL-40).
 
-72727 Run (July 27) is prepared for publication. See
+72727 Run (July 27) was published December 30, 2026 and is open for
+registration. See
 [operations/72727-run](operations/72727-run/README.md) (REL-41).
 
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
