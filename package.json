@@ -277,7 +277,8 @@
     "event:create-baguio-heritage-run": "node src/scripts/create-baguio-heritage-run.js",
     "event:create-global-endurance-challenge": "node src/scripts/create-global-endurance-challenge.js",
     "event:create-explore-the-world-run": "node src/scripts/create-explore-the-world-run.js",
-    "event:create-southeast-asia-unity-run": "node src/scripts/create-southeast-asia-unity-run.js"
+    "event:create-southeast-asia-unity-run": "node src/scripts/create-southeast-asia-unity-run.js",
+    "event:create-miles-for-teachers": "node src/scripts/create-miles-for-teachers.js"
   },
   "keywords": [
     "running",
