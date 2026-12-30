@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 31 — December Active Quest 2027
+
+Added the Year-End Odyssey copy, artwork, badge art and publish command.
+
 ## December 31 — Katipunan Run 2027
 
 Added the content, artwork and publish command.

@@ -235,6 +235,10 @@ Katipunan Run 2027 (November 24 to 30) was published December 31, 2026 and is op
 registration. See
 [operations/katipunan-run](operations/katipunan-run/README.md) (REL-58).
 
+December Active Quest 2027 is prepared for publication; registration is scheduled to open
+November 24, 2027. See
+[the release runbook](operations/active-quest/december-2027-release-runbook.md) (REL-59).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
