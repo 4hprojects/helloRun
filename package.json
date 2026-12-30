@@ -279,7 +279,8 @@
     "event:create-explore-the-world-run": "node src/scripts/create-explore-the-world-run.js",
     "event:create-southeast-asia-unity-run": "node src/scripts/create-southeast-asia-unity-run.js",
     "event:create-miles-for-teachers": "node src/scripts/create-miles-for-teachers.js",
-    "event:create-run-for-the-mind": "node src/scripts/create-run-for-the-mind.js"
+    "event:create-run-for-the-mind": "node src/scripts/create-run-for-the-mind.js",
+    "event:create-miles-against-hunger": "node src/scripts/create-miles-against-hunger.js"
   },
   "keywords": [
     "running",
