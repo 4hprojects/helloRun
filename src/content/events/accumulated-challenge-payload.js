@@ -38,7 +38,7 @@ function buildAccumulatedChallengePayload(edition, {
     eventTypesAllowed: ['virtual'],
     raceDistances: edition.distancesKm.map((km) => `${km}K`),
     raceCategories: edition.distancesKm.map((distanceKm) => ({
-      categoryId: `${edition.categoryPrefix}-${distanceKm}k`,
+      categoryId: `${edition.categoryPrefix}-${String(distanceKm).replace('.', '-')}k`,
       name: `${distanceKm}K`,
       type: 'distance',
       distanceLabel: `${distanceKm}K`,

@@ -266,7 +266,8 @@
     "event:create-blue-planet-run": "node src/scripts/create-blue-planet-run.js",
     "event:create-miles-for-dad": "node src/scripts/create-miles-for-dad.js",
     "event:create-cordillera-40-challenge": "node src/scripts/create-cordillera-40-challenge.js",
-    "event:create-run-together": "node src/scripts/create-run-together.js"
+    "event:create-run-together": "node src/scripts/create-run-together.js",
+    "event:create-72727-run": "node src/scripts/create-72727-run.js"
   },
   "keywords": [
     "running",
