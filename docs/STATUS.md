@@ -219,7 +219,8 @@ Miles Against Hunger 2027 (October 10 to 16) was published December 30, 2026 and
 registration. See
 [operations/miles-against-hunger](operations/miles-against-hunger/README.md) (REL-54).
 
-Midnight Run 2027 (October 25 to 31) is prepared for publication. See
+Midnight Run 2027 (October 25 to 31) was published December 30, 2026 and is open for
+registration. See
 [operations/midnight-run](operations/midnight-run/README.md) (REL-55).
 
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
