@@ -223,7 +223,7 @@ Midnight Run 2027 (October 25 to 31) was published December 30, 2026 and is open
 registration. See
 [operations/midnight-run](operations/midnight-run/README.md) (REL-55).
 
-November Active Quest 2027 is prepared for publication; registration is scheduled to open
+November Active Quest 2027 was published December 30, 2026. Registration opens
 October 25, 2027. See
 [the release runbook](operations/active-quest/november-2027-release-runbook.md) (REL-56).
 
