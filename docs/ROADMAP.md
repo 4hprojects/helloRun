@@ -91,6 +91,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-37 | verification pending | S | Miles for Dad 2027 (June 14 to 20, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after July 4. | [Runbook](operations/miles-for-dad/README.md) |
 | REL-38 | verification pending | S | July Active Quest 2027 (July 1-31). Verify registration opening and the signed-in flows. | Registration opens June 24, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after August 14. | [Runbook](operations/active-quest/july-2027-release-runbook.md) |
 | REL-39 | verification pending | S | Cordillera 40 Challenge (July 2 to 15, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after July 29. | [Runbook](operations/cordillera-40-challenge/README.md) |
+| REL-40 | verification pending | S | Run Together 2027 (July 24 to 30, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after August 13. | [Runbook](operations/run-together/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 
