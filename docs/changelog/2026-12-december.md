@@ -1,5 +1,10 @@
 # December 2026 Changelog
 
+## December 30 — 20.26K Year-End Run publication
+
+The desktop hero route now sits left of the registration card. Dates are unchanged,
+December 25-31.
+
 ## December 30 — July Active Quest 2027
 
 Added the Highland Quest copy, artwork, badge art and publish command.
