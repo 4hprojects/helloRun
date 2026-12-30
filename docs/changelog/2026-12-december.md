@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — Cordillera 40 Challenge
+
+Added the content, artwork and publish command.
+
 ## December 30 — 20.26K Year-End Run publication
 
 Published `20-26k-year-end-run-2026` (event `6b347499c44d4bf9d5e21bb2`), dates December 25-31.
