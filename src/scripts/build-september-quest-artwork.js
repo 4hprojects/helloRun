@@ -53,7 +53,8 @@ const SEPTEMBER = Object.freeze({
     navy: '#14161c', dusk: '#1f4fa8', ridge: '#2f6fe0', amber: '#7fe0ff', gold: '#eef7ff', ember: '#3a4256', white: '#ffffff'
   }),
   scene,
-  wideHeroInset: 850
+  wideHeroInset: 850,
+  wideHeroScale: 0.78
 });
 
 const SEPTEMBER_BADGES = Object.freeze({
