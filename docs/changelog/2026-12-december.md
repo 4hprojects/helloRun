@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — Run for the Mind 2027
+
+Added the content, artwork and publish command.
+
 ## December 30 — Miles for Teachers 2027
 
 Added the content, artwork and publish command.
