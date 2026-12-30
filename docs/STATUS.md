@@ -159,7 +159,8 @@ Cordillera 40 Challenge (July 2 to 15) was published December 30, 2026 and is op
 registration. See
 [operations/cordillera-40-challenge](operations/cordillera-40-challenge/README.md) (REL-39).
 
-Run Together 2027 (July 24 to 30) is prepared for publication. See
+Run Together 2027 (July 24 to 30) was published December 30, 2026 and is open for
+registration. See
 [operations/run-together](operations/run-together/README.md) (REL-40).
 
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
