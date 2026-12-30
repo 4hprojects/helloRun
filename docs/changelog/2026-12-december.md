@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — October Active Quest 2027
+
+Added the Wild Trails Run copy, artwork, badge art and publish command.
+
 ## December 30 — Southeast Asia Unity Run
 
 Added the content, artwork and publish command.

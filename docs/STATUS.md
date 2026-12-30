@@ -203,6 +203,10 @@ Southeast Asia Unity Run (September 18 to 29) was published December 30, 2026 an
 registration. See
 [operations/southeast-asia-unity-run](operations/southeast-asia-unity-run/README.md) (REL-50).
 
+October Active Quest 2027 is prepared for publication; registration is scheduled to open
+September 24, 2027. See
+[the release runbook](operations/active-quest/october-2027-release-runbook.md) (REL-51).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
