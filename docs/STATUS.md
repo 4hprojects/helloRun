@@ -139,7 +139,8 @@ June Active Quest 2027 was published December 30, 2026. Registration opens
 May 25, 2027. See
 [the release runbook](operations/active-quest/june-2027-release-runbook.md) (REL-34).
 
-One World Run 2027 (June 1 to 14) is prepared for publication. See
+One World Run 2027 (June 1 to 14) was published December 30, 2026 and is open for
+registration. See
 [operations/one-world-run](operations/one-world-run/README.md) (REL-35).
 
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
