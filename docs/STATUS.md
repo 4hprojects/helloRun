@@ -215,6 +215,9 @@ Run for the Mind 2027 (October 4 to 10) was published December 30, 2026 and is o
 registration. See
 [operations/run-for-the-mind](operations/run-for-the-mind/README.md) (REL-53).
 
+Miles Against Hunger 2027 (October 10 to 16) is prepared for publication. See
+[operations/miles-against-hunger](operations/miles-against-hunger/README.md) (REL-54).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
