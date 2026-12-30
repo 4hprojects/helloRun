@@ -147,6 +147,9 @@ Blue Planet Run 2027 (June 2 to 8) was published December 30, 2026 and is open f
 registration. See
 [operations/blue-planet-run](operations/blue-planet-run/README.md) (REL-36).
 
+Miles for Dad 2027 (June 14 to 20) is prepared for publication. See
+[operations/miles-for-dad](operations/miles-for-dad/README.md) (REL-37).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.
