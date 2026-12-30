@@ -231,6 +231,9 @@ Move for Health 2027 (November 8 to 14) was published December 31, 2026 and is o
 registration. See
 [operations/move-for-health](operations/move-for-health/README.md) (REL-57).
 
+Katipunan Run 2027 (November 24 to 30) is prepared for publication. See
+[operations/katipunan-run](operations/katipunan-run/README.md) (REL-58).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 

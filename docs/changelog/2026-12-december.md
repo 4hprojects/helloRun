@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 31 — Katipunan Run 2027
+
+Added the content, artwork and publish command.
+
 ## December 31 — Move for Health 2027
 
 Added the content, artwork and publish command.

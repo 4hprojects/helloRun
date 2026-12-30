@@ -283,7 +283,8 @@
     "event:create-run-for-the-mind": "node src/scripts/create-run-for-the-mind.js",
     "event:create-miles-against-hunger": "node src/scripts/create-miles-against-hunger.js",
     "event:create-midnight-run": "node src/scripts/create-midnight-run.js",
-    "event:create-move-for-health": "node src/scripts/create-move-for-health.js"
+    "event:create-move-for-health": "node src/scripts/create-move-for-health.js",
+    "event:create-katipunan-run": "node src/scripts/create-katipunan-run.js"
   },
   "keywords": [
     "running",
