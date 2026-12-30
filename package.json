@@ -261,7 +261,8 @@
     "event:create-manggagawa-run": "node src/scripts/create-manggagawa-run.js",
     "event:create-miles-for-mom": "node src/scripts/create-miles-for-mom.js",
     "event:create-asia-in-motion": "node src/scripts/create-asia-in-motion.js",
-    "event:create-one-world-run": "node src/scripts/create-one-world-run.js"
+    "event:create-one-world-run": "node src/scripts/create-one-world-run.js",
+    "event:create-blue-planet-run": "node src/scripts/create-blue-planet-run.js"
   },
   "keywords": [
     "running",
