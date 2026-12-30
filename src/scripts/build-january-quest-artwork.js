@@ -197,8 +197,8 @@ function linkDesign() {
 
 /** Text-free: the event page draws its own title over the left side. */
 function heroDesign(width, height) {
-  const r = height * 0.3;
-  // Wide layouts may move the motif left, clear of the event page's registration card.
+  // Wide layouts may move or shrink the motif, clear of the event page's registration card.
+  const r = height * 0.3 * ((width > 1500 && EDITION.wideHeroScale) || 1);
   const inset = width > 1500 && EDITION.wideHeroInset ? EDITION.wideHeroInset : r * 1.8;
   return { width, height, body: sunrise(width, height, width - inset, height * 0.62, r) };
 }
