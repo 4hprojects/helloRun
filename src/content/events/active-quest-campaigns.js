@@ -12,6 +12,7 @@ const { CAMPAIGN: JUNE_2027 } = require('./june-active-quest-2027');
 const { CAMPAIGN: JULY_2027 } = require('./july-active-quest-2027');
 const { CAMPAIGN: AUGUST_2027 } = require('./august-active-quest-2027');
 const { CAMPAIGN: SEPTEMBER_2027 } = require('./september-active-quest-2027');
+const { CAMPAIGN: OCTOBER_2027 } = require('./october-active-quest-2027');
 
 const CAMPAIGNS = Object.freeze({
   '2027-January': JANUARY_2027,
@@ -22,7 +23,8 @@ const CAMPAIGNS = Object.freeze({
   '2027-June': JUNE_2027,
   '2027-July': JULY_2027,
   '2027-August': AUGUST_2027,
-  '2027-September': SEPTEMBER_2027
+  '2027-September': SEPTEMBER_2027,
+  '2027-October': OCTOBER_2027
 });
 
 function getActiveQuestCampaign({ year, monthName }) {
