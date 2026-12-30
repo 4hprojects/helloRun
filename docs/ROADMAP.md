@@ -87,6 +87,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-33 | verification pending | S | Asia in Motion 2027 (May 28 to June 2, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after June 16. | [Runbook](operations/asia-in-motion/README.md) |
 | REL-34 | verification pending | S | June Active Quest 2027 (June 1-30). Verify registration opening and the signed-in flows. | Registration opens May 25, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after July 14. | [Runbook](operations/active-quest/june-2027-release-runbook.md) |
 | REL-35 | verification pending | S | One World Run 2027 (June 1 to 14, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after June 28. | [Runbook](operations/one-world-run/README.md) |
+| REL-36 | verification pending | S | Blue Planet Run 2027 (June 2 to 8, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after June 22. | [Runbook](operations/blue-planet-run/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 
