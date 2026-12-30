@@ -33,7 +33,7 @@ const DESCRIPTION = "A free 7-day virtual distance challenge for Mother's Day. C
 const DETAILS = `
 ## Every Mile, With Love
 
-Mother's Day falls on the second Sunday of May in the Philippines, which is May 9 in 2027. [Read about the day](https://en.wikipedia.org/wiki/Mother%27s_Day).
+Many families in the Philippines celebrate Mother's Day on the second Sunday of May, which is May 9 in 2027. [Read about the day](https://en.wikipedia.org/wiki/Mother%27s_Day).
 
 Dedicate your miles to a mother, grandmother, guardian or anyone who has cared for you, whether they are with you or remembered. Walk together if you can.
 
