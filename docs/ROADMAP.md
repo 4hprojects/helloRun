@@ -94,6 +94,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-40 | verification pending | S | Run Together 2027 (July 24 to 30, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after August 13. | [Runbook](operations/run-together/README.md) |
 | REL-41 | verification pending | S | 72727 Run (July 27, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after August 10. | [Runbook](operations/72727-run/README.md) |
 | REL-42 | verification pending | S | August Active Quest 2027 (August 1-31). Verify registration opening and the signed-in flows. | Registration opens July 25, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after September 14. | [Runbook](operations/active-quest/august-2027-release-runbook.md) |
+| REL-43 | verification pending | S | ASEAN60 Unity Challenge (August 1 to 14, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after August 28. | [Runbook](operations/asean60-unity-challenge/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 

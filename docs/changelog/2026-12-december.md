@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — ASEAN60 Unity Challenge
+
+Added the content, artwork and publish command.
+
 ## December 30 — August Active Quest 2027
 
 Added the Heritage Run copy, artwork, badge art and publish command.
