@@ -203,7 +203,7 @@ Southeast Asia Unity Run (September 18 to 29) was published December 30, 2026 an
 registration. See
 [operations/southeast-asia-unity-run](operations/southeast-asia-unity-run/README.md) (REL-50).
 
-October Active Quest 2027 is prepared for publication; registration is scheduled to open
+October Active Quest 2027 was published December 30, 2026. Registration opens
 September 24, 2027. See
 [the release runbook](operations/active-quest/october-2027-release-runbook.md) (REL-51).
 
