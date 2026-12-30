@@ -135,6 +135,10 @@ Asia in Motion 2027 (May 28 to June 2) was published December 30, 2026 and is op
 registration. See
 [operations/asia-in-motion](operations/asia-in-motion/README.md) (REL-33).
 
+June Active Quest 2027 is prepared for publication; registration is scheduled to open
+May 25, 2027. See
+[the release runbook](operations/active-quest/june-2027-release-runbook.md) (REL-34).
+
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
 published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
 goal count as finished, which needs a deployment.

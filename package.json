@@ -242,6 +242,7 @@
     "test:smoke": "npm run test:audit && node src/scripts/run-test-group.js tests/*.smoke.test.js",
     "event:create-february-active-quest": "node src/scripts/create-february-active-quest.js",
     "event:create-march-active-quest": "node src/scripts/create-march-active-quest.js",
+    "event:create-june-active-quest": "node src/scripts/create-june-active-quest.js",
     "event:create-may-active-quest": "node src/scripts/create-may-active-quest.js",
     "event:create-april-active-quest": "node src/scripts/create-april-active-quest.js",
     "event:create-lunar-run": "node src/scripts/create-lunar-run.js",

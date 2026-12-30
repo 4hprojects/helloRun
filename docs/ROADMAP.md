@@ -85,6 +85,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-31 | verification pending | S | Manggagawa Run 2027 (May 1 to 7, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after May 21. | [Runbook](operations/manggagawa-run/README.md) |
 | REL-32 | verification pending | S | Miles for Mom 2027 (May 3 to 9, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after May 23. | [Runbook](operations/miles-for-mom/README.md) |
 | REL-33 | verification pending | S | Asia in Motion 2027 (May 28 to June 2, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after June 16. | [Runbook](operations/asia-in-motion/README.md) |
+| REL-34 | verification pending | S | June Active Quest 2027 (June 1-30). Verify registration opening and the signed-in flows. | Registration opens May 25, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after July 14. | [Runbook](operations/active-quest/june-2027-release-runbook.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 
