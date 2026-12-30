@@ -260,7 +260,8 @@
     "event:create-songkran-splash-run-draft": "node src/scripts/create-songkran-splash-run-draft.js",
     "event:create-manggagawa-run": "node src/scripts/create-manggagawa-run.js",
     "event:create-miles-for-mom": "node src/scripts/create-miles-for-mom.js",
-    "event:create-asia-in-motion": "node src/scripts/create-asia-in-motion.js"
+    "event:create-asia-in-motion": "node src/scripts/create-asia-in-motion.js",
+    "event:create-one-world-run": "node src/scripts/create-one-world-run.js"
   },
   "keywords": [
     "running",
