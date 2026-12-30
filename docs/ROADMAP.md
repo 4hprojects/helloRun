@@ -100,6 +100,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-46 | verification pending | S | September Active Quest 2027 (September 1-30). Verify registration opening and the signed-in flows. | Registration opens August 25, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after October 14. | [Runbook](operations/active-quest/september-2027-release-runbook.md) |
 | REL-47 | verification pending | S | Baguio Heritage Run 2027 (September 1 to 7, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after September 21. | [Runbook](operations/baguio-heritage-run/README.md) |
 | REL-48 | verification pending | S | Global Endurance Challenge (September 10 to 19, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after October 3. | [Runbook](operations/global-endurance-challenge/README.md) |
+| REL-49 | verification pending | S | Explore the World Run 2027 (September 14 to 27, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after October 11. | [Runbook](operations/explore-the-world-run/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 

@@ -195,6 +195,9 @@ Global Endurance Challenge (September 10 to 19) was published December 30, 2026 
 registration. See
 [operations/global-endurance-challenge](operations/global-endurance-challenge/README.md) (REL-48).
 
+Explore the World Run 2027 (September 14 to 27) is prepared for publication. See
+[operations/explore-the-world-run](operations/explore-the-world-run/README.md) (REL-49).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
