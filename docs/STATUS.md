@@ -167,6 +167,10 @@ registration. See
 registration. See
 [operations/72727-run](operations/72727-run/README.md) (REL-41).
 
+August Active Quest 2027 is prepared for publication; registration is scheduled to open
+July 25, 2027. See
+[the release runbook](operations/active-quest/august-2027-release-runbook.md) (REL-42).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
