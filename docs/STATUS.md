@@ -143,7 +143,8 @@ One World Run 2027 (June 1 to 14) was published December 30, 2026 and is open fo
 registration. See
 [operations/one-world-run](operations/one-world-run/README.md) (REL-35).
 
-Blue Planet Run 2027 (June 2 to 8) is prepared for publication. See
+Blue Planet Run 2027 (June 2 to 8) was published December 30, 2026 and is open for
+registration. See
 [operations/blue-planet-run](operations/blue-planet-run/README.md) (REL-36).
 
 The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
