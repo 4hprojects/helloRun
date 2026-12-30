@@ -151,7 +151,7 @@ Miles for Dad 2027 (June 14 to 20) was published December 30, 2026 and is open f
 registration. See
 [operations/miles-for-dad](operations/miles-for-dad/README.md) (REL-37).
 
-July Active Quest 2027 is prepared for publication; registration is scheduled to open
+July Active Quest 2027 was published December 30, 2026. Registration opens
 June 24, 2027. See
 [the release runbook](operations/active-quest/july-2027-release-runbook.md) (REL-38).
 
