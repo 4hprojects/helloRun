@@ -272,7 +272,8 @@
     "event:create-72727-run": "node src/scripts/create-72727-run.js",
     "event:create-asean60-unity-challenge": "node src/scripts/create-asean60-unity-challenge.js",
     "event:create-asia-virtual-relay": "node src/scripts/create-asia-virtual-relay.js",
-    "event:create-bayani-run": "node src/scripts/create-bayani-run.js"
+    "event:create-bayani-run": "node src/scripts/create-bayani-run.js",
+    "event:create-baguio-heritage-run": "node src/scripts/create-baguio-heritage-run.js"
   },
   "keywords": [
     "running",
