@@ -227,7 +227,8 @@ November Active Quest 2027 was published December 30, 2026. Registration opens
 October 25, 2027. See
 [the release runbook](operations/active-quest/november-2027-release-runbook.md) (REL-56).
 
-Move for Health 2027 (November 8 to 14) is prepared for publication. See
+Move for Health 2027 (November 8 to 14) was published December 31, 2026 and is open for
+registration. See
 [operations/move-for-health](operations/move-for-health/README.md) (REL-57).
 
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
