@@ -199,6 +199,9 @@ Explore the World Run 2027 (September 14 to 27) was published December 30, 2026 
 registration. See
 [operations/explore-the-world-run](operations/explore-the-world-run/README.md) (REL-49).
 
+Southeast Asia Unity Run (September 18 to 29) is prepared for publication. See
+[operations/southeast-asia-unity-run](operations/southeast-asia-unity-run/README.md) (REL-50).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
