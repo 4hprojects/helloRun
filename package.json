@@ -274,7 +274,8 @@
     "event:create-asia-virtual-relay": "node src/scripts/create-asia-virtual-relay.js",
     "event:create-bayani-run": "node src/scripts/create-bayani-run.js",
     "event:create-baguio-heritage-run": "node src/scripts/create-baguio-heritage-run.js",
-    "event:create-global-endurance-challenge": "node src/scripts/create-global-endurance-challenge.js"
+    "event:create-global-endurance-challenge": "node src/scripts/create-global-endurance-challenge.js",
+    "event:create-explore-the-world-run": "node src/scripts/create-explore-the-world-run.js"
   },
   "keywords": [
     "running",
