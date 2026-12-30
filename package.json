@@ -282,7 +282,8 @@
     "event:create-miles-for-teachers": "node src/scripts/create-miles-for-teachers.js",
     "event:create-run-for-the-mind": "node src/scripts/create-run-for-the-mind.js",
     "event:create-miles-against-hunger": "node src/scripts/create-miles-against-hunger.js",
-    "event:create-midnight-run": "node src/scripts/create-midnight-run.js"
+    "event:create-midnight-run": "node src/scripts/create-midnight-run.js",
+    "event:create-move-for-health": "node src/scripts/create-move-for-health.js"
   },
   "keywords": [
     "running",
