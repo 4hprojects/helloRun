@@ -2,33 +2,29 @@
 
 **Source of truth for delivery status**
 
-**Last reconciled:** December 29, 2026
+**Last reconciled:** December 30, 2026
 
-**Evidence window:** repository evidence through documentation PR #45, plus
-read-only public, MongoDB, and PostgreSQL evidence observed November 15, 2026.
-The deployment target SHA must be captured from `origin/main` at the production
-window. Backup, feature-flag, administrator, authenticated browser, and
-second-operator evidence was not accessed.
+**Evidence window:** historical repository and November 15 production evidence,
+plus dated feature-specific updates below. The December 30 Year in Motion attempt
+includes public probes, production MongoDB settings/index inventory and backup
+work. Authenticated deployment/runner and second-operator evidence remain absent.
 
-Year in Motion repository evidence was added December 24, 2026 on a focused
-development branch. Dashboard, recap, private Studio/PNG export, annual goals,
-first-party identity/provenance, consent-aware campaigns and operator controls are
-implemented with switches off by default. Local synthetic browser, migration,
-security and performance evidence is available in the
-[review package](plans/year-in-motion/evidence/README.md). Owner approved isolated local rehearsal because no remote staging exists. Real local
-PostgreSQL award/audit, Redis, binary backup/restore and 51 automated browser
-scenarios pass. Physical Safari and human screen-reader checks remain unavailable.
-Production migration, manual activation checks and activation remain owner gates
-under YIM-01; 3,037 units, 580 general integrations, 48 OCR integrations and 61 smoke checks
-pass. Owner approved merge with all switches off after automated gates pass.
-Physical Safari and human screen-reader checks remain required before activation;
-production-data and activation approvals remain separate.
-
-A runner-dashboard announcement card for the year summary, and a production index script for
-Year in Motion, are repository-complete but not deployed (December 29). Owner confirmed on December 29 that
-the physical Safari and screen-reader checks are done and approved activation. Year in Motion is
-still not activated; the owner steps are in the
-[operational runbook](plans/year-in-motion/operational-runbook.md).
+Year in Motion implementation and isolated release rehearsal are complete. The
+owner confirmed physical Safari and screen-reader checks on December 29 and
+authorized the production activation plan on December 30. Live feature assets
+match the checkout, but the served commit remains `unknown` and authenticated
+runner flows are unverified. The production index dry run reports `Nothing to
+do.` Existing stored feature, export, campaign and analytics switches are all on;
+campaign and analytics must be disabled through audited controls to match the
+approved plan. After the owner updated the production environment and deployed,
+10:08 PM Asia/Manila checks confirm a new healthy instance and the public
+`Open my Year in Motion` CTA. The environment switch is now effective. A private
+MongoDB backup completed with checksum and gzip integrity verification; a full
+restore remains untested. Authenticated HelloDeploy/runner access and the
+Render backup identity remain unavailable in this environment. The feature is
+enabled; final activation acceptance remains incomplete pending campaign/analytics
+correction and authenticated verification. See the [activation record](plans/year-in-motion/production-activation.md)
+and [operational runbook](plans/year-in-motion/operational-runbook.md) (YIM-01).
 
 The homepage hero leaderboard is a carousel of active and upcoming public events. It was
 deployed December 28, 2026, and the signed-out live check passed at desktop and mobile
@@ -214,6 +210,9 @@ registration. See
 Run for the Mind 2027 (October 4 to 10) was published December 30, 2026 and is open for
 registration. See
 [operations/run-for-the-mind](operations/run-for-the-mind/README.md) (REL-53).
+
+Miles Against Hunger 2027 (October 10 to 16) is prepared for publication. See
+[operations/miles-against-hunger](operations/miles-against-hunger/README.md) (REL-54).
 
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
