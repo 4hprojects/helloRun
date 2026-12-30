@@ -155,7 +155,8 @@ July Active Quest 2027 was published December 30, 2026. Registration opens
 June 24, 2027. See
 [the release runbook](operations/active-quest/july-2027-release-runbook.md) (REL-38).
 
-Cordillera 40 Challenge (July 2 to 15) is prepared for publication. See
+Cordillera 40 Challenge (July 2 to 15) was published December 30, 2026 and is open for
+registration. See
 [operations/cordillera-40-challenge](operations/cordillera-40-challenge/README.md) (REL-39).
 
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed

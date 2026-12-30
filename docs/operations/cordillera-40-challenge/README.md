@@ -3,6 +3,15 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-39](../../ROADMAP.md)
 
+## Publication record
+
+Published December 30, 2026 (Asia/Manila). Event `6b347ab0c67a22f7f23088dd`, reference `C4C-263012`,
+certificate template `6b347ab0c67a22f7f23088e5`, 15 badges.
+
+Signed-out checks passed: event page, images, events listing, sitemap, leaderboard and the
+registration redirect to login. A sample certificate was rendered; none was issued.
+Signed-in registration, proof, approval and award flows have not been exercised.
+
 ## Contract
 
 - Slug: `cordillera-40-challenge-2027`. Free. 5K, 10K, 21K and 40K, accumulated distance.
