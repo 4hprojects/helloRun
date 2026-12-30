@@ -183,6 +183,10 @@ Bayani Run 2027 (August 24 to 30) was published December 30, 2026 and is open fo
 registration. See
 [operations/bayani-run](operations/bayani-run/README.md) (REL-45).
 
+September Active Quest 2027 is prepared for publication; registration is scheduled to open
+August 25, 2027. See
+[the release runbook](operations/active-quest/september-2027-release-runbook.md) (REL-46).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 

@@ -97,6 +97,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-43 | verification pending | S | ASEAN60 Unity Challenge (August 1 to 14, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after August 28. | [Runbook](operations/asean60-unity-challenge/README.md) |
 | REL-44 | verification pending | S | Asia Virtual Relay 2027 (August 12 to 13, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after August 27. | [Runbook](operations/asia-virtual-relay/README.md) |
 | REL-45 | verification pending | S | Bayani Run 2027 (August 24 to 30, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after September 13. | [Runbook](operations/bayani-run/README.md) |
+| REL-46 | verification pending | S | September Active Quest 2027 (September 1-30). Verify registration opening and the signed-in flows. | Registration opens August 25, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after October 14. | [Runbook](operations/active-quest/september-2027-release-runbook.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 
