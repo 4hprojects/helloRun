@@ -191,6 +191,9 @@ Baguio Heritage Run 2027 (September 1 to 7) was published December 30, 2026 and 
 registration. See
 [operations/baguio-heritage-run](operations/baguio-heritage-run/README.md) (REL-47).
 
+Global Endurance Challenge (September 10 to 19) is prepared for publication. See
+[operations/global-endurance-challenge](operations/global-endurance-challenge/README.md) (REL-48).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
