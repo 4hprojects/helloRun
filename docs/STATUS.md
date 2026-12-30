@@ -179,6 +179,9 @@ Asia Virtual Relay 2027 (August 12 to 13) was published December 30, 2026 and is
 registration. See
 [operations/asia-virtual-relay](operations/asia-virtual-relay/README.md) (REL-44).
 
+Bayani Run 2027 (August 24 to 30) is prepared for publication. See
+[operations/bayani-run](operations/bayani-run/README.md) (REL-45).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
