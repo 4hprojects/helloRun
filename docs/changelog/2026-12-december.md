@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — Run Together 2027
+
+Added the content, artwork and publish command.
+
 ## December 30 — Cordillera 40 Challenge
 
 Added the content, artwork and publish command.
