@@ -213,7 +213,7 @@ function linkDesign({ headline, tagline, distances, fee, dates }) {
 }
 
 /** Text-free: the event page draws its own title over the left side. */
-function heroDesign(width, height) {
+function heroDesign(width, height, points = [[1150, 520], [1290, 420], [1270, 300], [1420, 240], [1570, 310], [1660, 180], [1860, 130]]) {
   const s = height / 667;
   const scaled = (points) => points.map(([x, y]) => [Math.round(width - (2000 - x) * s), Math.round(y * s)]);
   return {
@@ -221,7 +221,7 @@ function heroDesign(width, height) {
     height,
     body: `${topography(width * 0.74, height * 0.34, 18, 36 * s, 0.26)}
       ${track(width * 1.01, height * 1.2, 290 * s, 64 * s, 4)}
-      ${route(scaled([[1150, 520], [1290, 420], [1270, 300], [1420, 240], [1570, 310], [1660, 180], [1860, 130]]), 11 * s)}
+      ${route(scaled(points), 11 * s)}
       <g transform="rotate(-8 ${width * 0.62} ${height * 0.9})">${startLine(width * 0.45, height * 0.86, width * 0.3, 26 * s)}</g>`
   };
 }
@@ -262,6 +262,8 @@ function yearEndTheme() {
     headline: ['20.26K', 'YEAR-END RUN'],
     tagline: YEAR_END_TAGLINE.toUpperCase(),
     dates: 'DECEMBER 25-31, 2026',
+    // Ends left of the event page's registration card.
+    heroWideRoute: [[900, 560], [985, 470], [970, 370], [1065, 320], [1150, 380], [1205, 270], [1300, 220]],
     distances: [DISTANCE_KM],
     badge: { top: 'YEAR-END', big: '20.26K', bigSize: 230 }
   };
@@ -292,7 +294,7 @@ async function buildArtwork({ theme, distancesKm, fee = 'FREE REGISTRATION', out
   await (await render(squareDesign(details))).jpeg(jpeg).toFile(file('square.jpg'));
   await (await render(storyDesign(details))).jpeg(jpeg).toFile(file('story.jpg'));
   await (await render(linkDesign(details))).jpeg(jpeg).toFile(file('link-preview.jpg'));
-  await (await render(heroDesign(2000, 667))).webp({ quality: 84 }).toFile(file('hero-wide.webp'));
+  await (await render(heroDesign(2000, 667, theme.heroWideRoute))).webp({ quality: 84 }).toFile(file('hero-wide.webp'));
   await (await render(heroDesign(900, 576))).webp({ quality: 84 }).toFile(file('hero-phone.webp'));
 
   const badge = Buffer.from(badgeSvg(theme.badge));

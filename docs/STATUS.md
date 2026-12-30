@@ -155,9 +155,8 @@ July Active Quest 2027 was published December 30, 2026. Registration opens
 June 24, 2027. See
 [the release runbook](operations/active-quest/july-2027-release-runbook.md) (REL-38).
 
-The 20.26K Year-End Run (December 25-31, 2026) is repository-complete but not yet
-published (REL-13). It also carries a fix so that distances adding up to exactly a decimal
-goal count as finished, which needs a deployment.
+The 20.26K Year-End Run (December 25-31, 2026) is ready for publication (REL-13). Its fix
+for distances adding up to exactly a decimal goal shipped with the December 29 deployment.
 
 **Forward priorities and the tracked checklist:** [ROADMAP.md](ROADMAP.md)
 
