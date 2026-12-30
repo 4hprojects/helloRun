@@ -211,6 +211,9 @@ Miles for Teachers 2027 (October 1 to 7) was published December 30, 2026 and is 
 registration. See
 [operations/miles-for-teachers](operations/miles-for-teachers/README.md) (REL-52).
 
+Run for the Mind 2027 (October 4 to 10) is prepared for publication. See
+[operations/run-for-the-mind](operations/run-for-the-mind/README.md) (REL-53).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
