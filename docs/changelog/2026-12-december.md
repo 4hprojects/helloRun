@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — November Active Quest 2027
+
+Added the Sunset Quest copy, artwork, badge art and publish command.
+
 ## December 30 — Midnight Run 2027
 
 Added the content, artwork and publish command.
