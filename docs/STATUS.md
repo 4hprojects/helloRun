@@ -187,6 +187,9 @@ September Active Quest 2027 was published December 30, 2026. Registration opens
 August 25, 2027. See
 [the release runbook](operations/active-quest/september-2027-release-runbook.md) (REL-46).
 
+Baguio Heritage Run 2027 (September 1 to 7) is prepared for publication. See
+[operations/baguio-heritage-run](operations/baguio-heritage-run/README.md) (REL-47).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
