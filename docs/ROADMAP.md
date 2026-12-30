@@ -103,6 +103,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-49 | verification pending | S | Explore the World Run 2027 (September 14 to 27, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after October 11. | [Runbook](operations/explore-the-world-run/README.md) |
 | REL-50 | verification pending | S | Southeast Asia Unity Run (September 18 to 29, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after October 13. | [Runbook](operations/southeast-asia-unity-run/README.md) |
 | REL-51 | verification pending | S | October Active Quest 2027 (October 1-31). Verify registration opening and the signed-in flows. | Registration opens September 24, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after November 14. | [Runbook](operations/active-quest/october-2027-release-runbook.md) |
+| REL-52 | verification pending | S | Miles for Teachers 2027 (October 1 to 7, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after October 21. | [Runbook](operations/miles-for-teachers/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 
