@@ -107,6 +107,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-53 | verification pending | S | Run for the Mind 2027 (October 4 to 10, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after October 24. | [Runbook](operations/run-for-the-mind/README.md) |
 | REL-54 | verification pending | S | Miles Against Hunger 2027 (October 10 to 16, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after October 30. | [Runbook](operations/miles-against-hunger/README.md) |
 | REL-55 | verification pending | S | Midnight Run 2027 (October 25 to 31, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after November 14. | [Runbook](operations/midnight-run/README.md) |
+| REL-56 | verification pending | S | November Active Quest 2027 (November 1-30). Verify registration opening and the signed-in flows. | Registration opens October 25, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after December 14. | [Runbook](operations/active-quest/november-2027-release-runbook.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 
