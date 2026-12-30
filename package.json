@@ -269,7 +269,8 @@
     "event:create-cordillera-40-challenge": "node src/scripts/create-cordillera-40-challenge.js",
     "event:create-run-together": "node src/scripts/create-run-together.js",
     "event:create-72727-run": "node src/scripts/create-72727-run.js",
-    "event:create-asean60-unity-challenge": "node src/scripts/create-asean60-unity-challenge.js"
+    "event:create-asean60-unity-challenge": "node src/scripts/create-asean60-unity-challenge.js",
+    "event:create-asia-virtual-relay": "node src/scripts/create-asia-virtual-relay.js"
   },
   "keywords": [
     "running",

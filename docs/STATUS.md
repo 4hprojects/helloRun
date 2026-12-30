@@ -175,6 +175,9 @@ ASEAN60 Unity Challenge (August 1 to 14) was published December 30, 2026 and is 
 registration. See
 [operations/asean60-unity-challenge](operations/asean60-unity-challenge/README.md) (REL-43).
 
+Asia Virtual Relay 2027 (August 12 to 13) is prepared for publication. See
+[operations/asia-virtual-relay](operations/asia-virtual-relay/README.md) (REL-44).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
