@@ -3,6 +3,15 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-58](../../ROADMAP.md)
 
+## Publication record
+
+Published December 31, 2026 (Asia/Manila). Event `6b35370ece173878f73dfc21`, reference `KR2-263012`,
+certificate template `6b35370ece173878f73dfc28`, 13 badges.
+
+Signed-out checks passed: event page, images, events listing, sitemap, leaderboard and the
+registration redirect to login. A sample certificate was rendered; none was issued.
+Signed-in registration, proof, approval and award flows have not been exercised.
+
 ## Contract
 
 - Slug: `katipunan-run-2027`. Free. 5K, 10K and 21K, accumulated distance.
