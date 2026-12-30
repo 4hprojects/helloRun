@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 30 — Bayani Run 2027
+
+Added the content, artwork and publish command.
+
 ## December 30 — Asia Virtual Relay 2027
 
 Added the content, artwork and publish command.
