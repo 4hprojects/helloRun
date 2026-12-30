@@ -207,7 +207,8 @@ October Active Quest 2027 was published December 30, 2026. Registration opens
 September 24, 2027. See
 [the release runbook](operations/active-quest/october-2027-release-runbook.md) (REL-51).
 
-Miles for Teachers 2027 (October 1 to 7) is prepared for publication. See
+Miles for Teachers 2027 (October 1 to 7) was published December 30, 2026 and is open for
+registration. See
 [operations/miles-for-teachers](operations/miles-for-teachers/README.md) (REL-52).
 
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
