@@ -247,6 +247,9 @@ Movement for All 2027 (December 1 to 14) was published December 31, 2026 and is 
 registration. See
 [operations/movement-for-all](operations/movement-for-all/README.md) (REL-61).
 
+Summit Challenge 2027 (December 1 to 14) is prepared for publication. See
+[operations/summit-challenge](operations/summit-challenge/README.md) (REL-62).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 

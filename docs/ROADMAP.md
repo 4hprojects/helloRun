@@ -113,6 +113,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-59 | verification pending | S | December Active Quest 2027 (December 1-31). Verify registration opening and the signed-in flows. | Registration opens November 24, 2027; one signed-in registration and submission; approval, progress and leaderboard; badges and certificates after January 14. | [Runbook](operations/active-quest/december-2027-release-runbook.md) |
 | REL-60 | verification pending | S | Miles for a Cause 2027 (December 1 to 7, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after December 21. | [Runbook](operations/miles-for-a-cause/README.md) |
 | REL-61 | verification pending | S | Movement for All 2027 (December 1 to 14, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after December 28. | [Runbook](operations/movement-for-all/README.md) |
+| REL-62 | verification pending | S | Summit Challenge 2027 (December 1 to 14, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after December 28. | [Runbook](operations/summit-challenge/README.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 

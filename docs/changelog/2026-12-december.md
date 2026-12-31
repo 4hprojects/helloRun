@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 31 — Summit Challenge 2027
+
+Added the content, artwork and publish command.
+
 ## December 31 — Movement for All 2027
 
 Added the content, artwork and publish command.
