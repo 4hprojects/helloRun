@@ -354,3 +354,45 @@ test('only a full admin corrects values directly, and the runner is told', async
   await withDb(() => User.updateOne({ _id: seed.admin._id }, { $set: { adminTier: 'support' } }));
   assert.equal((await correct()).status, 403);
 });
+
+test('an annotator suggests on any published event and can do nothing else', async () => {
+  const seed = await seedReviewData('suggest-annotator');
+  const helper = await seedReviewData('suggest-annotator-user');
+  const annotator = helper.runner;
+  const cookie = await signIn(annotator, helper.password, '/runner/dashboard');
+  const entry = `/annotator/submissions/${seed.submission._id}`;
+
+  assert.equal((await get('/annotator/submissions', cookie)).status, 403);
+  await withDb(() => User.updateOne({ _id: annotator._id }, { $set: { isAnnotator: true } }));
+
+  const queue = await get(`/annotator/submissions?eventId=${seed.event._id}`, cookie);
+  assert.equal(queue.status, 200);
+  assert.match(queue.html, new RegExp(entry));
+  const page = await get(entry, cookie);
+  assert.match(page.html, /Suggest a correction to the runner/);
+  assert.doesNotMatch(page.html, new RegExp(seed.runner.email));
+  assert.doesNotMatch(page.html, /09171234567|Review Emergency/);
+
+  const sent = await postForm(`${entry}/edit-suggestions`, cookie, { elapsed: '00:30:40', note: 'The proof shows 30:40.' });
+  assert.match(sent.headers.get('location'), /type=success/);
+  const suggestion = await withDb(() => Suggestion.findOne({ submissionId: seed.submission._id }).lean());
+  assert.equal(suggestion.proposerRole, 'annotator');
+
+  const base = `/organizer/events/${seed.event._id}/submissions/${seed.submission._id}`;
+  for (const action of ['approve', 'reject']) {
+    const response = await postForm(`${base}/${action}`, cookie, { rejectionReason: 'not allowed here' });
+    assert.notEqual(response.status, 200);
+    assert.doesNotMatch(response.headers.get('location') || '', /type=success/);
+  }
+  assert.equal((await get(`${base}/review`, cookie)).status, 403);
+  assert.equal((await withDb(() => Submission.findById(seed.submission._id).lean())).status, 'submitted');
+
+  const organiser = await signIn(seed.ownerOrganizer, seed.password, '/organizer/dashboard');
+  await postForm(`${base}/edit-suggestions/${suggestion._id}/withdraw`, organiser);
+  assert.equal((await withDb(() => Suggestion.findById(suggestion._id).lean())).status, 'withdrawn');
+
+  await withDb(() => Submission.updateOne({ _id: seed.submission._id }, { $set: { runnerId: annotator._id } }));
+  assert.equal((await get(entry, cookie)).status, 404, 'own entries are hidden');
+  await withDb(() => User.updateOne({ _id: annotator._id }, { $set: { isAnnotator: false } }));
+  assert.equal((await get('/annotator/submissions', cookie)).status, 403);
+});

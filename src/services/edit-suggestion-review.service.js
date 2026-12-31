@@ -114,6 +114,8 @@ async function buildReviewerPanel(entry, { viewerId, describeChanges }) {
     prefill: buildPrefill(entry),
     latest: latest ? {
       id: String(latest._id),
+      proposedBy: String(latest.proposedBy),
+      canWithdraw: true,
       status: latest.status,
       label: BADGE_LABELS[latest.status] || latest.status,
       lines: describeChanges(latest.changes),

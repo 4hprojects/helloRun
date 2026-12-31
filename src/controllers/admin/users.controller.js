@@ -404,8 +404,16 @@ exports.updateUser = async (req, res) => {
     user.role = formData.role;
     user.organizerStatus = formData.organizerStatus;
     user.adminTier = formData.role === 'admin' ? formData.adminTier : 'full';
+    // Annotators see proofs across events, so only a full admin grants or removes it. The
+    // marker field tells a submitted unchecked box apart from a form without the field.
+    const wasAnnotator = Boolean(user.isAnnotator);
+    if (viewerIsFullAdmin && req.body.annotatorField === '1') user.isAnnotator = req.body.isAnnotator === 'on';
 
     await user.save();
+
+    if (wasAnnotator !== Boolean(user.isAnnotator)) {
+      recordCriticalAuditEventInBackground({ action: 'admin.user.annotator_changed', targetType: 'user', targetId: String(user._id), statusFrom: String(wasAnnotator), statusTo: String(Boolean(user.isAnnotator)), actorMongoUserId: req.session.userId, ipAddress: getClientIp(req), userAgent: String(req.get('user-agent') || '') });
+    }
 
     if (prevRole !== formData.role) {
       recordCriticalAuditEventInBackground({ action: 'admin.user.role_changed', targetType: 'user', targetId: String(user._id), statusFrom: prevRole, statusTo: formData.role, actorMongoUserId: req.session.userId, ipAddress: getClientIp(req), userAgent: String(req.get('user-agent') || '') });

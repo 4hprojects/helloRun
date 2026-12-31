@@ -1412,6 +1412,7 @@ router.post(
   suggestionRoute(async (req, user) => {
     await editSuggestionService.withdraw({
       suggestionId: req.params.suggestionId,
+      submissionId: req.params.submissionId,
       actorUserId: user._id,
       actorRole: user.role,
       ipAddress: getRequestIpAddress(req),

@@ -142,6 +142,13 @@
               <% if (!isSelfEdit && !viewerIsFullAdmin) { %><small class="field-hint">Only a full admin can change this.</small><% } %>
               <% if (errors.adminTier) { %><small class="field-error"><%= errors.adminTier %></small><% } %>
             </label>
+            <% if (locals.showAnnotatorField && viewerIsFullAdmin) { %>
+              <label class="admin-form-field">
+                <span>Proof annotator <small>(sees proofs on all published events; cannot approve)</small></span>
+                <input type="hidden" name="annotatorField" value="1">
+                <span><input type="checkbox" name="isAnnotator" <%= managedUser.isAnnotator ? 'checked' : '' %>> May check proofs and suggest edits</span>
+              </label>
+            <% } %>
             <label class="admin-form-field">
               <span>Organizer Status</span>
               <select name="organizerStatus" required>

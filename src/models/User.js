@@ -47,6 +47,12 @@ const userSchema = new mongoose.Schema({
   },
   // Only meaningful when role === 'admin'. Missing/undefined is treated as
   // 'full' everywhere it's checked, so existing admins are never locked out.
+  // Checks proofs on any published event and suggests edits. Not a role: it grants no
+  // approval, organizer or admin access.
+  isAnnotator: {
+    type: Boolean,
+    default: false
+  },
   adminTier: {
     type: String,
     enum: ['full', 'support'],

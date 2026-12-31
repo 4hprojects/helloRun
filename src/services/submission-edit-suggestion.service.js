@@ -8,6 +8,7 @@ const SubmissionEditSuggestion = require('../models/SubmissionEditSuggestion');
 const Submission = require('../models/Submission');
 const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
 const Event = require('../models/Event');
+const User = require('../models/User');
 const logger = require('../utils/logger');
 const { isEditSuggestionsEnabled } = require('../utils/edit-suggestion-flag');
 const { isRunDateAlignedWithEvent } = require('../utils/submission-window');
@@ -97,7 +98,7 @@ async function resolveReviewerRole({ eventId, userId, userRole }) {
 }
 
 async function propose({
-  submissionId, actorUserId, actorRole, changes: input, note, ipAddress, userAgent, now = new Date()
+  submissionId, actorUserId, actorRole, changes: input, note, ipAddress, userAgent, now = new Date(), asAnnotator = false
 }) {
   assertEnabled();
   const safeNote = cleanText(note);
@@ -109,11 +110,14 @@ async function propose({
 
   const event = record.eventId ? await Event.findById(record.eventId) : null;
   if (!event) throw new Error('Entry not found or inaccessible.');
-  const proposerRole = await resolveReviewerRole({
-    eventId: event._id,
-    userId: actorUserId,
-    userRole: String(actorRole || '').trim().toLowerCase()
-  });
+  // An annotator is checked against the account, not against access to this event.
+  const proposerRole = asAnnotator
+    ? (await User.exists({ _id: actorUserId, isAnnotator: true }) && event.status === 'published' ? 'annotator' : null)
+    : await resolveReviewerRole({
+      eventId: event._id,
+      userId: actorUserId,
+      userRole: String(actorRole || '').trim().toLowerCase()
+    });
   if (!proposerRole) throw new Error('Entry not found or inaccessible.');
   if (!record.runnerId) throw new Error('This entry has no runner account, so it cannot receive a suggestion.');
   if (sameId(record.runnerId, actorUserId)) throw new Error('You cannot suggest an edit on your own entry.');
@@ -284,13 +288,16 @@ async function respond({
   return { outcome: 'accepted', suggestion, linkedApplied };
 }
 
-async function withdraw({ suggestionId, actorUserId, actorRole, ipAddress, userAgent, now = new Date() }) {
+async function withdraw({
+  suggestionId, submissionId = null, actorUserId, actorRole, ownOnly = false, ipAddress, userAgent, now = new Date()
+}) {
   assertEnabled();
   const closed = 'This suggestion is no longer open.';
   if (!mongoose.Types.ObjectId.isValid(String(suggestionId || ''))) throw new Error(closed);
   const existing = await SubmissionEditSuggestion.findById(suggestionId).lean();
-  if (!existing) throw new Error(closed);
+  if (!existing || (submissionId && !sameId(existing.submissionId, submissionId))) throw new Error(closed);
   if (!sameId(existing.proposedBy, actorUserId)) {
+    if (ownOnly) throw new Error('Only the person who sent this suggestion can withdraw it here.');
     const role = await resolveReviewerRole({
       eventId: existing.eventId,
       userId: actorUserId,

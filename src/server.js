@@ -357,6 +357,7 @@ app.use('/organizer', certificateTemplateRoutes);
 app.use('/organizer', certificateRoutes);
 app.use('/organizer', organizerRoutes);
 app.use('/organizer', organizerShopRoutes);
+app.use('/annotator', require('./routes/annotator.routes'));
 app.use('/admin/ocr-training', adminOcrTrainingRoutes);
 app.use('/admin', adminRoutes);
 app.use('/admin', adminShopRoutes);
