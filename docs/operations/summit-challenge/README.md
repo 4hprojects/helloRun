@@ -3,6 +3,15 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-62](../../ROADMAP.md)
 
+## Publication record
+
+Published December 31, 2026 (Asia/Manila). Event `6b35b33b67fdffa85728a74f`, reference `SC2-263112`,
+certificate template `6b35b33b67fdffa85728a757`, 15 badges.
+
+Signed-out checks passed: event page, images, events listing, sitemap, leaderboard and the
+registration redirect to login. A sample certificate was rendered; none was issued.
+Signed-in registration, proof, approval and award flows have not been exercised.
+
 ## Contract
 
 - Slug: `summit-challenge-2027`. Free. 5K, 10K, 21K and 50K, accumulated distance.
