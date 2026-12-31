@@ -240,7 +240,7 @@
     html += '<label>Elapsed (HH:MM:SS)</label><input type="text" name="elapsedHms" value="' + esc(s.elapsedLabel) + '" pattern="\\d{1,2}:\\d{2}:\\d{2}" class="form-input">';
     html += '<label>Run Location</label><input type="text" name="runLocation" value="' + esc(s.runLocation) + '" maxlength="200" class="form-input">';
     html += '<label>Run Type</label><select name="runType" class="form-input">';
-    ['run', 'walk', 'hike', 'trail_run'].forEach(function (rt) {
+    ['run', 'walk', 'hike', 'trail_run', 'treadmill'].forEach(function (rt) {
       html += '<option value="' + rt + '"' + (s.runType === rt ? ' selected' : '') + '>' + rt + '</option>';
     });
     html += '</select>';

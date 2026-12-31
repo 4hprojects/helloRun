@@ -14,7 +14,8 @@
       { key: 'all', label: 'All Proofs', count: counts.all, href: links.all },
       { key: 'approved', label: 'Approved', count: counts.approved, href: links.approved },
       { key: 'auto-approved', label: 'Auto-approved', count: counts.autoApproved, href: links.autoApproved },
-      { key: 'rejected', label: 'Rejected', count: counts.rejected, href: links.rejected }
+      { key: 'rejected', label: 'Rejected', count: counts.rejected, href: links.rejected },
+      ...(locals.suggestionTabs || [])
     ];
     const clearSearchHref = `/organizer/events/${event._id}/run-proofs/review?status=${encodeURIComponent(filters.status)}&sort=${encodeURIComponent(filters.sort)}`;
   %>
@@ -159,6 +160,7 @@
                 </div>
                 <div class="rpr-status">
                   <span class="status-badge status-badge-<%= item.statusClass %>"><%= item.statusLabel %></span>
+                  <% if (item.suggestionBadge) { %><span class="run-proof-self-badge"><%= item.suggestionBadge %></span><% } %>
                   <% if (item.isOwnSubmission) { %><span class="run-proof-self-badge" title="Reviewing your own entry is recorded in the audit log">Your own entry</span><% } %>
                 </div>
               </div>

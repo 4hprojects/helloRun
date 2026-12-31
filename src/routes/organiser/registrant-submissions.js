@@ -4,6 +4,8 @@
 const express = require('express');
 const router = express.Router();
 const { correctSubmissionValues, describeChanges } = require('../../services/submission-correction.service');
+const editSuggestionReview = require('../../services/edit-suggestion-review.service');
+const { isEditSuggestionsEnabled } = require('../../utils/edit-suggestion-flag');
 const { reverseSubmissionApproval } = require('../../services/approval-reversal.service');
 const {
   REVIEW_CHECKLIST_VERSION,
@@ -132,6 +134,7 @@ function toCorrectionHistory(item) {
         editedAtLabel: formatDateTime(entry.editedAt),
         editorName: [editor.firstName, editor.lastName].filter(Boolean).join(' ').trim() || editor.email || 'An organizer',
         reason: entry.reason,
+        acceptedByRunner: Boolean(entry.acceptedBy),
         lines: describeChanges(entry.changes || [])
       };
     });
@@ -173,6 +176,8 @@ router.get('/events/:id/registrants/:registrationId/submissions', protectEventRe
       };
     });
 
+    const badgedEntries = await editSuggestionReview.addSuggestionBadges(entries);
+
     const counts = entries.reduce((acc, entry) => {
       acc.total += 1;
       if (entry.status === 'approved') acc.approved += 1;
@@ -198,7 +203,9 @@ router.get('/events/:id/registrants/:registrationId/submissions', protectEventRe
           ? `${categoryName} · ${distance}`
           : distance || categoryName || 'Unspecified category'
       },
-      entries,
+      entries: badgedEntries,
+      canEditValuesDirectly: editSuggestionReview.canEditValuesDirectly(user),
+      suggestionsEnabled: isEditSuggestionsEnabled(),
       counts,
       reviewChecklistVersion: REVIEW_CHECKLIST_VERSION,
       // What the event requires of the extra details, so the edit dialog marks them required.
@@ -246,6 +253,10 @@ router.post(
       });
       if (!access) return undefined;
       const { user, event, registration } = access;
+
+      if (!editSuggestionReview.canEditValuesDirectly(user)) {
+        return renderError(res, 403, '403 - Access Denied', 'Suggest the edit from the review page, so the runner can accept it.');
+      }
 
       // The entry must belong to this runner's registration, so a crafted URL cannot edit
       // another runner's entry through a registration the viewer happens to be able to open.

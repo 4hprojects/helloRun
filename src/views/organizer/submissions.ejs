@@ -74,6 +74,15 @@
                   <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest first</option>
                 </select>
               </div>
+              <% if (locals.suggestionOptions) { %>
+                <div>
+                  <label for="submissionSuggestion">Suggested edit</label>
+                  <select id="submissionSuggestion" name="suggestion">
+                    <option value="">Any</option>
+                    <% Object.entries(suggestionOptions).forEach(([value, queue]) => { %><option value="<%= value %>" <%= filters.suggestion === value ? 'selected' : '' %>><%= queue.label %></option><% }) %>
+                  </select>
+                </div>
+              <% } %>
               <div>
                 <label for="submissionPageSize">Per page</label>
                 <select id="submissionPageSize" name="pageSize">
@@ -140,6 +149,7 @@
                   <td data-label="Submitted"><strong><%= item.submittedAtLabel %></strong><span class="organizer-submission-waiting"><%= item.waitingLabel %></span></td>
                   <td data-label="Status">
                     <span class="status-badge status-badge-<%= item.statusClass %>"><%= item.statusLabel %></span>
+                    <% if (item.suggestionBadge) { %><small class="status-badge status-badge-needs_clarification"><%= item.suggestionBadge %></small><% } %>
                     <% if (item.isOwnSubmission) { %><span class="run-proof-self-badge" title="Reviewing your own entry is recorded in the audit log">Your own entry</span><% } %>
                     <% if (item.suspiciousFlag || item.reviewSignal?.label) { %><span class="organizer-submission-warning" title="<%= item.reviewSignal?.description || item.suspiciousFlagReason %>"><i data-lucide="triangle-alert" aria-hidden="true"></i><%= item.reviewSignal?.label || 'Integrity review required' %></span><% } %>
                   </td>
