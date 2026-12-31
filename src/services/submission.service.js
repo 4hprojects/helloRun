@@ -20,6 +20,8 @@ const { resolveRejectionReason, formatRejectionAuditNote } = require('../utils/r
 const { validateReviewChecklist } = require('../utils/run-proof-review');
 const { assertRunDateNotFuture } = require('../utils/platform-date');
 const { buildAuditIdempotencyKey, recordCriticalAuditEventInBackground } = require('./critical-audit.service');
+const { assertNoPendingSuggestion, isHeldForSuggestion, supersedeSuggestions } = require('./edit-suggestion-gate.service');
+const { isEditSuggestionsEnabled } = require('../utils/edit-suggestion-flag');
 const { invalidateLeaderboardCache } = require('./leaderboard.service');
 const { normalizeSingleActivityRanking, syncRankingEntry } = require('./ranking.service');
 const { evaluatePublishedRankingAchievements } = require('./achievement.service');
@@ -216,6 +218,75 @@ async function editRejectedSubmissionMetadata({ submissionId, runnerId, distance
   return submission;
 }
 
+/**
+ * The admin correction once suggested edits are on: run values go through the same step as
+ * an accepted suggestion, so they get history, the runner notice, re-ranking and a new
+ * certificate. The review reason and auto-approval fields are admin-only and set directly.
+ */
+async function applyAdminCorrectionWithHistory({
+  submission, submissionKind, adminUserId, reason, input, reviewReason, autoApprovalEligible, ipAddress, userAgent
+}) {
+  // Loaded here: the correction service imports this one.
+  const { buildCorrection, applyCorrection } = require('./submission-correction.service');
+  const adminNotes = [];
+  if (reviewReason !== undefined) {
+    const safeReason = String(reviewReason || '').trim();
+    if (safeReason && !Object.prototype.hasOwnProperty.call(REVIEW_REASON_LABELS, safeReason)) {
+      throw new Error('Unrecognized review reason code.');
+    }
+    if (!submission.validation) submission.validation = {};
+    const before = submission.validation.reviewReason || '';
+    if (before !== safeReason) {
+      submission.validation.reviewReason = safeReason;
+      adminNotes.push(`validation.reviewReason "${before}"->"${safeReason}"`);
+    }
+  }
+  if (autoApprovalEligible !== undefined) {
+    if (!submission.validation) submission.validation = {};
+    const before = Boolean(submission.validation.autoApprovalEligible);
+    const next = autoApprovalEligible === true || autoApprovalEligible === 'true' || autoApprovalEligible === 'on';
+    if (before !== next) {
+      submission.validation.autoApprovalEligible = next;
+      adminNotes.push(`validation.autoApprovalEligible ${before}->${next}`);
+    }
+  }
+
+  let correction = null;
+  try {
+    correction = buildCorrection(submission, input);
+  } catch (error) {
+    if (!/No changes/.test(error.message) || !adminNotes.length) throw error;
+  }
+
+  if (correction) {
+    const event = await Event.findById(submission.eventId);
+    if (!event) throw new Error('Submission not found.');
+    await applyCorrection({
+      record: submission, submissionKind, event, ...correction,
+      actorUserId: adminUserId, reason, ipAddress, userAgent
+    });
+    await supersedeSuggestions(submission._id);
+  } else {
+    await submission.save();
+  }
+
+  const auditInput = {
+    actorMongoUserId: adminUserId,
+    action: submissionKind === 'accumulated' ? 'accumulated_activity.corrected' : 'submission.corrected',
+    targetType: submissionKind === 'accumulated' ? 'accumulated_activity_submission' : 'submission',
+    targetId: String(submission._id),
+    statusFrom: submission.status,
+    statusTo: submission.status,
+    notes: `Reason: ${reason}. Admin data correction: ${[...(correction?.changes || []).map((c) => c.field), ...adminNotes].join('; ')}`,
+    ipAddress,
+    userAgent,
+    occurredAt: new Date()
+  };
+  auditInput.idempotencyKey = buildAuditIdempotencyKey(auditInput);
+  recordCriticalAuditEventInBackground(auditInput);
+  return { submission, submissionKind, auditReference: auditInput.idempotencyKey };
+}
+
 async function applyAdminSubmissionCorrection({
   submissionId,
   adminUserId,
@@ -245,6 +316,14 @@ async function applyAdminSubmissionCorrection({
   const safeCorrectionReason = String(correctionReason || '').trim().slice(0, 500);
   if (safeCorrectionReason.length < 10) {
     throw new Error('A correction reason of at least 10 characters is required.');
+  }
+
+  if (isEditSuggestionsEnabled()) {
+    return applyAdminCorrectionWithHistory({
+      submission, submissionKind, adminUserId, reason: safeCorrectionReason,
+      input: { distanceKm, elapsedMs, runDate, runLocation, runType },
+      reviewReason, autoApprovalEligible, ipAddress, userAgent
+    });
   }
 
   const changes = [];
@@ -491,6 +570,8 @@ async function reviewSubmission({
   const isSelfReview = Boolean(submission.runnerId)
     && String(submission.runnerId) === String(organizerId || '');
 
+  await assertNoPendingSuggestion(submission);
+
   const previousStatus = submission.status;
   const reviewedAt = new Date();
   const safeReviewNotes = String(reviewNotes || '').trim().slice(0, 1200);
@@ -548,6 +629,7 @@ async function reviewSubmission({
           : 'Only submitted results can be rejected.'
     );
   }
+  await supersedeSuggestions(reviewedSubmission._id);
 
   syncSubmissionShadowInBackground(reviewedSubmission);
   recordCriticalAuditEventInBackground({
@@ -1719,7 +1801,8 @@ function attachCertAndNotifyInBackground(submission, action, knownEventTitle) {
 }
 
 async function applyAutoApprovalIfEligible(submission) {
-  if (!isAutoApprovableSubmission(submission) || await isEntryHeldForPayment(submission)) {
+  if (!isAutoApprovableSubmission(submission) || await isEntryHeldForPayment(submission)
+    || await isHeldForSuggestion(submission)) {
     return submission;
   }
 

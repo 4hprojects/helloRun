@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { isEditSuggestionsEnabled } = require('../../utils/edit-suggestion-flag');
 const logger = require('../../utils/logger');
 const OrganiserApplication = require('../../models/OrganiserApplication');
 const User = require('../../models/User');
@@ -601,8 +602,10 @@ function renderAdminUserEdit(res, user, formData, options = {}) {
       displayName: formatUserDisplayName(user),
       role: user.role || 'runner',
       organizerStatus: user.organizerStatus || 'not_applied',
-      adminTier: user.adminTier || 'full'
+      adminTier: user.adminTier || 'full',
+      isAnnotator: Boolean(user.isAnnotator)
     },
+    showAnnotatorField: isEditSuggestionsEnabled(),
     formData,
     countries: adminUserProfileCountries,
     viewerIsFullAdmin: Boolean(options.viewerIsFullAdmin),

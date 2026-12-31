@@ -2,6 +2,8 @@
 // Shared imports, constants, utilities, and helpers for all organiser sub-routers
 
 const logger = require('../../utils/logger');
+const { isSuggestionQueue, listEntryIdsForQueue } = require('../../services/edit-suggestion-review.service');
+const { isEditSuggestionsEnabled } = require('../../utils/edit-suggestion-flag');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 const ExcelJS = require('exceljs');
@@ -648,7 +650,9 @@ function formatPaymentProofStatusLabel(value) {
 }
 
 function normalizeRunProofReviewFilters(queryParams = {}) {
-  const status = ['pending', 'approved', 'auto-approved', 'rejected', 'all'].includes(String(queryParams.status || '').trim())
+  const requestedStatus = String(queryParams.status || '').trim();
+  const status = ['pending', 'approved', 'auto-approved', 'rejected', 'all'].includes(requestedStatus)
+    || (isEditSuggestionsEnabled() && isSuggestionQueue(requestedStatus))
     ? String(queryParams.status).trim()
     : 'pending';
   const hasSort = ['oldest', 'newest'].includes(String(queryParams.sort || '').trim());
@@ -677,7 +681,9 @@ function getRunProofReviewStatusQuery(status) {
 }
 
 async function buildRunProofReviewQuery(eventId, filters = {}) {
-  const query = { eventId, ...getRunProofReviewStatusQuery(filters.status) };
+  const query = isSuggestionQueue(filters.status)
+    ? { eventId, _id: { $in: await listEntryIdsForQueue(filters.status, { eventIds: [eventId] }) } }
+    : { eventId, ...getRunProofReviewStatusQuery(filters.status) };
   if (!filters.q) return query;
 
   const searchPattern = new RegExp(escapeRegex(filters.q), 'i');

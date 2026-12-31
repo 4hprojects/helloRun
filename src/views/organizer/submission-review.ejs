@@ -150,6 +150,8 @@
 
           <% if (accumulatedProgress) { %><section class="submission-review-section"><h3><i data-lucide="target"></i> Accumulated progress</h3><p><strong><%= accumulatedProgress.progressLabel %></strong></p><p class="submission-review-muted"><%= accumulatedProgress.approvedActivityCount %> approved, <%= accumulatedProgress.pendingActivityCount %> pending, <%= accumulatedProgress.rejectedActivityCount %> rejected</p></section><% } %>
 
+          <% if (locals.editSuggestionPanel) { %><%- include('partials/edit-suggestion-panel', { panel: editSuggestionPanel, actionBase: `/organizer/events/${event._id}/submissions/${submissionId}/edit-suggestions` }) %><% } %>
+
           <% if (isFullAdmin) { %>
             <details class="submission-review-section submission-review-admin-audit"><summary>Full-admin audit and correction</summary>
               <form id="js-admin-correction-form" data-correction-url="/admin/submissions/<%= submissionId %>/correct" class="submission-review-action-form">
@@ -158,7 +160,7 @@
                 <label for="admin-correct-elapsed">Elapsed (HH:MM:SS)</label><input type="text" id="admin-correct-elapsed" name="elapsedHms" value="<%= submission.elapsedLabel || '00:00:00' %>" pattern="\d{1,2}:\d{2}:\d{2}">
                 <label for="admin-correct-date">Run date</label><input type="date" id="admin-correct-date" name="runDate" value="<%= toDateInputValue(submission.runDate) %>">
                 <label for="admin-correct-location">Run location</label><input type="text" id="admin-correct-location" name="runLocation" value="<%= submission.runLocation || '' %>" maxlength="200">
-                <label for="admin-correct-runtype">Run type</label><select id="admin-correct-runtype" name="runType"><% ['run', 'walk', 'hike', 'trail_run'].forEach((rt) => { %><option value="<%= rt %>" <%= submission.runType === rt ? 'selected' : '' %>><%= rt %></option><% }) %></select>
+                <label for="admin-correct-runtype">Run type</label><select id="admin-correct-runtype" name="runType"><% ['run', 'walk', 'hike', 'trail_run', 'treadmill'].forEach((rt) => { %><option value="<%= rt %>" <%= submission.runType === rt ? 'selected' : '' %>><%= rt %></option><% }) %></select>
                 <label for="admin-correct-reviewreason">Review reason override</label><select id="admin-correct-reviewreason" name="reviewReason"><option value="">(none / auto-approved)</option><% (reviewReasonOptions || []).forEach(([value, label]) => { %><option value="<%= value %>" <%= submission.validation?.reviewReason === value ? 'selected' : '' %>><%= label %></option><% }) %></select>
                 <label class="review-check-item"><input type="checkbox" name="autoApprovalEligible" <%= submission.validation?.autoApprovalEligible ? 'checked' : '' %>><span>Auto-approval eligible</span></label>
                 <label for="admin-correct-reason">Correction reason</label><textarea id="admin-correct-reason" name="correctionReason" minlength="10" maxlength="500" required></textarea>
@@ -183,7 +185,9 @@
               <ul><% linkedPending.forEach((entry) => { %><li><%= entry.eventTitle %></li><% }) %></ul>
             </div>
           <% } %>
-          <% if (isActionable) { %>
+          <% if (locals.editSuggestionPanel && editSuggestionPanel.blocksDecision) { %>
+            <div class="submission-review-action-header"><h2 id="decision-heading">Waiting for the runner</h2><p>A suggested edit is pending. <a href="#suggest-edit">Withdraw it</a> to approve or reject this entry now.</p></div>
+          <% } else if (isActionable) { %>
             <div class="submission-review-action-header"><span class="status-badge <%= statusBadgeClass %>"><%= status === 'needs_clarification' ? 'Needs Clarification' : 'Pending Review' %></span><h2 id="decision-heading">Decision</h2><p>Complete the checks and choose one outcome.</p></div>
             <div class="review-decision-tabs" role="tablist" aria-label="Review decision">
               <button type="button" role="tab" aria-selected="true" aria-controls="decision-approve" id="decision-tab-approve" data-decision-tab="approve">Approve</button>

@@ -6,6 +6,8 @@ const {
   renderServerError, getRequestIpAddress, getRequestUserAgent
 } = require('./_shared');
 const { applyAdminSubmissionCorrection } = require('../../services/submission.service');
+const editSuggestionReview = require('../../services/edit-suggestion-review.service');
+const { isEditSuggestionsEnabled } = require('../../utils/edit-suggestion-flag');
 const { reverseSubmissionApproval } = require('../../services/approval-reversal.service');
 const { getPageMessage } = require('../../routes/organiser/_shared');
 
@@ -107,7 +109,8 @@ exports.listSubmissions = async (req, res) => {
     return res.render('admin/submissions', {
       title: 'Run Submissions - HelloRun Admin',
       filters: hub.filters,
-      submissions: hub.items,
+      submissions: await editSuggestionReview.addSuggestionBadges(hub.items),
+      suggestionOptions: isEditSuggestionsEnabled() ? editSuggestionReview.SUGGESTION_QUEUES : null,
       counts: hub.counts,
       pagination: hub.pagination,
       events,

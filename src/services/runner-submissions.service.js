@@ -5,10 +5,12 @@ const { REJECTION_REASONS } = require('../utils/rejection-reasons');
 const Submission = require('../models/Submission');
 const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
 const { isLinkOnlyEntry } = require('../utils/activity-link-check');
+const SubmissionEditSuggestion = require('../models/SubmissionEditSuggestion');
+const { isEditSuggestionsEnabled } = require('../utils/edit-suggestion-flag');
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const VALID_STATUSES = new Set(['submitted', 'approved', 'rejected', 'needs_clarification']);
+const VALID_STATUSES = new Set(['submitted', 'approved', 'rejected', 'needs_clarification', 'suggested_edit']);
 const VALID_ACTIVITY_TYPES = new Set(['run', 'walk', 'hike', 'trail_run']);
 const VALID_SORTS = new Set(['newest', 'oldest', 'eventDate', 'fastest', 'distance']);
 const PAGE_SIZE = 10;
@@ -16,6 +18,7 @@ const STATUS_OPTIONS = Object.freeze([
   { value: '', label: 'All statuses' },
   { value: 'rejected', label: 'Needs correction' },
   { value: 'needs_clarification', label: 'Needs clarification' },
+  { value: 'suggested_edit', label: 'Suggested edit to check' },
   { value: 'submitted', label: 'Awaiting review' },
   { value: 'approved', label: 'Approved' }
 ]);
@@ -45,7 +48,10 @@ async function listRunnerSubmissions(userId, options = {}) {
   const filter = {
     runnerId: new mongoose.Types.ObjectId(String(userId))
   };
-  if (status) {
+  const pendingIds = await findPendingSuggestionEntryIds(userId);
+  if (status === 'suggested_edit') {
+    filter._id = { $in: pendingIds };
+  } else if (status) {
     filter.status = status;
   }
   if (activityType) {
@@ -76,7 +82,8 @@ async function listRunnerSubmissions(userId, options = {}) {
   const sliced = searched.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return {
-    items: sliced.map(formatSubmissionListItem),
+    items: sliced.map((doc) => markSuggestedEdit(formatSubmissionListItem(doc), pendingIds)),
+    pendingSuggestionCount: pendingIds.length,
     total,
     page: safePage,
     totalPages
@@ -230,7 +237,70 @@ async function getRunnerSubmissionDetail(userId, submissionId) {
     throw err;
   }
 
-  return formatSubmissionDetail(doc);
+  const detail = formatSubmissionDetail(doc);
+  return { ...detail, editSuggestion: await findEditSuggestion(doc) };
+}
+
+async function findPendingSuggestionEntryIds(userId) {
+  if (!isEditSuggestionsEnabled()) return [];
+  const rows = await SubmissionEditSuggestion.find({
+    runnerId: userId, status: 'pending', expiresAt: { $gt: new Date() }
+  }).select('submissionId').lean();
+  return rows.map((row) => row.submissionId);
+}
+
+function markSuggestedEdit(item, pendingIds) {
+  if (!pendingIds.some((id) => String(id) === item.submissionId)) return item;
+  return {
+    ...item,
+    hasSuggestedEdit: true,
+    statusHelper: 'A reviewer suggested an edit. Please check it.',
+    primaryAction: { type: 'detail', label: 'Check suggested edit', href: `${item.detailUrl}#suggestedEdit` }
+  };
+}
+
+async function findEditSuggestion(doc) {
+  if (!isEditSuggestionsEnabled()) return null;
+  const row = await SubmissionEditSuggestion.findOne({ submissionId: doc._id, runnerId: doc.runnerId })
+    .sort({ createdAt: -1 })
+    .lean();
+  return row ? buildEditSuggestionView(row, doc) : null;
+}
+
+const SUGGESTION_FIELD_LABELS = { distanceKm: 'Distance', elapsedMs: 'Duration', runDate: 'Activity date' };
+const SUGGESTION_OUTCOMES = {
+  accepted: 'You accepted this change.',
+  declined: 'You kept your value. The reviewer will decide what happens next.',
+  withdrawn: 'The reviewer withdrew this suggestion.',
+  expired: 'This suggestion expired without an answer. Nothing was changed.',
+  superseded: 'This suggestion was closed because the entry changed. It was not applied.'
+};
+
+function formatSuggestionValue(field, value) {
+  if (value === null || value === undefined || value === '') return 'Not set';
+  if (field === 'distanceKm') return `${Number(value).toFixed(2)} km`;
+  if (field === 'elapsedMs') return formatElapsedMs(value);
+  return formatDate(new Date(`${value}T00:00:00.000Z`));
+}
+
+function buildEditSuggestionView(row, doc = {}, now = new Date()) {
+  const expired = row.status === 'pending' && new Date(row.expiresAt) <= now;
+  const status = expired ? 'expired' : row.status;
+  return {
+    id: String(row._id),
+    status,
+    isPending: status === 'pending',
+    outcomeText: SUGGESTION_OUTCOMES[status] || '',
+    note: row.note || '',
+    runnerReply: row.runnerReply || '',
+    deadlineLabel: formatDateTime(row.expiresAt),
+    proofIsImage: String(doc.proof?.mimeType || '').startsWith('image/') && Boolean(doc.proof?.url),
+    changes: (row.changes || []).map((change) => ({
+      label: SUGGESTION_FIELD_LABELS[change.field] || change.field,
+      from: formatSuggestionValue(change.field, change.from),
+      to: formatSuggestionValue(change.field, change.to)
+    }))
+  };
 }
 
 /**
@@ -687,6 +757,7 @@ function finiteNumberOrNull(value) {
 }
 
 module.exports = {
+  buildEditSuggestionView,
   listRunnerSubmissions,
   normalizeListOptions,
   buildRunnerSubmissionListUrl,

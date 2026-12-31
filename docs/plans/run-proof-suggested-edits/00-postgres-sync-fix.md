@@ -1,6 +1,6 @@
 # Phase 0: Postgres sync fix
 
-**Status:** Not implemented. Ships alone, before the other phases.
+**Status:** Merged to `main` (PR #228). Repair script not run on production.
 
 ## Problem
 

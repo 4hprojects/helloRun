@@ -782,6 +782,12 @@ async function sendEventEmail(eventKey, payload = {}) {
   if (eventKey === 'result.corrected') {
     return emailService.sendResultCorrectedEmailToRunner(email.to, email);
   }
+  if (eventKey === 'result.edit_suggested' || eventKey === 'result.edit_reminder') {
+    return emailService.sendEditSuggestionEmailToRunner(email.to, email, { reminder: eventKey === 'result.edit_reminder' });
+  }
+  if (eventKey === 'result.edit_responded') {
+    return emailService.sendEditSuggestionResponseEmail(email.to, email);
+  }
   if (eventKey === 'result.rejected') {
     return emailService.sendResultRejectedEmailToRunner(
       email.to,
@@ -865,6 +871,9 @@ function getSubjectForEvent(eventKey, payload = {}) {
     'result.rejected': `Result Rejected: ${eventTitle}`,
     'result.approval_reversed': `Approved Result Withdrawn: ${eventTitle}`,
     'result.corrected': `Result Corrected: ${eventTitle}`,
+    'result.edit_suggested': `Check a suggested edit: ${eventTitle}`,
+    'result.edit_reminder': `Reminder: check a suggested edit: ${eventTitle}`,
+    'result.edit_responded': `${email.heading || 'Suggested edit update'}: ${eventTitle}`,
     'result.strava_remediation': `Action needed: replace connected activity proof for ${eventTitle}`,
     'integration.strava_disconnected': 'Your Strava connection data was deleted',
     'certificate.issued': `Certificate Available: ${eventTitle}`,

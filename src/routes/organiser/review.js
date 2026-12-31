@@ -19,6 +19,10 @@ const { redirectWithFlash } = require('../../utils/session-flash');
 const { normalizeSubmissionHubFilters } = require('../../services/submission-hub.service');
 const { reverseSubmissionApproval } = require('../../services/approval-reversal.service');
 const { describeLinkedEntries, formatLinkedReviewMessage } = require('../../services/linked-entry-review.service');
+const editSuggestionService = require('../../services/submission-edit-suggestion.service');
+const editSuggestionReview = require('../../services/edit-suggestion-review.service');
+const { describeChanges } = require('../../services/submission-correction.service');
+const { isEditSuggestionsEnabled } = require('../../utils/edit-suggestion-flag');
 const { resolveChallengeConfig } = require('../../utils/challenge-metrics');
 const { normalizeSubmissionReviewMode, getSubmissionReviewModeLabel, isManualSubmissionReview } = require('../../utils/submission-review-mode');
 const { resolveOcrSource } = require('../../utils/ocr/reviewer-verification');
@@ -277,13 +281,15 @@ router.get('/submissions', requireAuth, async (req, res) => {
       user,
       isAdminViewer: user.role === 'admin',
       filters: hub.filters,
-      submissions: hub.items,
+      submissions: await editSuggestionReview.addSuggestionBadges(hub.items),
+      suggestionOptions: isEditSuggestionsEnabled() ? editSuggestionReview.SUGGESTION_QUEUES : null,
       counts: hub.counts,
       pagination: hub.pagination,
       events,
       message: getPageMessage(req.query),
       hasAdvancedFilters: Boolean(
         hub.filters.type !== 'all' ||
+        hub.filters.suggestion ||
         hub.filters.eventId ||
         hub.filters.sort !== ORGANIZER_SUBMISSION_DEFAULTS.sort ||
         hub.filters.pageSize !== ORGANIZER_SUBMISSION_DEFAULTS.pageSize
@@ -679,9 +685,11 @@ router.post('/submissions/bulk-approve', requireAuth, requireCsrfProtection, sub
 
     const succeeded = results.filter((r) => r.status === 'fulfilled').length;
     const failed = results.length - succeeded;
-    const msg = failed > 0
+    const awaitingRunner = results.filter((r) => r.reason?.code === 'edit_suggestion_pending').length;
+    const msg = (failed > 0
       ? `${succeeded} submission${succeeded !== 1 ? 's' : ''} approved. ${failed} skipped because individual review was required, the result was already reviewed, or it was inaccessible.`
-      : `${succeeded} submission${succeeded !== 1 ? 's' : ''} approved.`;
+      : `${succeeded} submission${succeeded !== 1 ? 's' : ''} approved.`)
+      + (awaitingRunner ? ` ${awaitingRunner} of those ${awaitingRunner === 1 ? 'is' : 'are'} waiting for the runner to answer a suggested edit.` : '');
 
     return respondToSubmissionHubAction(req, res, {
       ok: succeeded > 0,
@@ -1196,6 +1204,10 @@ router.get('/events/:eventId/run-proofs/review', protectEventReviewRead, async (
     const rejectedCount = standardRejected + accumulatedRejected;
     const oldestPending = pendingCount > 0 ? await getNextPendingRunProof(event._id) : null;
 
+    const suggestionCounts = isEditSuggestionsEnabled()
+      ? await editSuggestionReview.countSuggestionQueues({ eventIds: [event._id] })
+      : null;
+
     return res.render('organizer/run-proof-review', {
       title: `Run Proof Review - ${event.title}`,
       user,
@@ -1204,7 +1216,15 @@ router.get('/events/:eventId/run-proofs/review', protectEventReviewRead, async (
       submissionReviewMode: normalizeSubmissionReviewMode(event.submissionReviewMode),
       submissionReviewModeLabel: getSubmissionReviewModeLabel(event.submissionReviewMode),
       filters,
-      reviewItems,
+      reviewItems: await editSuggestionReview.addSuggestionBadges(reviewItems),
+      suggestionTabs: suggestionCounts
+        ? Object.entries(editSuggestionReview.SUGGESTION_QUEUES).map(([key, queue]) => ({
+          key,
+          label: queue.label,
+          count: suggestionCounts[key],
+          href: buildRunProofReviewPath(event._id, filters, { status: key, sort: 'newest', page: 1 })
+        }))
+        : [],
       message: getPageMessage(req.query),
       counts: {
         pending: pendingCount,
@@ -1301,6 +1321,10 @@ router.get('/events/:id/submissions/:submissionId/review', protectEventReviewRea
       message: getPageMessage(req.query),
       isOwnSubmission: Boolean(context.submission?.runnerId)
         && String(context.submission.runnerId?._id || context.submission.runnerId) === String(user._id),
+      editSuggestionPanel: await editSuggestionReview.buildReviewerPanel(context.submission, {
+        viewerId: user._id, describeChanges
+      }),
+      canEditValuesDirectly: editSuggestionReview.canEditValuesDirectly(user),
       ...context
     });
   } catch (error) {
@@ -1312,6 +1336,91 @@ router.get('/events/:id/submissions/:submissionId/review', protectEventReviewRea
     });
   }
 });
+
+/* ==========================================
+   POST: Suggested edits
+   ========================================== */
+
+function parseElapsedInput(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return undefined;
+  const match = raw.match(/^(\d{1,3}):([0-5]\d):([0-5]\d)$/);
+  if (!match) return NaN;
+  return ((Number(match[1]) * 3600) + (Number(match[2]) * 60) + Number(match[3])) * 1000;
+}
+
+function suggestionRoute(run) {
+  return async (req, res) => {
+    const { id, submissionId } = req.params;
+    const finish = (type, text) => res.redirect(`${buildSubmissionReviewPath(id, submissionId, req.body, { type, msg: text })}#suggest-edit`);
+    try {
+      const user = await User.findById(req.session.userId).select('role organizerStatus');
+      if (!user || !canAccessRegistrantReview(user)) {
+        return res.status(403).render('error', {
+          title: '403 - Access Denied',
+          status: 403,
+          message: 'Only approved organizers or admins can review submissions.'
+        });
+      }
+      const event = await getRegistrantAccessibleEventOrNull(id, user);
+      // The entry must belong to the event in the URL, not merely to one the user can open.
+      const entryQuery = { _id: submissionId, eventId: event?._id };
+      const owned = event && mongoose.Types.ObjectId.isValid(String(submissionId || ''))
+        && (await Submission.exists(entryQuery) || await AccumulatedActivitySubmission.exists(entryQuery));
+      if (!owned) {
+        return res.status(404).render('error', {
+          title: '404 - Submission Not Found',
+          status: 404,
+          message: 'Submission record not found for this event.'
+        });
+      }
+      return finish('success', await run(req, user));
+    } catch (error) {
+      logger.warn('Suggested edit action refused:', { submissionId, error: error.message });
+      return finish('error', error.message || 'The suggestion could not be saved.');
+    }
+  };
+}
+
+router.post(
+  '/events/:id/submissions/:submissionId/edit-suggestions',
+  protectEventReviewMutation,
+  submissionReviewActionLimiter,
+  suggestionRoute(async (req, user) => {
+    const elapsedMs = parseElapsedInput(req.body.elapsed);
+    await editSuggestionService.propose({
+      submissionId: req.params.submissionId,
+      actorUserId: user._id,
+      actorRole: user.role,
+      changes: {
+        distanceKm: req.body.distanceKm || undefined,
+        elapsedMs,
+        runDate: req.body.runDate || undefined
+      },
+      note: req.body.note,
+      ipAddress: getRequestIpAddress(req),
+      userAgent: getRequestUserAgent(req)
+    });
+    return 'Suggestion sent. The runner was notified.';
+  })
+);
+
+router.post(
+  '/events/:id/submissions/:submissionId/edit-suggestions/:suggestionId/withdraw',
+  protectEventReviewMutation,
+  submissionReviewActionLimiter,
+  suggestionRoute(async (req, user) => {
+    await editSuggestionService.withdraw({
+      suggestionId: req.params.suggestionId,
+      submissionId: req.params.submissionId,
+      actorUserId: user._id,
+      actorRole: user.role,
+      ipAddress: getRequestIpAddress(req),
+      userAgent: getRequestUserAgent(req)
+    });
+    return 'Suggestion withdrawn.';
+  })
+);
 
 /* ==========================================
    POST: Payment decisions

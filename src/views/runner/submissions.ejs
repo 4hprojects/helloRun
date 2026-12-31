@@ -63,6 +63,14 @@
       </nav>
     <% } %>
 
+    <% if (locals.pendingSuggestionCount > 0 && filters.status !== 'suggested_edit') { %>
+      <aside class="sub-attention-callout" aria-label="Suggested edits to check">
+        <span class="sub-attention-icon"><i data-lucide="pencil" aria-hidden="true"></i></span>
+        <div><strong><%= pendingSuggestionCount %> suggested <%= pendingSuggestionCount === 1 ? 'edit' : 'edits' %> to check</strong><p>A reviewer suggested a change. Nothing changes unless you accept it.</p></div>
+        <a href="/runner/submissions?status=suggested_edit" class="btn btn-warning">Check</a>
+      </aside>
+    <% } %>
+
     <% if (presentation.showAttention) { %>
       <aside class="sub-attention-callout" aria-label="Submissions needing correction">
         <span class="sub-attention-icon"><i data-lucide="triangle-alert" aria-hidden="true"></i></span>

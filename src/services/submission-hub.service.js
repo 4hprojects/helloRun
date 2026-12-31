@@ -6,6 +6,8 @@ const Registration = require('../models/Registration');
 const { hasActivityFileMismatch } = require('../utils/activity-file-evidence');
 const { isLinkOnlyEntry } = require('../utils/activity-link-check');
 const { buildSubmissionReviewSignal } = require('../utils/submission-review-labels');
+const { isSuggestionQueue, listEntryIdsForQueue } = require('./edit-suggestion-review.service');
+const { isEditSuggestionsEnabled } = require('../utils/edit-suggestion-flag');
 
 const VALID_STATUSES = new Set(['all', 'submitted', 'approved', 'rejected']);
 const VALID_TYPES = new Set(['all', 'standard', 'accumulated']);
@@ -41,6 +43,7 @@ function normalizeSubmissionHubFilters(query = {}, defaults = {}) {
     sort,
     q,
     eventId,
+    ...(isEditSuggestionsEnabled() && isSuggestionQueue(query.suggestion) ? { suggestion: String(query.suggestion) } : {}),
     page: Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1,
     pageSize: VALID_PAGE_SIZES.has(requestedPageSize) ? requestedPageSize : defaultPageSize
   };
@@ -70,6 +73,9 @@ async function listSubmissionHub(options = {}) {
   }
 
   const basePipeline = buildSubmissionHubPipeline({ filters, eventFilterIds });
+  if (filters.suggestion) {
+    basePipeline.push({ $match: { _id: { $in: await listEntryIdsForQueue(filters.suggestion) } } });
+  }
   const countRows = await Submission.aggregate([
     ...basePipeline,
     {
@@ -313,6 +319,7 @@ function buildSubmissionHubPath(basePath, filters = {}, overrides = {}, defaults
   if (next.eventId) params.set('eventId', next.eventId);
   if (next.sort && next.sort !== defaultSort) params.set('sort', next.sort);
   if (next.q) params.set('q', next.q);
+  if (next.suggestion) params.set('suggestion', next.suggestion);
   if (Number(next.page || 1) > 1) params.set('page', String(next.page));
   if (Number(next.pageSize || defaultPageSize) !== defaultPageSize) {
     params.set('pageSize', String(next.pageSize));

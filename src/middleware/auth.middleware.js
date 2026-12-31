@@ -12,7 +12,9 @@ const {
   resolveActiveWorkspace
 } = require('../utils/workspace');
 
-const AUTH_LOCAL_USER_FIELDS = 'userId email firstName lastName displayName role adminTier organizerStatus emailVerified authProvider profileImageUrl avatarUrl accountStatus';
+const { isEditSuggestionsEnabled } = require('../utils/edit-suggestion-flag');
+
+const AUTH_LOCAL_USER_FIELDS = 'userId email firstName lastName displayName role adminTier isAnnotator organizerStatus emailVerified authProvider profileImageUrl avatarUrl accountStatus';
 const RUNNER_UNREAD_CACHE_MS = 30 * 1000;
 
 /**
@@ -104,6 +106,7 @@ async function populateAuthLocals(req, res, next) {
         res.locals.isOrganizer = user.role === 'organiser';
         res.locals.canUseOrganizerWorkspace = user.canUseOrganizerWorkspace;
         res.locals.isAdmin = user.role === 'admin';
+        res.locals.showAnnotatorLink = Boolean(user.isAnnotator) && isEditSuggestionsEnabled();
         res.locals.isFullAdmin = user.role === 'admin' && isFullAdminTier(user);
         res.locals.isApprovedOrganizer = user.role === 'organiser' && user.organizerStatus === 'approved';
         res.locals.activeWorkspace = req.session.activeWorkspace;

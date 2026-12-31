@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('../layouts/head', { title: title }) %>
+  <link rel="stylesheet" href="/css/submission-hub.css">
+</head>
+<body>
+  <%- include('../layouts/nav') %>
+  <main class="organizer-submission-page" id="main-content">
+    <div class="organizer-submission-shell">
+      <header class="organizer-submission-header">
+        <div>
+          <p class="organizer-submission-kicker">Proof annotation</p>
+          <h1>Entries to check</h1>
+          <p>Compare each entry with its proof and suggest a correction. You cannot approve or reject.</p>
+        </div>
+      </header>
+      <form method="GET" action="/annotator/submissions" class="annotator-filters">
+        <label for="eventId">Event</label>
+        <select id="eventId" name="eventId">
+          <option value="">All events</option>
+          <% events.forEach((event) => { %><option value="<%= event.id %>" <%= filters.eventId === event.id ? 'selected' : '' %>><%= event.title %></option><% }) %>
+        </select>
+        <label><input type="checkbox" name="flagged" value="1" <%= filters.flagged ? 'checked' : '' %>> Flagged only</label>
+        <button type="submit" class="btn">Apply</button>
+      </form>
+      <% if (!items.length) { %>
+        <p>No entries match.</p>
+      <% } else { %>
+        <div class="annotator-table-wrap">
+          <table class="annotator-table">
+            <thead><tr><th scope="col">Event</th><th scope="col">Runner</th><th scope="col">Distance</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+            <tbody>
+              <% items.forEach((item) => { %>
+                <tr>
+                  <td data-label="Event"><%= item.eventTitle %></td>
+                  <td data-label="Runner"><%= item.runnerName %></td>
+                  <td data-label="Distance"><%= item.distanceKm === null || item.distanceKm === undefined ? '–' : `${Number(item.distanceKm).toFixed(2)} km` %></td>
+                  <td data-label="Status"><%= item.status %><% if (item.flagged) { %> · flagged<% } %><% if (item.suggestionBadge) { %> · <%= item.suggestionBadge %><% } %></td>
+                  <td><a href="/annotator/submissions/<%= item.id %>" class="btn btn-sm">Check</a></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+      <% const pageLink = (value) => `/annotator/submissions?eventId=${filters.eventId}&flagged=${filters.flagged ? 1 : 0}&page=${value}`; %>
+      <nav class="annotator-pages" aria-label="Queue pages">
+        <% if (page > 1) { %><a href="<%= pageLink(page - 1) %>" class="btn btn-secondary">Previous</a><% } %>
+        <% if (hasNext) { %><a href="<%= pageLink(page + 1) %>" class="btn btn-secondary">Next</a><% } %>
+      </nav>
+    </div>
+  </main>
+  <%- include('../layouts/footer') %>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>">if (window.lucide) lucide.createIcons();</script>
+</body>
+</html>

@@ -82,6 +82,16 @@
           </select>
         </div>
 
+        <% if (locals.suggestionOptions) { %>
+          <div class="filter-field">
+            <label for="suggestion">Suggested edit</label>
+            <select id="suggestion" name="suggestion">
+              <option value="">Any</option>
+              <% Object.entries(suggestionOptions).forEach(([value, queue]) => { %><option value="<%= value %>" <%= filters.suggestion === value ? 'selected' : '' %>><%= queue.label %></option><% }) %>
+            </select>
+          </div>
+        <% } %>
+
         <div class="filter-field filter-grow">
           <label for="q">Search</label>
           <input id="q" type="text" name="q" value="<%= filters.q %>" placeholder="Event, participant, email, confirmation code">
@@ -163,6 +173,7 @@
                 </td>
                 <td>
                   <span class="status-badge status-badge-<%= item.statusClass %>" data-submission-status-badge><%= item.statusLabel %></span>
+                  <% if (item.suggestionBadge) { %><div><small class="status-badge status-badge-needs_clarification"><%= item.suggestionBadge %></small></div><% } %>
                   <% if (item.suspiciousFlag || item.reviewSignal?.label) { %>
                     <div><small class="status-badge status-badge-proof_rejected" title="<%= item.reviewSignal?.description || item.suspiciousFlagReason %>"><%= item.reviewSignal?.label || 'Suspicious' %></small></div>
                   <% } %>

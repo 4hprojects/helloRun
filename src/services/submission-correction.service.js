@@ -34,6 +34,7 @@ const { recordCriticalAuditEventInBackground } = require('./critical-audit.servi
 const { RUN_TYPES } = require('../utils/activity-types');
 const { refreshExistingSubmissionShadow } = require('./submission-shadow.service');
 const { recordSyncFailureInBackground } = require('./sync-failure.service');
+const { supersedeSuggestions } = require('./edit-suggestion-gate.service');
 
 const MIN_REASON_LENGTH = 5;
 const MAX_REASON_LENGTH = 500;
@@ -467,6 +468,93 @@ function syncActivityShadowInBackground(record) {
 }
 
 /**
+ * Writes validated values onto an entry and re-runs everything derived from them. Shared by
+ * the direct edit and by a runner accepting a suggested edit; authorization and validation
+ * are the caller's job. `acceptedBy` is the consenting runner of a suggestion.
+ */
+async function applyCorrection({
+  record,
+  submissionKind,
+  event,
+  changes,
+  values,
+  actorUserId,
+  reason,
+  ipAddress,
+  userAgent,
+  suggestionId = null,
+  acceptedBy = null,
+  onSaved = null
+}) {
+  Object.assign(record, values);
+  // Warnings must follow the corrected values (see refreshOcrComparisons); done before save so the
+  // flags are stored with the correction.
+  const ocrWarningsChanged = changes.some((change) => OCR_COMPARED_FIELDS.includes(change.field))
+    ? refreshOcrComparisons(record)
+    : [];
+  const editedAt = new Date();
+  record.organizerCorrections.push({
+    editedBy: actorUserId,
+    editedAt,
+    reason,
+    changes,
+    ...(suggestionId ? { suggestionId, acceptedBy } : {})
+  });
+  await record.save();
+  if (onSaved) await onSaved();
+  // Standard entries sync through the model's post-save hook; accumulated ones have none.
+  if (submissionKind === 'accumulated') syncActivityShadowInBackground(record);
+
+  const targetType = submissionKind === 'accumulated' ? 'accumulated_activity_submission' : 'submission';
+  // Self-correction is allowed (a sole organizer must be able to fix their own entry) but
+  // recorded, as the review services do.
+  if (record.runnerId && String(record.runnerId) === String(actorUserId || '')) {
+    recordCriticalAuditEventInBackground({
+      actorMongoUserId: actorUserId,
+      action: 'submission.self_reviewed',
+      targetType,
+      targetId: String(record._id),
+      statusFrom: record.status,
+      statusTo: record.status,
+      notes: 'Reviewer is the runner on this entry (values corrected).',
+      ipAddress,
+      userAgent,
+      occurredAt: editedAt
+    });
+  }
+  recordCriticalAuditEventInBackground({
+    actorMongoUserId: actorUserId,
+    action: 'submission.values_corrected',
+    targetType,
+    targetId: String(record._id),
+    statusFrom: record.status,
+    statusTo: record.status,
+    notes: `${acceptedBy ? 'Suggested edit accepted by the runner. ' : ''}Reason: ${reason}. Values corrected: ${describeChanges(changes).join('; ')}${ocrWarningsChanged.length ? `. OCR warnings refreshed: ${ocrWarningsChanged.join(', ')}` : ''}`.slice(0, 1000),
+    ipAddress,
+    userAgent,
+    occurredAt: editedAt
+  });
+
+  let certificateRegenerated = false;
+  if (record.status === 'approved') {
+    certificateRegenerated = await applyApprovedEntryEffects({
+      record,
+      submissionKind,
+      event,
+      actorUserId,
+      changes
+    });
+  }
+
+  // The direct edit announces itself; an accepted suggestion was the runner's own action.
+  if (!acceptedBy) {
+    await notifyRunnerOfCorrection({ record, submissionKind, event, changes, reason, certificateRegenerated });
+  }
+
+  return { certificateRegenerated, ocrWarningsChanged };
+}
+
+/**
  * @returns {Promise<{
  *   submissionKind: string,
  *   changes: Array<{field: string, from: *, to: *}>,
@@ -508,72 +596,26 @@ async function correctSubmissionValues({
     tracksSteps: challengeConfig.tracksSteps,
     requireTrackingAppDevice: Boolean(event.requireTrackingAppDevice)
   });
-  Object.assign(record, values);
-  // Warnings must follow the corrected values (see refreshOcrComparisons); done before save so the
-  // flags are stored with the correction.
-  const ocrWarningsChanged = changes.some((change) => OCR_COMPARED_FIELDS.includes(change.field))
-    ? refreshOcrComparisons(record)
-    : [];
-  const editedAt = new Date();
-  record.organizerCorrections.push({ editedBy: actorUserId, editedAt, reason: safeReason, changes });
-  await record.save();
-  // Standard entries sync through the model's post-save hook; accumulated ones have none.
-  if (submissionKind === 'accumulated') syncActivityShadowInBackground(record);
-
-  const targetType = submissionKind === 'accumulated' ? 'accumulated_activity_submission' : 'submission';
-  // Self-correction is allowed (a sole organizer must be able to fix their own entry) but
-  // recorded, as the review services do.
-  if (record.runnerId && String(record.runnerId) === String(actorUserId || '')) {
-    recordCriticalAuditEventInBackground({
-      actorMongoUserId: actorUserId,
-      action: 'submission.self_reviewed',
-      targetType,
-      targetId: String(record._id),
-      statusFrom: record.status,
-      statusTo: record.status,
-      notes: 'Reviewer is the runner on this entry (values corrected).',
-      ipAddress,
-      userAgent,
-      occurredAt: editedAt
-    });
-  }
-  recordCriticalAuditEventInBackground({
-    actorMongoUserId: actorUserId,
-    action: 'submission.values_corrected',
-    targetType,
-    targetId: String(record._id),
-    statusFrom: record.status,
-    statusTo: record.status,
-    notes: `Reason: ${safeReason}. Values corrected: ${describeChanges(changes).join('; ')}${ocrWarningsChanged.length ? `. OCR warnings refreshed: ${ocrWarningsChanged.join(', ')}` : ''}`.slice(0, 1000),
-    ipAddress,
-    userAgent,
-    occurredAt: editedAt
-  });
-
-  let certificateRegenerated = false;
-  if (record.status === 'approved') {
-    certificateRegenerated = await applyApprovedEntryEffects({
-      record,
-      submissionKind,
-      event,
-      actorUserId,
-      changes
-    });
-  }
-
-  await notifyRunnerOfCorrection({
+  const { certificateRegenerated, ocrWarningsChanged } = await applyCorrection({
     record,
     submissionKind,
     event,
     changes,
+    values,
+    actorUserId,
     reason: safeReason,
-    certificateRegenerated
+    ipAddress,
+    userAgent
   });
+  // A direct edit overrides anything still waiting for the runner.
+  await supersedeSuggestions(record._id);
 
   return { submissionKind, changes, certificateRegenerated, ocrWarningsChanged };
 }
 
 module.exports = {
+  findEntry,
+  applyCorrection,
   correctSubmissionValues,
   buildCorrection,
   refreshOcrComparisons,

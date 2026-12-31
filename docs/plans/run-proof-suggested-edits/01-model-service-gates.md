@@ -1,6 +1,6 @@
 # Phase 1: model, service and gates
 
-**Status:** Not implemented. Depends on phase 0.
+**Status:** Implemented, verified locally December 31, 2026. Not deployed; flag off.
 
 ## Flag
 

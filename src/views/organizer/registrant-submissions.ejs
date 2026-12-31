@@ -177,9 +177,15 @@
 
                   <div class="rs-action-group rs-action-group-manage">
                     <h4 class="rs-group-label">Manage</h4>
-                    <button type="button" class="rs-btn-neutral" data-open-dialog="edit-<%= item.id %>" data-rs-js-only hidden>
-                      <i data-lucide="pencil" aria-hidden="true"></i><span>Edit values</span>
-                    </button>
+                    <% if (locals.canEditValuesDirectly !== false) { %>
+                      <button type="button" class="rs-btn-neutral" data-open-dialog="edit-<%= item.id %>" data-rs-js-only hidden>
+                        <i data-lucide="pencil" aria-hidden="true"></i><span>Edit values</span>
+                      </button>
+                    <% } %>
+                    <% if (locals.suggestionsEnabled && ['submitted', 'approved'].includes(item.status)) { %>
+                      <a href="<%= item.actionHref %>#suggest-edit" class="rs-btn-neutral"><i data-lucide="message-square-diff" aria-hidden="true"></i><span>Suggest edit</span></a>
+                    <% } %>
+                    <% if (item.suggestionBadge) { %><p class="rs-note"><%= item.suggestionBadge %></p><% } %>
                     <% if (item.corrections.length) { %>
                       <button type="button" class="rs-btn-neutral" data-open-dialog="history-<%= item.id %>" data-rs-js-only hidden>
                         <i data-lucide="history" aria-hidden="true"></i><span>Correction history (<%= item.corrections.length %>)</span>
@@ -217,6 +223,7 @@
                 <% } %>
               </div>
 
+              <% if (locals.canEditValuesDirectly !== false) { %>
               <dialog class="rs-dialog rs-dialog-wide" id="edit-<%= item.id %>" aria-labelledby="edit-<%= item.id %>-title">
                 <form method="POST" action="<%= item.editAction %>" class="rs-dialog-form">
                   <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
@@ -309,6 +316,7 @@
                   </footer>
                 </form>
               </dialog>
+              <% } %>
 
               <% if (item.corrections.length) { %>
                 <dialog class="rs-dialog" id="history-<%= item.id %>" aria-labelledby="history-<%= item.id %>-title">
@@ -320,7 +328,7 @@
                     <ol class="rs-history-list">
                       <% item.corrections.forEach((entry) => { %>
                         <li>
-                          <p class="rs-history-meta"><strong><%= entry.editorName %></strong> · <%= entry.editedAtLabel %></p>
+                          <p class="rs-history-meta"><strong><%= entry.editorName %></strong> · <%= entry.editedAtLabel %><% if (entry.acceptedByRunner) { %> · accepted by the runner<% } %></p>
                           <ul>
                             <% entry.lines.forEach((line) => { %><li><%= line %></li><% }) %>
                           </ul>
