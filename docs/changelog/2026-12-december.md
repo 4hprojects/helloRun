@@ -1,5 +1,14 @@
 # December 2026 Changelog
 
+## December 31 — Suggested edits in run-proof review
+
+Reviewers can suggest a corrected duration, distance or run date, and the runner
+accepts or declines it. Includes notifications, reminders, a five-day expiry, review
+queues and a proof annotator who can suggest but not approve or reject. With the flag
+on, only full admins edit values directly. Behind
+`SUBMISSION_EDIT_SUGGESTIONS_ENABLED`, default off; not deployed. See the
+[suggested-edits plan](../plans/run-proof-suggested-edits/README.md).
+
 ## December 31 — Run-value sync fix
 
 Corrected duration, run date and activity type now reach `submissions_core`, including

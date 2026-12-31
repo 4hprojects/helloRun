@@ -1,6 +1,6 @@
 # Phase 4: reminders and expiry
 
-**Status:** Not implemented. Depends on phases 1 and 2.
+**Status:** Implemented, verified locally December 31, 2026. Not deployed; flag off.
 
 ## Worker: `src/workers/edit-suggestion-worker.js`
 

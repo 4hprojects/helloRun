@@ -144,7 +144,7 @@
             </label>
             <% if (locals.showAnnotatorField && viewerIsFullAdmin) { %>
               <label class="admin-form-field">
-                <span>Proof annotator <small>(sees proofs on all published events; cannot approve)</small></span>
+                <span>Proof annotator <small>(sees proofs on all published and closed events; cannot approve)</small></span>
                 <input type="hidden" name="annotatorField" value="1">
                 <span><input type="checkbox" name="isAnnotator" <%= managedUser.isAnnotator ? 'checked' : '' %>> May check proofs and suggest edits</span>
               </label>

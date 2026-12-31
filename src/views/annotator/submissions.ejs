@@ -18,7 +18,7 @@
       <form method="GET" action="/annotator/submissions" class="annotator-filters">
         <label for="eventId">Event</label>
         <select id="eventId" name="eventId">
-          <option value="">All published events</option>
+          <option value="">All events</option>
           <% events.forEach((event) => { %><option value="<%= event.id %>" <%= filters.eventId === event.id ? 'selected' : '' %>><%= event.title %></option><% }) %>
         </select>
         <label><input type="checkbox" name="flagged" value="1" <%= filters.flagged ? 'checked' : '' %>> Flagged only</label>

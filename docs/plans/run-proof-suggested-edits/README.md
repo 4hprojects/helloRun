@@ -1,6 +1,6 @@
 # Run-proof suggested edits
 
-**Status:** Not implemented
+**Status:** Implemented and verified locally (December 31, 2026). Not deployed; flag off.
 **Last reconciled:** December 31, 2026
 **Canonical owner:** [`../../ROADMAP.md`](../../ROADMAP.md), `REVIEW-01`
 

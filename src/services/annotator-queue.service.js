@@ -11,6 +11,8 @@ const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubm
 
 const PAGE_SIZE = 25;
 const OPEN_STATUSES = ['submitted', 'approved'];
+// Drafts and archived events are left out; closed events still have entries to check.
+const EVENT_STATUSES = ['published', 'closed'];
 const FIELDS = '_id eventId registrationId runnerId status distanceKm elapsedMs runDate submittedAt suspiciousFlag proof.url proof.mimeType proof.key ocrData serverOcr';
 const MISMATCH_KEYS = ['distanceMismatch', 'timeMismatch', 'dateMismatch'];
 
@@ -48,7 +50,7 @@ function toRow(entry, kind, eventTitle, registration) {
 }
 
 async function listAnnotatorEntries({ annotatorId, eventId = '', flagged = false, page = 1 }) {
-  const events = await Event.find({ status: 'published', isDeleted: { $ne: true } })
+  const events = await Event.find({ status: { $in: EVENT_STATUSES }, isDeleted: { $ne: true } })
     .select('title').sort({ title: 1 }).lean();
   const titles = new Map(events.map((event) => [String(event._id), event.title]));
   const selected = titles.has(String(eventId)) ? String(eventId) : '';
@@ -91,11 +93,11 @@ async function getAnnotatorEntry({ annotatorId, submissionId }) {
     kind = 'accumulated';
   }
   if (!entry) return null;
-  const event = await Event.findOne({ _id: entry.eventId, status: 'published', isDeleted: { $ne: true } }).select('title').lean();
+  const event = await Event.findOne({ _id: entry.eventId, status: { $in: EVENT_STATUSES }, isDeleted: { $ne: true } }).select('title').lean();
   if (!event) return null;
   const registration = await Registration.findById(entry.registrationId)
     .select('participant.firstName participant.lastName').lean();
   return { entry, row: toRow(entry, kind, event.title, registration) };
 }
 
-module.exports = { listAnnotatorEntries, getAnnotatorEntry, visibleEntryFilter };
+module.exports = { listAnnotatorEntries, getAnnotatorEntry, visibleEntryFilter, EVENT_STATUSES };

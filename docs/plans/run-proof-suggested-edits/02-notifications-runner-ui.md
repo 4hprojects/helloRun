@@ -1,6 +1,6 @@
 # Phase 2: notifications and runner response
 
-**Status:** Not implemented. Depends on phase 1.
+**Status:** Implemented, verified locally December 31, 2026. Not deployed; flag off.
 
 ## Notifications
 

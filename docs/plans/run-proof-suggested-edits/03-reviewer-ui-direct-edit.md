@@ -1,6 +1,6 @@
 # Phase 3: reviewer UI and direct-edit restriction
 
-**Status:** Not implemented. Depends on phases 1 and 2.
+**Status:** Implemented, verified locally December 31, 2026. Not deployed; flag off.
 
 ## Suggest edit
 

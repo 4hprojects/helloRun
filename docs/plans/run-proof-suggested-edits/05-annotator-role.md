@@ -1,6 +1,6 @@
 # Phase 5: annotator role
 
-**Status:** Not implemented. Depends on phases 1 to 4.
+**Status:** Implemented, verified locally December 31, 2026. Not deployed; flag off.
 
 ## Role
 
@@ -13,7 +13,7 @@
 ## Access
 
 - New routes under `/annotator`: a queue of `submitted` and `approved` entries across
-  published events, filtered by event and flag state, and a detail page with proof, values,
+  published and closed events, filtered by event and flag state, and a detail page with proof, values,
   OCR reading and the suggestion form.
 - Allowed: view proof, suggest, withdraw own suggestion.
 - Refused: approve, reject, clarify, reverse, direct edit, exports.

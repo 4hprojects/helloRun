@@ -112,7 +112,7 @@ async function propose({
   if (!event) throw new Error('Entry not found or inaccessible.');
   // An annotator is checked against the account, not against access to this event.
   const proposerRole = asAnnotator
-    ? (await User.exists({ _id: actorUserId, isAnnotator: true }) && event.status === 'published' ? 'annotator' : null)
+    ? (await User.exists({ _id: actorUserId, isAnnotator: true }) && ['published', 'closed'].includes(event.status) ? 'annotator' : null)
     : await resolveReviewerRole({
       eventId: event._id,
       userId: actorUserId,
