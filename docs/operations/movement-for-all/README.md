@@ -3,6 +3,15 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-61](../../ROADMAP.md)
 
+## Publication record
+
+Published December 31, 2026 (Asia/Manila). Event `6b35aec73f3e7ad43bd719cb`, reference `MFA-263112`,
+certificate template `6b35aec83f3e7ad43bd719d2`, 13 badges.
+
+Signed-out checks passed: event page, images, events listing, sitemap, leaderboard and the
+registration redirect to login. A sample certificate was rendered; none was issued.
+Signed-in registration, proof, approval and award flows have not been exercised.
+
 ## Contract
 
 - Slug: `movement-for-all-2027`. Free. 1K, 3K and 5K, accumulated distance.
