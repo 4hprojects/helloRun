@@ -255,7 +255,8 @@ Christmas Run 2027 (December 12 to 25) was published December 31, 2026 and is op
 registration. See
 [operations/christmas-run](operations/christmas-run/README.md) (REL-63).
 
-Final Miles 2027 (December 31) is prepared for publication. See
+Final Miles 2027 (December 31) was published December 31, 2026 and is open for
+registration. See
 [operations/final-miles](operations/final-miles/README.md) (REL-64).
 
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
