@@ -243,6 +243,9 @@ Miles for a Cause 2027 (December 1 to 7) was published December 31, 2026 and is 
 registration. See
 [operations/miles-for-a-cause](operations/miles-for-a-cause/README.md) (REL-60).
 
+Movement for All 2027 (December 1 to 14) is prepared for publication. See
+[operations/movement-for-all](operations/movement-for-all/README.md) (REL-61).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 
