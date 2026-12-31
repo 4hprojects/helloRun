@@ -20,6 +20,7 @@ const runnerSubmissions = require('../src/services/runner-submissions.service');
 const Suggestion = require('../src/models/SubmissionEditSuggestion');
 const service = require('../src/services/submission-edit-suggestion.service');
 const gate = require('../src/services/edit-suggestion-gate.service');
+const { processEditSuggestions } = require('../src/services/edit-suggestion-schedule.service');
 const { reviewSubmission } = require('../src/services/submission.service');
 const { correctSubmissionValues } = require('../src/services/submission-correction.service');
 
@@ -213,6 +214,38 @@ test('the runner is told, sees the suggestion, and the reviewer hears the answer
   const answer = await Notification.findOne({ userId: ids.organiser, 'metadata.suggestionId': String(suggestion._id) }).lean();
   assert.match(answer.title, /kept their value/);
   assert.match(answer.message, /My watch shows 30:04/);
+});
+
+test('reminders go once each, expiry returns the entry to the reviewer without changing it', async () => {
+  await Suggestion.deleteMany({ eventId: ids.event });
+  const entry = await makeEntry();
+  const suggestion = await propose(entry);
+  const at = (days) => new Date(suggestion.expiresAt.getTime() - (5 - days) * DAY);
+  const runs = async (days) => processEditSuggestions({ now: at(days) });
+  const reminders = () => Notification.countDocuments({ 'metadata.suggestionId': String(suggestion._id), type: 'result_edit_reminder' });
+
+  assert.equal((await runs(1)).reminded, 0);
+  const [first, second] = await Promise.all([runs(2.1), runs(2.1)]);
+  assert.equal(first.reminded + second.reminded, 1, 'two processes send one reminder');
+  assert.equal((await runs(3)).reminded, 0);
+  assert.equal((await runs(4.1)).reminded, 1);
+  assert.equal((await runs(4.5)).reminded, 0);
+  assert.equal(await reminders(), 2);
+
+  assert.equal((await runs(5.1)).expired, 1);
+  assert.equal((await runs(5.2)).expired, 0);
+  assert.equal((await Suggestion.findById(suggestion._id).lean()).status, 'expired');
+  const saved = await reload(entry);
+  assert.equal(saved.elapsedMs, 1804000);
+  assert.equal(saved.status, 'submitted');
+  assert.equal(await gate.hasPendingSuggestion(entry._id), false);
+
+  const delayed = await propose(await makeEntry());
+  assert.equal((await processEditSuggestions({ now: new Date(delayed.expiresAt.getTime() - DAY / 2) })).reminded, 1);
+  assert.equal((await Suggestion.findById(delayed._id).lean()).remindersSentAt.length, 2);
+
+  await Submission.collection.updateOne({ _id: delayed.submissionId }, { $set: { status: 'rejected' } });
+  assert.equal((await processEditSuggestions({ now: at(2.1) })).superseded, 1);
 });
 
 test('with the flag off nothing is created and nothing is held', async () => {
