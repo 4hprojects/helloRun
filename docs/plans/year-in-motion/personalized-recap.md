@@ -94,6 +94,12 @@ Earlier test counts and historical release records remain unchanged.
 
 ## Release and rollback gate
 
+Review: [PR #217](https://github.com/4hprojects/helloRun/pull/217), integrated with
+`origin/main` `f52c64284d0f4189657f164969b711dfb4a921d1`.
+Feature runtime review revision: `b16f2b58e9fead15be28e256241fad22c9c880f5`.
+Use the final reviewed PR head for deployment and record its full SHA separately;
+documentation-only follow-ups can advance the head. No candidate is recorded as live.
+
 The latest public probe still reports healthy MongoDB readiness, Redis absent,
 and served commit `unknown`. HelloDeploy sign-in still requires human Turnstile;
 there is no configured production SSH connection or authenticated deployment

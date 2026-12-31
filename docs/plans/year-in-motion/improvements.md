@@ -86,6 +86,13 @@ is performed as part of this documentation task.
 
 ## 4. Make runner entry messaging truthful
 
+December 31 state: **Implemented; production verification pending** in the
+[personalized recap release](personalized-recap.md). The public CTA now follows
+private feature availability; normal sign-in preserves the selected year.
+Campaign/analytics controls remain separate. Isolated integration coverage passes.
+The diagnosis and recommendation below describe the superseded December 30 code;
+remaining action is deployment and authenticated acceptance, not another implementation.
+
 **Evidence:** [Public route](../../../src/routes/year-in-motion-public.routes.js)
 requires operator, feature and campaign switches for its CTA. The private runner
 guard needs operator and feature only. Disabling campaign therefore produces a

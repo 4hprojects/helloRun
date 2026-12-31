@@ -10,6 +10,19 @@ December 31: [walking and badge correction](activity-coverage-fix.md) implemente
 remains pending; the December 30 implementation table below describes the original baseline.
 
 
+## December 31 personalized release
+
+Repository implementation and focused/browser verification pass; see
+[contracts and release gate](personalized-recap.md). The reviewed branch integrates
+`origin/main` at `f52c6428`; runtime review revision is `b16f2b58` and the PR is
+[#217](https://github.com/4hprojects/helloRun/pull/217). Documentation-only follow-ups
+may advance the PR head without changing the tested feature runtime.
+All 52 focused units and 20 isolated feature integrations pass. Browser and QR
+results are recorded separately. Deployment and authenticated acceptance are
+blocked by HelloDeploy access; no release ID/activation time is claimed.
+
+## Historical December 30 baseline
+
 HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 
 Status: **Implemented; production/live verification pending**. Reconciled December 30, 2026.
