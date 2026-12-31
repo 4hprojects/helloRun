@@ -1496,7 +1496,8 @@ exports.getRunnerSubmissionsPage = async (req, res) => {
       },
       counts,
       filters,
-      presentation
+      presentation,
+      pendingSuggestionCount: result.pendingSuggestionCount || 0
     });
   } catch (error) {
     logger.error('Runner submissions page load error:', error);

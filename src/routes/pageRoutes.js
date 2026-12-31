@@ -217,6 +217,14 @@ router.post(
   pageController.postEditSubmissionMetadata
 );
 router.post(
+  '/runner/submissions/:submissionId/edit-suggestions/:suggestionId/respond',
+  requireAuth,
+  requireRunnerWorkspace,
+  resultSubmissionLimiter,
+  requireCsrfProtection,
+  pageController.postRespondToEditSuggestion
+);
+router.post(
   '/runner/submissions/:submissionId/respond-clarification',
   requireAuth,
   requireRunnerWorkspace,

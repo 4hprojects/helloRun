@@ -2386,3 +2386,45 @@ exports.sendYearInMotionAnnouncementEmail = async (to, payload = {}) => {
   if (error) throw new Error(`Year in Motion email failed: ${error.message || 'provider error'}`);
   return data;
 };
+
+function buildEditSuggestionEmailHtml({ heading, firstName, lead, eventTitle, changeLines, noteLabel, note, footer, href, action }) {
+  const items = (Array.isArray(changeLines) ? changeLines : []).map((line) => `<li>${escapeHtml(line)}</li>`).join('');
+  return `
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#1f2937;line-height:1.5;">
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">${escapeHtml(heading)}</h2>
+      <p>Hi ${escapeHtml(firstName)},</p>
+      <p>${escapeHtml(lead)} <strong>${escapeHtml(eventTitle)}</strong>.</p>
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 14px;margin:16px 0;">
+        <ul style="margin:0 0 8px;padding-left:18px;">${items}</ul>
+        ${note ? `<p style="margin:0;"><strong>${escapeHtml(noteLabel)}:</strong> ${escapeHtml(note)}</p>` : ''}
+      </div>
+      ${footer ? `<p>${escapeHtml(footer)}</p>` : ''}
+      <p><a href="${escapeHtml(`${process.env.APP_URL || ''}${href}`)}">${escapeHtml(action)}</a></p>
+    </div>
+  `;
+}
+
+async function sendEditSuggestionMessage(to, subject, html) {
+  const { data, error } = await resend.emails.send({ from: process.env.EMAIL_FROM, to, subject, html });
+  if (error) throw new Error('Failed to send suggested edit email');
+  return data;
+}
+
+exports.sendEditSuggestionEmailToRunner = (to, email = {}, { reminder = false } = {}) => sendEditSuggestionMessage(
+  to,
+  `${reminder ? 'Reminder: check' : 'Check'} a suggested edit: ${email.eventTitle}`,
+  buildEditSuggestionEmailHtml({
+    ...email,
+    heading: reminder ? 'A Suggested Edit Is Still Waiting' : 'A Suggested Edit To Your Entry',
+    noteLabel: 'Reviewer note',
+    note: email.note,
+    footer: `Nothing changes unless you accept it. Please answer by ${email.deadline}.`,
+    action: 'Review the suggested edit'
+  })
+);
+
+exports.sendEditSuggestionResponseEmail = (to, email = {}) => sendEditSuggestionMessage(
+  to,
+  `${email.heading}: ${email.eventTitle}`,
+  buildEditSuggestionEmailHtml({ ...email, noteLabel: "Runner's reason", note: email.reply, action: 'Open the entry' })
+);

@@ -357,6 +357,45 @@ const COMMUNICATION_EVENTS = Object.freeze([
     displayOrder: 412
   },
   {
+    eventKey: 'result.edit_suggested',
+    name: 'Result Edit Suggested',
+    description: 'Asks a runner to accept or decline a reviewer\'s suggested correction.',
+    category: 'result',
+    priority: 'high',
+    required: false,
+    emailEnabled: true,
+    inAppEnabled: true,
+    locked: false,
+    recipientRoles: ['runner'],
+    displayOrder: 413
+  },
+  {
+    eventKey: 'result.edit_reminder',
+    name: 'Result Edit Reminder',
+    description: 'Reminds a runner that a suggested correction is waiting.',
+    category: 'result',
+    priority: 'high',
+    required: false,
+    emailEnabled: true,
+    inAppEnabled: true,
+    locked: false,
+    recipientRoles: ['runner'],
+    displayOrder: 414
+  },
+  {
+    eventKey: 'result.edit_responded',
+    name: 'Result Edit Response',
+    description: 'Tells the reviewer and organizer whether a suggested correction was accepted, declined or expired.',
+    category: 'result',
+    priority: 'high',
+    required: false,
+    emailEnabled: true,
+    inAppEnabled: true,
+    locked: false,
+    recipientRoles: ['organiser', 'admin'],
+    displayOrder: 415
+  },
+  {
     eventKey: 'result.rejected',
     name: 'Result Rejected',
     description: 'Notifies a runner that a run result needs correction.',

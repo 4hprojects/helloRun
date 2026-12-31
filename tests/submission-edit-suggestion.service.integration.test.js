@@ -15,6 +15,8 @@ const User = require('../src/models/User');
 const Event = require('../src/models/Event');
 const Submission = require('../src/models/Submission');
 const AccumulatedActivitySubmission = require('../src/models/AccumulatedActivitySubmission');
+const Notification = require('../src/models/Notification');
+const runnerSubmissions = require('../src/services/runner-submissions.service');
 const Suggestion = require('../src/models/SubmissionEditSuggestion');
 const service = require('../src/services/submission-edit-suggestion.service');
 const gate = require('../src/services/edit-suggestion-gate.service');
@@ -89,6 +91,7 @@ test.before(async () => {
 });
 
 test.after(async () => {
+  await Notification.deleteMany({ userId: { $in: [ids.organiser, ids.runner] } });
   const entryIds = created.map(([, id]) => id);
   await Suggestion.deleteMany({ submissionId: { $in: entryIds } });
   for (const [Model, id] of created) await Model.collection.deleteOne({ _id: id });
@@ -192,6 +195,24 @@ test('accumulated entries work, and a pending one counts against their registrat
   await respond(suggestion, 'accept');
   assert.equal((await reload(activity, AccumulatedActivitySubmission)).distanceKm, 5.4);
   assert.equal(await gate.countPendingSuggestionsForRegistration(activity.registrationId), 0);
+});
+
+test('the runner is told, sees the suggestion, and the reviewer hears the answer', async () => {
+  const entry = await makeEntry();
+  const suggestion = await propose(entry);
+  const notice = await Notification.findOne({ userId: ids.runner, 'metadata.suggestionId': String(suggestion._id) }).lean();
+  assert.equal(notice.href, `/runner/submissions/${entry._id}`);
+  assert.match(notice.message, /00:30:04 to 00:30:40/);
+
+  const list = await runnerSubmissions.listRunnerSubmissions(ids.runner, { status: 'suggested_edit' });
+  assert.ok(list.items.some((item) => item.submissionId === String(entry._id) && item.hasSuggestedEdit));
+  const detail = await runnerSubmissions.getRunnerSubmissionDetail(ids.runner, entry._id);
+  assert.equal(detail.editSuggestion.isPending, true);
+
+  await respond(suggestion, 'decline');
+  const answer = await Notification.findOne({ userId: ids.organiser, 'metadata.suggestionId': String(suggestion._id) }).lean();
+  assert.match(answer.title, /kept their value/);
+  assert.match(answer.message, /My watch shows 30:04/);
 });
 
 test('with the flag off nothing is created and nothing is held', async () => {

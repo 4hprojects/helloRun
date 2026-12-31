@@ -80,6 +80,7 @@ const {
   renderEventNotFound
 } = require('./_shared');
 const { canUseRunnerWorkspace } = require('../../utils/workspace');
+const editSuggestionService = require('../../services/submission-edit-suggestion.service');
 const { isProofReferencedByReviewDecision } = require('../../services/review-decision.service');
 const { recordReceipt } = require('../../services/payment-decision.service');
 const { parseStatedPayment } = require('../../utils/payment-record');
@@ -172,6 +173,35 @@ exports.postRespondToSubmissionClarification = async (req, res) => {
   } catch (error) {
     const msg = encodeURIComponent(error.message || 'Unable to send clarification response.');
     return res.redirect(`/runner/submissions/${submissionId}?type=error&msg=${msg}`);
+  }
+};
+
+exports.postRespondToEditSuggestion = async (req, res) => {
+  const submissionId = String(req.params.submissionId || '').trim();
+  const back = (type, message) => res.redirect(`/runner/submissions/${encodeURIComponent(submissionId)}?type=${type}&msg=${encodeURIComponent(message)}#suggestedEdit`);
+  try {
+    const user = await User.findById(req.session.userId).select('role emailVerified accountStatus');
+    if (!user) return res.redirect('/login');
+    if (!canUseRunnerWorkspace(user)) {
+      return redirectWithPageMessage(res, 'error', 'Runner participation is not available for this account.');
+    }
+    const result = await editSuggestionService.respond({
+      suggestionId: req.params.suggestionId,
+      submissionId,
+      runnerId: user._id,
+      decision: req.body.decision,
+      reply: req.body.reply,
+      ipAddress: getClientIp(req),
+      userAgent: req.get('user-agent')
+    });
+    if (result.outcome === 'superseded') {
+      return back('error', 'Your entry changed after this suggestion, so nothing was applied.');
+    }
+    return back('success', result.outcome === 'accepted'
+      ? 'Change accepted. Your entry now shows the new value.'
+      : 'Your value was kept. The reviewer has your reason.');
+  } catch (error) {
+    return back('error', error.message || 'Unable to send your answer.');
   }
 };
 

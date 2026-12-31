@@ -17,6 +17,7 @@ const { findEntry, buildCorrection, applyCorrection } = require('./submission-co
 const { findLinkedEntries } = require('./linked-entry-review.service');
 const { hasPendingSuggestion } = require('./edit-suggestion-gate.service');
 const { recordCriticalAuditEventInBackground } = require('./critical-audit.service');
+const notifications = require('./edit-suggestion-notification.service');
 
 const { SUGGESTABLE_FIELDS } = SubmissionEditSuggestion;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -151,6 +152,7 @@ async function propose({
   audit('submission.edit_suggested', suggestion, {
     actorUserId, notes: safeNote, ipAddress, userAgent, occurredAt: now
   });
+  await notifications.notifySuggested(suggestion);
   return suggestion;
 }
 
@@ -239,6 +241,7 @@ async function respond({
 
   if (safeDecision === 'decline') {
     audit('submission.edit_declined', suggestion, auditContext);
+    await notifications.notifyResponded(suggestion, 'declined');
     return { outcome: 'declined', suggestion };
   }
 
@@ -277,6 +280,7 @@ async function respond({
 
   audit('submission.edit_accepted', suggestion, auditContext);
   const linkedApplied = await applyToLinkedEntries(suggestion, record);
+  await notifications.notifyResponded(suggestion, 'accepted');
   return { outcome: 'accepted', suggestion, linkedApplied };
 }
 

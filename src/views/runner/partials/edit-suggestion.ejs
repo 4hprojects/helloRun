@@ -1,0 +1,38 @@
+<section class="sub-correction-panel sub-suggestion-panel<%= suggestion.isPending ? '' : ' is-closed' %>" id="suggestedEdit" aria-labelledby="suggestedEditTitle">
+  <div class="sub-correction-heading">
+    <span><i data-lucide="pencil" aria-hidden="true"></i></span>
+    <div>
+      <h2 id="suggestedEditTitle">Suggested edit</h2>
+      <p><%= suggestion.isPending ? `Nothing changes unless you accept it. Please answer by ${suggestion.deadlineLabel}.` : suggestion.outcomeText %></p>
+    </div>
+  </div>
+  <div class="sub-suggestion-body<%= suggestion.isPending && suggestion.proofIsImage ? ' has-proof' : '' %>">
+    <% if (suggestion.isPending && suggestion.proofIsImage) { %>
+      <a class="sub-suggestion-proof" href="/runner/submissions/<%= submission.submissionId %>/proof" target="_blank" rel="noopener noreferrer">
+        <img src="/runner/submissions/<%= submission.submissionId %>/proof" alt="Your submitted proof. Open it in a new tab to zoom." loading="lazy">
+      </a>
+    <% } %>
+    <div>
+      <table class="sub-suggestion-table">
+        <thead><tr><th scope="col">Value</th><th scope="col">You submitted</th><th scope="col">Suggested</th></tr></thead>
+        <tbody>
+          <% suggestion.changes.forEach((change) => { %>
+            <tr><th scope="row"><%= change.label %></th><td><%= change.from %></td><td><strong><%= change.to %></strong></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <p class="sub-suggestion-note"><strong>Reviewer note:</strong> <%= suggestion.note %></p>
+      <% if (suggestion.runnerReply) { %><p class="sub-suggestion-note"><strong>Your reply:</strong> <%= suggestion.runnerReply %></p><% } %>
+      <% if (suggestion.isPending) { %>
+        <form method="POST" action="/runner/submissions/<%= submission.submissionId %>/edit-suggestions/<%= suggestion.id %>/respond" class="sub-suggestion-form">
+          <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+          <label><span>Your reply (required if you keep your value)</span><textarea class="form-input" name="reply" rows="3" maxlength="500" placeholder="For example: my watch shows the time I entered."></textarea></label>
+          <div class="sub-suggestion-actions">
+            <button type="submit" class="btn btn-primary" name="decision" value="accept">Accept change</button>
+            <button type="submit" class="btn btn-outline" name="decision" value="decline">Keep my value</button>
+          </div>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</section>
