@@ -286,7 +286,8 @@
     "event:create-midnight-run": "node src/scripts/create-midnight-run.js",
     "event:create-move-for-health": "node src/scripts/create-move-for-health.js",
     "event:create-katipunan-run": "node src/scripts/create-katipunan-run.js",
-    "event:create-miles-for-a-cause": "node src/scripts/create-miles-for-a-cause.js"
+    "event:create-miles-for-a-cause": "node src/scripts/create-miles-for-a-cause.js",
+    "event:create-movement-for-all": "node src/scripts/create-movement-for-all.js"
   },
   "keywords": [
     "running",
