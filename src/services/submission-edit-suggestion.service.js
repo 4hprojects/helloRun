@@ -8,7 +8,7 @@ const SubmissionEditSuggestion = require('../models/SubmissionEditSuggestion');
 const Submission = require('../models/Submission');
 const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
 const Event = require('../models/Event');
-const User = require('../models/User');
+const { canAnnotateEvent } = require('./event-annotator.service');
 const logger = require('../utils/logger');
 const { isEditSuggestionsEnabled } = require('../utils/edit-suggestion-flag');
 const { isRunDateAlignedWithEvent } = require('../utils/submission-window');
@@ -110,9 +110,9 @@ async function propose({
 
   const event = record.eventId ? await Event.findById(record.eventId) : null;
   if (!event) throw new Error('Entry not found or inaccessible.');
-  // An annotator is checked against the account, not against access to this event.
+  // An annotator is checked against the platform flag or this event's annotator list.
   const proposerRole = asAnnotator
-    ? (await User.exists({ _id: actorUserId, isAnnotator: true }) && ['published', 'closed'].includes(event.status) ? 'annotator' : null)
+    ? (await canAnnotateEvent(actorUserId, event._id) && ['published', 'closed'].includes(event.status) ? 'annotator' : null)
     : await resolveReviewerRole({
       eventId: event._id,
       userId: actorUserId,

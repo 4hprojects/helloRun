@@ -1329,6 +1329,36 @@ exports.sendEventCoOrganizerInviteEmail = async (
   }
 };
 
+exports.sendEventAnnotatorInviteEmail = async (
+  recipientEmail,
+  { firstName, eventTitle, invitationUrl, expiresAt } = {}
+) => {
+  try {
+    const { data, error } = await resend.emails.send({
+      from: process.env.EMAIL_FROM,
+      to: recipientEmail,
+      subject: `Proof annotator invitation: ${eventTitle || 'HelloRun event'}`,
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#1f2937;line-height:1.5;">
+          <h2 style="margin:0 0 12px;color:#17623f;">You are invited to check run proofs</h2>
+          <p>Hi ${escapeHtml(firstName || 'there')},</p>
+          <p>You have been invited to check run proofs for <strong>${escapeHtml(eventTitle || 'a HelloRun event')}</strong>.</p>
+          <p>After accepting, you can compare entries with their proof and suggest corrections. You cannot approve or reject entries.</p>
+          <div style="background:#f4f8f5;border:1px solid #dfe7e2;border-radius:8px;padding:12px 14px;margin:16px 0;">
+            <p style="margin:0;"><a href="${escapeHtml(invitationUrl || '')}" style="color:#17623f;font-weight:bold;">Review invitation</a></p>
+          </div>
+          <p style="color:#627067;font-size:.9em;">${expiresAt ? `This invitation expires on <strong>${escapeHtml(expiresAt)}</strong>.` : 'This invitation expires.'} Sign in with the invited email address. Do not forward this link.</p>
+        </div>
+      `
+    });
+    if (error) throw new Error('Failed to send annotator invitation email');
+    return data;
+  } catch (error) {
+    logger.error('Email service error:', error);
+    throw error;
+  }
+};
+
 exports.sendRegistrationTransferCompletedEmail = async (
   recipientEmail,
   { firstName, eventTitle, confirmationCode, manageUrl } = {}

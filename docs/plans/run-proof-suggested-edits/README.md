@@ -78,6 +78,7 @@ Accepting does not approve a `submitted` entry. A reviewer still approves it.
 | 3 | [Reviewer UI and direct-edit restriction](03-reviewer-ui-direct-edit.md) | Behind flag |
 | 4 | [Reminders and expiry](04-reminders-expiry.md) | Behind flag |
 | 5 | [Annotator role](05-annotator-role.md) | After 1 to 4 |
+| 6 | [Per-event annotators](06-event-annotators.md) | After 5 |
 
 Flag: `SUBMISSION_EDIT_SUGGESTIONS_ENABLED`, default off. Phases 1 to 4 are enabled together.
 

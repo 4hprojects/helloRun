@@ -131,6 +131,7 @@
                 <button type="submit" class="nav-signup-btn"><i data-lucide="user-plus" aria-hidden="true"></i> Send invitation</button>
               </form>
             <% } %>
+            <% if (locals.annotators) { %><%- include('partials/event-annotators', { event, annotators, csrfToken }) %><% } %>
           </section>
 
           <% if (p.accumulatedOperations) { %>

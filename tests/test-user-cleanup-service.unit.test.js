@@ -37,6 +37,7 @@ const WaitlistEntry = require('../src/models/WaitlistEntry');
 const RegistrationTransfer = require('../src/models/RegistrationTransfer');
 const BibQrToken = require('../src/models/BibQrToken');
 const EventCoOrganizer = require('../src/models/EventCoOrganizer');
+const EventAnnotator = require('../src/models/EventAnnotator');
 const yearInMotion = require('../src/models/YearInMotion');
 const criticalAuditService = require('../src/services/critical-audit.service');
 const {
@@ -268,6 +269,7 @@ test('purgeTestUsers sums direct ownership deletes with organizer-owned-event ca
     mockDeleteMany(RegistrationTransfer, 0),
     mockDeleteMany(BibQrToken, 0),
     mockDeleteMany(EventCoOrganizer, 0),
+    mockDeleteMany(EventAnnotator, 0),
     mockDeleteMany(Event, 1),
     mockDeleteMany(User, 1),
     mockUpdateMany(Submission),

@@ -1,0 +1,25 @@
+<% const annotatorBase = `/organizer/events/${event._id}/annotators`; %>
+<h3 class="organizer-event-annotators-title">Proof annotators</h3>
+<p class="organizer-event-detail-helper">Annotators see the proofs and values of this event and can suggest corrections. They cannot approve, reject or edit.</p>
+<div class="organizer-event-team-list">
+  <% annotators.forEach((member) => { const action = member.status === 'pending' ? 'cancel' : 'revoke'; %>
+    <article class="organizer-event-team-member">
+      <span class="organizer-event-team-icon"><i data-lucide="scan-search" aria-hidden="true"></i></span>
+      <div><strong><%= member.name %></strong><small><%= member.email %><% if (member.status === 'pending' && member.expiresAt) { %> · Expires <%= new Date(member.expiresAt).toLocaleDateString('en-US') %><% } %></small></div>
+      <span class="organizer-event-team-status is-<%= member.status %>"><%= member.status === 'active' ? 'Active' : 'Pending' %></span>
+      <div class="organizer-event-team-actions">
+        <% if (member.status === 'pending') { %><form method="POST" action="<%= annotatorBase %>/<%= member.id %>/resend"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="nav-login-btn">Resend</button></form><% } %>
+        <form method="POST" action="<%= annotatorBase %>/<%= member.id %>/<%= action %>" data-high-risk-confirm data-confirm-title="<%= action === 'cancel' ? 'Cancel invitation' : 'Remove annotator' %>" data-confirm-target="<%= member.name %>" data-confirm-impact="<%= action === 'cancel' ? 'The invitation link will stop working.' : 'Their access to this event ends immediately.' %>" data-confirm-reversibility="You can invite this account again." data-confirm-privilege="Primary event owner" data-confirm-button="Confirm">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="nav-login-btn"><%= action === 'cancel' ? 'Cancel' : 'Remove' %></button>
+        </form>
+      </div>
+    </article>
+  <% }); %>
+  <% if (!annotators.length) { %><p class="organizer-event-team-empty">No annotators have been added.</p><% } %>
+</div>
+<form method="POST" action="<%= annotatorBase %>" class="organizer-event-team-invite">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div><label for="eventAnnotatorEmail">Invite an annotator</label><small>They need an active, verified HelloRun account and must accept within seven days.</small></div>
+  <input id="eventAnnotatorEmail" name="email" type="email" required autocomplete="off" placeholder="runner@example.com">
+  <button type="submit" class="nav-signup-btn"><i data-lucide="user-plus" aria-hidden="true"></i> Send invitation</button>
+</form>

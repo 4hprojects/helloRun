@@ -21,6 +21,7 @@ const WaitlistEntry = require('../models/WaitlistEntry');
 const RegistrationTransfer = require('../models/RegistrationTransfer');
 const BibQrToken = require('../models/BibQrToken');
 const EventCoOrganizer = require('../models/EventCoOrganizer');
+const EventAnnotator = require('../models/EventAnnotator');
 const CertificateTemplate = require('../models/CertificateTemplate');
 const Blog = require('../models/Blog');
 
@@ -208,7 +209,8 @@ async function main() {
     WaitlistEntry.countDocuments({ eventId: { $in: eventObjectIds } }),
     RegistrationTransfer.countDocuments({ eventId: { $in: eventObjectIds } }),
     BibQrToken.countDocuments({ eventId: { $in: eventObjectIds } }),
-    EventCoOrganizer.countDocuments({ eventId: { $in: eventObjectIds } })
+    EventCoOrganizer.countDocuments({ eventId: { $in: eventObjectIds } }),
+    EventAnnotator.countDocuments({ eventId: { $in: eventObjectIds } })
   ]);
 
   const blogAssetReferences = blogs.reduce((count, blog) => (
