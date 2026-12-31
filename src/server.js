@@ -320,6 +320,7 @@ const stravaRoutes = require('./routes/strava.routes');
 const shopRoutes = require('./routes/shop.routes');
 const organizerShopRoutes = require('./routes/organizer-shop.routes');
 const adminShopRoutes = require('./routes/admin-shop.routes');
+const annotatorRoutes = require('./routes/annotator.routes');
 const adminOcrTrainingRoutes = require('./routes/admin-ocr-training.routes');
 const timingSystemWebhooks = require('./routes/webhooks/timing-system');
 
@@ -357,7 +358,7 @@ app.use('/organizer', certificateTemplateRoutes);
 app.use('/organizer', certificateRoutes);
 app.use('/organizer', organizerRoutes);
 app.use('/organizer', organizerShopRoutes);
-app.use('/annotator', require('./routes/annotator.routes'));
+app.use('/annotator', annotatorRoutes);
 app.use('/admin/ocr-training', adminOcrTrainingRoutes);
 app.use('/admin', adminRoutes);
 app.use('/admin', adminShopRoutes);

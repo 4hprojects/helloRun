@@ -32,6 +32,7 @@ const ROUTE_SOURCES = Object.freeze([
   ['src/routes/organiser', '/organizer'],
   ['src/routes/race-bib.routes.js', '/organizer'],
   ['src/routes/organizer-shop.routes.js', '/organizer'],
+  ['src/routes/annotator.routes.js', '/annotator'],
   ['src/routes/admin-ocr-training.routes.js', '/admin/ocr-training'],
   ['src/routes/admin.routes.js', '/admin'],
   ['src/routes/admin-shop.routes.js', '/admin'],
