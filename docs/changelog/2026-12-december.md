@@ -1,5 +1,13 @@
 # December 2026 Changelog
 
+## December 31 — Run-value sync fix
+
+Corrected duration, run date and activity type now reach `submissions_core`, including
+corrected accumulated activities. `src/scripts/repair-submission-shadow-values.js`
+reports rows that already drifted and writes only with `--apply`. It has not been run
+against production. The [suggested-edits plan](../plans/run-proof-suggested-edits/README.md)
+is recorded as `REVIEW-01`.
+
 ## December 31 — Year in Motion personalized recap
 
 [Year in Motion personalized recap and highlight sharing](../plans/year-in-motion/personalized-recap.md)

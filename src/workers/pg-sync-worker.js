@@ -13,12 +13,13 @@
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
 const Submission = require('../models/Submission');
+const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
 const User = require('../models/User');
 const Blog = require('../models/Blog');
 const { publishDueScheduledPosts } = require('../services/scheduled-blog-publisher.service');
 const { syncEventShadow } = require('../services/event-shadow.service');
 const { syncRegistrationPaymentShadow } = require('../services/registration-payment-shadow.service');
-const { syncSubmissionShadow } = require('../services/submission-shadow.service');
+const { syncSubmissionShadow, refreshExistingSubmissionShadow } = require('../services/submission-shadow.service');
 const { syncPolicyConsentsForMongoUser } = require('../services/policy-consent.service');
 const { recordCriticalAuditEvent } = require('../services/critical-audit.service');
 const { getPostgresClient } = require('../db/postgres');
@@ -51,8 +52,13 @@ async function retryFailure(failure) {
       }
       case 'submission': {
         const doc = await Submission.findById(entity_id);
-        if (!doc) throw new Error(`Submission ${entity_id} not found — may have been deleted`);
-        await syncSubmissionShadow(doc, { operation: 'retry' });
+        if (doc) {
+          await syncSubmissionShadow(doc, { operation: 'retry' });
+          break;
+        }
+        const activity = await AccumulatedActivitySubmission.findById(entity_id);
+        if (!activity) throw new Error(`Submission ${entity_id} not found — may have been deleted`);
+        await refreshExistingSubmissionShadow(activity, { operation: 'retry' });
         break;
       }
       case 'policy_consent':

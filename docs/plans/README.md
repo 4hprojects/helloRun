@@ -10,6 +10,8 @@ release and authenticated production smoke tests. Existing historical evidence r
 **Canonical owner:** [`../ROADMAP.md`](../ROADMAP.md)
 **Verification boundary:** External and production claims require recorded evidence
 
+- [`run-proof-suggested-edits/`](run-proof-suggested-edits/README.md): reviewer-suggested
+  corrections with runner consent, owned by `REVIEW-01`.
 - [`platform-improvement/`](platform-improvement/README.md): security,
   environment, efficiency, OCR, UX, and delivery follow-up.
 - [`adsense-readiness/`](adsense-readiness/README.md): `REL-08` evidence and
