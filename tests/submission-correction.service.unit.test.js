@@ -138,7 +138,7 @@ test('the change is persisted through save() with a structured history entry and
   // save() rather than findOneAndUpdate, so Submission's post-save shadow sync fires.
   assert.match(source, /await record\.save\(\)/);
   assert.doesNotMatch(source, /findOneAndUpdate|updateOne\(/);
-  assert.match(source, /record\.organizerCorrections\.push\(\{ editedBy: actorUserId/);
+  assert.match(source, /record\.organizerCorrections\.push\(\{\s*editedBy: actorUserId/);
   assert.match(source, /action: 'submission\.values_corrected'/);
   // A self-correction is allowed but recorded, matching the review services.
   assert.match(source, /action: 'submission\.self_reviewed'/);
@@ -313,7 +313,7 @@ test('the refresh runs only for values the comparison actually looks at, and bef
   assert.ok(!OCR_COMPARED_FIELDS.includes('trackingAppDevice'), 'the device is not compared with the proof');
 
   const source = read('src/services/submission-correction.service.js');
-  const main = source.slice(source.indexOf('async function correctSubmissionValues'));
+  const main = source.slice(source.indexOf('async function applyCorrection'));
   const refresh = main.indexOf('refreshOcrComparisons(record)\n    : []');
   assert.ok(refresh > -1 && refresh < main.indexOf('await record.save();'), 'flags are stored with the correction');
   assert.match(source, /changes\.some\(\(change\) => OCR_COMPARED_FIELDS\.includes\(change\.field\)\)/);

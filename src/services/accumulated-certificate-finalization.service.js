@@ -11,6 +11,7 @@ const uploadService = require('./upload.service');
 const { syncSubmissionShadow } = require('./submission-shadow.service');
 const communicationService = require('./communication.service');
 const { recordCriticalAuditEventInBackground } = require('./critical-audit.service');
+const { countPendingSuggestionsForRegistration } = require('./edit-suggestion-gate.service');
 const logger = require('../utils/logger');
 const { isAccumulatedChallenge, resolveChallengeConfig } = require('../utils/challenge-metrics');
 const { refreshAccumulatedChallengeProgress } = require('./badge-progress.service');
@@ -52,7 +53,7 @@ async function finalizeDueAccumulatedCertificates(options = {}) {
         const pendingCount = await AccumulatedActivitySubmission.countDocuments({
           registrationId: registration._id,
           status: { $in: ['submitted', 'needs_clarification'] }
-        });
+        }) + await countPendingSuggestionsForRegistration(registration._id);
         if (pendingCount > 0) {
           summary.blockedByReviews += 1;
           await Registration.updateOne(
@@ -324,7 +325,8 @@ async function reconcilePrematureAccumulatedCertificates(options = {}) {
       summary.revoked += 1;
     }
 
-    const pendingCount = await AccumulatedActivitySubmission.countDocuments({ registrationId: activity.registrationId, status: { $in: ['submitted', 'needs_clarification'] } });
+    const pendingCount = await AccumulatedActivitySubmission.countDocuments({ registrationId: activity.registrationId, status: { $in: ['submitted', 'needs_clarification'] } })
+      + await countPendingSuggestionsForRegistration(activity.registrationId);
     const state = isAccumulatedCertificateFinalizationDue(event, now)
       ? (pendingCount > 0 ? 'waiting_reviews' : '')
       : 'waiting_deadline';

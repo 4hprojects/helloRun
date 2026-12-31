@@ -20,6 +20,7 @@ const { resolveRejectionReason, formatRejectionAuditNote } = require('../utils/r
 const { validateReviewChecklist } = require('../utils/run-proof-review');
 const { assertRunDateNotFuture } = require('../utils/platform-date');
 const { buildAuditIdempotencyKey, recordCriticalAuditEventInBackground } = require('./critical-audit.service');
+const { assertNoPendingSuggestion, isHeldForSuggestion, supersedeSuggestions } = require('./edit-suggestion-gate.service');
 const { invalidateLeaderboardCache } = require('./leaderboard.service');
 const { normalizeSingleActivityRanking, syncRankingEntry } = require('./ranking.service');
 const { evaluatePublishedRankingAchievements } = require('./achievement.service');
@@ -491,6 +492,8 @@ async function reviewSubmission({
   const isSelfReview = Boolean(submission.runnerId)
     && String(submission.runnerId) === String(organizerId || '');
 
+  await assertNoPendingSuggestion(submission);
+
   const previousStatus = submission.status;
   const reviewedAt = new Date();
   const safeReviewNotes = String(reviewNotes || '').trim().slice(0, 1200);
@@ -548,6 +551,7 @@ async function reviewSubmission({
           : 'Only submitted results can be rejected.'
     );
   }
+  await supersedeSuggestions(reviewedSubmission._id);
 
   syncSubmissionShadowInBackground(reviewedSubmission);
   recordCriticalAuditEventInBackground({
@@ -1719,7 +1723,8 @@ function attachCertAndNotifyInBackground(submission, action, knownEventTitle) {
 }
 
 async function applyAutoApprovalIfEligible(submission) {
-  if (!isAutoApprovableSubmission(submission) || await isEntryHeldForPayment(submission)) {
+  if (!isAutoApprovableSubmission(submission) || await isEntryHeldForPayment(submission)
+    || await isHeldForSuggestion(submission)) {
     return submission;
   }
 

@@ -7,6 +7,7 @@ const communicationService = require('./communication.service');
 const { notifyWithRetry } = require('./reliable-communication.service');
 const { createNotificationSafe } = require('./notification.service');
 const { recordCriticalAuditEventInBackground } = require('./critical-audit.service');
+const { assertNoPendingSuggestion, isHeldForSuggestion, supersedeSuggestions } = require('./edit-suggestion-gate.service');
 const { recordReviewDecisionInBackground } = require('./review-decision.service');
 const { applyLinkedReview } = require('./linked-entry-review.service');
 const { resolveRejectionReason, formatRejectionAuditNote } = require('../utils/rejection-reasons');
@@ -135,6 +136,7 @@ async function reviewAccumulatedActivitySubmission({
   // An approved activity was already rejectable here, unlike the standard path. Naming
   // the case lets it be audited and announced as a reversal rather than a plain rejection.
   const isApprovalReversal = safeAction === 'reject' && activity.status === 'approved';
+  await assertNoPendingSuggestion(activity);
   const previousStatus = activity.status;
   const reviewedAt = new Date();
   const safeReviewNotes = String(reviewNotes || '').trim().slice(0, 1200);
@@ -200,6 +202,7 @@ async function reviewAccumulatedActivitySubmission({
   if (!reviewedActivity) {
     throw new Error('This submission was already reviewed by someone else. Refresh and try again.');
   }
+  await supersedeSuggestions(reviewedActivity._id);
 
   invalidateAccumulatedLeaderboard(event.slug);
 
@@ -556,7 +559,8 @@ async function applyAccumulatedAutoApprovalIfEligible(activity, event = null) {
     isAutoApprovableSubmission,
     getAutoApprovalReviewNote
   } = getSubmissionServiceHelpers();
-  if (!isAutoApprovableSubmission(activity) || await isEntryHeldForPayment(activity)) {
+  if (!isAutoApprovableSubmission(activity) || await isEntryHeldForPayment(activity)
+    || await isHeldForSuggestion(activity)) {
     return activity;
   }
 

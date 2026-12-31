@@ -20,7 +20,10 @@ const organizerCorrectionSchema = new mongoose.Schema(
         )
       ],
       default: []
-    }
+    },
+    // Set when the runner accepted a suggested edit: who proposed is `editedBy`.
+    suggestionId: { type: mongoose.Schema.Types.ObjectId, ref: 'SubmissionEditSuggestion' },
+    acceptedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
   },
   { _id: false }
 );
