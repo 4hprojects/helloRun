@@ -35,8 +35,9 @@ const POSITIVE_NUMBER_VARS = [
 ];
 
 const { OCR_FLAGS } = require('../services/ocr/ocr-config');
+const { getSupportConfigWarnings } = require('./support');
 
-const BOOLEAN_VARS = ['FEATURE_STEP_COMPETITIONS_ENABLED', 'COROS_DIRECT_INTEGRATION_ENABLED', 'YEAR_IN_MOTION_ENABLED', 'SUBMISSION_EDIT_SUGGESTIONS_ENABLED', ...OCR_FLAGS];
+const BOOLEAN_VARS = ['SUPPORT_PAGE_ENABLED', 'SUPPORT_BUYMEACOFFEE_ENABLED', 'SUPPORT_GCASH_ENABLED', 'SUPPORT_PAYPAL_ENABLED', 'FEATURE_STEP_COMPETITIONS_ENABLED', 'COROS_DIRECT_INTEGRATION_ENABLED', 'YEAR_IN_MOTION_ENABLED', 'SUBMISSION_EDIT_SUGGESTIONS_ENABLED', ...OCR_FLAGS];
 
 function validateEnv(env = process.env) {
   const missingRequired = REQUIRED_VARS.filter((name) => !String(env[name] || '').trim());
@@ -69,6 +70,7 @@ function validateEnv(env = process.env) {
   if (flagOn('OCR_SERVER_AUTO_APPROVAL_ENABLED') && !flagOn('OCR_SERVER_PIPELINE_ENABLED')) {
     warnings.push('OCR_SERVER_AUTO_APPROVAL_ENABLED has no effect while OCR_SERVER_PIPELINE_ENABLED is off.');
   }
+  warnings.push(...getSupportConfigWarnings(env));
   if (!String(env.REDIS_URL || '').trim()) {
     warnings.push('REDIS_URL is not set — rate limiters run on the per-process in-memory fallback.');
   }

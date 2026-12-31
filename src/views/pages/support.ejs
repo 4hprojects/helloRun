@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('../layouts/head', { title: title, seo: seo }) %>
+  <link rel="stylesheet" href="/css/support.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>">
+</head>
+<body class="support-body<%= locals.isAuthenticated && locals.isRunnerWorkspace ? ' has-runner-mobile-nav' : '' %>">
+  <%- include('../layouts/nav') %>
+
+  <main class="support-page" id="main-content">
+    <section class="support-hero" aria-labelledby="supportTitle">
+      <div class="support-container">
+        <p class="support-kicker">Support HelloRun</p>
+        <h1 id="supportTitle">Help us build a better running community.</h1>
+        <p>HelloRun started as a personal project combining a passion for running and software development. Today, it continues to grow as a platform for runners, running clubs, and event organizers.</p>
+        <p>Our goal is to make running events and challenges more accessible while providing tools that help you track your progress, achieve your goals, and celebrate your accomplishments.</p>
+        <p>If you enjoy using HelloRun, consider supporting its continued development by buying us a coffee or making a voluntary contribution.</p>
+        <a class="btn btn-primary" href="<%= support.hasMethods ? '#support-methods' : '#support-free' %>">
+          <%= support.hasMethods ? 'See ways to support' : 'See how you can help' %>
+        </a>
+      </div>
+    </section>
+
+    <div class="support-container">
+      <section class="support-section" aria-labelledby="supportUseTitle">
+        <h2 id="supportUseTitle">Where your support goes</h2>
+        <p>Your contributions will help us:</p>
+        <ul class="support-list">
+          <li>Maintain website hosting and infrastructure.</li>
+          <li>Develop new features and improve existing ones.</li>
+          <li>Organize more free running events and challenges.</li>
+          <li>Improve activity tracking and AI-assisted activity validation.</li>
+          <li>Provide a better experience for runners and event organizers.</li>
+          <li>Support the long-term sustainability of HelloRun.</li>
+        </ul>
+      </section>
+
+      <section class="support-section" id="support-methods" aria-labelledby="supportMethodsTitle">
+        <h2 id="supportMethodsTitle">Ways to support us</h2>
+        <% if (support.hasMethods) { %>
+          <div class="support-cards">
+            <% if (support.methods.buymeacoffee) { %>
+              <article class="support-card">
+                <h3>Buy Me a Coffee</h3>
+                <p>Support our development with a virtual cup of coffee.</p>
+                <a class="btn btn-primary" href="<%= support.methods.buymeacoffee.url %>" target="_blank" rel="noopener noreferrer">Buy Us a Coffee</a>
+                <p class="support-note">Opens Buy Me a Coffee in a new tab.</p>
+              </article>
+            <% } %>
+            <% if (support.methods.gcash) { %>
+              <article class="support-card">
+                <h3>GCash</h3>
+                <p>Send a voluntary contribution in Philippine pesos.</p>
+                <a class="btn btn-primary" href="#support-gcash">Support via GCash</a>
+                <p class="support-note">Instructions are below.</p>
+              </article>
+            <% } %>
+            <% if (support.methods.paypal) { %>
+              <article class="support-card">
+                <h3>PayPal</h3>
+                <p>Make a contribution through PayPal, where available.</p>
+                <a class="btn btn-primary" href="<%= support.methods.paypal.url %>" target="_blank" rel="noopener noreferrer">Support via PayPal</a>
+                <p class="support-note">Opens PayPal in a new tab.</p>
+              </article>
+            <% } %>
+          </div>
+
+          <% if (support.methods.gcash) { const gcash = support.methods.gcash; %>
+            <div class="support-gcash" id="support-gcash">
+              <h3>How to send with GCash</h3>
+              <% if (gcash.qrUrl) { %>
+                <figure class="support-qr" data-support-qr>
+                  <img src="<%= gcash.qrUrl %>" alt="GCash QR code for supporting HelloRun" width="280" height="280">
+                  <figcaption>Scan with the GCash app from another device.</figcaption>
+                </figure>
+                <p class="support-note" data-support-qr-missing hidden>The QR code could not load. Please try again later or use another option.</p>
+              <% } %>
+              <% if (gcash.recipientLabel) { %>
+                <p>Recipient: <strong><%= gcash.recipientLabel %></strong></p>
+              <% } %>
+              <% if (gcash.identifier) { %>
+                <p>
+                  GCash number: <strong class="support-identifier"><%= gcash.identifier %></strong>
+                  <button type="button" class="btn btn-outline" data-support-copy="<%= gcash.identifier %>" data-support-copied="GCash number copied." hidden>Copy number</button>
+                </p>
+                <p>On the same phone, open GCash, choose Send Money and enter the number.</p>
+              <% } else { %>
+                <p>Reading this on your GCash phone? A phone cannot scan its own screen. Save the QR image and import it only if your wallet offers that, or choose another option.</p>
+              <% } %>
+              <p>Check the recipient name in your wallet before you confirm.</p>
+            </div>
+          <% } %>
+
+          <p>Suggested contributions: ₱50, ₱100, ₱250, ₱500, or any amount you choose. These are optional examples, not invoices or minimums. Provider limits, currencies and denominations may apply.</p>
+          <p>Every contribution, regardless of the amount, is appreciated.</p>
+        <% } else { %>
+          <p>Financial support options are not available right now. You can still help by joining an event, sharing HelloRun or sending us feedback.</p>
+        <% } %>
+        <p><strong>Supporting HelloRun is entirely optional.</strong> You can continue enjoying our free features and events without making a contribution.</p>
+      </section>
+
+      <section class="support-section" id="support-free" aria-labelledby="supportFreeTitle">
+        <h2 id="supportFreeTitle">Support beyond financial contributions</h2>
+        <p>You can also help HelloRun grow by:</p>
+        <ul class="support-list">
+          <li>Joining our running events and challenges.</li>
+          <li>Inviting your friends and running clubs.</li>
+          <li>Sharing HelloRun on social media.</li>
+          <li>Providing feedback and suggesting improvements.</li>
+          <li>Organizing your own running events through the platform.</li>
+        </ul>
+        <div class="support-actions">
+          <a class="btn btn-primary" href="/events">Browse Events</a>
+          <button type="button" class="btn btn-outline" data-support-share="<%= shareUrl %>" hidden>Share HelloRun</button>
+          <a class="btn btn-outline" href="/contact">Contact Us</a>
+        </div>
+        <p class="support-note">Share this page: <a href="<%= shareUrl %>"><%= shareUrl %></a></p>
+        <p>Thank you for being part of the HelloRun community.</p>
+      </section>
+
+      <section class="support-section" aria-labelledby="supportFaqTitle">
+        <h2 id="supportFaqTitle">Frequently asked questions</h2>
+        <h3>Is support required?</h3>
+        <p>No. It does not change your access to free features or events.</p>
+        <h3>Does contributing affect my rankings, activity approvals or certificates?</h3>
+        <p>No. All event rules and verification requirements apply normally.</p>
+        <h3>Is this a registration or merchandise payment?</h3>
+        <p>No. Contributions are separate. Use the official event or shop payment flow for those purchases.</p>
+        <h3>How do I know whether my contribution went through?</h3>
+        <p>Check the confirmation from the payment provider or your wallet. For a transfer concern, <a href="/contact">contact us</a>. HelloRun does not automatically verify or issue a receipt for these transfers.</p>
+      </section>
+
+      <p class="support-status" role="status" aria-live="polite" data-support-status></p>
+    </div>
+  </main>
+
+  <%- include('../layouts/footer') %>
+
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>" src="/js/support.js?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"></script>
+  <script nonce="<%= locals.cspNonce || String() %>">if (window.lucide) lucide.createIcons();</script>
+</body>
+</html>

@@ -1,5 +1,8 @@
 # HelloRun Current Status
 
+December 31: the [voluntary support page](operations/support-page.md) (`SUPPORT-01`) is implemented and
+locally verified, not deployed. Every `SUPPORT_*` flag is off and no receiving account is verified.
+
 December 31: [suggested edits in run-proof review](plans/run-proof-suggested-edits/README.md)
 are implemented and locally verified, not deployed. The flag
 `SUBMISSION_EDIT_SUGGESTIONS_ENABLED` is off. Before enabling: deploy, run

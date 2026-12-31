@@ -304,6 +304,8 @@ router.get('/contact', pageController.getContact);
 
 router.get('/faq', pageController.getFaq);
 
+router.get('/support', pageController.getSupport);
+
 const PUBLIC_POLICY_ALLOWED_TAGS = ['h1', 'h2', 'h3', 'h4', 'p', 'br', 'strong', 'em', 'ul', 'ol', 'li', 'blockquote', 'a', 'code', 'pre', 'hr'];
 const PUBLIC_POLICY_ALLOWED_ATTRIBUTES = {
   a: ['href', 'rel', 'target']
