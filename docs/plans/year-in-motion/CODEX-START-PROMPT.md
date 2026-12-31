@@ -1,5 +1,13 @@
 # Codex start prompt
 
+Historical execution prompt from the original implementation package. Import,
+implementation and owner-approved deployment have since occurred. Do not restart
+this sequence to operate the shipped feature. Use the [documentation overview](00-README.md),
+[current evidence](production-activation.md) and [operational runbook](operational-runbook.md).
+The current task authorizes documentation reconciliation only; this historical prompt
+does not authorize additional merges, policy changes or production mutations.
+
+
 HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 
 Start with /plan for HelloRun Year in Motion v1.1. The approved product scope is in this Markdown package. Read 00-README.md, AGENT-INSTRUCTIONS.md, all numbered files, tracking files, and the existing repository instructions. Inspect the current `4hprojects/helloRun` main branch, current commit, uncommitted changes and relevant PRs. Audit before modifying code.

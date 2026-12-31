@@ -1,5 +1,31 @@
 # Year in Motion review evidence
 
+December 31: [personalized recap release and current evidence](../personalized-recap.md)
+supersede earlier fixed-story/share contracts. Historical test records below retain
+their original tested revisions. Deployment remains pending.
+See the synthetic [recap browser and QR checks](recap-browser-checks.json).
+
+December 31 follow-up: [walking and badge correction](../activity-coverage-fix.md)
+records 43 focused units, 18 isolated integrations and nine mixed-activity Chromium
+checks. New synthetic artifacts stay under ignored tmp; the historical files below
+were not overwritten. This correction remains pending deployment.
+
+
+## Evidence boundary — December 30, 2026
+
+The visual/browser/benchmark artifacts below are historical local synthetic proof.
+They are not fresh screenshots of production or proof of production capacity.
+Owner-reported physical Safari and human screen-reader checks were confirmed
+December 29; the original automated AT-SPI block remains a historical tool result.
+For actual live observations and remaining acceptance, see the
+[activation record](../production-activation.md) and [implementation matrix](../implementation-matrix.md).
+Current status and priorities remain in [STATUS](../../../STATUS.md) and
+[ROADMAP](../../../ROADMAP.md). Do not infer approval or activation state from the
+older local-only paragraphs below.
+
+## Historical review package
+
+
 Exact commands, results and corrected failures: [verification record](validation.md).
 
 All artifacts use invented fixtures and local services. No production runner data,

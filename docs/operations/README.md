@@ -15,3 +15,9 @@ verification procedures. They do not prove that a procedure ran.
   Kickstart Run.
 - [`active-quest/`](active-quest/README.md): Active Quest release and post-launch
   verification.
+
+- [Year in Motion runbook](../plans/year-in-motion/operational-runbook.md): existing
+  feature/index/switch procedures, annual announcements and rollback. Its
+  [activation record](../plans/year-in-motion/production-activation.md) separates
+  live evidence from unverified acceptance; operational paths remain in the
+  established feature directory for compatibility.

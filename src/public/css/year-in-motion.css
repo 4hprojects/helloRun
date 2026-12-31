@@ -66,3 +66,67 @@
   .yim-page :is(th, td) { padding: 8px 4px; font-size: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .yim-page *, .yim-page *::before, .yim-page *::after { animation: none; transition: none; scroll-behavior: auto; } }
+
+/* Recap chapters reuse the HelloRun palette; charts and exports keep activity types separate. */
+.yim-recap-page { max-width: 1180px; }
+.yim-recap-page .yim-header { align-items: center; }
+.yim-coverage { margin-bottom: 24px; border-bottom: 1px solid #94a3b8; }
+.yim-chapters { display: flex; gap: 8px; padding: 0 0 8px; margin: 24px 0 8px; list-style: none; overflow-x: auto; }
+.yim-chapters li { flex: 0 0 auto; }
+.yim-chapters button { min-height: 48px; min-width: 48px; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border: 1px solid #94a3b8; border-radius: 8px; color: #0f172a; background: #fffdf8; cursor: pointer; }
+.yim-chapters button[aria-current] { background: #075f87; color: #fffdf8; border-color: #075f87; }
+.yim-card-status { color: var(--yim-muted); font-size: .875rem; }
+.yim-recap-page .yim-slide { position: relative; min-height: 480px; overflow: hidden; padding: clamp(24px, 5vw, 64px); animation: yim-chapter-enter 220ms ease-out; }
+.yim-recap-page .yim-slide h2 { max-width: 20ch; font-size: clamp(2.25rem, 6vw, 5rem); overflow-wrap: anywhere; margin-bottom: 24px; }
+.yim-story-description { font-size: 1.125rem; max-width: 62ch; }
+.yim-story-intro::after { content: ''; position: absolute; width: 380px; height: 380px; border: 24px solid #1495d1; border-radius: 50%; right: -250px; bottom: -250px; pointer-events: none; }
+.yim-recap-page .yim-story-rhythm, .yim-recap-page .yim-story-achievements, .yim-recap-page .yim-story-closing { background: #fffdf8; color: #0f172a; }
+.yim-recap-page .yim-story-highlights { background: #fa9a4b; color: #0f172a; }
+.yim-recap-page .yim-story-goal { background: #0f172a; color: #f2ead3; }
+.yim-recap-page .yim-story-rhythm .btn-primary, .yim-recap-page .yim-story-achievements .btn-primary, .yim-recap-page .yim-story-closing .btn-primary { background: #075f87; color: #fffdf8; border-color: #075f87; }
+.yim-recap-page .yim-slide .btn-outline { background: #fffdf8; color: #0f172a; border-color: #94a3b8; }
+.yim-recap-page .yim-slide a { color: inherit; }
+.yim-recap-page .yim-story-rhythm .btn:focus, .yim-recap-page .yim-story-achievements .btn:focus, .yim-recap-page .yim-story-closing .btn:focus, .yim-recap-page .yim-story-highlights .btn:focus { outline-color: #075f87 !important; }
+.yim-story-facts { display: flex; flex-wrap: wrap; gap: 24px 48px; margin: 32px 0; }
+.yim-story-facts > div { flex: 1 1 190px; min-width: 0; }
+.yim-story-facts dt { font-size: .875rem; margin-bottom: 8px; }
+.yim-story-facts dd { font-size: clamp(1.5rem, 4vw, 3rem); font-weight: 800; margin: 0; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.yim-story-facts p { margin: 8px 0 0; }
+.yim-story-actions { margin-top: 32px; }
+.yim-recap-controls { margin-top: 24px; }
+.yim-chart-key { display: flex; gap: 24px; font-weight: 700; }
+.yim-chart-key span:first-child { color: #075f87; }
+.yim-chart-key span:last-child { color: #a94c12; }
+.yim-rhythm-chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; margin: 40px 0 24px; }
+.yim-rhythm-chart > div { min-width: 0; text-align: center; }
+.yim-rhythm-bars { height: 160px; display: flex; gap: 4px; align-items: end; justify-content: center; }
+.yim-rhythm-bars i { display: block; flex: 1; max-width: 24px; background: #075f87; }
+.yim-rhythm-bars i + i { background: #a94c12; }
+.yim-rhythm-chart span { font-size: .75rem; }
+.yim-achievements, .yim-event-milestones { list-style: none; padding: 0; margin: 24px 0; }
+.yim-achievements li { display: flex; align-items: center; gap: 24px; padding: 16px 0; border-bottom: 1px solid #cbd5e1; }
+.yim-achievements img, .yim-achievements svg { flex: 0 0 auto; object-fit: contain; }
+.yim-achievements strong, .yim-achievements span, .yim-event-milestones span { display: block; overflow-wrap: anywhere; }
+.yim-achievements span, .yim-event-milestones span { margin-top: 8px; font-size: .875rem; }
+.yim-event-milestones li { padding: 12px 0; }
+.yim-share-sheet { box-sizing: border-box; width: min(620px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 24px; border: 0; border-radius: 12px; background: #fffdf8; color: #0f172a; }
+.yim-share-sheet::backdrop { background: rgb(15 23 42 / 70%); }
+.yim-share-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.yim-share-sheet .yim-share-image { display: block; max-height: 45vh; width: 100%; object-fit: contain; margin: 24px 0; }
+.yim-share-sheet [hidden] { display: none; }
+.yim-share-sheet [data-share-options] { margin-bottom: 24px; }
+.yim-share-sheet [data-share-update] { margin-top: 16px; }
+@keyframes yim-chapter-enter { from { opacity: .4; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 767px) {
+  .yim-chapter-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .yim-recap-page .yim-slide { min-height: 380px; }
+  .yim-rhythm-chart { gap: 4px; }
+  .yim-rhythm-bars { gap: 2px; }
+  .yim-rhythm-chart span { writing-mode: vertical-rl; }
+  .yim-share-heading { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { .yim-recap-page .yim-slide { animation: none; } }
+.yim-recap-page nav { min-width: 0; max-width: 100%; }
+.yim-chapters { min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
+.yim-chapters button { position: relative; }
+@media (max-width: 767px) { .yim-chapter-title { left: 0; top: 0; } }

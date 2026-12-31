@@ -1,8 +1,14 @@
 # HelloRun Roadmap and Canonical Backlog
 
-**Last reconciled:** November 15, 2026
+December 31: [Year in Motion personalized recap and highlight sharing](plans/year-in-motion/personalized-recap.md)
+are implemented and locally verified (`yim-1.3.0`), pending a known-SHA HelloDeploy
+release and authenticated production smoke tests. Existing historical evidence remains dated.
+
+**Last reconciled:** November 15, 2026 platform baseline; Year in Motion entry updated December 30, 2026
 **Repository evidence:** `main` at `a30bfdb`; read-only public Active Quest
-evidence observed November 15. Private production evidence was not accessed.
+evidence observed November 15. That baseline did not access private production
+evidence. YIM-01 additionally uses dated December 30 read-only configuration,
+index and aggregate delivery observations; no unrelated platform gate is closed.
 **Delivery state:** [STATUS.md](STATUS.md)
 
 This is the single source of truth for incomplete HelloRun work. Feature
@@ -159,7 +165,7 @@ require an owner decision and must not be inferred by an implementation agent.
 
 | ID | State | Size | Task and dependency | Completion evidence | Source |
 |---|---|---:|---|---|---|
-| YIM-01 | verification pending | XL | Year in Motion v1.1 review-ready; owner approved merge with switches off. Production activation requires separate approval. | Private UI/export, identity/provenance, goals, campaigns, hardening and local evidence implemented. Owner-approved isolated real-store/backup rehearsal and 51 browser scenarios pass. Final regressions pass. Owner approved merge after automated gates pass; unavailable physical Safari and human screen-reader checks remain required before activation. Dashboard announcement card and production index script added December 29, not deployed; activation checklist is in the [runbook](plans/year-in-motion/operational-runbook.md). Owner confirmed Safari and screen-reader checks done and approved activation December 29. | [evidence](plans/year-in-motion/evidence/README.md), [owner actions](plans/year-in-motion/OWNER-ACTIONS.md) |
+| YIM-01 | verification pending | XL | Deploy the reviewed personalized recap/walking/badge release (`yim-1.3.0`; 52 focused units, 20 isolated integrations, 57 browser checks and 28 QR decodes pass). Verify authenticated 2026 results/recap/highlight sharing/Studio and empty/incomplete protection. Correct campaign/analytics through audited controls under the approved rollout. Establish release identity through OPS-01 and compatible recovery through OPS-03. | Local implementation includes adaptive chapters, achievement metadata, server-validated highlight sharing and campaign-independent private entry. The owner will deploy manually through HelloDeploy; code handoff needs no production access. Public readiness passes but served SHA remains unknown; authenticated acceptance, full compatible restore and backup origin remain unverified. Historical evidence is preserved. | [release record](plans/year-in-motion/personalized-recap.md), [activation record](plans/year-in-motion/production-activation.md), [acceptance details](plans/year-in-motion/improvements.md) |
 | DEBT-01 | deferred | XL | Split oversized admin controller and organiser route modules after brittle source-inspection tests are replaced with behavior-focused coverage. | Independently testable feature modules, unchanged route contracts, and full focused regression evidence. | [archived full-app review](archive/reviews/full-app-review-and-improvement-backlog-2026-06-24.md#section-7--technical-debt) |
 | DEBT-02 | deferred | XL | Upgrade dependency majors one at a time with compatibility, security, performance, and rollback evidence. | Each upgrade is independently reviewable and passes unit, integration-in-staging, template, and browser smoke checks. | [strategic debt](plans/platform-improvement/phase-5-strategic-debt.md) |
 | PROD-01 | deferred | L | Deepen platform analytics and reporting only after production usage/support evidence identifies decisions the new metrics will support. | Approved metric definitions, privacy boundary, source queries, and user-facing decision supported by each report. | [STATUS backlog](STATUS.md#backlog) |

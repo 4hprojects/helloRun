@@ -37,13 +37,17 @@
       root.querySelector('[data-slide-status]').textContent = `Card ${index + 1} of ${slides.length}`;
       root.querySelector('[data-slide-back]').disabled = index === 0;
       root.querySelector('[data-slide-next]').disabled = index === slides.length - 1;
-      if (focus) slides[index].focus();
+      root.querySelectorAll('[data-slide-jump]').forEach(button => {
+        if (Number(button.dataset.slideJump) === index) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+      });
+      if (focus) slides[index].focus({ preventScroll: true });
       if (index === slides.length - 1 && window.HelloRunPrivacy?.analytics) fetch('/api/year-in-motion/events', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': root.dataset.csrf || '' }, body: JSON.stringify({ event: 'recap_completed' }) }).catch(() => {});
     };
     root.querySelector('[data-slide-back]').addEventListener('click', () => show(index - 1));
     root.querySelector('[data-slide-next]').addEventListener('click', () => show(index + 1));
     root.querySelector('[data-slide-replay]').addEventListener('click', () => show(0));
-    root.addEventListener('keydown', (event) => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); show(index + (event.key === 'ArrowRight' ? 1 : -1)); } });
+    root.querySelectorAll('[data-slide-jump]').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.slideJump))));
+    root.addEventListener('keydown', (event) => { if (event.target.closest?.('dialog, input, textarea, select, [contenteditable=true]') || event.altKey || event.ctrlKey || event.metaKey) return; if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); show(index + (event.key === 'ArrowRight' ? 1 : -1)); } });
     show(0, false);
   }
 })();

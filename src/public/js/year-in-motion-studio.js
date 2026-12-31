@@ -13,6 +13,16 @@
   let previewSettings;
   let sequence = 0;
   let previewTimer;
+  const metricInputs = [...form.querySelectorAll('[name=metrics]')];
+  const unavailableMetrics = new Set(metricInputs.filter(input => input.disabled));
+  const updateMetricLimit = () => {
+    const count = metricInputs.filter(input => input.checked && !unavailableMetrics.has(input)).length;
+    const label = root.querySelector('[data-metric-count]');
+    if (label) label.textContent = `${count} of 6 metrics selected`;
+    metricInputs.forEach(input => { input.disabled = unavailableMetrics.has(input) || count >= 6 && !input.checked; });
+  };
+  metricInputs.forEach(input => input.addEventListener('change', updateMetricLimit));
+  updateMetricLimit();
   const settings = () => { const data = new FormData(form); return { template: data.get('template'), theme: data.get('theme'), size: data.get('size'), alias: data.get('alias'), showName: data.get('showName') === 'on', metrics: data.getAll('metrics') }; };
   const invalidate = () => { currentBlob = null; previewSettings = null; download.disabled = true; share.disabled = true; };
   async function request(operation, method, body, image = false) {

@@ -1,5 +1,10 @@
 # Decision log
 
+December 31 personalized recap: [adaptive chapters and highlight sharing](personalized-recap.md)
+are implemented and locally verified under `yim-1.3.0`, pending deployment.
+That record supersedes older fixed-recap, Studio-only share and campaign-gated
+private-entry descriptions in the dated sections below.
+
 HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 
 | ID | Decision | Status / rationale |
@@ -10,7 +15,7 @@ HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 | D04 | QR promotional campaign and customizable graphic | Agreed |
 | D05 | Provider connected Strava excluded from recap | Verified README and current provider terms |
 | D06 | 2027K event remains independent | Agreed |
-| D07 | Exact endpoints, export dimensions, retention and storage design | Proposed defaults, reconcile at Phase 0 |
+| D07 | Exact endpoints, export dimensions, retention and storage design | Historical proposal; implementation reconciled in D25 and implementation-matrix.md |
 | D08 | No hosted public personal data in baseline unless explicitly approved | Conservative implementation default |
 | D09 | Node >=22 and existing rendering/QR libs | Verified package.json |
 | D10 | 2026-12-24: additive identity references, explicit provenance, date-only preservation, direct PNG bytes | Reconciled against main f377c0c; see reconciliation.md |
@@ -28,4 +33,10 @@ HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 | D22 | 2026-12-28: bound stalled Redis commands to one second and renew each worker claim from current time | Real paused-Redis HTTP test passes; fake-clock regression proves every batch claim receives a fresh 60-second lease. |
 | D23 | 2026-12-28: preserve strict process ownership during local AT-SPI inspection | Host bus isolation failed; stop before traversing unowned applications. Record blocked, retain automated accessibility evidence and require human usability assessment before activation. |
 | D24 | 2026-12-28: owner approved merge with switches off after automated gates pass | Physical Safari and human screen-reader checks are deferred to activation, not waived. Production collection/index writes, policy/retention and activation still require separate approval. CI green on b412fc2; approval record introduces no runtime changes. |
+| D25 | 2026-12-30: document actual contracts and deferred proposals | Direct PNG bytes, four fixed sizes, no persisted AnnualSummary/ShareArtifact, no-store public HTML, seven-day attribution and 30-day event expiry are implemented choices. Policy approval for telemetry remains O03. See implementation-matrix.md; no new API or schema change. |
+| D26 | 2026-12-30: reconcile owner approvals and production evidence | Owner confirmed device/screen-reader checks December 29, authorized activation December 30 and reported environment update/deployment. Public availability is verified; exact release SHA and authenticated acceptance are not. Earlier merge-only approval statements are historical. |
+| D27 | 2026-12-30: reconcile documentation without operational mutations | Scope is documentation and audit findings only. Preserve original evidence; distinguish implementation, production proof, access blockers and deferred scope. No runtime/flag/database changes or new provider-policy approval accompany this task. |
+
+| D28 | 2026-12-31: owner selected separate running and walking totals, with both in the yearly recap | Preserve running pace/goal semantics, deduplicate walks with the same provenance rules, support walking-only summaries and validate badges individually with confirmed/partial labels. Policy yim-1.2.0; no schema or authority-data changes. Deployment pending. |
+
 Append decisions: ID, date, options compared, final choice, rationale, tests/impact, owner action if required. Do not silently change approved scope.

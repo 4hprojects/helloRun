@@ -4,7 +4,7 @@ const { createHash } = require('node:crypto');
 const { Schema } = require('mongoose');
 const { isConnectedProviderSource } = require('../services/provider-policy.service');
 
-const POLICY_VERSION = 'yim-1.1.0';
+const POLICY_VERSION = 'yim-1.3.0';
 const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function legacyIdentityId(row) {
   if (!row.submissionAttemptId) return '';

@@ -1,34 +1,47 @@
 # HelloRun Current Status
 
+December 31: [Year in Motion personalized recap and highlight sharing](plans/year-in-motion/personalized-recap.md)
+are implemented and locally verified (`yim-1.3.0`), pending a known-SHA HelloDeploy
+release and authenticated production smoke tests. Existing historical evidence remains dated.
+
 **Source of truth for delivery status**
 
-**Last reconciled:** December 29, 2026
+**Last reconciled:** December 30, 2026
 
-**Evidence window:** repository evidence through documentation PR #45, plus
-read-only public, MongoDB, and PostgreSQL evidence observed November 15, 2026.
-The deployment target SHA must be captured from `origin/main` at the production
-window. Backup, feature-flag, administrator, authenticated browser, and
-second-operator evidence was not accessed.
+**Evidence window:** historical repository and November 15 production evidence,
+plus dated feature-specific updates below. The December 30 Year in Motion attempt
+includes public probes, production MongoDB settings/index inventory and backup
+work. Authenticated deployment/runner and second-operator evidence remain absent.
 
-Year in Motion repository evidence was added December 24, 2026 on a focused
-development branch. Dashboard, recap, private Studio/PNG export, annual goals,
-first-party identity/provenance, consent-aware campaigns and operator controls are
-implemented with switches off by default. Local synthetic browser, migration,
-security and performance evidence is available in the
-[review package](plans/year-in-motion/evidence/README.md). Owner approved isolated local rehearsal because no remote staging exists. Real local
-PostgreSQL award/audit, Redis, binary backup/restore and 51 automated browser
-scenarios pass. Physical Safari and human screen-reader checks remain unavailable.
-Production migration, manual activation checks and activation remain owner gates
-under YIM-01; 3,037 units, 580 general integrations, 48 OCR integrations and 61 smoke checks
-pass. Owner approved merge with all switches off after automated gates pass.
-Physical Safari and human screen-reader checks remain required before activation;
-production-data and activation approvals remain separate.
+A December 31 Year in Motion correction is implemented but not deployed:
+[separate walking totals and individually validated badge counts](plans/year-in-motion/activity-coverage-fix.md).
+It preserves running pace/goal semantics and labels partial badge coverage.
+The 43 focused units and 18 isolated feature integrations pass. This is separate
+from the live December 30 state below; no production activity or awards changed.
 
-A runner-dashboard announcement card for the year summary, and a production index script for
-Year in Motion, are repository-complete but not deployed (December 29). Owner confirmed on December 29 that
-the physical Safari and screen-reader checks are done and approved activation. Year in Motion is
-still not activated; the owner steps are in the
-[operational runbook](plans/year-in-motion/operational-runbook.md).
+Year in Motion is implemented and enabled in production following the owner's
+December 30 environment update/deployment. The owner confirmed physical Safari
+and screen-reader checks December 29. December 30 public health/readiness and
+results-CTA checks pass; required feature collections/indexes, including telemetry
+TTL options, are present. A private logical backup has checksum/gzip integrity
+proof, but no full compatible production-archive restore. Authenticated runner
+results, recap, export and empty/incomplete behavior remain unverified. The served
+commit is still `unknown`, and Render backup identity/alignment is unavailable.
+
+The 10:32 PM Asia/Manila read-only snapshot finds all four stored switches on
+(version 1). Campaign/analytics must be turned off through audited controls to
+match the approved feature/export-only rollout; policy review is separate. The
+announcement ledger reports 30 sent, 279 pending and two suppressed, which are
+application states rather than confirmed inbox deliveries. Snapshot counts are
+not a permanent queue size or adoption metric.
+
+The feature documentation, actual contracts, runner guide and implementation
+matrix are reconciled. Earlier full-test counts remain tied to their original
+revisions; the unchanged-source 35-test focused result is reused. Remaining
+acceptance and candidate improvements belong to YIM-01 with shared OPS-01/OPS-03
+dependencies. See the [feature overview](plans/year-in-motion/00-README.md),
+[activation evidence](plans/year-in-motion/production-activation.md) and
+[improvement acceptance details](plans/year-in-motion/improvements.md).
 
 The homepage hero leaderboard is a carousel of active and upcoming public events. It was
 deployed December 28, 2026, and the signed-out live check passed at desktop and mobile

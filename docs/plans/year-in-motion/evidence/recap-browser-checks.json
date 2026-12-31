@@ -1,0 +1,561 @@
+{
+  "checks": [
+    {
+      "view": "dashboard",
+      "width": 320,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 320
+    },
+    {
+      "view": "dashboard",
+      "width": 390,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 390
+    },
+    {
+      "view": "dashboard",
+      "width": 768,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 768
+    },
+    {
+      "view": "dashboard",
+      "width": 1440,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 1440
+    },
+    {
+      "view": "dashboard",
+      "width": 320,
+      "zoom": 2,
+      "label": "initial",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 1,
+      "label": "intro",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 1,
+      "label": "walking",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 1,
+      "label": "running",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 1,
+      "label": "rhythm",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 1,
+      "label": "highlights",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 1,
+      "label": "achievements",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 1,
+      "label": "goal",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 1,
+      "label": "closing",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 1,
+      "label": "share-sheet",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 390,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 390
+    },
+    {
+      "view": "recap",
+      "width": 390,
+      "zoom": 1,
+      "label": "intro",
+      "scrollWidth": 390
+    },
+    {
+      "view": "recap",
+      "width": 390,
+      "zoom": 1,
+      "label": "walking",
+      "scrollWidth": 390
+    },
+    {
+      "view": "recap",
+      "width": 390,
+      "zoom": 1,
+      "label": "running",
+      "scrollWidth": 390
+    },
+    {
+      "view": "recap",
+      "width": 390,
+      "zoom": 1,
+      "label": "rhythm",
+      "scrollWidth": 390
+    },
+    {
+      "view": "recap",
+      "width": 390,
+      "zoom": 1,
+      "label": "highlights",
+      "scrollWidth": 390
+    },
+    {
+      "view": "recap",
+      "width": 390,
+      "zoom": 1,
+      "label": "achievements",
+      "scrollWidth": 390
+    },
+    {
+      "view": "recap",
+      "width": 390,
+      "zoom": 1,
+      "label": "goal",
+      "scrollWidth": 390
+    },
+    {
+      "view": "recap",
+      "width": 390,
+      "zoom": 1,
+      "label": "closing",
+      "scrollWidth": 390
+    },
+    {
+      "view": "recap",
+      "width": 768,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 768
+    },
+    {
+      "view": "recap",
+      "width": 768,
+      "zoom": 1,
+      "label": "intro",
+      "scrollWidth": 768
+    },
+    {
+      "view": "recap",
+      "width": 768,
+      "zoom": 1,
+      "label": "walking",
+      "scrollWidth": 768
+    },
+    {
+      "view": "recap",
+      "width": 768,
+      "zoom": 1,
+      "label": "running",
+      "scrollWidth": 768
+    },
+    {
+      "view": "recap",
+      "width": 768,
+      "zoom": 1,
+      "label": "rhythm",
+      "scrollWidth": 768
+    },
+    {
+      "view": "recap",
+      "width": 768,
+      "zoom": 1,
+      "label": "highlights",
+      "scrollWidth": 768
+    },
+    {
+      "view": "recap",
+      "width": 768,
+      "zoom": 1,
+      "label": "achievements",
+      "scrollWidth": 768
+    },
+    {
+      "view": "recap",
+      "width": 768,
+      "zoom": 1,
+      "label": "goal",
+      "scrollWidth": 768
+    },
+    {
+      "view": "recap",
+      "width": 768,
+      "zoom": 1,
+      "label": "closing",
+      "scrollWidth": 768
+    },
+    {
+      "view": "recap",
+      "width": 1440,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 1440
+    },
+    {
+      "view": "recap",
+      "width": 1440,
+      "zoom": 1,
+      "label": "intro",
+      "scrollWidth": 1440
+    },
+    {
+      "view": "recap",
+      "width": 1440,
+      "zoom": 1,
+      "label": "walking",
+      "scrollWidth": 1440
+    },
+    {
+      "view": "recap",
+      "width": 1440,
+      "zoom": 1,
+      "label": "running",
+      "scrollWidth": 1440
+    },
+    {
+      "view": "recap",
+      "width": 1440,
+      "zoom": 1,
+      "label": "rhythm",
+      "scrollWidth": 1440
+    },
+    {
+      "view": "recap",
+      "width": 1440,
+      "zoom": 1,
+      "label": "highlights",
+      "scrollWidth": 1440
+    },
+    {
+      "view": "recap",
+      "width": 1440,
+      "zoom": 1,
+      "label": "achievements",
+      "scrollWidth": 1440
+    },
+    {
+      "view": "recap",
+      "width": 1440,
+      "zoom": 1,
+      "label": "goal",
+      "scrollWidth": 1440
+    },
+    {
+      "view": "recap",
+      "width": 1440,
+      "zoom": 1,
+      "label": "closing",
+      "scrollWidth": 1440
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 2,
+      "label": "initial",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 2,
+      "label": "intro",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 2,
+      "label": "walking",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 2,
+      "label": "running",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 2,
+      "label": "rhythm",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 2,
+      "label": "highlights",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 2,
+      "label": "achievements",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 2,
+      "label": "goal",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 2,
+      "label": "closing",
+      "scrollWidth": 320
+    },
+    {
+      "view": "recap",
+      "width": 320,
+      "zoom": 2,
+      "label": "share-sheet-200",
+      "scrollWidth": 320
+    },
+    {
+      "view": "studio",
+      "width": 320,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 320
+    },
+    {
+      "view": "studio",
+      "width": 390,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 390
+    },
+    {
+      "view": "studio",
+      "width": 768,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 768
+    },
+    {
+      "view": "studio",
+      "width": 1440,
+      "zoom": 1,
+      "label": "initial",
+      "scrollWidth": 1440
+    },
+    {
+      "view": "studio",
+      "width": 320,
+      "zoom": 2,
+      "label": "initial",
+      "scrollWidth": 320
+    }
+  ],
+  "qrChecks": [
+    {
+      "card": "overview",
+      "size": "square",
+      "scale": 1
+    },
+    {
+      "card": "overview",
+      "size": "square",
+      "scale": 0.75
+    },
+    {
+      "card": "overview",
+      "size": "story",
+      "scale": 1
+    },
+    {
+      "card": "overview",
+      "size": "story",
+      "scale": 0.75
+    },
+    {
+      "card": "running",
+      "size": "square",
+      "scale": 1
+    },
+    {
+      "card": "running",
+      "size": "square",
+      "scale": 0.75
+    },
+    {
+      "card": "running",
+      "size": "story",
+      "scale": 1
+    },
+    {
+      "card": "running",
+      "size": "story",
+      "scale": 0.75
+    },
+    {
+      "card": "walking",
+      "size": "square",
+      "scale": 1
+    },
+    {
+      "card": "walking",
+      "size": "square",
+      "scale": 0.75
+    },
+    {
+      "card": "walking",
+      "size": "story",
+      "scale": 1
+    },
+    {
+      "card": "walking",
+      "size": "story",
+      "scale": 0.75
+    },
+    {
+      "card": "rhythm",
+      "size": "square",
+      "scale": 1
+    },
+    {
+      "card": "rhythm",
+      "size": "square",
+      "scale": 0.75
+    },
+    {
+      "card": "rhythm",
+      "size": "story",
+      "scale": 1
+    },
+    {
+      "card": "rhythm",
+      "size": "story",
+      "scale": 0.75
+    },
+    {
+      "card": "highlights",
+      "size": "square",
+      "scale": 1
+    },
+    {
+      "card": "highlights",
+      "size": "square",
+      "scale": 0.75
+    },
+    {
+      "card": "highlights",
+      "size": "story",
+      "scale": 1
+    },
+    {
+      "card": "highlights",
+      "size": "story",
+      "scale": 0.75
+    },
+    {
+      "card": "achievements",
+      "size": "square",
+      "scale": 1
+    },
+    {
+      "card": "achievements",
+      "size": "square",
+      "scale": 0.75
+    },
+    {
+      "card": "achievements",
+      "size": "story",
+      "scale": 1
+    },
+    {
+      "card": "achievements",
+      "size": "story",
+      "scale": 0.75
+    },
+    {
+      "card": "goal",
+      "size": "square",
+      "scale": 1
+    },
+    {
+      "card": "goal",
+      "size": "square",
+      "scale": 0.75
+    },
+    {
+      "card": "goal",
+      "size": "story",
+      "scale": 1
+    },
+    {
+      "card": "goal",
+      "size": "story",
+      "scale": 0.75
+    }
+  ],
+  "synthetic": true,
+  "date": "2026-12-31",
+  "policyVersion": "yim-1.3.0",
+  "node": "22.23.1",
+  "scope": "Loopback Chromium fixtures; not authenticated production acceptance.",
+  "interactions": [
+    "manual chapter selection and keyboard",
+    "replay",
+    "dialog focus trap, Escape and focus restoration",
+    "reduced motion",
+    "native-share cancellation mock",
+    "download fallback",
+    "quota failure disables download",
+    "Studio six-metric cap and unlock"
+  ],
+  "qrDestination": "https://hellorun.online/year-in-motion"
+}

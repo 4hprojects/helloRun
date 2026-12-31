@@ -7,8 +7,9 @@ const { aggregateYear } = require('./year-in-motion-aggregate.service');
 const { getRedisClient } = require('../config/redis');
 const { hash, POLICY_VERSION } = require('../utils/year-in-motion-identity');
 const { normalizeTimeZone, BUSINESS_TIME_ZONE } = require('../utils/timezone');
+const { buildRecapStory } = require('./year-in-motion-story.service');
 const { canUseRunnerWorkspace } = require('../utils/workspace');
-const METRICS = Object.freeze({ runs: 'Total runs', averageDistanceMeters: 'Average distance', paceSecondsPerKm: 'Average elapsed pace', averageTimeSeconds: 'Average elapsed time', activeDays: 'Active days', activeMonths: 'Active months', completedEvents: 'Events completed', badges: 'Badges earned' });
+const METRICS = Object.freeze({ runs: 'Total runs', walkingDistanceMeters: 'Walking distance', walks: 'Total walks', averageDistanceMeters: 'Average distance', paceSecondsPerKm: 'Average elapsed pace', averageTimeSeconds: 'Average elapsed time', activeDays: 'Running active days', activeMonths: 'Running active months', completedEvents: 'Events completed', badges: 'Badges earned' });
 const SIZES = Object.freeze({ square: [1080, 1080], portrait: [1080, 1350], story: [1080, 1920], landscape: [1200, 630] });
 const health = { reads: 0, cacheHits: 0, failures: 0, lastComputeMs: null, renders: 0, renderFailures: 0, lastRenderMs: null };
 function fail(message, status = 400) { const error = new Error(message); error.status = status; return error; }
@@ -70,9 +71,11 @@ async function getSummary(owner, requestedYear, dependencies = {}) {
     }
     const goal = await Goal.findOne({ runnerId: owner, year }).lean();
     health.lastComputeMs = Date.now() - started;
-    return { ...summary, asOf: new Date().toISOString(), period: year === currentYear(timezone) ? 'Year to date' : 'Full calendar year',
+    const result = { ...summary, asOf: new Date().toISOString(), period: year === currentYear(timezone) ? 'Year to date' : 'Full calendar year',
       goal: { targetMeters: goal?.targetMeters ?? null, version: goal?.version || 0 },
       allowedActions: { ...summary.allowedActions }, user };
+    result.recap = buildRecapStory(result);
+    return result;
   } catch (error) { health.failures += 1; throw error; }
 }
 function publicSummary(summary) {
@@ -85,7 +88,7 @@ function normalizeDesign(input = {}) {
   if (!SIZES[input.size || 'square']) throw fail('Choose a supported image size.');
   const alias = String(input.alias || '').normalize('NFC').trim();
   if (alias.length > 60 || /[<>\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(alias)) throw fail('Use a plain-text name of at most 60 characters.');
-  const metrics = input.metrics === undefined ? ['runs', 'averageDistanceMeters', 'activeDays', 'activeMonths', 'completedEvents', 'badges'] : input.metrics;
+  const metrics = input.metrics === undefined ? ['runs', 'walkingDistanceMeters', 'walks', 'activeDays', 'completedEvents', 'badges'] : input.metrics;
   if (!Array.isArray(metrics) || metrics.length > 6 || new Set(metrics).size !== metrics.length || metrics.some((key) => !Object.hasOwn(METRICS, key))) throw fail('Choose up to six supported metrics.');
   return { template: input.template || 'track', theme: input.theme || 'cream', size: input.size || 'square', alias, showName: input.showName === true, metrics };
 }
@@ -103,4 +106,4 @@ function validateGoal(value) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0.1 || value > 100000 || Math.abs(value * 1000 - Math.round(value * 1000)) > 1e-6) throw fail('Choose 0.1–100,000 km with up to three decimal places.');
   return Math.round(value * 1000);
 }
-module.exports = { getSettings, operatorEnabled, getSummary, publicSummary, runner, currentYear, validateYear, normalizeDesign, saveVersioned, validateGoal, removeOwnedData, fail, METRICS, SIZES, health, Goal, Design, Settings };
+module.exports = { buildRecapStory, getSettings, operatorEnabled, getSummary, publicSummary, runner, currentYear, validateYear, normalizeDesign, saveVersioned, validateGoal, removeOwnedData, fail, METRICS, SIZES, health, Goal, Design, Settings };

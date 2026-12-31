@@ -1,22 +1,52 @@
 # Implementation progress tracker
 
+December 31 personalized recap: [adaptive chapters and highlight sharing](personalized-recap.md)
+are implemented and locally verified under `yim-1.3.0`, pending deployment.
+That record supersedes older fixed-recap, Studio-only share and campaign-gated
+private-entry descriptions in the dated sections below.
+
+December 31: [walking and badge correction](activity-coverage-fix.md) implemented;
+43 focused units and 18 isolated feature integrations pass. Production rollout
+remains pending; the December 30 implementation table below describes the original baseline.
+
+
+## December 31 personalized release
+
+Repository implementation and focused/browser verification pass; see
+[contracts and release gate](personalized-recap.md). The reviewed branch integrates
+`origin/main` at `f52c6428`; runtime review revision is `b16f2b58` and the PR is
+[#217](https://github.com/4hprojects/helloRun/pull/217). Documentation-only follow-ups
+may advance the PR head without changing the tested feature runtime.
+All 52 focused units and 20 isolated feature integrations pass. Browser and QR
+results are recorded separately. Deployment and authenticated acceptance are
+assigned to the owner for manual HelloDeploy deployment; no release ID/activation
+time is claimed. Final integrated full units pass 3,534/3,534, zero skips.
+Repository CI passes on `a6fac0d1`; subsequent edits update this handoff only.
+
+## Historical December 30 baseline
+
 HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 
-Status: implementation started on 2026-12-24. Canonical owner: ROADMAP YIM-01.
-| Phase | State | Evidence / commit | Gate / blocker |
+Status: **Implemented; production/live verification pending**. Reconciled December 30, 2026.
+Canonical owner: ROADMAP YIM-01. [Capability mapping](implementation-matrix.md) and
+[production evidence](production-activation.md) distinguish implementation from live acceptance.
+
+| Phase | State | Evidence / commit | Remaining boundary |
 |---|---|---|---|
-| 0 Audit | passed | reconciliation.md; Node 22: 2,722 unit and 551 isolated integration tests pass | Owner accepted isolated local rehearsal; no remote staging exists |
-| 1 Foundation | passed | 2026-12-24: aggregate fixtures; isolated adapter and migration dry-run/apply/rerun proof | Production migration requires owner approval |
-| 2 Dashboard | passed | 2026-12-27: owner-only API/history; Chromium and Firefox exact 320–1440px and 200% text checks pass | WebKit, native zoom and automated accessibility pass; human/device activation checks remain |
-| 3 Recap | passed | 2026-12-27: shared revision; native keyboard checks in both browser engines; replay and reduced motion pass | No autoplay; local three-engine keyboard/reduced-motion evidence |
-| 4 Studio/export | passed | 2026-12-27: live preview, fixed PNG dimensions, privacy projection, text-fit renderer and eight independent QR decodes pass | Existing licensed assets reviewed locally; owner may review brand copy |
-| 5 Goals/achievements | passed | 2026-12-24: owner/version/CSRF/concurrency and independent 2027K tests; dual-target completion date fixture | Real local PostgreSQL earned/revoked award parity passes |
-| 6 Campaign | passed | 2026-12-27: real signup persistence/rejection/retry proof; consent-off, expiry and outage fixtures pass | Retention and activation approval required |
-| 7 Hardening | passed | 2026-12-27: 17 isolated feature integration tests and 22 focused units pass; ownership, CSRF, versions, leases, quotas, deletion and PWA exclusion | Real local PostgreSQL audit/awards and Redis interoperability pass; production remains gated |
-| 8 Review readiness | passed | 2026-12-28: 3,037 units, 580 general integrations, 48 dedicated OCR integrations, 61 smoke checks, 14 real-store checks, 51 browser scenarios and eight QR decodes pass; CI green on b412fc2 | Automated local rehearsal complete. Owner approved merge with switches off after automated gates pass; unavailable physical Safari/human screen-reader checks remain required before activation |
+| 0 Audit | passed | Original audit and reconciled main merges recorded below | Historical baseline SHAs are not the served commit |
+| 1 Foundation | passed | Synthetic aggregation, additive migration/rerun and source-identity tests | Production index inventory now reports nothing to do; no production backfill performed |
+| 2 Dashboard | passed | Local browser, empty-state, ownership and year-history evidence | Authenticated production results unverified; owner reported physical-device checks complete December 29 |
+| 3 Recap | passed | Local keyboard, replay, parity and reduced-motion evidence | Authenticated production recap unverified |
+| 4 Studio/export | passed | Four formats, shared renderer, privacy and eight QR decodes | Authenticated production preview/download/share fallback unverified |
+| 5 Goals/achievements | passed | Local version/CSRF/ownership, independent event progress and real-store award tests | Authenticated production goal/award acceptance unverified |
+| 6 Campaign | passed | Local signup/consent/expiry/outage fixtures | Policy review remains O03; live campaign/analytics switches differ from approved rollout |
+| 7 Hardening | passed | Historical isolated integration, quota, cleanup, cache, audit and lease proof | Production capacity is not established by local measurements |
+| 8 Review readiness | passed | December 28 rehearsal and recorded owner-approved merge | Owner confirmed manual checks December 29 and authorized activation; old merge-only gates are superseded |
+| Production acceptance | in progress | Owner deployment and public CTA/health verified December 30; index inventory and private backup completed | Correct campaign/analytics switches; verify authenticated flows, exact release identity, compatible restore and backup origin |
+
 Allowed states: not started, in progress, blocked, failed, passed. A passing gate requires actual evidence. Record date, tests, failures, next phase and commit hash per update.
 
-## Phase 8 continuation — December 28, 2026
+## Historical phase 8 continuation — December 28, 2026
 
 Owner confirmed no remote staging exists and approved isolated local rehearsal.
 Commits `5b14e05`, `47ee501`, `94926c7` add outage/lease/production-DDL fixes,

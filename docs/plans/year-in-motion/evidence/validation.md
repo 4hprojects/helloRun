@@ -1,5 +1,83 @@
 # Verification record
 
+December 31: [personalized recap release and current evidence](../personalized-recap.md)
+supersede earlier fixed-story/share contracts. Historical test records below retain
+their original tested revisions. Deployment remains pending.
+
+## December 31 personalized recap proof
+
+Final integrated runtime `b16f2b58`: **3,534 unit tests passed**, zero failures or
+skips. Subsequent edits change documentation only. Repository CI
+[52876521217](https://github.com/4hprojects/helloRun/actions/runs/52876521217)
+passes on `a6fac0d100f55e6b2c76c67ef488f505f250d911`. The owner will deploy manually;
+production access is not required for the completed coding/verification task.
+Deployment and authenticated production smoke remain owner actions.
+
+Policy `yim-1.3.0`; implementation and access limits are recorded in
+[personalized recap](../personalized-recap.md). Node 22.23.1: final 52 focused
+units pass with zero failures/skips. The earlier full DB-free invocation passed
+3,479 units before the final local-artwork conversion, extra artwork regression
+and post-render eligibility guard; those later edits have focused proof.
+Twenty isolated feature integrations pass, zero failures/skips, against dedicated
+loopback MongoDB on port 27018 with PostgreSQL/Redis disabled. Chromium passes
+57 layout/chapter/sheet checks plus keyboard, focus, cancellation, downloads,
+quota errors, reduced motion and Studio metric cap. Fourteen highlight PNGs
+produce 28 independent QR decodes at full size and 75% scale.
+The synthetic [browser record](recap-browser-checks.json) contains no real runner data.
+No production authenticated smoke or new release activation is claimed.
+
+Commands used explicit `NODE_ENV=test`, `DOTENV_CONFIG_PATH=/dev/null`, empty
+`DATABASE_URL`/`REDIS_URL` and test-only session secret. Unit commands:
+`node --test tests/year-in-motion-*.unit.test.js` and `npm run test:unit`.
+Integrations use `node src/scripts/run-test-group.js tests/year-in-motion.integration.test.js`
+with the guarded loopback database. Temporary Chromium/independent-decoder tooling
+changed no dependency manifest or lockfile. PNG review found missing embedded
+WebP artwork; conversion to PNG fixes it. Mobile chapter label overflow was
+found and corrected before the final browser pass. Existing historical records
+below are preserved.
+
+## December 31 walking and badge regression proof
+
+See the [coverage correction record](../activity-coverage-fix.md) for behavior,
+compatibility and pending deployment. Node 22.23.1: 43 focused units and 18 isolated
+MongoDB feature integrations pass, zero failures/skips. Nine synthetic Chromium
+layout/preview scenarios pass, including 320px at 200% text. Four fixed PNGs render;
+syntax, non-rewriting format, documentation/link and diff checks pass. The initial
+regression fixtures failed before correction. No production records were used as
+test fixtures or modified; a separate authorized read-only diagnostic is not
+represented as deployed HTTP acceptance. Earlier results below remain historical.
+
+
+## Current evidence boundary — December 30, 2026
+
+The commands and counts below preserve their original tested revisions and dates.
+The December 28 full rehearsal was not rerun for documentation changes. The later
+35-test focused unit run on checkout `33fd3c26` passed with zero failures/skips;
+feature source/tests have not changed since that invocation, so its result is reused.
+The full command used explicit `NODE_ENV=test`, unreachable loopback MongoDB,
+empty `DATABASE_URL`/`REDIS_URL` and Node 22.23.1. No implicit production `.env`
+was used for tests.
+
+The owner reported manual Safari/screen-reader checks complete December 29 and
+updated/deployed the production environment December 30. See the separate
+[activation record](../production-activation.md) for public probes, read-only
+settings/index/queue snapshots, backup limitations and unverified authenticated
+flows. The earlier AT-SPI block and merge-only approval are retained as history,
+not current manual-check or activation blockers. Exact served SHA remains unknown.
+
+## Documentation reconciliation checks — December 30, 2026
+
+`npm run docs:check` on Node 22.23.1 passes across 719 Markdown files, including
+one H1, balanced fences, heading progression and relative-link existence.
+`git diff --check` passes. A focused review maps all 24 numbered specifications
+to implementation notes and confirms that historical requirements/artifacts remain
+present. No source, test, dependency or runtime-consumed policy files are changed.
+No application regression was rerun for this documentation-only task; unchanged
+feature test evidence is identified above instead of reported as a fresh pass.
+
+## Historical December 27 and 28 test record
+
+
 Reconciled December 27, 2026. ROADMAP owner: YIM-01. Review base:
 `be542fdf2dd744d0ca19269a3816a679b91f97e5` (integrated in `fe14891`).
 Production/live verification remains an owner gate.

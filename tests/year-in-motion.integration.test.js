@@ -329,3 +329,67 @@ test('account cleanup removes only the selected owner goals, designs and derived
   assert.equal(await Job.countDocuments({ runnerId: owner._id }), 0);
   assert.equal(await Goal.countDocuments({ runnerId: other._id }), 1);
 });
+
+test('real adapter and owner API retain running totals while counting duplicate walks once', async () => {
+  const first = oid(); const second = oid();
+  try {
+    await Activity.collection.insertMany([
+      baseRow(first, ids.first, 'walking-identity', { runType: 'walk', distanceKm: 3 }),
+      baseRow(second, ids.second, 'walking-identity', { eventId: ids.event2, runType: 'walk', distanceKm: 3 })
+    ]);
+    const result = await getSummary(owner._id, 2026);
+    assert.equal(result.metrics.distanceMeters, 14000);
+    assert.equal(result.metrics.runs, 2);
+    assert.equal(result.metrics.walkingDistanceMeters, 3000);
+    assert.equal(result.metrics.walks, 1);
+    assert.equal(result.months[5].walkingDistanceMeters, 3000);
+    const response = await request('/api/runner/year-in-motion/2026');
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).summary.metrics.walks, 1);
+    const preview = await request('/api/runner/year-in-motion/2026/preview', { method: 'POST', body: { revision: result.revision, settings: { metrics: ['walkingDistanceMeters', 'walks'] } } });
+    assert.equal(preview.status, 200);
+    assert.match(preview.headers.get('content-type'), /image\/png/);
+  } finally {
+    await Activity.collection.deleteMany({ _id: { $in: [first, second] } });
+  }
+});
+
+test('highlight exports validate recap and goal revisions, card availability and sizes', async () => {
+  await Goal.deleteMany({ runnerId: owner._id });
+  await Goal.create({ runnerId: owner._id, year: 2026, targetMeters: 100000, version: 1 });
+  try {
+    const s = await getSummary(owner._id, 2026);
+    const body = { revision: s.revision, recapRevision: s.recap.revision, card: 'overview', settings: { size: 'square' } };
+    assert.equal((await request('/api/runner/year-in-motion/2026/export', { method: 'POST', body: { ...body, recapRevision: 'stale' } })).status, 409);
+    for (const card of ['private-proof', 'walking']) assert.equal((await request('/api/runner/year-in-motion/2026/preview', { method: 'POST', body: { ...body, card } })).status, 400);
+    assert.equal((await request('/api/runner/year-in-motion/2026/preview', { method: 'POST', body: { ...body, settings: { size: 'landscape' } } })).status, 400);
+    const response = await request('/api/runner/year-in-motion/2026/export', { method: 'POST', body });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-disposition'), /2026-overview.png/);
+    await Goal.updateOne({ runnerId: owner._id, year: 2026 }, { $set: { targetMeters: 200000 }, $inc: { version: 1 } });
+    assert.equal((await getSummary(owner._id, 2026)).revision, s.revision);
+    assert.equal((await request('/api/runner/year-in-motion/2026/preview', { method: 'POST', body })).status, 409);
+  } finally { await Goal.deleteMany({ runnerId: owner._id }); }
+});
+test('campaign-off landing retains private entry and preserves the selected year through login', async () => {
+  await Settings.updateOne({ key: 'year-in-motion' }, { $set: { enabled: true, campaignEnabled: false, analyticsEnabled: false } });
+  try {
+    const landing = await fetch(`${server.baseUrl}/year-in-motion?year=2026`);
+    const html = await landing.text();
+    assert.equal(landing.status, 200);
+    assert.match(html, /Open my Year in Motion/);
+    assert.match(html, /\/year-in-motion\/open\?year=2026/);
+    assert.match(html, /run and walk/);
+    const open = await fetch(`${server.baseUrl}/year-in-motion/open?year=2026`, { redirect: 'manual' });
+    assert.equal(open.headers.get('location'), '/runner/year-in-motion?year=2026');
+    const signedOut = await fetch(`${server.baseUrl}/runner/year-in-motion?year=2026`, { redirect: 'manual' });
+    assert.equal(signedOut.headers.get('location'), '/login');
+    const cookie = signedOut.headers.get('set-cookie').split(';')[0];
+    const loginPage = await fetch(`${server.baseUrl}/login`, { headers: { Cookie: cookie } });
+    const loginHtml = await loginPage.text();
+    const csrf = /name="_csrf" value="([^"]+)"/.exec(loginHtml)?.[1];
+    const loginResponse = await fetch(`${server.baseUrl}/login`, { method: 'POST', redirect: 'manual', headers: { Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ email: owner.email, password, _csrf: csrf }) });
+    assert.equal(loginResponse.headers.get('location'), '/runner/year-in-motion?year=2026');
+    assert.equal((await fetch(`${server.baseUrl}/year-in-motion/open?year=https://invalid.example`, { redirect: 'manual' })).status, 400);
+  } finally { await Settings.updateOne({ key: 'year-in-motion' }, { $set: { campaignEnabled: true, analyticsEnabled: true } }); }
+});

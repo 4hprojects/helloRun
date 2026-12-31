@@ -1,6 +1,23 @@
 # Visual design and output formats
 
+December 31 personalized recap: [adaptive chapters and highlight sharing](personalized-recap.md)
+are implemented and locally verified under `yim-1.3.0`, pending deployment.
+That record supersedes older fixed-recap, Studio-only share and campaign-gated
+private-entry descriptions in the dated sections below.
+
 HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
+
+## Implementation reconciliation — December 30, 2026
+
+The four listed sizes are implemented defaults, not unresolved proposals. Rendering uses licensed local assets and vector text outlines. The supplied reference remains illustrative; templates render actual allowed metrics and never use its baked-in sample values.
+
+[Implementation source](../../../src/services/year-in-motion-renderer.service.js) · [Focused tests](../../../tests/year-in-motion-renderer.unit.test.js). See the [implementation matrix](implementation-matrix.md) for evidence
+boundaries and [current delivery status](../../STATUS.md) for live claims.
+
+## Original December 23 requirements
+
+The original requirements below are retained for traceability. They do not
+override the implementation reconciliation above or establish production proof.
 
 ![Illustrative design](assets/year-in-motion-design-reference.png)
 
