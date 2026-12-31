@@ -228,6 +228,34 @@ Run for the Mind 2027 (October 4 to 10) was published December 30, 2026 and is o
 registration. See
 [operations/run-for-the-mind](operations/run-for-the-mind/README.md) (REL-53).
 
+Miles Against Hunger 2027 (October 10 to 16) was published December 30, 2026 and is open for
+registration. See
+[operations/miles-against-hunger](operations/miles-against-hunger/README.md) (REL-54).
+
+Midnight Run 2027 (October 25 to 31) was published December 30, 2026 and is open for
+registration. See
+[operations/midnight-run](operations/midnight-run/README.md) (REL-55).
+
+November Active Quest 2027 was published December 30, 2026. Registration opens
+October 25, 2027. See
+[the release runbook](operations/active-quest/november-2027-release-runbook.md) (REL-56).
+
+Move for Health 2027 (November 8 to 14) was published December 31, 2026 and is open for
+registration. See
+[operations/move-for-health](operations/move-for-health/README.md) (REL-57).
+
+Katipunan Run 2027 (November 24 to 30) was published December 31, 2026 and is open for
+registration. See
+[operations/katipunan-run](operations/katipunan-run/README.md) (REL-58).
+
+December Active Quest 2027 was published December 31, 2026. Registration opens
+November 24, 2027. See
+[the release runbook](operations/active-quest/december-2027-release-runbook.md) (REL-59).
+
+Miles for a Cause 2027 (December 1 to 7) was published December 31, 2026 and is open for
+registration. See
+[operations/miles-for-a-cause](operations/miles-for-a-cause/README.md) (REL-60).
+
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).
 

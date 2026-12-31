@@ -1,6 +1,8 @@
 # December 2026 Changelog
 
-December 31: [Year in Motion personalized recap and highlight sharing](../plans/year-in-motion/personalized-recap.md)
+## December 31 — Year in Motion personalized recap
+
+[Year in Motion personalized recap and highlight sharing](../plans/year-in-motion/personalized-recap.md)
 are implemented and locally verified (`yim-1.3.0`), pending a known-SHA HelloDeploy
 release and authenticated production smoke tests. Existing historical evidence remains dated.
 
@@ -37,6 +39,33 @@ restore. See the [activation record](../plans/year-in-motion/production-activati
 This reconciliation changes documentation only; it does not deploy, change flags,
 write database records or treat reused historical tests as fresh production proof.
 
+## December 31 — Miles for a Cause 2027
+
+Added the content, artwork and publish command.
+
+## December 31 — December Active Quest 2027
+
+Added the Year-End Odyssey copy, artwork, badge art and publish command.
+
+## December 31 — Katipunan Run 2027
+
+Added the content, artwork and publish command.
+
+## December 31 — Move for Health 2027
+
+Added the content, artwork and publish command.
+
+## December 30 — November Active Quest 2027
+
+Added the Sunset Quest copy, artwork, badge art and publish command.
+
+## December 30 — Midnight Run 2027
+
+Added the content, artwork and publish command.
+
+## December 30 — Miles Against Hunger 2027
+
+Added the content, artwork and publish command.
 
 ## December 30 — Run for the Mind 2027
 

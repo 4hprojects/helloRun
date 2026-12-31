@@ -242,6 +242,8 @@
     "test:smoke": "npm run test:audit && node src/scripts/run-test-group.js tests/*.smoke.test.js",
     "event:create-february-active-quest": "node src/scripts/create-february-active-quest.js",
     "event:create-march-active-quest": "node src/scripts/create-march-active-quest.js",
+    "event:create-december-active-quest": "node src/scripts/create-december-active-quest.js",
+    "event:create-november-active-quest": "node src/scripts/create-november-active-quest.js",
     "event:create-october-active-quest": "node src/scripts/create-october-active-quest.js",
     "event:create-september-active-quest": "node src/scripts/create-september-active-quest.js",
     "event:create-august-active-quest": "node src/scripts/create-august-active-quest.js",
@@ -279,7 +281,12 @@
     "event:create-explore-the-world-run": "node src/scripts/create-explore-the-world-run.js",
     "event:create-southeast-asia-unity-run": "node src/scripts/create-southeast-asia-unity-run.js",
     "event:create-miles-for-teachers": "node src/scripts/create-miles-for-teachers.js",
-    "event:create-run-for-the-mind": "node src/scripts/create-run-for-the-mind.js"
+    "event:create-run-for-the-mind": "node src/scripts/create-run-for-the-mind.js",
+    "event:create-miles-against-hunger": "node src/scripts/create-miles-against-hunger.js",
+    "event:create-midnight-run": "node src/scripts/create-midnight-run.js",
+    "event:create-move-for-health": "node src/scripts/create-move-for-health.js",
+    "event:create-katipunan-run": "node src/scripts/create-katipunan-run.js",
+    "event:create-miles-for-a-cause": "node src/scripts/create-miles-for-a-cause.js"
   },
   "keywords": [
     "running",

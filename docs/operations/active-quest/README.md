@@ -38,3 +38,9 @@ September publication steps are in the
 
 October publication steps are in the
 [`October 2027 release runbook`](october-2027-release-runbook.md).
+
+November publication steps are in the
+[`November 2027 release runbook`](november-2027-release-runbook.md).
+
+December publication steps are in the
+[`December 2027 release runbook`](december-2027-release-runbook.md).
