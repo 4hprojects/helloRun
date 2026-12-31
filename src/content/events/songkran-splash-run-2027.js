@@ -4,8 +4,8 @@ const { buildAccumulatedChallengePayload } = require('./accumulated-challenge-pa
  * Songkran Splash Run 2027: a free virtual distance challenge. An independent HelloRun event with no official
  * affiliation.
  *
- * HOLD: no official 2027 festival schedule was found. The dates below are provisional, in
- * Asia/Manila, and the event is created as a private draft only.
+ * No 2027 festival schedule was found, so the dates are HelloRun's own (owner decision,
+ * December 31, 2026), in Asia/Manila.
  */
 
 const TITLE = "Songkran Splash Run 2027";
@@ -36,7 +36,7 @@ const DETAILS = `
 
 Songkran is Thailand's traditional New Year, celebrated every year in mid-April. Water is part of how many people mark a fresh start. [Read about Songkran](https://en.wikipedia.org/wiki/Songkran_(Thailand)).
 
-The dates on this draft are provisional until the 2027 festival schedule is confirmed.
+The dates below are HelloRun's own challenge dates, set around mid-April. They are not an official festival schedule.
 
 Songkran Splash Run 2027 is HelloRun's own 7-day virtual challenge: set a distance and reach it at your own pace, wherever you are. It is an independent HelloRun event and is not affiliated with or endorsed by any government, tourism body or festival organiser. Joining is free and no travel is needed.
 
@@ -69,7 +69,7 @@ The leaderboard is public and shows your first name and last initial.
 
 **Do I need to be in Thailand?** No. Your own neighbourhood or a treadmill is fine.
 
-**Are the dates final?** No. They are provisional.
+**Are these the official Songkran dates?** No. They are HelloRun's own challenge dates.
 
 **Do I have to finish in one activity?** No. Your approved activities add up.
 

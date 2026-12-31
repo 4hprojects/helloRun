@@ -3,31 +3,21 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-19](../../ROADMAP.md)
 
-## Hold
+## Contract
 
-The event is a private draft. Do not publish it until the official 2027 Panagbenga schedule
-is confirmed. The dates on the draft (February 1-28, proof by March 14, 2027) are
-provisional.
+- Slug: `flower-festival-run-2027`. Free. 5K, 10K, 21K or 50K.
+- Activities February 1-28, 2027; registration closes February 28; proof by March 14, 2027. All Asia/Manila.
+- The dates are HelloRun's own (owner decision, December 31, 2026), not an official schedule.
 
-## Production record
+## Publish
 
-Saved as a draft on December 29, 2026: event `6b33c8023a625b42e9b38e58`, certificate
-template `6b33c8033a625b42e9b38e5f`. Signed out, the event page returned 404 and the event
-listing and sitemap did not mention it. No badges exist yet.
-
-## Create the draft
+The event was first saved as a private draft. This publishes that record in place:
 
 ```bash
-npm run event:create-flower-festival-run-draft              # dry run, writes nothing
-npm run event:create-flower-festival-run-draft -- --apply   # save the draft
+node src/scripts/publish-accumulated-draft.js flower-festival-run-2027              # dry run
+node src/scripts/publish-accumulated-draft.js flower-festival-run-2027 --apply
 ```
 
-The command cannot publish and leaves an existing event unchanged.
+## Roll back
 
-## Before publishing
-
-1. Record the official schedule and its source in the campaign research note.
-2. Update the dates and remove the provisional wording in the content file and on the draft.
-3. Put the dates on the artwork and replace the draft's images.
-4. Publish through the admin event pages, then confirm that the badges were created and the
-   certificate template is active. This path has not been rehearsed for this draft.
+Set only this event back to draft. Delete nothing.

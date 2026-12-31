@@ -42,7 +42,7 @@ const FLOWER = Object.freeze({
   slug: SLUG,
   name: ['FLOWER', 'FESTIVAL RUN'],
   tagline: 'BLOOM WITH EVERY STEP',
-  dates: 'DATES TO FOLLOW',
+  dates: 'FEBRUARY 1-28, 2027',
   occasion: 'PANAGBENGA SEASON, BAGUIO',
   distances: [5, 10, 21, 50],
   nameScale: 0.8,
