@@ -33,10 +33,10 @@
             <tbody>
               <% items.forEach((item) => { %>
                 <tr>
-                  <td><%= item.eventTitle %></td>
-                  <td><%= item.runnerName %></td>
-                  <td><%= item.distanceKm === null || item.distanceKm === undefined ? '–' : `${Number(item.distanceKm).toFixed(2)} km` %></td>
-                  <td><%= item.status %><% if (item.flagged) { %> · flagged<% } %><% if (item.suggestionBadge) { %> · <%= item.suggestionBadge %><% } %></td>
+                  <td data-label="Event"><%= item.eventTitle %></td>
+                  <td data-label="Runner"><%= item.runnerName %></td>
+                  <td data-label="Distance"><%= item.distanceKm === null || item.distanceKm === undefined ? '–' : `${Number(item.distanceKm).toFixed(2)} km` %></td>
+                  <td data-label="Status"><%= item.status %><% if (item.flagged) { %> · flagged<% } %><% if (item.suggestionBadge) { %> · <%= item.suggestionBadge %><% } %></td>
                   <td><a href="/annotator/submissions/<%= item.id %>" class="btn btn-sm">Check</a></td>
                 </tr>
               <% }) %>
@@ -53,5 +53,6 @@
   </main>
   <%- include('../layouts/footer') %>
   <script nonce="<%= locals.cspNonce || String() %>" src="/js/main.js"></script>
+  <script nonce="<%= locals.cspNonce || String() %>">if (window.lucide) lucide.createIcons();</script>
 </body>
 </html>
