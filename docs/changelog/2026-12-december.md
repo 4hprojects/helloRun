@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 31 — 2027 calendar published
+
+Published Flower Festival Run 2027 and Songkran Splash Run 2027, completing the 54 events of the 2027 calendar. Moved the Flower Festival hero art clear of the registration card. CNS Move More Challenge 2026 has ended and needs no co-organizer.
+
 ## December 31 — Flower Festival and Songkran dates
 
 Set HelloRun's own dates for Flower Festival Run 2027 and Songkran Splash Run 2027, redrew their artwork and added a command that publishes a held draft.

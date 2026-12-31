@@ -49,8 +49,8 @@ const FLOWER = Object.freeze({
   colors: C,
   scene: (x, y, scale) => garden(x + 20 * scale, y - 10 * scale, 0.76 * scale),
   emblem: (x, y) => garden(x, y + 25, 0.62),
-  wideHeroInset: 805,
-  wideHeroScale: 0.76
+  wideHeroInset: 880,
+  wideHeroScale: 0.66
 });
 
 if (require.main === module) {

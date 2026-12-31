@@ -3,6 +3,15 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-19](../../ROADMAP.md)
 
+## Publication record
+
+Published December 31, 2026 (Asia/Manila). Event `6b33c8023a625b42e9b38e58`, certificate
+template `6b33c8033a625b42e9b38e5f`, 15 badges, included in the sitemap.
+
+Signed-out checks passed: event page, images, events listing, sitemap and leaderboard.
+Registration redirects to login. A sample certificate was rendered; none was issued.
+Signed-in flows have not been exercised.
+
 ## Contract
 
 - Slug: `flower-festival-run-2027`. Free. 5K, 10K, 21K or 50K.
