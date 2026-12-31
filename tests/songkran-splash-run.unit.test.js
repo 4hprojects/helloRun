@@ -14,14 +14,14 @@ const build = () => new Event(buildSongkranSplashRunDraft({
   registrationOpenAt: new Date('2026-12-29T12:00:00+08:00')
 }));
 
-test('the event is only ever a private draft while its dates are unconfirmed', () => {
+test('the draft builder stays private and the page labels the dates as HelloRun dates', () => {
   const event = build();
   assert.equal(event.validateSync(), undefined);
   assert.equal(event.status, 'draft');
   assert.equal(event.excludeFromSitemap, true);
   assert.equal(event.approvedAt, null);
   assert.equal(isPublicEventVisible(event, new Date('2027-04-14T00:00:00+08:00')), false);
-  assert.match(event.eventDetailsMarkdown, /dates on this draft are provisional/);
+  assert.match(event.eventDetailsMarkdown, /HelloRun's own challenge dates/);
   assert.match(event.eventDetailsMarkdown, /not affiliated with or endorsed by/);
   assert.deepEqual(event.raceDistances, ['5K', '10K', '21K']);
 });
@@ -31,4 +31,17 @@ test('the artwork the draft uploads exists', async () => {
     const metadata = await sharp(path.join(__dirname, '../docs/campaigns', SLUG, name)).metadata();
     assert.ok(metadata.width > 0, name);
   }
+});
+
+test('the published payload is public and keeps the same dates', () => {
+  const { buildSongkranSplashRunPayload } = require('../src/content/events/songkran-splash-run-2027');
+  const event = new Event(buildSongkranSplashRunPayload({
+    organizerId: new mongoose.Types.ObjectId(),
+    approvedBy: new mongoose.Types.ObjectId(),
+    referenceCode: 'SNG-TEST',
+    registrationOpenAt: new Date('2026-12-31T12:00:00+08:00')
+  }));
+  assert.equal(event.validateSync(), undefined);
+  assert.equal(event.status, 'published');
+  assert.equal(event.eventEndAt.toISOString(), '2027-04-16T15:59:59.000Z');
 });

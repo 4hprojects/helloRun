@@ -1,5 +1,9 @@
 # December 2026 Changelog
 
+## December 31 — Flower Festival and Songkran dates
+
+Set HelloRun's own dates for Flower Festival Run 2027 and Songkran Splash Run 2027, redrew their artwork and added a command that publishes a held draft.
+
 ## December 31 — Final Miles 2027
 
 Added the content, artwork and publish command.

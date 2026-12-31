@@ -4,9 +4,8 @@ const { buildAccumulatedChallengePayload } = require('./accumulated-challenge-pa
  * Flower Festival Run 2027: a free virtual distance challenge for Baguio's Panagbenga season.
  * An independent HelloRun event with no official affiliation.
  *
- * HOLD: the official 2027 festival schedule was not published when this was written. The
- * dates below are provisional, and the event is created as a private draft only. Confirm the
- * dates, then update them and the copy before publishing.
+ * The festival's 2027 schedule was not published when this was published, so the dates are
+ * HelloRun's own (owner decision, December 31, 2026) and are not the official schedule.
  */
 
 const TITLE = 'Flower Festival Run 2027';
@@ -41,14 +40,14 @@ Flower Festival Run 2027 is HelloRun's own virtual challenge inspired by the sea
 
 ## Dates
 
-**The dates on this draft are provisional.** They will be confirmed after the official 2027 festival schedule is published.
+Complete your distance from **February 1 to 28, 2027**. These are HelloRun's own challenge dates, set for the usual festival month. They are not the official festival schedule.
 
 ## How to join
 
 1. Create or sign in to your HelloRun runner account.
-2. Register for free and choose 5K, 10K, 21K or 50K.
-3. Complete eligible activities inside the event period.
-4. Submit proof of each activity on HelloRun before the proof deadline.
+2. Register for free by **February 28, 2027 at 11:59 PM Asia/Manila** and choose 5K, 10K, 21K or 50K.
+3. Complete eligible activities from **February 1 to February 28, 2027**.
+4. Submit proof of each activity on HelloRun by **March 14, 2027 at 11:59 PM Asia/Manila**.
 
 ## What counts
 
@@ -79,6 +78,8 @@ const PAYLOAD_EDITION = Object.freeze({
   categoryPrefix: 'flower-festival-run'
 });
 
+const buildFlowerFestivalRunPayload = (input) => buildAccumulatedChallengePayload(PAYLOAD_EDITION, input);
+
 /** Always a private draft: not approved, not listed and left out of the sitemap. */
 const buildFlowerFestivalDraft = (input) => ({
   ...buildAccumulatedChallengePayload(PAYLOAD_EDITION, input),
@@ -91,5 +92,6 @@ const buildFlowerFestivalDraft = (input) => ({
 });
 
 module.exports = {
-  TITLE, SLUG, TAGLINE, DISTANCES_KM, EDITION, CERTIFICATE_COPY, AWARENESS_SOURCE_URL, buildFlowerFestivalDraft
+  TITLE, SLUG, TAGLINE, DISTANCES_KM, EDITION, CERTIFICATE_COPY, AWARENESS_SOURCE_URL, buildFlowerFestivalDraft,
+  buildFlowerFestivalRunPayload
 };
