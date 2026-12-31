@@ -1,5 +1,9 @@
 # HelloRun Documentation
 
+December 31: [Year in Motion personalized recap and highlight sharing](plans/year-in-motion/personalized-recap.md)
+are implemented and locally verified (`yim-1.3.0`), pending a known-SHA HelloDeploy
+release and authenticated production smoke tests. Existing historical evidence remains dated.
+
 This index describes where each class of documentation belongs. Current
 delivery claims come only from [STATUS.md](STATUS.md), and every incomplete
 priority is owned by [ROADMAP.md](ROADMAP.md).
@@ -25,6 +29,8 @@ priority is owned by [ROADMAP.md](ROADMAP.md).
   production verification.
 - [`plans/adsense-readiness/`](plans/adsense-readiness/README.md) contains the implementation and
   operational AdSense readiness sequence.
+- [Year in Motion](plans/year-in-motion/00-README.md) links its runner guide,
+  implemented contracts, dated activation evidence and YIM-01 acceptance work.
 - [`operations/active-quest/`](operations/active-quest/README.md) contains the
   live Active Quest operating record and verification boundary.
 

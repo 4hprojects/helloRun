@@ -69,7 +69,7 @@ async function verify() {
         isAuthenticated: true, isRunnerWorkspace: true, activeWorkspace: 'runner', canUseRunnerWorkspace: true, yearInMotionEnabled: true,
         runnerUnreadNotifications: 0, buildNavigation: require('../config/navigation').buildNavigation, currentPath: '/runner/year-in-motion', cspNonce: 'fixture', csrfToken: 'fixture',
         canUseAnalytics: false, cookiePreferences: { hasChoice: true, functional: false, analytics: false }, metricLabels: METRICS, formatMetric, currentYear: 2026, sizes: SIZES,
-        design: normalizeDesign(), designVersion: 0, exportsEnabled: true
+        buildRecapStory: require('../services/year-in-motion-story.service').buildRecapStory, design: normalizeDesign(), designVersion: 0, exportsEnabled: true
       });
       // Fixture-only initial preview; production uses authenticated POST rendering.
       let result = req.params.view === 'studio' ? html.replace('data-studio-preview alt=', 'src="/evidence/square.png" data-studio-preview alt=').replace('export preview" hidden', 'export preview"') : html;

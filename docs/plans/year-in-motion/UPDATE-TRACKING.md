@@ -1,5 +1,10 @@
 # Update and evidence log
 
+December 31 personalized recap: [adaptive chapters and highlight sharing](personalized-recap.md)
+are implemented and locally verified under `yim-1.3.0`, pending deployment.
+That record supersedes older fixed-recap, Studio-only share and campaign-gated
+private-entry descriptions in the dated sections below.
+
 HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 
 | Date | Phase | Files/modules changed | Tests / results | Commit or PR | Next / blocker |
@@ -13,4 +18,8 @@ HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 | 2026-12-27 | 8 | Final dedicated-database regression, migration/rollback rehearsal and review evidence; current main be542fd retained in merge fe14891 | `npm run test:unit`: 2,948 pass; `npm run test:isolated`: 584 pass; 61 smoke checks pass; zero local failures/skips; exact commands in evidence/validation.md | 58df83f provenance, 4ce8738 warm timing, fe14891 main merge; final evidence commit follows | Release blocked only on documented owner/staging gates; remote CI belongs to review PR |
 | 2026-12-28 | 8 | Dedicated real-store rehearsal, binary backup/restore, WebKit/native zoom, production DDL guards, stalled Redis, per-claim lease and focus fixes; main 13b6994 merged in 8f80c1d | 3,037 units, 24 focused units, 48 dedicated OCR integrations, 61 smoke checks, 14 real-store checks, 51 browser scenarios and eight QR decodes pass. Four badge-route cases pass after correcting main’s stale share selector. Clean full integration rerun: 580 tests pass, zero failures/skipped tests; CI green on f2464ce | 5b14e05, 47ee501, 94926c7, f2464ce; PR #85 updated | Owner accepted isolated rehearsal. Human screen-reader/physical Safari remain unavailable; merge-with-flags-off exception requested; no production writes or activation |
 | 2026-12-28 | 8 merge approval | Recorded explicit owner approval; phase 8 review readiness passed with switches off | Final runtime head b412fc2 CI run 52214715111 passes; 3,037 local units, 580 general integrations, 48 OCR integrations and 61 smoke checks pass; no runtime changes in approval record | PR #85 | Merge after approval-record CI passes; manual Safari/screen-reader checks remain before activation; production data and feature activation remain gated |
+| 2026-12-30 | Production documentation reconciliation | All numbered specifications annotated; runner guide, implementation matrix and improvement acceptance details added; status, decisions, evidence, runbook and indexes synchronized | Reused 35 focused units on unchanged feature source at 33fd3c26. Public health/readiness/CTA and read-only settings, TTL and aggregate delivery checks recorded. No runtime, switch or database changes in this documentation task; documentation/link audit passes across 719 Markdown files; git diff --check passes | Documentation workspace; target 33fd3c26938658bb5162b03a129a900808f8f0d7, served SHA unknown | YIM-01 acceptance remains open; OPS-01 identity and OPS-03 recovery dependencies remain |
+
+| 2026-12-31 | Activity/badge correction | Separate walking metrics/months/recap/export; individual badge eligibility and partial labels; policy yim-1.2.0 | 43 focused units and 18 isolated integrations pass; syntax/format pass; final browser/docs results recorded in activity-coverage-fix.md | Uncommitted correction after 33fd3c26 | Deploy and verify authenticated 2026 results; existing release/policy gates remain |
+
 For each update record migration changes, feature flags, actual source paths, test environment, screenshots, benchmarks, regressions and rollback notes. Keep audit trail concise but reproducible. Never store credentials, private athlete data or production logs here.

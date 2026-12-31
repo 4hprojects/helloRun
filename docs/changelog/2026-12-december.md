@@ -1,5 +1,43 @@
 # December 2026 Changelog
 
+December 31: [Year in Motion personalized recap and highlight sharing](../plans/year-in-motion/personalized-recap.md)
+are implemented and locally verified (`yim-1.3.0`), pending a known-SHA HelloDeploy
+release and authenticated production smoke tests. Existing historical evidence remains dated.
+
+## December 31 — Year in Motion walking and badge coverage
+
+Added separate approved walking totals, counts, active days/months and monthly
+rows to the annual dashboard and recap. Walking remains separate from running
+pace and the existing annual running goal. Walking-only summaries can export;
+images with walks label both distances separately. Badge eligibility now validates
+awards individually, retaining confirmed counts with an unresolved-coverage notice.
+Unlinked milestone awards do not receive invented provenance. Policy version is
+yim-1.2.0; no schema migration or activity/award data rewrite is needed.
+
+43 focused units and 18 isolated integrations pass. The correction is not deployed;
+see the [verification and release record](../plans/year-in-motion/activity-coverage-fix.md).
+
+
+## December 30 — Year in Motion documentation and production evidence
+
+Reconciled the original 24 numbered specifications against implemented routes,
+models, workers, templates and tests. Added a runner guide, capability/API matrix
+and evidence-backed improvement acceptance details. Updated feature trackers,
+owner actions, runbook, evidence navigation and repository delivery links while
+preserving dated original results and unresolved acceptance.
+
+The owner updated production environment and deployed. Public health/readiness
+and the Year in Motion CTA pass, but served commit remains unknown. The 10:32 PM
+Asia/Manila read-only inventory reports all stored switches on, a matching telemetry
+TTL index and 30 sent / 279 pending / two suppressed announcements. Campaign and
+analytics correction, authenticated runner flows, exact release/backup identity
+and full compatible restore remain open. Backup integrity is verified, not a full
+restore. See the [activation record](../plans/year-in-motion/production-activation.md).
+
+This reconciliation changes documentation only; it does not deploy, change flags,
+write database records or treat reused historical tests as fresh production proof.
+
+
 ## December 30 — Run for the Mind 2027
 
 Added the content, artwork and publish command.

@@ -1,5 +1,20 @@
 # Year in Motion repository reconciliation
 
+December 31 personalized recap: [adaptive chapters and highlight sharing](personalized-recap.md)
+are implemented and locally verified under `yim-1.3.0`, pending deployment.
+That record supersedes older fixed-recap, Studio-only share and campaign-gated
+private-entry descriptions in the dated sections below.
+
+Reconciliation update: December 30, 2026. Status: **Implemented; production/live verification pending**.
+See the [implementation matrix](implementation-matrix.md), [activation record](production-activation.md)
+and canonical [delivery status](../../STATUS.md). Production enablement, configuration
+and aggregate inventory now have dated evidence. Exact release identity and authenticated
+acceptance remain open. The original text below is historical implementation evidence;
+its statements that production was untouched or approvals were pending apply to those dates.
+
+## Historical implementation reconciliation
+
+
 Reconciled: 2026-12-24. Owner: ROADMAP YIM-01.
 Status: **Implemented; production/live verification pending**.
 See [evidence](evidence/README.md) and the [operational runbook](operational-runbook.md).

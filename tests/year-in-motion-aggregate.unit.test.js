@@ -83,3 +83,45 @@ test('activity links and provider copies cannot launder connected content', () =
   assert.deepEqual(identityFields(run('unknown', { source: 'unknown_api' })), {});
   assert.deepEqual(identityFields(run('connected', { source: 'coros_mcp', activityFile: file })), {});
 });
+
+test('running and walking stay separate across duplicate entries, months, timing and goals', () => {
+  const result = summary([
+    run('running', { distanceKm: 5, elapsedMs: 1800000 }),
+    run('walk-a', { runType: 'walk', distanceKm: 3, elapsedMs: 3600000, canonicalActivityId: 'same-walk', runDate: '2026-07-01T00:00:00Z' }),
+    run('walk-b', { runType: 'walk', distanceKm: 3, elapsedMs: 3600000, canonicalActivityId: 'same-walk', runDate: '2026-07-01T00:00:00Z' }),
+    run('pending-walk', { runType: 'walk', status: 'submitted' }),
+    run('restricted-walk', { runType: 'walk', source: 'strava' }),
+    run('hike', { runType: 'hike' })
+  ]);
+  assert.equal(result.metrics.distanceMeters, 5000);
+  assert.equal(result.metrics.runs, 1);
+  assert.equal(result.metrics.walkingDistanceMeters, 3000);
+  assert.equal(result.metrics.walks, 1);
+  assert.equal(result.metrics.paceSecondsPerKm, 360);
+  assert.equal(result.metrics.activeMonths, 1);
+  assert.equal(result.metrics.walkingActiveMonths, 1);
+  assert.equal(result.months[5].distanceMeters, 5000);
+  assert.equal(result.months[6].distanceMeters, 0);
+  assert.equal(result.months[6].walkingDistanceMeters, 3000);
+  assert.equal(result.months[6].walks, 1);
+  assert.equal(result.highlights.longest.id, 'running');
+  assert.equal(result.coverage.eligibleWalks, 1);
+});
+test('walking-only years can export, while ambiguous or conflicting walks still fail closed', () => {
+  const walk = run('walk', { runType: 'walk' });
+  assert.equal(summary([walk]).status, 'ready');
+  assert.equal(summary([walk]).allowedActions.export, true);
+  assert.equal(summary([walk]).metrics.runs, 0);
+  assert.equal(summary([walk]).metrics.walks, 1);
+  assert.equal(summary([walk, { ...walk, _id: 'copy', canonicalActivityId: 'mixed', distanceKm: 4 }, { ...walk, _id: 'run-copy', canonicalActivityId: 'mixed', runType: 'run', distanceKm: 4 }]).status, 'incomplete');
+  assert.equal(summary([{ ...walk, runDate: '2026-07-01T12:00:00Z' }]).allowedActions.export, false);
+});
+test('unresolved awards do not hide confirmed badges and coverage is scoped to the selected year', () => {
+  const result = summary([run('a')], { awards: [{ id: 'confirmed', year: 2026 }, { id: 'milestone', year: 2026, unavailable: true }, { id: 'older', year: 2025, unavailable: true }] });
+  assert.equal(result.metrics.badges, 1);
+  assert.equal(result.coverage.unresolvedBadges, 1);
+  assert.equal(result.coverage.awardsComplete, false);
+  assert.equal(result.allowedActions.export, true);
+  assert.equal(summary([], { awards: [] }).coverage.awardsComplete, true);
+  assert.equal(summary([], { awards: null }).metrics.badges, null);
+});

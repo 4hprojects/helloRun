@@ -38,9 +38,9 @@ async function page(req, res) {
   const saved = view === 'studio' ? await service.Design.findOne({ runnerId: req.session.userId, year: summary.year }).lean() : null;
   await require('../services/year-in-motion-campaign.service').track(req, { dashboard: 'dashboard_opened', recap: 'recap_started', studio: 'studio_opened' }[view]);
   return res.render(`runner/year-in-motion/${view}`, { title: 'Year in Motion | HelloRun', seo: { robots: 'noindex, nofollow' },
-    summary: service.publicSummary(summary), user: summary.user, formatMetric, metricLabels: service.METRICS, sizes: service.SIZES,
+    summary: service.publicSummary(summary), user: summary.user, formatMetric, metricLabels: { ...service.METRICS, ...(summary.coverage.unresolvedBadges > 0 ? { badges: 'Confirmed badges' } : {}) }, sizes: service.SIZES,
     design: saved?.settings || service.normalizeDesign(), designVersion: saved?.version || 0,
-    currentYear: service.currentYear(summary.timezone), exportsEnabled: req.yimSettings.exportEnabled });
+    buildRecapStory: service.buildRecapStory, currentYear: service.currentYear(summary.timezone), exportsEnabled: req.yimSettings.exportEnabled });
 }
 router.get('/runner/year-in-motion', ...pageGuard, wrap(page));
 router.get('/runner/year-in-motion/:year/recap', ...pageGuard, wrap(page));
@@ -56,14 +56,17 @@ for (const operation of ['preview', 'export']) {
     if (!req.yimSettings.exportEnabled) throw service.fail('Image export is currently unavailable.', 503);
     const summary = await service.getSummary(req.session.userId, req.params.year);
     if (req.body.revision !== summary.revision) throw service.fail('Your activity changed. Refresh your summary before creating an image.', 409);
+    const card = req.body.card;
+    if (card !== undefined && typeof card !== 'string') throw service.fail('Choose an available recap highlight.');
+    if (card !== undefined && req.body.recapRevision !== summary.recap.revision) throw service.fail('Your recap changed. Refresh it before sharing a highlight.', 409);
     const settings = service.normalizeDesign(req.body.settings);
-    const png = await require('../services/year-in-motion-renderer.service').renderPng(summary, settings);
+    const png = await require('../services/year-in-motion-renderer.service').renderPng(summary, settings, card);
     // Source revision is checked again after rendering so a reversal during render cannot export stale data.
     const fresh = await service.getSummary(req.session.userId, summary.year);
-    if (fresh.revision !== summary.revision) throw service.fail('Your activity changed during rendering. Refresh and retry.', 409);
+    if (!fresh.allowedActions.export || fresh.revision !== summary.revision || card !== undefined && fresh.recap.revision !== summary.recap.revision) throw service.fail('Your activity changed during rendering. Refresh and retry.', 409);
     if (operation === 'export') await require('../services/year-in-motion-campaign.service').track(req, 'export_succeeded');
     res.set({ 'Content-Type': 'image/png', 'X-Content-Type-Options': 'nosniff',
-      'Content-Disposition': `${operation === 'export' ? 'attachment' : 'inline'}; filename="year-in-motion-${summary.year}.png"` }).send(png);
+      'Content-Disposition': `${operation === 'export' ? 'attachment' : 'inline'}; filename="year-in-motion-${summary.year}${card ? `-${card}` : ''}.png"` }).send(png);
   }));
 }
 for (const method of ['put', 'delete']) {
