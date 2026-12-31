@@ -75,7 +75,7 @@ Explore More Run 2027 (February 11-17) was published December 29, 2026 and is op
 registration. See [operations/explore-more-run](operations/explore-more-run/README.md)
 (REL-18).
 
-Flower Festival Run 2027 (February 1-28) is prepared for publication with HelloRun's own dates. See
+Flower Festival Run 2027 was published December 31, 2026, with HelloRun's own dates (February 1-28). See
 [operations/flower-festival-run](operations/flower-festival-run/README.md) (REL-19).
 
 March Active Quest 2027 was published December 29, 2026. Registration opens
@@ -114,7 +114,7 @@ Run for the Planet 2027 (April 9 to 22) was published December 30, 2026 and is o
 registration. See
 [operations/run-for-the-planet](operations/run-for-the-planet/README.md) (REL-28).
 
-Songkran Splash Run 2027 (April 10-16) is prepared for publication with HelloRun's own dates. See
+Songkran Splash Run 2027 was published December 31, 2026, with HelloRun's own dates (April 10-16). See
 [operations/songkran-splash-run](operations/songkran-splash-run/README.md) (REL-29).
 
 May Active Quest 2027 was published December 30, 2026. Registration opens
