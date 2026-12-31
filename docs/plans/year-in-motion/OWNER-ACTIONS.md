@@ -17,9 +17,8 @@ HelloRun Year in Motion v1.1 | Implementation specification | 2026-12-23
 | O06 | Review PR/evidence; approve any remaining manual-check exception for merge with flags off, then separately approve production activation | Phase 8 | Merge approved December 28; manual checks confirmed December 29; activation authorized December 30. Owner updated environment and deployed; public availability verified at 10:08 PM Asia/Manila. Authenticated runner/export, exact release identity, backup origin and campaign/analytics correction remain pending; see [activation record](production-activation.md) |
 December 31 personalized release: implementation/deployment are authorized by the
 owner's approved plan. [PR #217](https://github.com/4hprojects/helloRun/pull/217)
-contains the reviewable change. The remaining access dependency is an authenticated
-HelloDeploy session or configured production SSH host/user. No further routine
-coding permission is required. Deployment has not occurred; record the reviewed
+contains the reviewable change. The owner will deploy manually through HelloDeploy; production SSH access is
+not required for the coding handoff. No further routine coding permission is required. Deployment has not occurred; record the reviewed
 SHA, retained release and authenticated smoke evidence before completion.
 
 Current delivery and access boundaries are summarized in the [implementation matrix](implementation-matrix.md).

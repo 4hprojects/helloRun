@@ -19,7 +19,9 @@ Repository implementation and focused/browser verification pass; see
 may advance the PR head without changing the tested feature runtime.
 All 52 focused units and 20 isolated feature integrations pass. Browser and QR
 results are recorded separately. Deployment and authenticated acceptance are
-blocked by HelloDeploy access; no release ID/activation time is claimed.
+assigned to the owner for manual HelloDeploy deployment; no release ID/activation
+time is claimed. Final integrated full units pass 3,534/3,534, zero skips.
+Repository CI passes on `a6fac0d1`; subsequent edits update this handoff only.
 
 ## Historical December 30 baseline
 

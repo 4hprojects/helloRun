@@ -6,6 +6,13 @@ their original tested revisions. Deployment remains pending.
 
 ## December 31 personalized recap proof
 
+Final integrated runtime `b16f2b58`: **3,534 unit tests passed**, zero failures or
+skips. Subsequent edits change documentation only. Repository CI
+[52876521217](https://github.com/4hprojects/helloRun/actions/runs/52876521217)
+passes on `a6fac0d100f55e6b2c76c67ef488f505f250d911`. The owner will deploy manually;
+production access is not required for the completed coding/verification task.
+Deployment and authenticated production smoke remain owner actions.
+
 Policy `yim-1.3.0`; implementation and access limits are recorded in
 [personalized recap](../personalized-recap.md). Node 22.23.1: final 52 focused
 units pass with zero failures/skips. The earlier full DB-free invocation passed
