@@ -18,6 +18,7 @@ const WaitlistEntry = require('../models/WaitlistEntry');
 const RegistrationTransfer = require('../models/RegistrationTransfer');
 const BibQrToken = require('../models/BibQrToken');
 const EventCoOrganizer = require('../models/EventCoOrganizer');
+const EventAnnotator = require('../models/EventAnnotator');
 const User = require('../models/User');
 const { getPostgresClient } = require('../db/postgres');
 // Required as a namespace (not destructured) so tests can monkey-patch
@@ -176,7 +177,7 @@ const EMPTY_EVENT_CASCADE_SUMMARY = {
 // Deletes an explicit list of Events (and everything that hangs off them in MongoDB:
 // Registrations, Submissions, AccumulatedActivitySubmissions, EventPromotions,
 // GuestRegistrationTokens, WaitlistEntries, RegistrationTransfers, BibQrTokens,
-// EventCoOrganizers,
+// EventCoOrganizers, EventAnnotators,
 // CertificateTemplates, and User.savedEvents references) — Mongo-only, no Postgres.
 // Shared by purgeTestData (isTestData-driven) and the test-user purge (organizer-driven,
 // see test-user-cleanup.service.js), so both call the same cascade instead of duplicating it.
@@ -208,7 +209,8 @@ async function cascadeDeleteEventsMongo(eventIds) {
     BibQrToken.deleteMany({ eventId: { $in: eventIds } }),
     EventCoOrganizer.deleteMany({ eventId: { $in: eventIds } })
   ]);
-  // Decision history for the deleted entries; not counted in the summary.
+  // Annotator access and decision history for these events; not counted in the summary.
+  await EventAnnotator.deleteMany({ eventId: { $in: eventIds } });
   await ReviewDecision.deleteMany({ eventId: { $in: eventIds } });
   await PackageUpgrade.deleteMany({ eventId: { $in: eventIds } });
   await PaymentRecord.deleteMany({ eventId: { $in: eventIds } });

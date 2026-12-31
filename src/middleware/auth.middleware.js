@@ -13,6 +13,7 @@ const {
 } = require('../utils/workspace');
 
 const { isEditSuggestionsEnabled } = require('../utils/edit-suggestion-flag');
+const EventAnnotator = require('../models/EventAnnotator');
 
 const AUTH_LOCAL_USER_FIELDS = 'userId email firstName lastName displayName role adminTier isAnnotator organizerStatus emailVerified authProvider profileImageUrl avatarUrl accountStatus';
 const RUNNER_UNREAD_CACHE_MS = 30 * 1000;
@@ -106,7 +107,8 @@ async function populateAuthLocals(req, res, next) {
         res.locals.isOrganizer = user.role === 'organiser';
         res.locals.canUseOrganizerWorkspace = user.canUseOrganizerWorkspace;
         res.locals.isAdmin = user.role === 'admin';
-        res.locals.showAnnotatorLink = Boolean(user.isAnnotator) && isEditSuggestionsEnabled();
+        res.locals.showAnnotatorLink = isEditSuggestionsEnabled()
+          && (Boolean(user.isAnnotator) || Boolean(await EventAnnotator.exists({ userId: user._id, status: 'active' })));
         res.locals.isFullAdmin = user.role === 'admin' && isFullAdminTier(user);
         res.locals.isApprovedOrganizer = user.role === 'organiser' && user.organizerStatus === 'approved';
         res.locals.activeWorkspace = req.session.activeWorkspace;

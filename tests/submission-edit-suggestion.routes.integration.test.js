@@ -17,6 +17,8 @@ const Event = require('../src/models/Event');
 const Registration = require('../src/models/Registration');
 const Submission = require('../src/models/Submission');
 const Suggestion = require('../src/models/SubmissionEditSuggestion');
+const EventAnnotator = require('../src/models/EventAnnotator');
+const EventCoOrganizer = require('../src/models/EventCoOrganizer');
 const Notification = require('../src/models/Notification');
 const { DEFAULT_WAIVER_TEMPLATE } = require('../src/utils/waiver');
 
@@ -395,4 +397,62 @@ test('an annotator suggests on any published event and can do nothing else', asy
   assert.equal((await get(entry, cookie)).status, 404, 'own entries are hidden');
   await withDb(() => User.updateOne({ _id: annotator._id }, { $set: { isAnnotator: false } }));
   assert.equal((await get('/annotator/submissions', cookie)).status, 403);
+});
+
+test('the owner and an admin invite event annotators; acceptance opens only that event', async () => {
+  const seed = await seedReviewData('suggest-event-annotator');
+  const elsewhere = await seedReviewData('suggest-event-annotator-other');
+  const helper = elsewhere.runner;
+  const team = `/organizer/events/${seed.event._id}/annotators`;
+  const entry = `/annotator/submissions/${seed.submission._id}`;
+  const membershipFilter = { eventId: seed.event._id, userId: helper._id };
+  const invite = (cookie) => postForm(team, cookie, { email: helper.email });
+  const status = async () => (await withDb(() => EventAnnotator.findOne(membershipFilter).lean()))?.status;
+
+  const helperCookie = await signIn(helper, elsewhere.password, '/runner/dashboard');
+  const owner = await signIn(seed.ownerOrganizer, seed.password, '/organizer/dashboard');
+
+  await invite(await signIn(seed.otherOrganizer, seed.password, '/organizer/dashboard'));
+  await withDb(() => EventCoOrganizer.create({
+    eventId: seed.event._id, userId: seed.otherOrganizer._id, invitedEmail: seed.otherOrganizer.email,
+    status: 'active', invitedBy: seed.ownerOrganizer._id
+  }));
+  assert.equal((await invite(await signIn(seed.otherOrganizer, seed.password, '/organizer/dashboard'))).status, 403);
+  assert.equal(await status(), undefined, 'only the owner or an admin invites');
+
+  assert.match((await invite(owner)).headers.get('location'), /type=success/);
+  assert.equal(await status(), 'pending');
+  assert.equal((await get('/annotator/submissions', helperCookie)).status, 403, 'pending grants nothing');
+  assert.match((await get(`/organizer/events/${seed.event._id}`, owner)).html, /Proof annotators/);
+
+  const membership = await withDb(() => EventAnnotator.findOne(membershipFilter).lean());
+  const account = `/annotator/invitations/account/${membership._id}`;
+  assert.equal((await postForm(account, owner, { decision: 'accept' })).status, 403, 'wrong account');
+  assert.match((await get(account, helperCookie)).html, /Accept invitation/);
+  assert.match((await postForm(account, helperCookie, { decision: 'accept' })).headers.get('location'), /annotator\/submissions/);
+  assert.equal(await status(), 'active');
+  assert.equal((await postForm(account, helperCookie, { decision: 'decline' })).status, 400, 'answered once');
+
+  const queue = await get('/annotator/submissions', helperCookie);
+  assert.match(queue.html, new RegExp(entry));
+  assert.doesNotMatch(queue.html, new RegExp(String(elsewhere.event._id)));
+  assert.equal((await get(entry, helperCookie)).status, 200);
+  assert.equal((await get(`/annotator/submissions/${elsewhere.submission._id}`, helperCookie)).status, 404);
+  assert.equal((await get(`/organizer/events/${seed.event._id}/submissions/${seed.submission._id}/review`, helperCookie)).status, 403);
+  const sent = await postForm(`${entry}/edit-suggestions`, helperCookie, { elapsed: '00:30:40', note: 'The proof shows 30:40.' });
+  assert.match(sent.headers.get('location'), /type=success/);
+
+  await postForm(`${team}/${membership._id}/revoke`, owner);
+  assert.equal(await status(), 'revoked');
+  assert.equal((await get(entry, helperCookie)).status, 403, 'removal is immediate');
+
+  const admin = await signIn(seed.admin, seed.password, '/admin/dashboard');
+  assert.match((await invite(admin)).headers.get('location'), /type=success/);
+  await withDb(() => EventAnnotator.updateOne(membershipFilter, { $set: { expiresAt: new Date(Date.now() - 1000) } }));
+  assert.equal((await postForm(account, helperCookie, { decision: 'accept' })).status, 400);
+  assert.equal(await status(), 'expired');
+  await withDb(() => Promise.all([
+    EventAnnotator.deleteMany({ eventId: seed.event._id }),
+    EventCoOrganizer.deleteMany({ eventId: seed.event._id })
+  ]));
 });

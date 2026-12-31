@@ -701,6 +701,9 @@ async function sendEventEmail(eventKey, payload = {}) {
   if (eventKey === 'event.co_organizer_invited') {
     return emailService.sendEventCoOrganizerInviteEmail(email.to, email);
   }
+  if (eventKey === 'event.annotator_invited') {
+    return emailService.sendEventAnnotatorInviteEmail(email.to, email);
+  }
   if (eventKey === 'registration.confirmed') {
     return emailService.sendEventRegistrationConfirmationEmail(email.to, email);
   }
@@ -852,6 +855,7 @@ function getSubjectForEvent(eventKey, payload = {}) {
     'organiser.application_rejected': 'Update on Your Organizer Application - HelloRun',
     'event.published': `Event Published: ${eventTitle}`,
     'event.co_organizer_invited': `Co-organizer invitation: ${eventTitle}`,
+    'event.annotator_invited': `Proof annotator invitation: ${eventTitle}`,
     'registration.confirmed': `You're in: ${eventTitle}`,
     'event.started_reminder': `${eventTitle} is now open — let's get moving`,
     'result.submission_reminder': `24 hours left to submit your run: ${eventTitle}`,

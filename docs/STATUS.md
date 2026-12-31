@@ -4,7 +4,8 @@ December 31: [suggested edits in run-proof review](plans/run-proof-suggested-edi
 are implemented and locally verified, not deployed. The flag
 `SUBMISSION_EDIT_SUGGESTIONS_ENABLED` is off. Before enabling: deploy, run
 `src/scripts/repair-submission-shadow-values.js` as a dry run (then `--apply` if rows
-drifted), and confirm the privacy policy covers annotators viewing proofs.
+drifted), and confirm the privacy policy covers annotators viewing proofs, including
+[annotators an event owner invites](plans/run-proof-suggested-edits/06-event-annotators.md).
 
 December 31: [Year in Motion personalized recap and highlight sharing](plans/year-in-motion/personalized-recap.md)
 are implemented and locally verified (`yim-1.3.0`), pending a known-SHA HelloDeploy

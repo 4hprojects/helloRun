@@ -162,6 +162,19 @@ const COMMUNICATION_EVENTS = Object.freeze([
     displayOrder: 131
   },
   {
+    eventKey: 'event.annotator_invited',
+    name: 'Event Annotator Invitation',
+    description: 'Invites an existing verified account to check run proofs on one event.',
+    category: 'organiser',
+    priority: 'critical',
+    required: true,
+    emailEnabled: true,
+    inAppEnabled: true,
+    locked: true,
+    recipientRoles: ['runner', 'organiser'],
+    displayOrder: 132
+  },
+  {
     eventKey: 'registration.confirmed',
     name: 'Registration Confirmed',
     description: 'Confirms an event registration.',

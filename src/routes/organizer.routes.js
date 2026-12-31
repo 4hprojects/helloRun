@@ -16,6 +16,7 @@ const reviewRoutes = require('./organiser/review');
 const activityEvidenceRoutes = require('./organiser/activity-evidence');
 const profileRoutes = require('./organiser/profile');
 const coOrganizerRoutes = require('./organiser/co-organizers');
+const annotatorManagementRoutes = require('./organiser/annotators');
 const raceBibRoutes = require('./race-bib.routes');
 
 // /organizer has no page of its own; articles and bookmarks link to it.
@@ -35,6 +36,7 @@ router.use('/', reviewRoutes);
 router.use('/', activityEvidenceRoutes);
 router.use('/', profileRoutes);
 router.use('/', coOrganizerRoutes);
+router.use('/', annotatorManagementRoutes);
 router.use('/', raceBibRoutes);
 
 module.exports = router;

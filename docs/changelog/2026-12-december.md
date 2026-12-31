@@ -1,5 +1,12 @@
 # December 2026 Changelog
 
+## December 31 — Per-event annotators
+
+Event owners and admins can invite annotators to one event from the Event team section.
+They accept by email or in-app link, see only that event's proofs and can only suggest
+edits. Same flag as suggested edits; not deployed. See
+[phase 6](../plans/run-proof-suggested-edits/06-event-annotators.md).
+
 ## December 31 — Suggested edits in run-proof review
 
 Reviewers can suggest a corrected duration, distance or run date, and the runner

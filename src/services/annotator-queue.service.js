@@ -49,8 +49,17 @@ function toRow(entry, kind, eventTitle, registration) {
   };
 }
 
-async function listAnnotatorEntries({ annotatorId, eventId = '', flagged = false, page = 1 }) {
-  const events = await Event.find({ status: { $in: EVENT_STATUSES }, isDeleted: { $ne: true } })
+/** Events this annotator may open: all of them for a platform annotator. */
+function eventFilter(scope) {
+  return {
+    status: { $in: EVENT_STATUSES },
+    isDeleted: { $ne: true },
+    ...(scope?.platform ? {} : { _id: { $in: scope?.eventIds || [] } })
+  };
+}
+
+async function listAnnotatorEntries({ annotatorId, scope, eventId = '', flagged = false, page = 1 }) {
+  const events = await Event.find(eventFilter(scope))
     .select('title').sort({ title: 1 }).lean();
   const titles = new Map(events.map((event) => [String(event._id), event.title]));
   const selected = titles.has(String(eventId)) ? String(eventId) : '';
@@ -83,7 +92,7 @@ async function listAnnotatorEntries({ annotatorId, eventId = '', flagged = false
 }
 
 /** The entry with its proof, or null when this annotator may not see it. */
-async function getAnnotatorEntry({ annotatorId, submissionId }) {
+async function getAnnotatorEntry({ annotatorId, scope, submissionId }) {
   if (!mongoose.Types.ObjectId.isValid(String(submissionId || ''))) return null;
   const filter = { _id: submissionId, ...visibleEntryFilter(annotatorId) };
   let entry = await Submission.findOne(filter).select(FIELDS).lean();
@@ -93,7 +102,7 @@ async function getAnnotatorEntry({ annotatorId, submissionId }) {
     kind = 'accumulated';
   }
   if (!entry) return null;
-  const event = await Event.findOne({ _id: entry.eventId, status: { $in: EVENT_STATUSES }, isDeleted: { $ne: true } }).select('title').lean();
+  const event = await Event.findOne({ $and: [{ _id: entry.eventId }, eventFilter(scope)] }).select('title').lean();
   if (!event) return null;
   const registration = await Registration.findById(entry.registrationId)
     .select('participant.firstName participant.lastName').lean();

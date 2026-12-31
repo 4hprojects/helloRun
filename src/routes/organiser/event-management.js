@@ -66,6 +66,8 @@ const { listOrganizerEvents } = require('../../services/organizer-event-list.ser
 const { getOrganizerEventDetailPresentation } = require('../../services/organizer-event-detail.service');
 const { resolveEventAccess } = require('../../services/event-access.service');
 const { listEventTeamSummary } = require('../../services/event-co-organizer.service');
+const { listEventAnnotators } = require('../../services/event-annotator.service');
+const { isEditSuggestionsEnabled } = require('../../utils/edit-suggestion-flag');
 
 async function getEventSetupAuthority(event, user) {
   const access = await resolveEventAccess({
@@ -166,7 +168,13 @@ router.get('/events/:id', requireOrganizerWorkspace, async (req, res) => {
         .filter((member) => member.status === 'active')
         .map(({ email, expiresAt, ...member }) => member);
 
+    // Only the owner and admins see or change who annotates this event.
+    const annotators = canManageTeam && isEditSuggestionsEnabled()
+      ? await listEventAnnotators(event._id)
+      : null;
+
     return res.render('organizer/event-details', {
+      annotators,
       title: `Event Details - ${event.title}`,
       user,
       event,

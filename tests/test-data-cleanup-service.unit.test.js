@@ -21,6 +21,7 @@ const WaitlistEntry = require('../src/models/WaitlistEntry');
 const RegistrationTransfer = require('../src/models/RegistrationTransfer');
 const BibQrToken = require('../src/models/BibQrToken');
 const EventCoOrganizer = require('../src/models/EventCoOrganizer');
+const EventAnnotator = require('../src/models/EventAnnotator');
 const User = require('../src/models/User');
 const criticalAuditService = require('../src/services/critical-audit.service');
 const {
@@ -207,6 +208,7 @@ test('purgeTestData deletes Postgres first, then every Mongo collection, then au
     mockDeleteMany(RegistrationTransfer, 'RegistrationTransfer', 1),
     mockDeleteMany(BibQrToken, 'BibQrToken', 4),
     mockDeleteMany(EventCoOrganizer, 'EventCoOrganizer', 1),
+    mockDeleteMany(EventAnnotator, 'EventAnnotator', 1),
     patch(User, 'updateMany', async (filter) => { updateManyFilter = filter; return { modifiedCount: 1 }; }),
     mockDeleteMany(Event, 'Event', 2),
     patch(criticalAuditService, 'recordCriticalAuditEventInBackground', (input) => { auditInput = input; })
