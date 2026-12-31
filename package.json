@@ -286,7 +286,11 @@
     "event:create-midnight-run": "node src/scripts/create-midnight-run.js",
     "event:create-move-for-health": "node src/scripts/create-move-for-health.js",
     "event:create-katipunan-run": "node src/scripts/create-katipunan-run.js",
-    "event:create-miles-for-a-cause": "node src/scripts/create-miles-for-a-cause.js"
+    "event:create-miles-for-a-cause": "node src/scripts/create-miles-for-a-cause.js",
+    "event:create-movement-for-all": "node src/scripts/create-movement-for-all.js",
+    "event:create-summit-challenge": "node src/scripts/create-summit-challenge.js",
+    "event:create-christmas-run": "node src/scripts/create-christmas-run.js",
+    "event:create-final-miles": "node src/scripts/create-final-miles.js"
   },
   "keywords": [
     "running",

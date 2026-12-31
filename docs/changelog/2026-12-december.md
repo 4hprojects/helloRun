@@ -19,7 +19,6 @@ yim-1.2.0; no schema migration or activity/award data rewrite is needed.
 43 focused units and 18 isolated integrations pass. The correction is not deployed;
 see the [verification and release record](../plans/year-in-motion/activity-coverage-fix.md).
 
-
 ## December 30 — Year in Motion documentation and production evidence
 
 Reconciled the original 24 numbered specifications against implemented routes,
@@ -38,6 +37,30 @@ restore. See the [activation record](../plans/year-in-motion/production-activati
 
 This reconciliation changes documentation only; it does not deploy, change flags,
 write database records or treat reused historical tests as fresh production proof.
+
+## December 31 — 2027 calendar published
+
+Published Flower Festival Run 2027 and Songkran Splash Run 2027, completing the 54 events of the 2027 calendar. Moved the Flower Festival hero art clear of the registration card. CNS Move More Challenge 2026 has ended and needs no co-organizer.
+
+## December 31 — Flower Festival and Songkran dates
+
+Set HelloRun's own dates for Flower Festival Run 2027 and Songkran Splash Run 2027, redrew their artwork and added a command that publishes a held draft.
+
+## December 31 — Final Miles 2027
+
+Added the content, artwork and publish command.
+
+## December 31 — Christmas Run 2027
+
+Added the content, artwork and publish command.
+
+## December 31 — Summit Challenge 2027
+
+Added the content, artwork and publish command.
+
+## December 31 — Movement for All 2027
+
+Added the content, artwork and publish command.
 
 ## December 31 — Miles for a Cause 2027
 

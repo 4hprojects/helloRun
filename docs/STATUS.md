@@ -88,8 +88,7 @@ Explore More Run 2027 (February 11-17) was published December 29, 2026 and is op
 registration. See [operations/explore-more-run](operations/explore-more-run/README.md)
 (REL-18).
 
-Flower Festival Run 2027 exists only as a private draft until the official 2027 Panagbenga
-schedule is published. See
+Flower Festival Run 2027 was published December 31, 2026, with HelloRun's own dates (February 1-28). See
 [operations/flower-festival-run](operations/flower-festival-run/README.md) (REL-19).
 
 March Active Quest 2027 was published December 29, 2026. Registration opens
@@ -128,8 +127,7 @@ Run for the Planet 2027 (April 9 to 22) was published December 30, 2026 and is o
 registration. See
 [operations/run-for-the-planet](operations/run-for-the-planet/README.md) (REL-28).
 
-Songkran Splash Run 2027 exists only as a private draft until the 2027 festival schedule is
-confirmed. See
+Songkran Splash Run 2027 was published December 31, 2026, with HelloRun's own dates (April 10-16). See
 [operations/songkran-splash-run](operations/songkran-splash-run/README.md) (REL-29).
 
 May Active Quest 2027 was published December 30, 2026. Registration opens
@@ -255,6 +253,22 @@ November 24, 2027. See
 Miles for a Cause 2027 (December 1 to 7) was published December 31, 2026 and is open for
 registration. See
 [operations/miles-for-a-cause](operations/miles-for-a-cause/README.md) (REL-60).
+
+Movement for All 2027 (December 1 to 14) was published December 31, 2026 and is open for
+registration. See
+[operations/movement-for-all](operations/movement-for-all/README.md) (REL-61).
+
+Summit Challenge 2027 (December 1 to 14) was published December 31, 2026 and is open for
+registration. See
+[operations/summit-challenge](operations/summit-challenge/README.md) (REL-62).
+
+Christmas Run 2027 (December 12 to 25) was published December 31, 2026 and is open for
+registration. See
+[operations/christmas-run](operations/christmas-run/README.md) (REL-63).
+
+Final Miles 2027 (December 31) was published December 31, 2026 and is open for
+registration. See
+[operations/final-miles](operations/final-miles/README.md) (REL-64).
 
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
 signed-out checks; signed-in flows are untested (REL-13).

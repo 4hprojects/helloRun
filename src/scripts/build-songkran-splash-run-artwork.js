@@ -29,7 +29,7 @@ const ART = Object.freeze({
   slug: SLUG,
   name: ["SONGKRAN", "SPLASH RUN"],
   tagline: "RENEW EVERY STEP",
-  dates: 'DATES TO FOLLOW',
+  dates: 'APRIL 10-16, 2027',
   occasion: "THE SONGKRAN SEASON",
   colors: C,
   nameScale: 0.72,

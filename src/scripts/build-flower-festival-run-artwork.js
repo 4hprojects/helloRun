@@ -42,15 +42,15 @@ const FLOWER = Object.freeze({
   slug: SLUG,
   name: ['FLOWER', 'FESTIVAL RUN'],
   tagline: 'BLOOM WITH EVERY STEP',
-  dates: 'DATES TO FOLLOW',
+  dates: 'FEBRUARY 1-28, 2027',
   occasion: 'PANAGBENGA SEASON, BAGUIO',
   distances: [5, 10, 21, 50],
   nameScale: 0.8,
   colors: C,
   scene: (x, y, scale) => garden(x + 20 * scale, y - 10 * scale, 0.76 * scale),
   emblem: (x, y) => garden(x, y + 25, 0.62),
-  wideHeroInset: 805,
-  wideHeroScale: 0.76
+  wideHeroInset: 880,
+  wideHeroScale: 0.66
 });
 
 if (require.main === module) {

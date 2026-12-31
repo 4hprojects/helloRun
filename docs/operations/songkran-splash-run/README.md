@@ -3,30 +3,30 @@
 **Delivery status:** [STATUS.md](../../STATUS.md)
 **Operational owner:** [REL-29](../../ROADMAP.md)
 
-## Hold
+## Publication record
 
-The event is a private draft. Do not publish it until the 2027 festival schedule is
-confirmed. The dates on the draft (April 10-16, proof by April 30, 2027) are provisional.
+Published December 31, 2026 (Asia/Manila). Event `6b342106551588b1a69acc87`, certificate
+template `6b342106551588b1a69acc8d`, 13 badges, included in the sitemap.
 
-## Production record
+Signed-out checks passed: event page, images, events listing, sitemap and leaderboard.
+Registration redirects to login. A sample certificate was rendered; none was issued.
+Signed-in flows have not been exercised.
 
-Saved as a draft on December 30, 2026: event `6b342106551588b1a69acc87`, certificate template `6b342106551588b1a69acc8d`. Signed
-out, the event page returned 404 and the event listing and sitemap did not mention it. No
-badges exist yet.
+## Contract
 
-## Create the draft
+- Slug: `songkran-splash-run-2027`. Free. 5K, 10K or 21K.
+- Activities April 10-16, 2027; registration closes April 16; proof by April 30, 2027. All Asia/Manila.
+- The dates are HelloRun's own (owner decision, December 31, 2026), not an official schedule.
+
+## Publish
+
+The event was first saved as a private draft. This publishes that record in place:
 
 ```bash
-npm run event:create-songkran-splash-run-draft              # dry run, writes nothing
-npm run event:create-songkran-splash-run-draft -- --apply   # save the draft
+node src/scripts/publish-accumulated-draft.js songkran-splash-run-2027              # dry run
+node src/scripts/publish-accumulated-draft.js songkran-splash-run-2027 --apply
 ```
 
-The command cannot publish and leaves an existing event unchanged.
+## Roll back
 
-## Before publishing
-
-1. Record the official schedule and its source in the campaign research note.
-2. Update the dates and remove the provisional wording in the content file and on the draft.
-3. Put the dates on the artwork and replace the draft's images.
-4. Publish through the admin event pages, then confirm that the badges were created and the
-   certificate template is active. This path has not been rehearsed for this draft.
+Set only this event back to draft. Delete nothing.
