@@ -196,6 +196,10 @@ async function syncSubmissionShadow(submission, options = {}) {
       reviewedByAppUserId = reviewerRows[0]?.id || null;
     }
 
+    // The insert needs a date, so a missing one falls back to today. An update must not
+    // overwrite a stored date with that fallback.
+    const storedRunDate = submission.runDate ? normalizedSubmission.run_date : null;
+
     // Upsert submissions_core
     const submissionResult = await sql`
       INSERT INTO submissions_core (
@@ -234,6 +238,9 @@ async function syncSubmissionShadow(submission, options = {}) {
         submission_status = EXCLUDED.submission_status,
         distance_km = EXCLUDED.distance_km,
         steps = EXCLUDED.steps,
+        elapsed_ms = EXCLUDED.elapsed_ms,
+        run_date = COALESCE(${storedRunDate}::date, submissions_core.run_date),
+        run_type = EXCLUDED.run_type,
         proof_url = EXCLUDED.proof_url,
         proof_key = EXCLUDED.proof_key,
         reviewed_at = EXCLUDED.reviewed_at,
@@ -367,6 +374,21 @@ async function syncSubmissionShadow(submission, options = {}) {
   }
 }
 
+/**
+ * Re-syncs an entry only if submissions_core already holds it. Accumulated activities are
+ * written there by the certificate and achievement paths only, so correcting one must not
+ * add a new row that analytics would then count.
+ */
+async function refreshExistingSubmissionShadow(submission, options = {}) {
+  if (disableSubmissionShadowSync) return null;
+  const sql = options.sql || getPostgresClient();
+  const rows = await sql`
+    SELECT 1 FROM submissions_core WHERE mongo_submission_id = ${submission._id.toString()} LIMIT 1
+  `;
+  if (!rows.length) return null;
+  return syncSubmissionShadow(submission, { ...options, sql });
+}
+
 function finiteOrNull(value) {
   if (value === null || value === undefined || value === '') return null;
   const number = Number(value);
@@ -388,5 +410,6 @@ module.exports = {
   buildSubmissionChecksum,
   normalizeMongoSubmissionCertificate,
   syncSubmissionShadow,
+  refreshExistingSubmissionShadow,
   __setDisableSubmissionShadowSync
 };

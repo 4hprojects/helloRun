@@ -32,6 +32,8 @@ const { invalidateLeaderboardCache } = require('./leaderboard.service');
 const { notifyWithRetry } = require('./reliable-communication.service');
 const { recordCriticalAuditEventInBackground } = require('./critical-audit.service');
 const { RUN_TYPES } = require('../utils/activity-types');
+const { refreshExistingSubmissionShadow } = require('./submission-shadow.service');
+const { recordSyncFailureInBackground } = require('./sync-failure.service');
 
 const MIN_REASON_LENGTH = 5;
 const MAX_REASON_LENGTH = 500;
@@ -453,6 +455,17 @@ async function notifyRunnerOfCorrection({ record, submissionKind, event, changes
   }
 }
 
+function syncActivityShadowInBackground(record) {
+  if (!process.env.DATABASE_URL) return;
+  refreshExistingSubmissionShadow(record, { operation: 'live_sync' }).catch((error) => {
+    logger.error('Correction saved but the activity shadow sync failed:', {
+      activityId: String(record._id),
+      error: error.message
+    });
+    recordSyncFailureInBackground('submission', String(record._id), error, { operation: 'live_sync' });
+  });
+}
+
 /**
  * @returns {Promise<{
  *   submissionKind: string,
@@ -504,6 +517,8 @@ async function correctSubmissionValues({
   const editedAt = new Date();
   record.organizerCorrections.push({ editedBy: actorUserId, editedAt, reason: safeReason, changes });
   await record.save();
+  // Standard entries sync through the model's post-save hook; accumulated ones have none.
+  if (submissionKind === 'accumulated') syncActivityShadowInBackground(record);
 
   const targetType = submissionKind === 'accumulated' ? 'accumulated_activity_submission' : 'submission';
   // Self-correction is allowed (a sole organizer must be able to fix their own entry) but
