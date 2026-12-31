@@ -251,7 +251,8 @@ Summit Challenge 2027 (December 1 to 14) was published December 31, 2026 and is 
 registration. See
 [operations/summit-challenge](operations/summit-challenge/README.md) (REL-62).
 
-Christmas Run 2027 (December 12 to 25) is prepared for publication. See
+Christmas Run 2027 (December 12 to 25) was published December 31, 2026 and is open for
+registration. See
 [operations/christmas-run](operations/christmas-run/README.md) (REL-63).
 
 The 20.26K Year-End Run (December 25-31, 2026) was published on December 30 and passed
