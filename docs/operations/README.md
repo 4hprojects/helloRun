@@ -7,6 +7,7 @@ verification procedures. They do not prove that a procedure ran.
 - [`isolated-development.md`](isolated-development.md): guarded local services.
 - [`payment-verification.md`](payment-verification.md): checking and confirming manual
   payments.
+- [`support-page.md`](support-page.md): enabling and rolling back the voluntary support page.
 - [`activity-link-rollout.md`](activity-link-rollout.md): enabling activity links and the
   Screenshot, Link and Sync tabs.
 - [`activity-file-import-rollout.md`](activity-file-import-rollout.md): enabling `.FIT` and

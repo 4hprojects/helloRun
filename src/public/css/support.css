@@ -1,0 +1,169 @@
+/* Support page and the small homepage call to support. */
+
+.support-page {
+  background: var(--hr-color-page);
+  color: var(--hr-color-ink);
+  overflow-wrap: break-word;
+}
+
+.support-page [hidden] {
+  display: none !important;
+}
+
+.support-container {
+  width: min(960px, calc(100% - 2 * var(--hr-gutter)));
+  margin-inline: auto;
+}
+
+.support-page h1,
+.support-page h2,
+.support-page h3 {
+  font-family: var(--hr-font-heading);
+  color: var(--hr-color-ink);
+  text-align: left;
+}
+
+.support-page h2 {
+  margin: 0 0 var(--hr-space-4);
+  padding: 0;
+  font-size: 1.5rem;
+}
+
+.support-page h2::after {
+  display: none;
+}
+
+.support-page h3 {
+  margin: var(--hr-space-4) 0 var(--hr-space-2);
+  font-size: 1.1rem;
+}
+
+.support-page p,
+.support-page li {
+  line-height: 1.65;
+}
+
+.support-page p {
+  margin: 0 0 var(--hr-space-3);
+}
+
+.support-hero {
+  padding: var(--hr-space-7) 0;
+  background: var(--hr-color-surface);
+  border-bottom: 1px solid var(--hr-color-border);
+}
+
+.support-hero h1 {
+  margin: var(--hr-space-2) 0 var(--hr-space-4);
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+  line-height: 1.15;
+}
+
+.support-kicker {
+  color: var(--hr-color-brand);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.support-section {
+  margin: var(--hr-space-6) 0;
+  scroll-margin-top: 90px;
+}
+
+.support-list {
+  padding-left: 1.25rem;
+  margin: 0 0 var(--hr-space-4);
+}
+
+.support-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--hr-space-4);
+  margin-bottom: var(--hr-space-5);
+}
+
+.support-card,
+.support-gcash {
+  background: var(--hr-color-surface);
+  border: 1px solid var(--hr-color-border);
+  border-radius: var(--hr-radius-md);
+  box-shadow: var(--hr-shadow-xs);
+  padding: var(--hr-space-5);
+}
+
+.support-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.support-card h3 {
+  margin-top: 0;
+}
+
+.support-card .btn {
+  margin-top: auto;
+  justify-content: center;
+  text-align: center;
+}
+
+.support-gcash {
+  margin-bottom: var(--hr-space-5);
+  scroll-margin-top: 90px;
+}
+
+.support-gcash h3 {
+  margin-top: 0;
+}
+
+/* White quiet zone around the QR; never cropped or stretched. */
+.support-qr {
+  margin: 0 0 var(--hr-space-4);
+}
+
+.support-qr img {
+  display: block;
+  width: min(280px, 100%);
+  height: auto;
+  padding: var(--hr-space-3);
+  background: var(--hr-color-surface);
+  object-fit: contain;
+}
+
+.support-identifier {
+  display: inline-block;
+  margin-right: var(--hr-space-2);
+}
+
+.support-note {
+  color: var(--hr-color-muted);
+  font-size: 0.9rem;
+  margin-top: var(--hr-space-2);
+}
+
+.support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hr-space-3);
+  margin-bottom: var(--hr-space-3);
+}
+
+.support-page a:focus-visible,
+.support-page button:focus-visible,
+.support-cta a:focus-visible {
+  outline: 2px solid var(--hr-color-brand);
+  outline-offset: 3px;
+}
+
+.support-cta {
+  padding: var(--hr-space-6) var(--hr-gutter);
+  text-align: center;
+  background: var(--hr-color-surface);
+  border-top: 1px solid var(--hr-color-border);
+}
+
+.support-cta p {
+  margin: 0 0 var(--hr-space-3);
+  color: var(--hr-color-muted);
+}

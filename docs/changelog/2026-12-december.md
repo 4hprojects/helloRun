@@ -1,5 +1,14 @@
 # December 2026 Changelog
 
+## December 31 — Voluntary support page
+
+Added `/support` with optional Buy Me a Coffee, GCash and PayPal methods, free ways to help and an
+FAQ, plus gated footer, homepage and sitemap entries. Environment-configured, default off; not
+deployed. Verified with 3,597 DB-free unit tests, lint and format checks, and browser checks of the
+page at 320, 375, 768, 1280 px and 200% scale with mock values, and an app boot on the isolated local
+databases with the page off and on. Integration and smoke suites were not
+run. See the [operator guide](../operations/support-page.md).
+
 ## December 31 — Per-event annotators
 
 Event owners and admins can invite annotators to one event from the Event team section.

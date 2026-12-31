@@ -3,6 +3,7 @@
 <head>
   <%- include('../layouts/head', { title: title || 'HelloRun - Find Your Next Virtual Race', seo: seo }) %>
   <link rel="stylesheet" href="/css/helloRun.css">
+  <% if (locals.supportPageEnabled) { %><link rel="stylesheet" href="/css/support.css?v=<%= encodeURIComponent(locals.assetVersion || 'dev') %>"><% } %>
 </head>
 <body>
 
@@ -269,6 +270,13 @@
           </div>
         </div>
       </section>
+    <% } %>
+
+    <% if (locals.supportPageEnabled) { %>
+      <aside class="support-cta" aria-label="Support HelloRun">
+        <p>Enjoying HelloRun? Support is optional, and there are free ways to help too.</p>
+        <a href="/support" class="btn btn-outline">Support HelloRun</a>
+      </aside>
     <% } %>
 
     <%- include('../partials/ad-unit', { group: 'home', placement: 'before_cta' }) %>

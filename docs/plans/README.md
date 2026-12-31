@@ -10,6 +10,7 @@ release and authenticated production smoke tests. Existing historical evidence r
 **Canonical owner:** [`../ROADMAP.md`](../ROADMAP.md)
 **Verification boundary:** External and production claims require recorded evidence
 
+- [`support-hellorun/`](support-hellorun/README.md): voluntary support page, owned by `SUPPORT-01`.
 - [`run-proof-suggested-edits/`](run-proof-suggested-edits/README.md): reviewer-suggested
   corrections with runner consent, owned by `REVIEW-01`.
 - [`platform-improvement/`](platform-improvement/README.md): security,

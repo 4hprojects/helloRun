@@ -75,6 +75,7 @@ const {
   getPublishedEventBySlug,
   renderEventNotFound
 } = require('./_shared');
+const { isSupportPageEnabled } = require('../../config/support');
 
 exports.getSitemapXml = async (req, res) => {
   try {
@@ -88,6 +89,7 @@ exports.getSitemapXml = async (req, res) => {
       '/how-it-works',
       '/contact',
       '/faq',
+      ...(isSupportPageEnabled() ? ['/support'] : []),
       ...listPolicyDocuments().map((policy) => policy.publicPath)
     ];
 

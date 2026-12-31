@@ -298,6 +298,7 @@ app.get('/healthz/sync', async (req, res) => {
 
 // ===== ROUTES =====
 logger.info('Loading routes...');
+const { shouldShowSupportLink } = require('./config/support');
 const { populateAuthLocals } = require('./middleware/auth.middleware');
 const { populateAdLocals } = require('./middleware/ad.middleware');
 const { populateCookiePreferenceLocals } = require('./middleware/cookie-preference.middleware');
@@ -367,6 +368,7 @@ app.use('/webhooks/timing-system', timingSystemWebhooks);
 function populatePublicPageLocals(req, res, next) {
   const pathname = req.path || '/';
   res.locals.renderRunProofModal = shouldRenderRunProofModal(pathname);
+  res.locals.supportPageEnabled = shouldShowSupportLink(pathname);
   res.locals.activityUrlEnabled = isActivityUrlEnabled();
   res.locals.activityFileImportEnabled = isActivityFileImportEnabled();
   res.locals.ocrTrainingConsentPromptEnabled = isTrainingConsentPromptEnabled();

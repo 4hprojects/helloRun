@@ -12,5 +12,6 @@ module.exports = {
   ...require('./page/submission.controller'),
   ...require('./page/blog-public.controller'),
   ...require('./page/leaderboard.controller'),
-  ...require('./page/sitemap.controller')
+  ...require('./page/sitemap.controller'),
+  ...require('./page/support.controller')
 };
