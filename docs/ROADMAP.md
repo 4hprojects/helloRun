@@ -122,6 +122,7 @@ require an owner decision and must not be inferred by an implementation agent.
 | REL-62 | verification pending | S | Summit Challenge 2027 (December 1 to 14, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after December 28. | [Runbook](operations/summit-challenge/README.md) |
 | REL-63 | verification pending | S | Christmas Run 2027 (December 12 to 25, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after January 8. | [Runbook](operations/christmas-run/README.md) |
 | REL-64 | verification pending | S | Final Miles 2027 (December 31, 2027). Verify the signed-in flows and the awards. | One signed-in registration and submission; approval, progress and leaderboard; badges and certificates after January 14. | [Runbook](operations/final-miles/README.md) |
+| REL-21 | verification pending | M | Unified leaderboard engine. Deploy with every `LEADERBOARD_*` flag off, then enable in order. Release the private-leaderboard fix first if chosen. | Served commit verified; flags enabled one at a time with page checks; backfill output; 10-minute observation after each change. | [Release report](implementation/unified-leaderboard/RELEASE-REPORT.md) · [owner tasks](implementation/unified-leaderboard/OWNER-TASKS.md) |
 
 ## Phase 3 — P1 Security and Delivery Hardening
 

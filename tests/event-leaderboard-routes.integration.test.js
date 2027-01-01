@@ -93,6 +93,49 @@ test('event leaderboard my-standing endpoint requires login', async () => {
   assert.equal(json.success, false);
 });
 
+test('non-public leaderboards are served only to the people their setting names', async () => {
+  const paths = ['leaderboard', 'leaderboard/data'];
+  const statuses = async (cookie) => Promise.all(paths.map(async (path) => (
+    await fetch(`${BASE_URL}/events/${seed.event.slug}/${path}`, { headers: cookie ? { cookie } : {} })
+  ).status));
+  const myStanding = async (cookie) => (
+    await fetch(`${BASE_URL}/events/${seed.event.slug}/leaderboard/my-standing`, { headers: { cookie } })
+  ).status;
+  const runnerCookie = await login(seed.runner.email);
+  const organizerCookie = await login(seed.organizer.email);
+  const setVisibility = (visibility) => Event.updateOne(
+    { _id: seed.event._id },
+    { $set: { 'leaderboardSettings.visibility': visibility } }
+  );
+
+  try {
+    await setVisibility('registered_only');
+    assert.deepEqual(await statuses(), [404, 404]);
+    assert.deepEqual(await statuses(runnerCookie), [200, 200]);
+    assert.equal(await myStanding(runnerCookie), 200);
+    assert.deepEqual(await statuses(organizerCookie), [200, 200]);
+
+    await setVisibility('private_until_published');
+    assert.deepEqual(await statuses(), [404, 404]);
+    assert.deepEqual(await statuses(runnerCookie), [404, 404]);
+    assert.equal(await myStanding(runnerCookie), 404);
+    assert.deepEqual(await statuses(organizerCookie), [200, 200]);
+  } finally {
+    await setVisibility('public');
+  }
+});
+
+async function login(email) {
+  const response = await fetch(`${BASE_URL}/login`, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ email, password: 'Pass1234' })
+  });
+  assert.equal(response.status, 302, 'login should redirect');
+  return response.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ');
+}
+
 async function waitForServerReady() {
   for (let i = 0; i < 40; i += 1) {
     try {
@@ -200,5 +243,5 @@ async function seedRouteLeaderboardData() {
     submittedAt: new Date(now - 60000),
     reviewedAt: new Date(now - 30000)
   });
-  return { event, registration };
+  return { event, registration, runner, organizer };
 }

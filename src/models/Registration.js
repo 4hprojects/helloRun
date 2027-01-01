@@ -366,4 +366,6 @@ registrationSchema.post('save', function (doc) {
   syncRegistrationPaymentShadowInBackground(doc);
 });
 
+registrationSchema.plugin(require('./plugins/leaderboard-dirty.plugin'), { kind: 'entry' });
+
 module.exports = mongoose.models.Registration || mongoose.model('Registration', registrationSchema);

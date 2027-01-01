@@ -525,6 +525,39 @@ h1, h2, h3 {
   line-height: 1.2;
 }
 
+.home-leaderboard-table-compact th,
+.home-leaderboard-table-compact td {
+  padding: 0.24rem 0.5rem;
+}
+
+.home-leaderboard-table-compact .home-leaderboard-rank {
+  width: 23px;
+  height: 23px;
+}
+
+.home-leaderboard-table-compact .home-leaderboard-metrics small {
+  display: none;
+}
+
+.home-leaderboard-table tbody tr.home-leaderboard-row-mine {
+  background: #fff7ed;
+  box-shadow: inset 3px 0 0 var(--home-orange);
+}
+
+.home-leaderboard-table tbody tr.home-leaderboard-row-gap th,
+.home-leaderboard-table tbody tr.home-leaderboard-row-gap td {
+  border-top: 2px dashed #fdba74;
+}
+
+.hero .home-leaderboard-mine {
+  margin: 0.5rem 0 0;
+  color: var(--home-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+}
+
 .home-leaderboard-footer {
   display: flex;
   flex-wrap: wrap;

@@ -429,4 +429,6 @@ userSchema.methods.canCreateEvents = function() {
 userSchema.index({ passwordResetToken: 1 }, { sparse: true });
 userSchema.index({ emailVerificationToken: 1 }, { sparse: true });
 
+userSchema.plugin(require('./plugins/leaderboard-dirty.plugin'), { kind: 'user' });
+
 module.exports = mongoose.models.User || mongoose.model('User', userSchema);

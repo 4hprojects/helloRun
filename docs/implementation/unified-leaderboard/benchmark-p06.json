@@ -1,0 +1,77 @@
+{
+  "config": {
+    "runners": 600,
+    "activitiesPerRunner": 5,
+    "events": 6
+  },
+  "rssMb": 196,
+  "results": [
+    {
+      "name": "homepage slides",
+      "iterations": 30,
+      "dbOpsPerCall": 3.13,
+      "p50Ms": 2.9,
+      "p95Ms": 13.2,
+      "p99Ms": 914.3,
+      "cpuMsPerCall": 41.8,
+      "payloadBytes": 8770
+    },
+    {
+      "name": "directory",
+      "iterations": 30,
+      "dbOpsPerCall": 3,
+      "p50Ms": 5.7,
+      "p95Ms": 9.4,
+      "p99Ms": 11,
+      "cpuMsPerCall": 6,
+      "payloadBytes": 5636
+    },
+    {
+      "name": "event race",
+      "iterations": 30,
+      "dbOpsPerCall": 2,
+      "p50Ms": 10.1,
+      "p95Ms": 14.4,
+      "p99Ms": 15.9,
+      "cpuMsPerCall": 15.5,
+      "payloadBytes": 369892
+    },
+    {
+      "name": "my standing race",
+      "iterations": 30,
+      "dbOpsPerCall": 6,
+      "p50Ms": 21.9,
+      "p95Ms": 75.4,
+      "p99Ms": 85.1,
+      "cpuMsPerCall": 25.1,
+      "payloadBytes": 4629
+    },
+    {
+      "name": "event accumulated",
+      "iterations": 30,
+      "dbOpsPerCall": 2,
+      "p50Ms": 13.3,
+      "p95Ms": 23.2,
+      "p99Ms": 28.5,
+      "cpuMsPerCall": 21.4,
+      "payloadBytes": 796993
+    },
+    {
+      "name": "my standing accumulated",
+      "iterations": 30,
+      "dbOpsPerCall": 7,
+      "p50Ms": 31.4,
+      "p95Ms": 41.7,
+      "p99Ms": 43.8,
+      "cpuMsPerCall": 33.8,
+      "payloadBytes": 8628
+    }
+  ],
+  "standingByExpectedRank": {
+    "1": 1,
+    "10": 10,
+    "500": 500,
+    "501": null,
+    "600": null
+  }
+}

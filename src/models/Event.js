@@ -1089,4 +1089,6 @@ eventSchema.post('save', function (doc) {
   syncEventShadowInBackground(doc);
 });
 
+eventSchema.plugin(require('./plugins/leaderboard-dirty.plugin'), { kind: 'event' });
+
 module.exports = mongoose.models.Event || mongoose.model('Event', eventSchema);

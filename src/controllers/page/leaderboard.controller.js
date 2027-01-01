@@ -75,6 +75,26 @@ const {
   getPublishedEventBySlug,
   renderEventNotFound
 } = require('./_shared');
+const { canViewLeaderboard } = require('../../services/leaderboard-access.service');
+const { findRunnerStanding, isHomepageTopTenEnabled, isDirectorySummaryEnabled, isLiveRefreshEnabled, getPublicHomepageStandings } = require('../../services/leaderboard.service');
+const MAX_STANDINGS_PER_REQUEST = 20;
+const EVENT_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,159}$/;
+
+// A denied visitor gets the same "not available" answer as a missing leaderboard,
+// so the response does not confirm that a private one exists.
+async function authorizeLeaderboard(req, res, data) {
+  if (!data) return null;
+  const { visibility } = data.settings;
+  // A signed-in response can carry the runner's own standing and default category.
+  if (visibility !== 'public' || req.session?.userId) res.setHeader('Cache-Control', 'private, no-store');
+  const allowed = await canViewLeaderboard({
+    eventId: data.event.id,
+    visibility,
+    userId: req.session?.userId,
+    userRole: req.session?.role
+  });
+  return allowed ? data : null;
+}
 
 exports.getLeaderboard = async (req, res) => {
   try {
@@ -93,6 +113,7 @@ exports.getLeaderboard = async (req, res) => {
       title: 'Find Event Leaderboards - HelloRun',
       leaderboard: data,
       filterMeta: data.filterMeta,
+      myStandings: isDirectorySummaryEnabled() && Boolean(req.session?.userId),
       seo: {
         canonicalUrl: data.seo.canonicalUrl,
         description: 'Find official HelloRun event standings, verified results, and your personal race position.'
@@ -110,7 +131,7 @@ exports.getLeaderboard = async (req, res) => {
 
 exports.getEventLeaderboardPage = async (req, res) => {
   try {
-    const data = await getEventLeaderboard(req.params.slug, {
+    const data = await authorizeLeaderboard(req, res, await getEventLeaderboard(req.params.slug, {
       distance: req.query.distance,
       category: req.query.category,
       mode: req.query.mode,
@@ -120,7 +141,7 @@ exports.getEventLeaderboardPage = async (req, res) => {
       page: req.query.page,
       limit: req.query.limit,
       currentUserId: req.session?.userId
-    });
+    }));
 
     if (!data) {
       return res.status(404).render('error', {
@@ -168,7 +189,7 @@ exports.getEventLeaderboardPage = async (req, res) => {
 
 exports.getEventLeaderboardData = async (req, res) => {
   try {
-    const data = await getEventLeaderboard(req.params.slug, {
+    const data = await authorizeLeaderboard(req, res, await getEventLeaderboard(req.params.slug, {
       distance: req.query.distance,
       category: req.query.category,
       mode: req.query.mode,
@@ -178,7 +199,7 @@ exports.getEventLeaderboardData = async (req, res) => {
       page: req.query.page,
       limit: req.query.limit,
       currentUserId: req.session?.userId
-    });
+    }));
     if (!data) {
       return res.status(404).json({ success: false, message: 'Leaderboard is not available for this event.' });
     }
@@ -194,13 +215,13 @@ exports.getEventLeaderboardMyStanding = async (req, res) => {
     if (!req.session?.userId) {
       return res.status(401).json({ success: false, message: 'Log in to view your standing.' });
     }
-    const data = await getMyStanding(req.params.slug, req.session.userId, {
+    const data = await authorizeLeaderboard(req, res, await getMyStanding(req.params.slug, req.session.userId, {
       distance: req.query.distance,
       category: req.query.category,
       mode: req.query.mode,
       status: req.query.status,
       metric: req.query.metric
-    });
+    }));
     if (!data) {
       return res.status(404).json({ success: false, message: 'Standing is not available for this event.' });
     }
@@ -208,5 +229,63 @@ exports.getEventLeaderboardMyStanding = async (req, res) => {
   } catch (error) {
     logger.error('Error loading my leaderboard standing:', error);
     return res.status(500).json({ success: false, message: 'Unable to load your standing.' });
+  }
+};
+
+// The signed-in runner's standing for several events at once. The user always comes from the
+// session; the request only names events.
+exports.getMyLeaderboardStandings = async (req, res) => {
+  res.setHeader('Cache-Control', 'private, no-store');
+  try {
+    if (!isHomepageTopTenEnabled() && !isDirectorySummaryEnabled()) return res.status(404).json({ success: false, message: 'Not available.' });
+    if (!req.session?.userId) {
+      return res.status(401).json({ success: false, message: 'Log in to view your standings.' });
+    }
+    const slugs = [...new Set(String(req.query.events || '').split(',').map((item) => item.trim()).filter(Boolean))];
+    if (!slugs.length || slugs.length > MAX_STANDINGS_PER_REQUEST || !slugs.every((slug) => EVENT_SLUG_PATTERN.test(slug))) {
+      return res.status(400).json({ success: false, message: `Name between 1 and ${MAX_STANDINGS_PER_REQUEST} events.` });
+    }
+    const standings = [];
+    // One event at a time, so a single request cannot fan out across the database.
+    for (const slug of slugs) {
+      try {
+        const standing = await findRunnerStanding(slug, req.session.userId);
+        const allowed = standing && await canViewLeaderboard({
+          eventId: standing.eventId,
+          visibility: standing.settings.visibility,
+          userId: req.session.userId,
+          userRole: req.session.role
+        });
+        if (!allowed) {
+          standings.push({ eventSlug: slug, state: 'unavailable' });
+          continue;
+        }
+        const { settings, eventId, ...publicStanding } = standing;
+        standings.push(publicStanding);
+      } catch (error) {
+        logger.error('Error loading a runner standing:', { slug, error: error.message });
+        standings.push({ eventSlug: slug, state: 'unavailable' });
+      }
+    }
+    return res.json({ success: true, standings });
+  } catch (error) {
+    logger.error('Error loading runner standings:', error);
+    return res.status(500).json({ success: false, message: 'Unable to load your standings.' });
+  }
+};
+
+exports.getPublicHomepageLeaderboards = async (req, res) => {
+  try {
+    if (!isLiveRefreshEnabled()) return res.status(404).json({ success: false, message: 'Not available.' });
+    const data = await getPublicHomepageStandings();
+    // Revalidated on every request and never stored by a shared cache, so a withdrawn entry
+    // cannot be served after the next poll.
+    res.setHeader('Cache-Control', 'private, no-cache');
+    res.setHeader('ETag', `"${data.version}"`);
+    if (req.fresh) return res.status(304).end();
+    return res.json({ success: true, ...data });
+  } catch (error) {
+    logger.error('Error loading public homepage leaderboards:', error);
+    return res.status(500).json({ success: false, message: 'Unable to load leaderboards.' });
   }
 };

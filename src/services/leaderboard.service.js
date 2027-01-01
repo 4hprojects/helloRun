@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 const { roundKm } = require('../utils/round-distance');
 const Submission = require('../models/Submission');
@@ -12,6 +13,7 @@ const { getPublicEventVisibilityQuery, isPublicEventVisible } = require('../util
 const { getRedisClient } = require('../config/redis');
 const { formatPlatformDate } = require('../utils/platform-date');
 const logger = require('../utils/logger');
+const { isSharedCacheEnabled, readThrough, readRevision, bumpLeaderboardRevision } = require('./leaderboard-read.service');
 const { getEventCardDisplayState } = require('./public-event-list.service');
 const { isAccumulatedChallenge, resolveChallengeConfig } = require('../utils/challenge-metrics');
 
@@ -75,10 +77,7 @@ async function getLeaderboardDiscoveryData(rawFilters = {}) {
     .filter((item) => item.settings.enabled)
     .filter((item) => !filters.type || item.settings.type === filters.type);
   const eventIds = filteredEvents.map((item) => item.event._id).filter(Boolean);
-  const [submissionStats, accumulatedStats] = await Promise.all([
-    getSubmissionDiscoveryStats(eventIds),
-    getAccumulatedDiscoveryStats(eventIds)
-  ]);
+  const [submissionStats, accumulatedStats] = await getDirectoryStats(filteredEvents);
 
   const allCards = filteredEvents
     .map(({ event, settings }) => formatLeaderboardDiscoveryCard({
@@ -134,10 +133,101 @@ async function getLeaderboardDiscoveryData(rawFilters = {}) {
   };
 }
 
+// Top ten and the signed-in runner's own row on the homepage.
+function isHomepageTopTenEnabled(env = process.env) {
+  return ['1', 'true'].includes(String(env.LEADERBOARD_HOMEPAGE_TOP10_ENABLED || '').trim().toLowerCase());
+}
+
+function getHomepageEntryLimit() {
+  return isHomepageTopTenEnabled() ? 10 : 5;
+}
+
+function isDirectorySummaryEnabled(env = process.env) {
+  return ['1', 'true'].includes(String(env.LEADERBOARD_DIRECTORY_SUMMARY_ENABLED || '').trim().toLowerCase());
+}
+
+// Counts for the directory: from each event's published summary where it is current, and
+// from the source records only for the events where it is not.
+async function getDirectoryStats(items = []) {
+  const eventIds = items.map((item) => item.event._id).filter(Boolean);
+  if (!isDirectorySummaryEnabled()) return getDiscoveryStats(eventIds);
+  // Required late: the update service depends on this module through the builder.
+  const { getCurrentPublicationSummaries } = require('./leaderboard-update.service');
+  const published = await getCurrentPublicationSummaries(items.map((item) => item.event));
+  const missing = eventIds.filter((id) => !published.has(String(id)));
+  const [submissionStats, accumulatedStats] = await getDiscoveryStats(missing);
+  for (const { event, settings } of items) {
+    const summary = published.get(String(event._id))?.discovery;
+    if (!summary) continue;
+    const target = settings.type === 'accumulated_challenge' ? accumulatedStats : submissionStats;
+    target.set(String(event._id), summary);
+  }
+  return [submissionStats, accumulatedStats];
+}
+
+// Polling is only offered with the shared cache, which keeps a poll to a couple of small reads.
+function isLiveRefreshEnabled(env = process.env) {
+  return isSharedCacheEnabled(env)
+    && ['1', 'true'].includes(String(env.LEADERBOARD_LIVE_REFRESH_ENABLED || '').trim().toLowerCase());
+}
+
+/**
+ * The public part of the homepage boards. `version` also moves when a ranking changes below
+ * the listed rows, so a signed-in page knows to ask for its own standing again.
+ */
+async function getPublicHomepageStandings() {
+  const [slides, revision] = await Promise.all([getHomepageLeaderboardSlides(), readRevision()]);
+  const body = {
+    events: slides.map((slide) => slide.eventSlug),
+    standings: slides.filter((slide) => slide.type === 'standings').map((slide) => ({
+      eventSlug: slide.eventSlug,
+      categoryKey: slide.categoryKey,
+      entries: slide.entries,
+      lastUpdatedAt: slide.lastUpdatedAt,
+      lastUpdatedLabel: slide.lastUpdatedLabel
+    }))
+  };
+  const version = crypto.createHash('sha1').update(`${revision}|${JSON.stringify(body)}`).digest('hex');
+  return { version, ...body };
+}
+
+function getDiscoveryStats(eventIds = []) {
+  const load = () => Promise.all([
+    getSubmissionDiscoveryStats(eventIds),
+    getAccumulatedDiscoveryStats(eventIds)
+  ]);
+  if (!isSharedCacheEnabled() || !eventIds.length) return load();
+  // Keyed by the exact event set, so search text never creates new keys on its own.
+  const key = `discovery-stats:${crypto.createHash('sha1').update(eventIds.map(String).sort().join(',')).digest('hex')}`;
+  return readThrough({ key, load });
+}
+
+// Changes when any public event is added, removed or edited, including its settings.
+async function getPublicEventStamp(now) {
+  const events = await Event.find(getPublicEventVisibilityQuery(now)).select('_id updatedAt').lean();
+  return crypto.createHash('sha1')
+    .update(events.map((event) => `${event._id}:${new Date(event.updatedAt || 0).getTime()}`).sort().join(','))
+    .digest('hex');
+}
+
 async function getHomepageLeaderboardSlides(options = {}) {
+  const injected = Array.isArray(options.candidates) || typeof options.loadLeaderboard === 'function';
+  if (injected || !isSharedCacheEnabled()) return (await buildHomepageLeaderboardSlides(options)).slides;
+  const now = options.now instanceof Date ? options.now : new Date();
+  const result = await readThrough({
+    key: `homepage:${clampInt(options.slideLimit, 1, 12, 6)}:${clampInt(options.entryLimit, 1, 10, getHomepageEntryLimit())}`,
+    stamp: () => getPublicEventStamp(now),
+    load: () => buildHomepageLeaderboardSlides({ ...options, now }),
+    // A slide dropped by a passing error must not stay missing for the whole TTL.
+    isCacheable: (value) => value.complete
+  });
+  return result.slides;
+}
+
+async function buildHomepageLeaderboardSlides(options = {}) {
   const now = options.now instanceof Date ? options.now : new Date();
   const slideLimit = clampInt(options.slideLimit, 1, 12, 6);
-  const entryLimit = clampInt(options.entryLimit, 1, 10, 5);
+  const entryLimit = clampInt(options.entryLimit, 1, 10, getHomepageEntryLimit());
   const loadLeaderboard = typeof options.loadLeaderboard === 'function'
     ? options.loadLeaderboard
     : getEventLeaderboard;
@@ -167,10 +257,11 @@ async function getHomepageLeaderboardSlides(options = {}) {
         eventSlug: card.slug,
         error: error?.message || String(error)
       });
-      return null;
+      return undefined;
     }
   }));
-  return slides.filter(Boolean);
+  const complete = !slides.includes(undefined);
+  return { complete, slides: slides.filter(Boolean) };
 }
 
 async function buildHomepageLeaderboardSlide(card, { now, entryLimit, loadLeaderboard }) {
@@ -220,6 +311,59 @@ async function buildHomepageLeaderboardSlide(card, { now, entryLimit, loadLeader
     lastUpdatedLabel: formatDateTimeLabel(lastUpdatedAt),
     entries
   };
+}
+
+/**
+ * One runner's place in their registered category, ranked over the whole eligible population
+ * and never limited by page size. The public cutoff applies to the listed rows, not to the
+ * runner's own rank. Callers must already have authorized the viewer for this event.
+ */
+async function findRunnerStanding(eventSlug, userId, { entryLimit = 10 } = {}) {
+  const safeUserId = normalizeObjectId(userId);
+  if (!safeUserId) return null;
+  const board = await getEventLeaderboard(eventSlug, {
+    includeUnpublishedRanks: true,
+    includeFullGroups: true,
+    currentUserId: safeUserId
+  });
+  if (!board) return null;
+  const registration = await Registration.findOne({
+    eventId: board.event.id,
+    userId: safeUserId,
+    status: { $nin: ['cancelled', 'refunded'] }
+  }).select('raceDistance consentToLeaderboard leaderboardDisplayPreference').lean();
+  const base = { eventSlug, settings: board.settings, eventId: board.event.id, generation: board.generation || null };
+  if (!registration) return { ...base, state: 'not_registered' };
+
+  const groupKey = getEventLeaderboardGroupKey(registration.raceDistance);
+  const group = board.fullGroups.find((item) => item.key === groupKey);
+  const verified = (group?.entries || []).filter((entry) => entry.status === 'verified');
+  const ownIndex = verified.findIndex((entry) => entry.userId === safeUserId);
+  const cutoff = Number(board.settings.publicRankCutoff || 0);
+  const listed = verified.filter((entry) => !cutoff || entry.rank <= cutoff).slice(0, entryLimit);
+  const result = {
+    ...base,
+    groupKey,
+    groupLabel: group?.label || registration.raceDistance || '',
+    population: verified.length,
+    entries: listed.map((entry) => ({
+      ...formatHomepageLeaderboardEntry(entry, board.settings.type),
+      isCurrentUser: entry.userId === safeUserId
+    }))
+  };
+  if (ownIndex >= 0) {
+    return { ...result, state: 'ranked', own: formatHomepageLeaderboardEntry(verified[ownIndex], board.settings.type) };
+  }
+  if (!isRegistrationPublicOnLeaderboard(registration)) return { ...result, state: 'not_listed' };
+
+  const accumulated = board.settings.type === 'accumulated_challenge';
+  const pending = accumulated
+    ? await getRunnerPendingAccumulatedStanding(board.event, safeUserId, board.settings, registration.raceDistance)
+    : await getRunnerPendingStanding(board.event.id, safeUserId, board.settings, registration.raceDistance);
+  if (pending && pending.status === 'pending_review') {
+    return { ...result, state: 'pending', own: formatHomepageLeaderboardEntry(pending, board.settings.type) };
+  }
+  return { ...result, state: 'unranked' };
 }
 
 // Active events with results, then active events without, then upcoming by start date.
@@ -340,6 +484,71 @@ async function getLeaderboardData(rawFilters = {}) {
   };
 }
 
+function isDetailSnapshotEnabled(env = process.env) {
+  return ['1', 'true'].includes(String(env.LEADERBOARD_DETAIL_SNAPSHOT_ENABLED || '').trim().toLowerCase());
+}
+
+// Required late in both: these services depend on this module.
+async function getPinnedPublication(event) {
+  if (!isDetailSnapshotEnabled()) return null;
+  return require('./leaderboard-update.service').getCurrentPublication(event);
+}
+
+async function readPublishedGroups(publication, variantKey) {
+  try {
+    return await require('./leaderboard-build.service').readBaseGroups(publication, variantKey);
+  } catch (error) {
+    logger.warn('Published standings could not be read.', { eventId: String(publication._id), error: error.message });
+    return null;
+  }
+}
+
+// Recognition cards need their own clean population alongside the main table.
+async function readRecognitionGroups(event, kind, publication, load) {
+  const loadGroups = async () => (publication && await readPublishedGroups(publication, kind)) || load();
+  if (!isSharedCacheEnabled()) return loadGroups();
+  return readThrough({
+    key: `${kind}:${event.slug}`,
+    stamp: () => getEventCacheStamp(event, publication),
+    load: loadGroups
+  });
+}
+
+function getEventCacheStamp(event, publication) {
+  return `${new Date(event.updatedAt || 0).getTime()}:${publication?.generation || ''}`;
+}
+
+// Ranked groups before filtering and cutoff, from Redis when it is configured.
+// Without a cacheKey it always reads the source records, which is what the read-model builder needs.
+async function loadEventBaseGroups(event, querySettings, cacheKey = '') {
+  // The shared cache replaces Redis: a Redis entry carries no revision stamp.
+  const redis = !cacheKey || isSharedCacheEnabled() ? null : getRedisClient();
+  if (redis) {
+    try {
+      const raw = await redis.get(cacheKey);
+      if (raw) return JSON.parse(raw);
+    } catch (_) { /* ignore cache errors */ }
+  }
+
+  const officialEntries = querySettings.primaryMetric === 'consistency'
+    ? await getAccumulatedConsistencyEntries(event, querySettings)
+    : querySettings.type === 'accumulated_challenge'
+      ? await getAccumulatedEventEntries(event, querySettings)
+      : await getRaceResultEventEntries(event, querySettings);
+  // Consistency ranking only reflects fully-qualified, approved history —
+  // there's no meaningful "pending consistency" standing to show alongside it.
+  const pendingEntries = querySettings.showPending && querySettings.primaryMetric !== 'consistency'
+    ? await getPendingEventEntries(event, querySettings)
+    : [];
+
+  const baseGroups = buildEventLeaderboardGroups([...officialEntries, ...pendingEntries], event, { includeConfiguredDistances: true });
+
+  if (redis) {
+    redis.set(cacheKey, JSON.stringify(baseGroups), 'EX', LEADERBOARD_CACHE_TTL_SECONDS).catch(() => {});
+  }
+  return baseGroups;
+}
+
 async function getEventLeaderboard(eventSlug, rawOptions = {}) {
   const event = await getLeaderboardEventBySlug(eventSlug);
   if (!event) return null;
@@ -352,58 +561,39 @@ async function getEventLeaderboard(eventSlug, rawOptions = {}) {
     && ['steps', 'elevation', 'consistency'].includes(options.metric);
   const querySettings = isEventWideMetricView ? { ...settings, hideFlagged: true } : settings;
 
-  // Use cached groups/entries when available; fall through on any Redis error.
   const metricCacheKey = `${settings.primaryMetric}:${settings.trackedMetrics.join('+')}:${querySettings.hideFlagged ? 'clean' : 'all'}`;
-  const cacheKey = `leaderboard:v7:${eventSlug}:${metricCacheKey}`;
-  const redis = getRedisClient();
-  let cachedGroups = null;
-  if (redis) {
-    try {
-      const raw = await redis.get(cacheKey);
-      if (raw) cachedGroups = JSON.parse(raw);
-    } catch (_) { /* ignore cache errors */ }
-  }
-
-  let baseGroups;
-  if (cachedGroups) {
-    baseGroups = cachedGroups;
-  } else {
-    const officialEntries = querySettings.primaryMetric === 'consistency'
-      ? await getAccumulatedConsistencyEntries(event, querySettings)
-      : querySettings.type === 'accumulated_challenge'
-        ? await getAccumulatedEventEntries(event, querySettings)
-        : await getRaceResultEventEntries(event, querySettings);
-    // Consistency ranking only reflects fully-qualified, approved history —
-    // there's no meaningful "pending consistency" standing to show alongside it.
-    const pendingEntries = querySettings.showPending && querySettings.primaryMetric !== 'consistency'
-      ? await getPendingEventEntries(event, querySettings)
-      : [];
-
-    baseGroups = buildEventLeaderboardGroups([...officialEntries, ...pendingEntries], event, { includeConfiguredDistances: true });
-
-    if (redis) {
-      redis.set(cacheKey, JSON.stringify(baseGroups), 'EX', LEADERBOARD_CACHE_TTL_SECONDS).catch(() => {});
-    }
-  }
+  // One publication for the whole request, so every table on the page is the same generation.
+  const publication = await getPinnedPublication(event);
+  const loadBaseGroups = async () => (publication && await readPublishedGroups(publication, metricCacheKey))
+    || loadEventBaseGroups(event, querySettings, `leaderboard:v7:${eventSlug}:${metricCacheKey}`);
+  const baseGroups = isSharedCacheEnabled()
+    ? await readThrough({
+      key: `event:${eventSlug}:${metricCacheKey}`,
+      stamp: () => getEventCacheStamp(event, publication),
+      load: loadBaseGroups
+    })
+    : await loadBaseGroups();
 
   // Category leaders and recognition cards use a stable, clean population even
   // while the detailed table is showing consistency or organizer-visible flags.
   let recognitionGroups = baseGroups;
   if (settings.type === 'accumulated_challenge' && (settings.primaryMetric === 'consistency' || settings.hideFlagged === false)) {
-    const recognitionEntries = await getAccumulatedEventEntries(event, {
-      ...settings,
-      primaryMetric: 'distance',
-      hideFlagged: true
-    });
-    recognitionGroups = buildEventLeaderboardGroups(recognitionEntries, event, { includeConfiguredDistances: true });
+    recognitionGroups = await readRecognitionGroups(event, 'recognition', publication, async () => buildEventLeaderboardGroups(
+      await getAccumulatedEventEntries(event, { ...settings, primaryMetric: 'distance', hideFlagged: true }),
+      event,
+      { includeConfiguredDistances: true }
+    ));
   }
 
   let consistencyGroups = settings.primaryMetric === 'consistency' && settings.hideFlagged !== false
     ? baseGroups
     : [];
   if (settings.type === 'accumulated_challenge' && settings.showMostConsistentCard && !consistencyGroups.length) {
-    const consistencyEntries = await getAccumulatedConsistencyEntries(event, { ...settings, hideFlagged: true });
-    consistencyGroups = buildEventLeaderboardGroups(consistencyEntries, event, { includeConfiguredDistances: true });
+    consistencyGroups = await readRecognitionGroups(event, 'consistency', publication, async () => buildEventLeaderboardGroups(
+      await getAccumulatedConsistencyEntries(event, { ...settings, hideFlagged: true }),
+      event,
+      { includeConfiguredDistances: true }
+    ));
   }
 
   const effectiveOptions = {
@@ -485,6 +675,8 @@ async function getEventLeaderboard(eventSlug, rawOptions = {}) {
   };
 
   return {
+    // Whole ranked population, for server-side own-rank lookups only.
+    ...(rawOptions.includeFullGroups ? { fullGroups: rankedGroups, generation: publication?.generation || null } : {}),
     event: formatLeaderboardEvent(event),
     settings,
     filters,
@@ -521,8 +713,9 @@ async function getEventLeaderboard(eventSlug, rawOptions = {}) {
 }
 
 function invalidateLeaderboardCache(eventSlug) {
+  const revised = bumpLeaderboardRevision();
   const redis = getRedisClient();
-  if (!redis || !eventSlug) return;
+  if (!redis || !eventSlug) return revised;
   const legacyKeys = [
     `leaderboard:${eventSlug}`,
     `leaderboard:v2:${eventSlug}`,
@@ -532,26 +725,44 @@ function invalidateLeaderboardCache(eventSlug) {
     `leaderboard:v3:${eventSlug}:steps:distance+steps`
   ];
   redis.del(...legacyKeys).catch(() => {});
-  if (typeof redis.scanStream !== 'function') return;
+  if (typeof redis.scanStream !== 'function') return revised;
   const stream = redis.scanStream({ match: `leaderboard:v*:${eventSlug}:*`, count: 25 });
   stream.on('data', (keys) => {
     if (keys.length) redis.del(...keys).catch(() => {});
   });
   stream.on('error', () => {});
+  return revised;
+}
+
+// The active group of a board built with every rank, never a page of it.
+function getActiveGroupEntries(data, status = 'verified') {
+  const group = data.groups.find((item) => item.key === data.activeDistance.key);
+  return (group?.entries || []).filter((entry) => entry.status === status);
+}
+
+function getNearbyFrom(official, userId) {
+  const index = official.findIndex((item) => String(item.userId || '') === userId);
+  if (index < 0) return [];
+  return official.slice(Math.max(0, index - 2), index + 3).map((item) => ({
+    ...item,
+    isCurrentUser: String(item.userId || '') === userId
+  }));
 }
 
 async function getMyStanding(eventSlug, userId, rawOptions = {}) {
   const safeUserId = normalizeObjectId(userId);
   if (!safeUserId) return null;
+  const published = await getPublishedMyStanding(eventSlug, safeUserId, rawOptions);
+  if (published !== undefined) return published;
+
   const data = await getEventLeaderboard(eventSlug, {
     ...rawOptions,
     currentUserId: safeUserId,
-    includeUnpublishedRanks: true,
-    page: 1,
-    limit: 500
+    includeUnpublishedRanks: true
   });
   if (!data) return null;
-  const entry = data.entries.find((item) => String(item.userId || '') === safeUserId) || null;
+  const primaryStatus = normalizePublicStatus(rawOptions.status) === 'pending_review' ? 'pending_review' : 'verified';
+  const entry = getActiveGroupEntries(data, primaryStatus).find((item) => String(item.userId || '') === safeUserId) || null;
   const pendingProgress = data.settings.type === 'accumulated_challenge'
     ? await getRunnerPendingAccumulatedStanding(
         data.event,
@@ -570,7 +781,7 @@ async function getMyStanding(eventSlug, userId, rawOptions = {}) {
       stats: data.stats,
       standing: entry,
       pendingProgress,
-      nearby: isBelowPublicCutoff ? [] : await getNearbyRunners(eventSlug, userId, rawOptions)
+      nearby: isBelowPublicCutoff ? [] : await getNearbyRunners(eventSlug, userId, rawOptions, data)
     };
   }
 
@@ -590,25 +801,81 @@ async function getMyStanding(eventSlug, userId, rawOptions = {}) {
   };
 }
 
-async function getNearbyRunners(eventSlug, userId, rawOptions = {}) {
+// Two ranks either side, among published ranks only. `board` avoids building it twice.
+async function getNearbyRunners(eventSlug, userId, rawOptions = {}, board = null) {
   const safeUserId = normalizeObjectId(userId);
   if (!safeUserId) return [];
-  const data = await getEventLeaderboard(eventSlug, {
-    ...rawOptions,
-    currentUserId: safeUserId,
-    page: 1,
-    limit: 500
-  });
+  const data = board || await getEventLeaderboard(eventSlug, { ...rawOptions, currentUserId: safeUserId });
   if (!data) return [];
-  const current = data.entries.find((item) => String(item.userId || '') === safeUserId);
-  if (!current) return [];
-  const official = data.entries.filter((item) => Number.isInteger(item.rank));
-  const currentIndex = official.findIndex((item) => String(item.userId || '') === safeUserId);
-  if (currentIndex < 0) return [];
-  return official.slice(Math.max(0, currentIndex - 2), currentIndex + 3).map((item) => ({
-    ...item,
-    isCurrentUser: String(item.userId || '') === safeUserId
-  }));
+  const cutoff = Number(data.settings.publicRankCutoff || 0);
+  const official = getActiveGroupEntries(data)
+    .filter((item) => Number.isInteger(item.rank) && (!cutoff || item.rank <= cutoff));
+  return getNearbyFrom(official, safeUserId);
+}
+
+/**
+ * A ranked runner's standing read straight from a published generation: their row, the two
+ * either side and the group totals, without loading the rest of the board. Returns undefined
+ * whenever that is not possible, so the caller uses the full path.
+ */
+async function getPublishedMyStanding(eventSlug, userId, rawOptions = {}) {
+  if (!isDetailSnapshotEnabled()) return undefined;
+  const options = normalizeEventLeaderboardOptions(rawOptions);
+  if (options.mode || options.status || options.search) return undefined;
+  try {
+    const event = await getLeaderboardEventBySlug(eventSlug);
+    if (!event) return undefined;
+    const settings = resolveEventLeaderboardSettings(event, options.metric);
+    const eventWide = settings.type === 'accumulated_challenge'
+      && ['steps', 'elevation', 'consistency'].includes(options.metric);
+    if (!settings.enabled || eventWide) return undefined;
+
+    const publication = await getPinnedPublication(event);
+    const variantKey = `${settings.primaryMetric}:${settings.trackedMetrics.join('+')}:${settings.hideFlagged ? 'clean' : 'all'}`;
+    const variant = publication?.variants.find((item) => item.key === variantKey);
+    if (!variant) return undefined;
+
+    // Without a category the full path picks a default group, so leave that case to it.
+    const distance = options.distance || await getRunnerRegisteredDistance(event._id, userId);
+    if (!distance) return undefined;
+    const groupKey = getEventLeaderboardGroupKey(distance);
+    const group = variant.groups.find((item) => item.key === groupKey);
+    if (!group) return undefined;
+
+    const LeaderboardStanding = require('../models/LeaderboardStanding');
+    const where = { eventId: event._id, generation: publication.generation, variant: variantKey, groupKey };
+    const own = await LeaderboardStanding.findOne({ ...where, runnerId: userId, status: 'verified' })
+      .sort({ position: 1 }).select('position entry').lean();
+    if (!own) return undefined;
+
+    const cutoff = Number(settings.publicRankCutoff || 0);
+    const { searchableText, ...standing } = own.entry;
+    const isBelowPublicCutoff = cutoff > 0 && standing.rank > cutoff;
+    // Verified entries hold the first positions of a group, so positions are a rank range.
+    const neighbours = isBelowPublicCutoff ? [] : await LeaderboardStanding.find({
+      ...where,
+      status: 'verified',
+      position: { $gte: own.position - 2, $lte: own.position + 2 },
+      ...(cutoff ? { rank: { $lte: cutoff } } : {})
+    }).sort({ position: 1 }).select('entry').lean();
+    const formattedEvent = formatLeaderboardEvent(event);
+    return {
+      event: formattedEvent,
+      settings,
+      stats: { ...group.stats, lastUpdatedAt: group.lastUpdatedAt || null },
+      standing,
+      pendingProgress: settings.type === 'accumulated_challenge'
+        ? await getRunnerPendingAccumulatedStanding(formattedEvent, userId, settings, group.value || group.label)
+        : null,
+      nearby: getNearbyFrom(neighbours.map(({ entry }) => {
+        const { searchableText: hidden, ...row } = entry;
+        return row;
+      }), userId)
+    };
+  } catch (error) {
+    logger.warn('Published standing could not be read.', { eventSlug, error: error.message });
+    return undefined;
+  }
 }
 
 function buildEventLeaderboardGroups(entries = [], event = {}, options = {}) {
@@ -2501,6 +2768,22 @@ module.exports = {
   buildAccumulatedProgressMetrics,
   resolveEventLeaderboardSettings,
   invalidateLeaderboardCache,
+  // Used by leaderboard-build.service.js so the read model and the live path share one engine.
+  getLeaderboardEventBySlug,
+  getLastUpdatedAt,
+  findRunnerStanding,
+  isHomepageTopTenEnabled,
+  isLiveRefreshEnabled,
+  getPublicHomepageStandings,
+  isDirectorySummaryEnabled,
+  resolveEventLeaderboardSettings,
+  loadEventBaseGroups,
+  getAccumulatedEventEntries,
+  getAccumulatedConsistencyEntries,
+  buildEventLeaderboardGroups,
+  buildEventWideLeaderboardGroup,
+  getSubmissionDiscoveryStats,
+  getAccumulatedDiscoveryStats,
   rankAccumulatedRows,
   buildEventLeaderboardGroups,
   // Pure helpers, exported so the per-registration privacy rules can be tested directly.
