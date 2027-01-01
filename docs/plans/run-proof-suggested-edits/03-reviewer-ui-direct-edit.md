@@ -15,6 +15,9 @@
 - A co-organizer with the `runner` role fails `canAccessRegistrantReview` today. Keep that
   behaviour unless the owner asks to change it.
 
+On the review page, suggestions sit in the Decision column, in the **Clarify** tab with the
+clarification question (changed January 2027). Standard entries get the tab too.
+
 ## Queue
 
 Add the filters **Awaiting runner**, **Runner confirmed** and **Declined or expired** to the

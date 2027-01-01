@@ -1,0 +1,16 @@
+  <% const latest = panel.latest; %>
+  <% if (latest) { %>
+    <div class="submission-review-warning">
+      <strong><%= latest.label %></strong>
+      <ul><% latest.lines.forEach((line) => { %><li><%= line %></li><% }) %></ul>
+      <p>Reviewer note: <%= latest.note %></p>
+      <% if (latest.runnerReply) { %><p>Runner's reply: <%= latest.runnerReply %></p><% } %>
+      <% if (latest.status === 'pending' && latest.canWithdraw !== false) { %>
+        <p>The runner can answer until <%= new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(latest.expiresAt)) %>.</p>
+        <form method="POST" action="<%= actionBase %>/<%= latest.id %>/withdraw">
+          <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
+          <button type="submit" class="btn btn-outline btn-sm">Withdraw suggestion</button>
+        </form>
+      <% } %>
+    </div>
+  <% } %>

@@ -456,3 +456,29 @@ test('the owner and an admin invite event annotators; acceptance opens only that
     EventCoOrganizer.deleteMany({ eventId: seed.event._id })
   ]));
 });
+
+test('the review page keeps suggested edits in the decision column', async () => {
+  const seed = await seedReviewData('suggest-clarify-tab');
+  const owner = await signIn(seed.ownerOrganizer, seed.password, '/organizer/dashboard');
+  const base = `/organizer/events/${seed.event._id}/submissions/${seed.submission._id}`;
+  const decisionColumn = async () => (await get(`${base}/review`, owner)).html
+    .split('<aside class="submission-review-actions"')[1].split('</aside>')[0];
+
+  let column = await decisionColumn();
+  const clarify = column.split('id="decision-clarify"')[1];
+  assert.ok(clarify, 'a standard entry has a Clarify tab');
+  assert.match(clarify, /Suggest a correction to the runner/);
+  assert.doesNotMatch(clarify, /Request clarification/, 'only accumulated entries take a question');
+
+  await postForm(`${base}/edit-suggestions`, owner, { elapsed: '00:30:40', note: 'The proof shows 30:40.' });
+  column = await decisionColumn();
+  assert.match(column, /Waiting for the runner/);
+  assert.match(column, /Withdraw suggestion/);
+  assert.doesNotMatch(column, /decision-clarify/);
+
+  await withDb(() => Suggestion.updateMany({ eventId: seed.event._id }, { $set: { status: 'withdrawn' } }));
+  await withDb(() => Submission.updateOne({ _id: seed.submission._id }, { $set: { status: 'approved' } }));
+  column = await decisionColumn();
+  assert.match(column, /Review history/);
+  assert.match(column, /<details>\s*<summary>Suggest a correction/);
+});
