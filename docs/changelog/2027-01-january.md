@@ -1,5 +1,11 @@
 # January 2027 Changelog
 
+## January 2 — PWA install guide article
+
+Added the article `what-is-pwa-how-hellorun-works` with cover, screenshots and an
+install button, and centred the iOS install dialog. Not deployed or published. See the
+[release record](../implementation/pwa-blog-guide.md).
+
 ## January 2 — Suggested edits moved to the Clarify tab
 
 On the run-proof review page the suggestion form, its status and Withdraw are in the

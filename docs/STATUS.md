@@ -520,6 +520,10 @@ production services.
 
 ## Implemented, Production or Live Verification Pending
 
+- **PWA install guide article (January 2, 2027).** Article, assets and install button
+  are ready to merge, with DB-free and isolated browser checks. Deployment, publication,
+  indexing review and real-device install checks are pending. See the
+  [release record](implementation/pwa-blog-guide.md).
 - **Reusable shipping address (December 27, 2026).** Runners can save one optional
   shipping address on `/runner/profile`, and shop checkout uses it. DB-free tests cover
   validation, profile save and removal, checkout, and the order's own address copy.

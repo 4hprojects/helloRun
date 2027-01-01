@@ -2330,3 +2330,50 @@
     justify-content: center;
   }
 }
+
+/* Article tables, single screenshots, and the install control. */
+.blog-content .blog-table-scroll {
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+
+.blog-content .blog-table-scroll table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.blog-content .blog-table-scroll th,
+.blog-content .blog-table-scroll td {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--hr-color-border, #e2e8f0);
+  text-align: left;
+  vertical-align: top;
+}
+
+.blog-content > figure > img[src^="/images/blog/pwa-guide/"] {
+  display: block;
+  max-width: min(100%, 300px);
+  height: auto;
+  margin-inline: auto;
+}
+
+.blog-content > figure > img[src$="website-desktop.webp"] {
+  max-width: 100%;
+}
+
+.blog-install-button {
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: 0.5rem 0 1rem;
+  padding: 0.7rem 1.25rem;
+  border: 0;
+  border-radius: var(--hr-radius-md, 8px);
+  background: var(--hr-color-brand, #c2410c);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
