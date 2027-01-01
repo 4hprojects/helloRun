@@ -31,3 +31,10 @@ For each run record UTC, phase, git SHA, environment and dataset, exact command,
 - `leaderboard-read-model` integration test: 6 passed (parity for every variant, retention, dry run, failed and overtaken publication, index plans).
 - Backfill on the benchmark fixtures: dry run then `--apply`, 6 events, 5,400 rows, 0 failed.
 - `npm run test:unit`: 3,610 passed, 0 failed. `lint:check`, `format:check`: passed.
+
+## P04, 2027-01-01, isolated workstation
+
+- `leaderboard-update` integration test: 11 passed (off by default, debounce and max wait, consent withdrawal, saves, names, deletes, missed write, change during build, lease and fencing, retry, restart, unpublish).
+- 29 submission, runner, payment, registration, approval and leaderboard integration files with `LEADERBOARD_READ_MODEL_ENABLED=true`: 273 passed, 0 failed.
+- `npm run test:unit`: 3,610 passed, 0 failed. `lint:check`, `format:check`: passed.
+- Not covered: two worker processes running at once. Lease takeover was tested in one process.

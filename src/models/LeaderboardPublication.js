@@ -11,6 +11,10 @@ const leaderboardPublicationSchema = new mongoose.Schema(
     previousGeneration: { type: String, default: '' },
     publishedAt: { type: Date, required: true },
     eventUpdatedAt: { type: Date, default: null },
+    // Fingerprint of the source records this generation was built from.
+    sourceStamp: { type: String, default: '' },
+    // Last time the sources were confirmed to still match, by a build or reconciliation.
+    checkedAt: { type: Date, default: null },
     rowCount: { type: Number, default: 0 },
     // [{ key, groups: [{ key, label, ..., stats }] }] in display order.
     variants: { type: [mongoose.Schema.Types.Mixed], default: [] },

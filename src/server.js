@@ -464,6 +464,7 @@ const { startPromotionQueueWorker } = require('./workers/promotion-queue-worker'
 const { startMerchOfferWorker } = require('./workers/merch-offer-worker');
 const { startUnpaidOrderWorker } = require('./workers/unpaid-order-worker');
 const { startEditSuggestionWorker } = require('./workers/edit-suggestion-worker');
+const { startLeaderboardUpdateWorker } = require('./workers/leaderboard-update-worker');
 const { startEventActivationReminderWorker } = require('./workers/event-activation-reminder-worker');
 const { startStravaLifecycleWorker } = require('./workers/strava-lifecycle-worker');
 const { startOcrExtractionWorker } = require('./workers/ocr-extraction-worker');
@@ -483,6 +484,7 @@ async function startServer() {
   startWaitlistOfferWorker();
   startUnpaidOrderWorker();
   startEditSuggestionWorker();
+  startLeaderboardUpdateWorker();
   startMerchOfferWorker();
   startEventActivationReminderWorker();
   startStravaLifecycleWorker();

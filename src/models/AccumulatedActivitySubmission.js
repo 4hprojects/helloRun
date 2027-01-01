@@ -383,5 +383,7 @@ applySmokeTestSchema(accumulatedActivitySubmissionSchema);
 require('../utils/year-in-motion-identity').applyYearInMotionIdentity(accumulatedActivitySubmissionSchema);
 applyRestrictedProviderScope(accumulatedActivitySubmissionSchema);
 
+accumulatedActivitySubmissionSchema.plugin(require('./plugins/leaderboard-dirty.plugin'), { kind: 'entry' });
+
 module.exports = mongoose.models.AccumulatedActivitySubmission ||
   mongoose.model('AccumulatedActivitySubmission', accumulatedActivitySubmissionSchema);

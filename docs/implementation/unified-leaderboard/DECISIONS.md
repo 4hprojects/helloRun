@@ -40,3 +40,15 @@ For each decision record UTC, phase, issue, options, selection, rationale, evide
 - Publication is a compare-and-set on `generation`. The previous generation is kept; older ones are deleted.
 - Rollback: drop `leaderboardstandings` and `leaderboardpublications`. No source collection is changed. Indexes are created by Mongoose on the new, empty collections; `syncIndexes` is not used.
 - Storage, measured locally: 5,400 rows are 7.4 MB uncompressed (about 1.4 KB per row), 1.1 MB stored and 0.9 MB of indexes. Two generations are retained, so double it. A race event stores one row per entry; an accumulated event stores one row per runner per variant.
+
+## 2027-01-01, P04: update orchestration
+
+- Flag: `LEADERBOARD_READ_MODEL_ENABLED` turns on marking and the worker. Off means no hooks run and no extra queries.
+- Marking: a Mongoose plugin on Submission, AccumulatedActivitySubmission, Registration, Event and User (names only), chosen over per-call-site hooks because AUDIT.md lists many paths with none. It marks before and after each write. A failed pre-write mark fails the write.
+- Not transactional. `bulkWrite` and direct collection writes are not hooked; hourly reconciliation compares a source fingerprint (counts and latest `updatedAt`) and also runs at startup.
+- Rebuild scope: the whole event, not affected registrations. The largest ranked population is 44, and one code path is easier to keep correct.
+- Privacy: while a job is pending, readers use the live engine. A withdrawn consent or changed visibility is therefore never served from the model. This replaces "revoke and fail closed" and needs no classification of which changes are restrictive.
+- Readers also require an unchanged event `updatedAt` and a source check since the process started.
+- Known limit: an instance with the flag off does not mark. Every origin sharing the database needs the same value, or its changes wait for the hourly check. A name change that misses its hook is not in the fingerprint and persists until the next rebuild.
+- Leases last 2 minutes; failures back off from 10 s up to 15 minutes.
+- Rollback: unset the flag. The job collection is derived.

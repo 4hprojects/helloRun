@@ -3,7 +3,11 @@
 // Builds and reads the persisted leaderboard read model. Ranking is not reimplemented here:
 // every population comes from leaderboard.service.
 
+const crypto = require('crypto');
 const mongoose = require('mongoose');
+const AccumulatedActivitySubmission = require('../models/AccumulatedActivitySubmission');
+const Registration = require('../models/Registration');
+const Submission = require('../models/Submission');
 const Event = require('../models/Event');
 const LeaderboardPublication = require('../models/LeaderboardPublication');
 const LeaderboardStanding = require('../models/LeaderboardStanding');
@@ -14,6 +18,22 @@ const EVENT_WIDE_METRICS = ['steps', 'elevation', 'consistency'];
 
 function variantKey(settings) {
   return `${settings.primaryMetric}:${settings.trackedMetrics.join('+')}:${settings.hideFlagged ? 'clean' : 'all'}`;
+}
+
+/**
+ * Changes whenever a source record of the event is added, removed or edited. This is how a
+ * write that marked nothing is still found.
+ */
+async function computeSourceStamp(event) {
+  const parts = await Promise.all([Submission, AccumulatedActivitySubmission, Registration].map(async (Model) => {
+    const [row] = await Model.aggregate([
+      { $match: { eventId: event._id } },
+      { $group: { _id: null, count: { $sum: 1 }, latest: { $max: '$updatedAt' } } }
+    ]);
+    return `${row?.count || 0}:${new Date(row?.latest || 0).getTime()}`;
+  }));
+  parts.push(String(new Date(event.updatedAt || 0).getTime()));
+  return crypto.createHash('sha1').update(parts.join('|')).digest('hex');
 }
 
 /** Every ranked population the event's leaderboard pages can ask for. */
@@ -86,6 +106,8 @@ async function buildEventReadModel(eventSlug, { apply = true, deps = {} } = {}) 
   if (!event || !engine.resolveEventLeaderboardSettings(event).enabled) return { status: 'skipped' };
 
   const before = await LeaderboardPublication.findById(event._id).select('generation previousGeneration').lean();
+  // Taken before reading the sources: a change during the build leaves the stamp behind.
+  const sourceStamp = await computeSourceStamp(event);
   const { variants, discovery } = await (deps.computeEvent || computeEvent)(event);
   const generation = new mongoose.Types.ObjectId().toString();
   const publishedAt = new Date();
@@ -107,6 +129,8 @@ async function buildEventReadModel(eventSlug, { apply = true, deps = {} } = {}) 
       previousGeneration: before?.generation || '',
       publishedAt,
       eventUpdatedAt: event.updatedAt || null,
+      sourceStamp,
+      checkedAt: publishedAt,
       rowCount: rows.length,
       variants: variants.map((variant) => ({
         key: variant.key,
@@ -167,6 +191,7 @@ module.exports = {
   readBaseGroups,
   computeEvent,
   listVariants,
+  computeSourceStamp,
   listPublishableSlugs,
   variantKey
 };

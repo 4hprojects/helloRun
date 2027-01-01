@@ -403,4 +403,6 @@ submissionSchema.post('save', function(doc) {
   syncSubmissionShadowInBackground(doc);
 });
 
+submissionSchema.plugin(require('./plugins/leaderboard-dirty.plugin'), { kind: 'entry' });
+
 module.exports = mongoose.models.Submission || mongoose.model('Submission', submissionSchema);
