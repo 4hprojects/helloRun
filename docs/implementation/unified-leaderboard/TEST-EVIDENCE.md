@@ -53,3 +53,9 @@ For each run record UTC, phase, git SHA, environment and dataset, exact command,
 - Update, route and service integration suites passed with it. `npm run test:unit`: 3,614 passed. `lint:check`, `format:check`: passed.
 - Benchmark ([benchmark-p06.json](benchmark-p06.json)): directory 5 → 3 DB ops, p50 49 → 5.7 ms, p95 68 → 9.4 ms.
 - Headless Chrome, signed in: both cards show "Your rank: 12 of 14 in 5K", 1 request, no horizontal overflow.
+
+## P07, 2027-01-01, isolated workstation
+
+- `leaderboard-read-model` integration: 8 passed. The page output is identical from a published generation and from the sources over 18 option sets (distance, status, mode, search, page, steps, elevation, consistency), with 0 source reads. A generation with a missing row is refused.
+- Route and service suites passed with the read-model, snapshot and cache flags on. `npm run test:unit`: 3,614 passed. `lint:check`, `format:check`: passed.
+- One run of the three files with flags on failed the zero-read assertion (1 read). The counter also counted Mongoose's background `createIndex`; after counting reads only, 3 of 3 runs passed 25 of 25. The cause is inferred: the failing run did not log the operation.

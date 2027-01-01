@@ -171,6 +171,11 @@ async function readBaseGroups(publication, key) {
     variant: key,
     groupKey: { $ne: 'all-categories' }
   }).sort({ groupKey: 1, position: 1 }).select('groupKey entry').lean();
+  // A generation deleted by a later rebuild while being read would come back short.
+  const expected = variant.groups
+    .filter((group) => group.key !== 'all-categories')
+    .reduce((total, group) => total + group.stats.totalEntries, 0);
+  if (rows.length !== expected) return null;
   const byGroup = new Map();
   for (const row of rows) {
     if (!byGroup.has(row.groupKey)) byGroup.set(row.groupKey, []);

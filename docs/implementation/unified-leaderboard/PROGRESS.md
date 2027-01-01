@@ -7,11 +7,11 @@ Status values: NOT STARTED / IN PROGRESS / BLOCKED / OBSERVING / PASS / FAIL.
 | P03 | PASS | 2027-01-01T12:21:30Z | 2027-01-01T12:30:13Z | 12:30:22Z / 12:40:23Z | 606 | eb82ce0f | Shadow data only |
 | P04 | PASS | 2027-01-01T12:40:45Z | 2027-01-01T12:56:33Z | 12:56:45Z / 13:06:45Z | 605 | bca8bceb | Flag off by default |
 | P05 | PASS | 2027-01-01T13:07:00Z | 2027-01-01T13:18:42Z | 13:18:51Z / 13:28:51Z | 605 | 003054c2 | Flag off by default |
-| P06 | IN PROGRESS | 2027-01-01T13:29:00Z | | | | | Directory |
-| P07 | NOT STARTED | | | | | | |
+| P06 | PASS | 2027-01-01T13:29:00Z | 2027-01-01T13:42:23Z | 13:42:35Z / 13:52:36Z | 606 | e1727de8 | Flag off by default |
+| P07 | IN PROGRESS | 2027-01-01T13:53:00Z | | | | | Event page |
 | P08 | NOT STARTED | | | | | | |
 | P09 | NOT STARTED | | | | | | |
 | P10 | NOT STARTED | | | | | | |
 
-Resume pointer: P06. Update after each meaningful checkpoint. Never mark PASS without test and observation evidence.
+Resume pointer: P07. Update after each meaningful checkpoint. Never mark PASS without test and observation evidence.
 

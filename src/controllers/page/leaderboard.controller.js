@@ -85,7 +85,8 @@ const EVENT_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,159}$/;
 async function authorizeLeaderboard(req, res, data) {
   if (!data) return null;
   const { visibility } = data.settings;
-  if (visibility !== 'public') res.setHeader('Cache-Control', 'private, no-store');
+  // A signed-in response can carry the runner's own standing and default category.
+  if (visibility !== 'public' || req.session?.userId) res.setHeader('Cache-Control', 'private, no-store');
   const allowed = await canViewLeaderboard({
     eventId: data.event.id,
     visibility,

@@ -458,8 +458,29 @@ async function getLeaderboardData(rawFilters = {}) {
   };
 }
 
+function isDetailSnapshotEnabled(env = process.env) {
+  return ['1', 'true'].includes(String(env.LEADERBOARD_DETAIL_SNAPSHOT_ENABLED || '').trim().toLowerCase());
+}
+
+// Required late in both: these services depend on this module.
+async function getPinnedPublication(event) {
+  if (!isDetailSnapshotEnabled()) return null;
+  return require('./leaderboard-update.service').getCurrentPublication(event);
+}
+
+async function readPublishedGroups(publication, variantKey) {
+  try {
+    return await require('./leaderboard-build.service').readBaseGroups(publication, variantKey);
+  } catch (error) {
+    logger.warn('Published standings could not be read.', { eventId: String(publication._id), error: error.message });
+    return null;
+  }
+}
+
 // Recognition cards need their own clean population alongside the main table.
-function readRecognitionGroups(event, kind, load) {
+async function readRecognitionGroups(event, kind, publication, load) {
+  const published = publication ? await readPublishedGroups(publication, kind) : null;
+  if (published) return published;
   if (!isSharedCacheEnabled()) return load();
   return readThrough({
     key: `${kind}:${event.slug}`,
@@ -512,20 +533,23 @@ async function getEventLeaderboard(eventSlug, rawOptions = {}) {
   const querySettings = isEventWideMetricView ? { ...settings, hideFlagged: true } : settings;
 
   const metricCacheKey = `${settings.primaryMetric}:${settings.trackedMetrics.join('+')}:${querySettings.hideFlagged ? 'clean' : 'all'}`;
+  // One publication for the whole request, so every table on the page is the same generation.
+  const publication = await getPinnedPublication(event);
+  const published = publication ? await readPublishedGroups(publication, metricCacheKey) : null;
   const loadBaseGroups = () => loadEventBaseGroups(event, querySettings, `leaderboard:v7:${eventSlug}:${metricCacheKey}`);
-  const baseGroups = isSharedCacheEnabled()
+  const baseGroups = published || (isSharedCacheEnabled()
     ? await readThrough({
       key: `event:${eventSlug}:${metricCacheKey}`,
       stamp: () => String(new Date(event.updatedAt || 0).getTime()),
       load: loadBaseGroups
     })
-    : await loadBaseGroups();
+    : await loadBaseGroups());
 
   // Category leaders and recognition cards use a stable, clean population even
   // while the detailed table is showing consistency or organizer-visible flags.
   let recognitionGroups = baseGroups;
   if (settings.type === 'accumulated_challenge' && (settings.primaryMetric === 'consistency' || settings.hideFlagged === false)) {
-    recognitionGroups = await readRecognitionGroups(event, 'recognition', async () => buildEventLeaderboardGroups(
+    recognitionGroups = await readRecognitionGroups(event, 'recognition', publication, async () => buildEventLeaderboardGroups(
       await getAccumulatedEventEntries(event, { ...settings, primaryMetric: 'distance', hideFlagged: true }),
       event,
       { includeConfiguredDistances: true }
@@ -536,7 +560,7 @@ async function getEventLeaderboard(eventSlug, rawOptions = {}) {
     ? baseGroups
     : [];
   if (settings.type === 'accumulated_challenge' && settings.showMostConsistentCard && !consistencyGroups.length) {
-    consistencyGroups = await readRecognitionGroups(event, 'consistency', async () => buildEventLeaderboardGroups(
+    consistencyGroups = await readRecognitionGroups(event, 'consistency', publication, async () => buildEventLeaderboardGroups(
       await getAccumulatedConsistencyEntries(event, { ...settings, hideFlagged: true }),
       event,
       { includeConfiguredDistances: true }

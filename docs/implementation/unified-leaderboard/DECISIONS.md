@@ -70,3 +70,11 @@ For each decision record UTC, phase, issue, options, selection, rationale, evide
 - Events, filters, sorting and pagination are unchanged. Only the counts change source: the published summary when current, live aggregation for the rest in one batch.
 - Own rank on cards uses the P05 endpoint, one request for the first 20 cards (the default page holds 12).
 - "Process start" for trusting a publication is the real process start, not the time the module loaded.
+
+## 2027-01-01, P07: event page from published standings
+
+- Flag: `LEADERBOARD_DETAIL_SNAPSHOT_ENABLED`, which also needs `LEADERBOARD_READ_MODEL_ENABLED`.
+- The publication is pinned once per request. Only the source of the ranked groups changes; cutoff, filters, search, pagination and presentation run as before, so routes and response shapes are unchanged.
+- If a generation comes back with fewer rows than its manifest, the request uses the live engine.
+- Signed-in responses from the page and data routes are now `private, no-store`, because they can carry the runner's standing and default category.
+- `my-standing` and nearby runners still use the old 500-entry search until P08.

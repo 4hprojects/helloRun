@@ -152,3 +152,43 @@ test('ordered and own-standing reads use their indexes', async () => {
     assert.doesNotMatch(explained, /COLLSCAN|"SORT"/);
   }
 });
+
+const OPTION_SETS = [
+  {}, { distance: '10K' }, { distance: '5K', status: 'pending_review' }, { mode: 'virtual' },
+  { search: 'runner2' }, { limit: 2, page: 2 }, { metric: 'steps' }, { metric: 'elevation' }, { metric: 'consistency' }
+];
+
+test('the event page reads identically from a published generation, with no source aggregation', async () => {
+  const snapshot = async () => {
+    const out = [];
+    for (const slug of ['model-race', 'model-accumulated']) {
+      for (const options of OPTION_SETS) out.push(plain(await engine.getEventLeaderboard(slug, options)));
+    }
+    return out;
+  };
+  const live = await snapshot();
+
+  process.env.LEADERBOARD_READ_MODEL_ENABLED = 'true';
+  for (const slug of ['model-race', 'model-accumulated']) await build.buildEventReadModel(slug);
+  await require('../src/models/LeaderboardUpdateJob').deleteMany({});
+  process.env.LEADERBOARD_DETAIL_SNAPSHOT_ENABLED = 'true';
+
+  let sourceReads = 0;
+  // Reads only: background index creation on these collections is logged too.
+  mongoose.set('debug', (collection, method) => {
+    if (/submissions$/.test(collection) && /^(find|aggregate|count|distinct)/.test(method)) sourceReads += 1;
+  });
+  const published = await snapshot();
+  mongoose.set('debug', false);
+  for (let i = 0; i < live.length; i += 1) assert.deepEqual(published[i], live[i], `option set ${i}`);
+  assert.equal(sourceReads, 0);
+});
+
+test('a generation with missing rows is not served', async () => {
+  const publication = await Publication.findById(raceId).lean();
+  const key = publication.variants[0].key;
+  await Standing.deleteOne({ eventId: raceId, generation: publication.generation, variant: key });
+  assert.equal(await build.readBaseGroups(publication, key), null);
+  process.env.LEADERBOARD_READ_MODEL_ENABLED = '';
+  process.env.LEADERBOARD_DETAIL_SNAPSHOT_ENABLED = '';
+});
