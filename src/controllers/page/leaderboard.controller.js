@@ -75,6 +75,22 @@ const {
   getPublishedEventBySlug,
   renderEventNotFound
 } = require('./_shared');
+const { canViewLeaderboard } = require('../../services/leaderboard-access.service');
+
+// A denied visitor gets the same "not available" answer as a missing leaderboard,
+// so the response does not confirm that a private one exists.
+async function authorizeLeaderboard(req, res, data) {
+  if (!data) return null;
+  const { visibility } = data.settings;
+  if (visibility !== 'public') res.setHeader('Cache-Control', 'private, no-store');
+  const allowed = await canViewLeaderboard({
+    eventId: data.event.id,
+    visibility,
+    userId: req.session?.userId,
+    userRole: req.session?.role
+  });
+  return allowed ? data : null;
+}
 
 exports.getLeaderboard = async (req, res) => {
   try {
@@ -110,7 +126,7 @@ exports.getLeaderboard = async (req, res) => {
 
 exports.getEventLeaderboardPage = async (req, res) => {
   try {
-    const data = await getEventLeaderboard(req.params.slug, {
+    const data = await authorizeLeaderboard(req, res, await getEventLeaderboard(req.params.slug, {
       distance: req.query.distance,
       category: req.query.category,
       mode: req.query.mode,
@@ -120,7 +136,7 @@ exports.getEventLeaderboardPage = async (req, res) => {
       page: req.query.page,
       limit: req.query.limit,
       currentUserId: req.session?.userId
-    });
+    }));
 
     if (!data) {
       return res.status(404).render('error', {
@@ -168,7 +184,7 @@ exports.getEventLeaderboardPage = async (req, res) => {
 
 exports.getEventLeaderboardData = async (req, res) => {
   try {
-    const data = await getEventLeaderboard(req.params.slug, {
+    const data = await authorizeLeaderboard(req, res, await getEventLeaderboard(req.params.slug, {
       distance: req.query.distance,
       category: req.query.category,
       mode: req.query.mode,
@@ -178,7 +194,7 @@ exports.getEventLeaderboardData = async (req, res) => {
       page: req.query.page,
       limit: req.query.limit,
       currentUserId: req.session?.userId
-    });
+    }));
     if (!data) {
       return res.status(404).json({ success: false, message: 'Leaderboard is not available for this event.' });
     }
@@ -194,13 +210,13 @@ exports.getEventLeaderboardMyStanding = async (req, res) => {
     if (!req.session?.userId) {
       return res.status(401).json({ success: false, message: 'Log in to view your standing.' });
     }
-    const data = await getMyStanding(req.params.slug, req.session.userId, {
+    const data = await authorizeLeaderboard(req, res, await getMyStanding(req.params.slug, req.session.userId, {
       distance: req.query.distance,
       category: req.query.category,
       mode: req.query.mode,
       status: req.query.status,
       metric: req.query.metric
-    });
+    }));
     if (!data) {
       return res.status(404).json({ success: false, message: 'Standing is not available for this event.' });
     }
