@@ -1,0 +1,3 @@
+# HelloRun | Claude Code implementation package
+Copy this directory into the repository under docs/implementation/unified-leaderboard/ (or another documented location). Open Claude Code in the repository root and paste the contents of CLAUDE-CODE-PROMPT.md, including the actual package path if different. Read 00-MASTER-PLAN.md first. P01–P10 are sequential; 11 is cross-phase. NOTES contains living templates to maintain in the repository. The ten-minute gate is mandatory between phases and after release; at least 100 minutes of observation across ten completed phases, excluding work and repeated gates. Actual session capabilities and access must be verified. This package does not itself run code, alter GitHub or deploy production.
+

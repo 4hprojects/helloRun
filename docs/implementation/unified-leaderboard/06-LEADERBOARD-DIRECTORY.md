@@ -1,0 +1,3 @@
+# P06 | /leaderboard directory
+Dependencies: P05. Replace request-time raw activity aggregations with precomputed event summaries while retaining search, type/distance/mode filters, sorting, pagination, lifecycle, visibility, SEO and existing count semantics. Separate verified participants from approved activity count. Fetch summaries for eligible events only, do not retrieve full rows per card. Batch optional own rank for visible cards. Normalize and bound query parameters/cache cardinality. Retain finished-event discovery behavior. Tests: old/new discovery parity across filters, sort, pagination, count semantics and visibility, cache invalidation on pending/official changes, no historical aggregation warm path. Gate: directory parity and measured lower DB workload.
+
