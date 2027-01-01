@@ -31,3 +31,12 @@ For each decision record UTC, phase, issue, options, selection, rationale, evide
 - Cost: one to three small indexed reads per warm request. Each invalidation writes one counter, also with the flag off, so an instance with the flag on sees changes made by one with it off.
 - Limits: 60 s TTL, 200 entries, 32 MB. Per process. Mutations without an invalidation call (AUDIT.md) stay stale for up to 60 s, as with the existing Redis cache.
 - Rollback: unset the flag. The counter collection is additive.
+
+## 2027-01-01, P03: read model shape
+
+- Logical entities: `leaderboardpublications` holds both the manifest and the event summary; `leaderboardstandings` holds rows. The job collection arrives in P04.
+- A row stores the engine's formatted entry per `variant` (metric, tracked metrics, flag rule), so filtering, cutoff, search and pagination can run unchanged over it. This replaces the design's separate `metric` and `policyVariant` fields.
+- Rows are written for the public population before the public cutoff. The cutoff stays a read-time rule.
+- Publication is a compare-and-set on `generation`. The previous generation is kept; older ones are deleted.
+- Rollback: drop `leaderboardstandings` and `leaderboardpublications`. No source collection is changed. Indexes are created by Mongoose on the new, empty collections; `syncIndexes` is not used.
+- Storage, measured locally: 5,400 rows are 7.4 MB uncompressed (about 1.4 KB per row), 1.1 MB stored and 0.9 MB of indexes. Two generations are retained, so double it. A race event stores one row per entry; an accumulated event stores one row per runner per variant.

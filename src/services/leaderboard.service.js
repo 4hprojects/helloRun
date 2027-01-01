@@ -384,9 +384,10 @@ function readRecognitionGroups(event, kind, load) {
 }
 
 // Ranked groups before filtering and cutoff, from Redis when it is configured.
-async function loadEventBaseGroups(event, querySettings, cacheKey) {
+// Without a cacheKey it always reads the source records, which is what the read-model builder needs.
+async function loadEventBaseGroups(event, querySettings, cacheKey = '') {
   // The shared cache replaces Redis: a Redis entry carries no revision stamp.
-  const redis = isSharedCacheEnabled() ? null : getRedisClient();
+  const redis = !cacheKey || isSharedCacheEnabled() ? null : getRedisClient();
   if (redis) {
     try {
       const raw = await redis.get(cacheKey);
@@ -2554,6 +2555,16 @@ module.exports = {
   buildAccumulatedProgressMetrics,
   resolveEventLeaderboardSettings,
   invalidateLeaderboardCache,
+  // Used by leaderboard-build.service.js so the read model and the live path share one engine.
+  getLeaderboardEventBySlug,
+  resolveEventLeaderboardSettings,
+  loadEventBaseGroups,
+  getAccumulatedEventEntries,
+  getAccumulatedConsistencyEntries,
+  buildEventLeaderboardGroups,
+  buildEventWideLeaderboardGroup,
+  getSubmissionDiscoveryStats,
+  getAccumulatedDiscoveryStats,
   rankAccumulatedRows,
   buildEventLeaderboardGroups,
   // Pure helpers, exported so the per-registration privacy rules can be tested directly.

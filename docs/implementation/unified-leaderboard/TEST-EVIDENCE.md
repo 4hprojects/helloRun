@@ -25,3 +25,9 @@ For each run record UTC, phase, git SHA, environment and dataset, exact command,
 | Own standing, accumulated | 11 → 7 | 441 → 30 | 514 → 34 |
 
 - Ranks 501 and 600 still return no standing (fix is P08).
+
+## P03, 2027-01-01, isolated workstation
+
+- `leaderboard-read-model` integration test: 6 passed (parity for every variant, retention, dry run, failed and overtaken publication, index plans).
+- Backfill on the benchmark fixtures: dry run then `--apply`, 6 events, 5,400 rows, 0 failed.
+- `npm run test:unit`: 3,610 passed, 0 failed. `lint:check`, `format:check`: passed.
