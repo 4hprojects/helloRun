@@ -15,6 +15,7 @@
 
 | Period | File | Sessions |
 |--------|------|----------|
+| January 2027 | [changelog/2027-01-january.md](changelog/2027-01-january.md) | 1 |
 | December 2026 | [changelog/2026-12-december.md](changelog/2026-12-december.md) | 33 |
 | November 2026 | [changelog/2026-11-november.md](changelog/2026-11-november.md) | 5 |
 | October 2026 | [changelog/2026-10-october.md](changelog/2026-10-october.md) | 15 |

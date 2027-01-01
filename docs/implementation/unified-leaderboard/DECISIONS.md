@@ -94,3 +94,8 @@ For each decision record UTC, phase, issue, options, selection, rationale, evide
 - Own standing is requested again only when the version changes.
 - An event missing from a response has its rows removed from the page.
 - Limits: a change with no invalidation call and no read-model hook does not move the revision, so a rank below the listed rows refreshes on the next page load. A newly listed event appears on the next page load.
+
+## 2027-01-01, P10: retention and load results
+
+- Reconciliation deletes every non-current generation older than one hour, including the previous one, so withdrawn names do not linger.
+- Load targets were missed and are recorded as exceptions, not tuned away. The large event data response predates this work and changing it would change the API, so it is left as a follow-up.

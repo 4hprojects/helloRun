@@ -1,0 +1,151 @@
+{
+  "config": {
+    "runners": 1000,
+    "activitiesPerRunner": 33,
+    "events": 6
+  },
+  "accumulatedActivities": 99000,
+  "secondsPerLevel": 10,
+  "flagsOff": [
+    {
+      "viewers": 10,
+      "requests": 25,
+      "errors": 0,
+      "rps": 2,
+      "p50Ms": 5704,
+      "p95Ms": 11873,
+      "p99Ms": 12250,
+      "dbReadsPerRequest": 22.88,
+      "cpuCores": 1.15,
+      "rssMb": 387,
+      "avgPayloadBytes": 186339
+    },
+    {
+      "viewers": 50,
+      "requests": 68,
+      "errors": 8,
+      "rps": 2,
+      "p50Ms": 17318,
+      "p95Ms": 38895,
+      "p99Ms": 41298,
+      "dbReadsPerRequest": 22.59,
+      "cpuCores": 1.12,
+      "rssMb": 532,
+      "avgPayloadBytes": 250297
+    },
+    {
+      "viewers": 100,
+      "requests": 127,
+      "errors": 45,
+      "rps": 3,
+      "p50Ms": 22641,
+      "p95Ms": 34934,
+      "p99Ms": 35331,
+      "dbReadsPerRequest": 14.55,
+      "cpuCores": 1.04,
+      "rssMb": 745,
+      "avgPayloadBytes": 182139
+    },
+    {
+      "viewers": 500,
+      "requests": 500,
+      "errors": 464,
+      "rps": 8,
+      "p50Ms": 60247,
+      "p95Ms": 60447,
+      "p99Ms": 60671,
+      "dbReadsPerRequest": 3.95,
+      "cpuCores": 1.01,
+      "rssMb": 608,
+      "avgPayloadBytes": 15556
+    },
+    {
+      "viewers": 1000,
+      "requests": 1000,
+      "errors": 1000,
+      "rps": 16,
+      "p50Ms": 21649,
+      "p95Ms": 60635,
+      "p99Ms": 60702,
+      "dbReadsPerRequest": 0.75,
+      "cpuCores": 0.48,
+      "rssMb": 689,
+      "avgPayloadBytes": 0
+    }
+  ],
+  "backfillSeconds": 6.4,
+  "flagsOn": [
+    {
+      "viewers": 10,
+      "requests": 291,
+      "errors": 0,
+      "rps": 28,
+      "p50Ms": 329,
+      "p95Ms": 560,
+      "p99Ms": 648,
+      "dbReadsPerRequest": 13.42,
+      "cpuCores": 1.16,
+      "rssMb": 320,
+      "avgPayloadBytes": 167460
+    },
+    {
+      "viewers": 50,
+      "requests": 282,
+      "errors": 0,
+      "rps": 23,
+      "p50Ms": 2016,
+      "p95Ms": 3975,
+      "p99Ms": 6074,
+      "dbReadsPerRequest": 6.02,
+      "cpuCores": 0.95,
+      "rssMb": 389,
+      "avgPayloadBytes": 64164
+    },
+    {
+      "viewers": 100,
+      "requests": 329,
+      "errors": 0,
+      "rps": 26,
+      "p50Ms": 2832,
+      "p95Ms": 7938,
+      "p99Ms": 9596,
+      "dbReadsPerRequest": 10.45,
+      "cpuCores": 1.04,
+      "rssMb": 428,
+      "avgPayloadBytes": 74266
+    },
+    {
+      "viewers": 500,
+      "requests": 664,
+      "errors": 0,
+      "rps": 18,
+      "p50Ms": 18114,
+      "p95Ms": 33233,
+      "p99Ms": 35230,
+      "dbReadsPerRequest": 6.33,
+      "cpuCores": 0.87,
+      "rssMb": 401,
+      "avgPayloadBytes": 136636
+    },
+    {
+      "viewers": 1000,
+      "requests": 1209,
+      "errors": 147,
+      "rps": 31,
+      "p50Ms": 19843,
+      "p95Ms": 37270,
+      "p99Ms": 38566,
+      "dbReadsPerRequest": 5.18,
+      "cpuCores": 1.02,
+      "rssMb": 360,
+      "avgPayloadBytes": 162949
+    }
+  ],
+  "personal": {
+    "events": 6,
+    "ranked": 6,
+    "p50Ms": 169,
+    "p95Ms": 235
+  },
+  "approvalToVisibleServerSeconds": 0.4
+}

@@ -181,3 +181,20 @@ test('an event that stops being public loses its published copy', async () => {
   assert.equal(await Publication.countDocuments(), 0);
   assert.equal(await Standing.countDocuments(), 0);
 });
+
+test('reconciliation removes replaced generations after an hour, not before', async () => {
+  await Submission.collection.insertOne({
+    eventId, registrationId: people[2].registration, runnerId: people[2].user, raceDistance: '5K',
+    distanceKm: 5, elapsedMs: 1_700_000, status: 'approved', submittedAt: past, reviewedAt: past, updatedAt: past
+  });
+  await Event.updateOne({ _id: eventId }, { $set: { status: 'published' } });
+  await updates.reconcile();
+  await runDue();
+  await dirty.markEventsDirty(eventId);
+  await runDue();
+  await updates.reconcile();
+  assert.equal((await Standing.distinct('generation', { eventId })).length, 2);
+  await updates.reconcile(new Date(Date.now() + 2 * 60 * 60 * 1000));
+  const publication = await Publication.findById(eventId).lean();
+  assert.deepEqual(await Standing.distinct('generation', { eventId }), [publication.generation]);
+});

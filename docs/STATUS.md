@@ -1,5 +1,10 @@
 # HelloRun Current Status
 
+January 1, 2027: the [unified leaderboard engine](reference/features/unified-leaderboard.md) is
+implemented and locally verified, not deployed. Every `LEADERBOARD_*` flag is off. Production still
+serves `private_until_published` standings publicly until the fix in it is deployed. Load targets
+were partly missed; see the [release report](implementation/unified-leaderboard/RELEASE-REPORT.md).
+
 December 31: the [voluntary support page](operations/support-page.md) (`SUPPORT-01`) is implemented and
 locally verified, not deployed. Every `SUPPORT_*` flag is off and no receiving account is verified.
 

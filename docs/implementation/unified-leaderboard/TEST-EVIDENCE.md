@@ -73,3 +73,12 @@ For each run record UTC, phase, git SHA, environment and dataset, exact command,
 - `npm run test:unit`: 3,619 passed. `lint:check`, `format:check`: passed.
 - Headless Chrome, signed in, 1280×1000: no poll before 30 s; 1 poll and no second own-standing request with nothing changed; after moving the runner's time and advancing the revision, rank 12 → 1 on screen with 2 polls and 2 own requests in total; scrolled offscreen for 40 s, no further requests.
 - Not checked in a browser: hidden tab, session expiry, event withdrawal.
+
+## P10, 2027-01-01, isolated workstation
+
+- `DOTENV_CONFIG_PATH=.env.development node src/scripts/run-test-group.js tests/*.integration.test.js`, flags off: exit 0, 636 tests in 85 files, 635 passed, 0 failed, 1 skipped.
+- `leaderboard-update` integration with the retention case: 12 of 12.
+- `node src/scripts/load-leaderboard.js` ([10k](load-p10-10k.json)) and `--runners=1000 --activities=33` ([99k](load-p10-100k.json)): exit 0. Results and unmet targets in [RELEASE-REPORT.md](RELEASE-REPORT.md).
+- The first load run exited 1 at the freshness step. Cause: the script compared public runner names, which are all `Runner N.` in the fixtures. It now compares the leader's user id.
+- The six smoke test files were not run.
+- `npm run test:unit`: exit 0, 3,619 passed, 0 failed, 0 skipped (569 s). `lint:check`, `format:check`, `docs:check`: passed.

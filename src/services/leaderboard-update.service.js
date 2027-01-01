@@ -96,7 +96,7 @@ async function reconcile(now = new Date()) {
     const event = await Event.findOne({ slug }).select('_id updatedAt').lean();
     if (!event) continue;
     seen.add(String(event._id));
-    const publication = await LeaderboardPublication.findById(event._id).select('sourceStamp generation previousGeneration').lean();
+    const publication = await LeaderboardPublication.findById(event._id).select('sourceStamp generation').lean();
     summary.checked += 1;
     if (publication && publication.sourceStamp === await build.computeSourceStamp(event)) {
       await LeaderboardPublication.updateOne({ _id: event._id, generation: publication.generation }, { $set: { checkedAt: now } });
@@ -104,10 +104,11 @@ async function reconcile(now = new Date()) {
       summary.dirtied += await markEventsDirty(event._id, now);
     }
     if (publication) {
-      // Rows left behind by a build that died before publishing.
+      // Replaced generations and rows left by a build that died. After an hour no request is
+      // still reading them, and they can hold names a runner has since withdrawn.
       await LeaderboardStanding.deleteMany({
         eventId: event._id,
-        generation: { $nin: [publication.generation, publication.previousGeneration] },
+        generation: { $ne: publication.generation },
         calculatedAt: { $lt: new Date(now.getTime() - ORPHAN_AGE_MS) }
       });
     }

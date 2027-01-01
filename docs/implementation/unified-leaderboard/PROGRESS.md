@@ -10,8 +10,8 @@ Status values: NOT STARTED / IN PROGRESS / BLOCKED / OBSERVING / PASS / FAIL.
 | P06 | PASS | 2027-01-01T13:29:00Z | 2027-01-01T13:42:23Z | 13:42:35Z / 13:52:36Z | 606 | e1727de8 | Flag off by default |
 | P07 | PASS | 2027-01-01T13:53:00Z | 2027-01-01T14:10:12Z | 14:10:21Z / 14:20:22Z | 606 | daa492a9 | Flag off by default |
 | P08 | PASS | 2027-01-01T14:21:00Z | 2027-01-01T14:34:12Z | 14:34:22Z / 14:44:22Z | 605 | 97b617a3 | 500 limit fixed |
-| P09 | IN PROGRESS | 2027-01-01T14:45:00Z | | | | | Live refresh |
-| P10 | NOT STARTED | | | | | | |
+| P09 | PASS | 2027-01-01T14:45:00Z | 2027-01-01T14:59:05Z | 14:59:16Z / 15:09:16Z | 606 | becc9fa3 | Flag off by default |
+| P10 | IN PROGRESS | 2027-01-01T15:10:00Z | 2027-01-01T15:56:58Z | | | | Integration and release |
 
-Resume pointer: P09. Update after each meaningful checkpoint. Never mark PASS without test and observation evidence.
+Resume pointer: P10. Update after each meaningful checkpoint. Never mark PASS without test and observation evidence.
 

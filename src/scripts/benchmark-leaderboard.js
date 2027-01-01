@@ -195,4 +195,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { assertSafeTarget };
+module.exports = { assertSafeTarget, seed, percentile };
