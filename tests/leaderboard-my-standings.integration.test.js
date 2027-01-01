@@ -22,7 +22,7 @@ const slug = 'standing-event';
 
 async function register(userId, raceDistance, fields = {}) {
   const _id = new mongoose.Types.ObjectId();
-  await Registration.collection.insertOne({ _id, eventId, userId, raceDistance, consentToLeaderboard: true, confirmationCode: `HR-${_id}`, ...fields });
+  await Registration.collection.insertOne({ _id, eventId, userId, raceDistance, status: 'confirmed', consentToLeaderboard: true, confirmationCode: `HR-${_id}`, ...fields });
   return _id;
 }
 
@@ -46,7 +46,7 @@ test.before(async () => {
     { _id, userId: `st-${i}`, email: `st-${i}@example.invalid`, firstName: 'Stand', lastName: `Runner${i}` }
   )));
   const registrations = users.map((userId) => ({
-    _id: new mongoose.Types.ObjectId(), eventId, userId, raceDistance: '5K', consentToLeaderboard: true
+    _id: new mongoose.Types.ObjectId(), eventId, userId, raceDistance: '5K', status: 'confirmed', consentToLeaderboard: true
   }));
   await Registration.collection.insertMany(registrations.map((r, i) => ({ ...r, confirmationCode: `HR-${i}` })));
   await Submission.collection.insertMany(registrations.map((r, i) => submission(r._id, r.userId, '5K', 1_000_000 + i * 1000)));
@@ -108,4 +108,63 @@ test('the homepage lists five rows by default and ten with the flag', async () =
   process.env.LEADERBOARD_HOMEPAGE_TOP10_ENABLED = 'true';
   assert.equal(await rows(), 10);
   process.env.LEADERBOARD_HOMEPAGE_TOP10_ENABLED = '';
+});
+
+const build = require('../src/services/leaderboard-build.service');
+const Job = require('../src/models/LeaderboardUpdateJob');
+const Publication = require('../src/models/LeaderboardPublication');
+const Standing = require('../src/models/LeaderboardStanding');
+
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+test('my-standing finds ranks past 500 with the right neighbours', async () => {
+  for (const rank of [1, 500, 501, RUNNERS]) {
+    const result = await engine.getMyStanding(slug, String(users[rank - 1]));
+    assert.equal(result.standing.rank, rank);
+    assert.equal(result.stats.verifiedEntries, RUNNERS);
+    const expected = [rank - 2, rank - 1, rank, rank + 1, rank + 2].filter((value) => value >= 1 && value <= RUNNERS);
+    assert.deepEqual(result.nearby.map((row) => row.rank), expected);
+    assert.equal(result.nearby.filter((row) => row.isCurrentUser).length, 1);
+  }
+});
+
+test('neighbours never pass the public cutoff', async () => {
+  await Event.updateOne({ _id: eventId }, { $set: { 'leaderboardSettings.publicRankCutoff': 5 } });
+  assert.deepEqual((await engine.getMyStanding(slug, String(users[4]))).nearby.map((row) => row.rank), [3, 4, 5]);
+  const below = await engine.getMyStanding(slug, String(users[39]));
+  assert.equal(below.standing.rank, 40);
+  assert.deepEqual(below.nearby, []);
+});
+
+test('the indexed path returns the same standing and reads only a few rows', async () => {
+  const people = [users[0], users[4], users[39], users[500], users[RUNNERS - 1], extra.tenK, extra.hidden, extra.pending, extra.idle];
+  const snapshot = async () => {
+    const out = [];
+    for (const userId of people) out.push(plain(await engine.getMyStanding(slug, String(userId))));
+    return out;
+  };
+  for (const cutoff of [5, 0]) {
+    process.env.LEADERBOARD_DETAIL_SNAPSHOT_ENABLED = '';
+    process.env.LEADERBOARD_READ_MODEL_ENABLED = '';
+    await Event.updateOne({ _id: eventId }, { $set: { 'leaderboardSettings.publicRankCutoff': cutoff } });
+    const live = await snapshot();
+
+    process.env.LEADERBOARD_READ_MODEL_ENABLED = 'true';
+    process.env.LEADERBOARD_DETAIL_SNAPSHOT_ENABLED = 'true';
+    await Promise.all([Standing.createIndexes(), Publication.createIndexes()]);
+    await build.buildEventReadModel(slug);
+    await Job.deleteMany({});
+    const published = await snapshot();
+    for (let i = 0; i < people.length; i += 1) assert.deepEqual(published[i], live[i], `cutoff ${cutoff}, person ${i}`);
+  }
+
+  let rowsRead = 0;
+  mongoose.set('debug', (collection, method, filter) => {
+    if (collection === 'leaderboardstandings' && method === 'find' && !filter.position) rowsRead += 1;
+  });
+  assert.equal((await engine.getMyStanding(slug, String(users[500]))).standing.rank, 501);
+  mongoose.set('debug', false);
+  assert.equal(rowsRead, 0, 'no unbounded standings query');
+  process.env.LEADERBOARD_DETAIL_SNAPSHOT_ENABLED = '';
+  process.env.LEADERBOARD_READ_MODEL_ENABLED = '';
 });

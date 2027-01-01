@@ -135,7 +135,7 @@ async function buildEventReadModel(eventSlug, { apply = true, deps = {} } = {}) 
       rowCount: rows.length,
       variants: variants.map((variant) => ({
         key: variant.key,
-        groups: variant.groups.map(({ entries, ...group }) => group)
+        groups: variant.groups.map(({ entries, ...group }) => ({ ...group, lastUpdatedAt: engine.getLastUpdatedAt(entries) }))
       })),
       discovery
     };
@@ -183,7 +183,7 @@ async function readBaseGroups(publication, key) {
   }
   return variant.groups
     .filter((group) => group.key !== 'all-categories')
-    .map((group) => ({ ...group, entries: byGroup.get(group.key) || [] }));
+    .map(({ lastUpdatedAt, ...group }) => ({ ...group, entries: byGroup.get(group.key) || [] }));
 }
 
 async function listPublishableSlugs() {

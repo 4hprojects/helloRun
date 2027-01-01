@@ -306,7 +306,7 @@ async function findRunnerStanding(eventSlug, userId, { entryLimit = 10 } = {}) {
     userId: safeUserId,
     status: { $nin: ['cancelled', 'refunded'] }
   }).select('raceDistance consentToLeaderboard leaderboardDisplayPreference').lean();
-  const base = { eventSlug, settings: board.settings, eventId: board.event.id };
+  const base = { eventSlug, settings: board.settings, eventId: board.event.id, generation: board.generation || null };
   if (!registration) return { ...base, state: 'not_registered' };
 
   const groupKey = getEventLeaderboardGroupKey(registration.raceDistance);
@@ -479,14 +479,17 @@ async function readPublishedGroups(publication, variantKey) {
 
 // Recognition cards need their own clean population alongside the main table.
 async function readRecognitionGroups(event, kind, publication, load) {
-  const published = publication ? await readPublishedGroups(publication, kind) : null;
-  if (published) return published;
-  if (!isSharedCacheEnabled()) return load();
+  const loadGroups = async () => (publication && await readPublishedGroups(publication, kind)) || load();
+  if (!isSharedCacheEnabled()) return loadGroups();
   return readThrough({
     key: `${kind}:${event.slug}`,
-    stamp: () => String(new Date(event.updatedAt || 0).getTime()),
-    load
+    stamp: () => getEventCacheStamp(event, publication),
+    load: loadGroups
   });
+}
+
+function getEventCacheStamp(event, publication) {
+  return `${new Date(event.updatedAt || 0).getTime()}:${publication?.generation || ''}`;
 }
 
 // Ranked groups before filtering and cutoff, from Redis when it is configured.
@@ -535,15 +538,15 @@ async function getEventLeaderboard(eventSlug, rawOptions = {}) {
   const metricCacheKey = `${settings.primaryMetric}:${settings.trackedMetrics.join('+')}:${querySettings.hideFlagged ? 'clean' : 'all'}`;
   // One publication for the whole request, so every table on the page is the same generation.
   const publication = await getPinnedPublication(event);
-  const published = publication ? await readPublishedGroups(publication, metricCacheKey) : null;
-  const loadBaseGroups = () => loadEventBaseGroups(event, querySettings, `leaderboard:v7:${eventSlug}:${metricCacheKey}`);
-  const baseGroups = published || (isSharedCacheEnabled()
+  const loadBaseGroups = async () => (publication && await readPublishedGroups(publication, metricCacheKey))
+    || loadEventBaseGroups(event, querySettings, `leaderboard:v7:${eventSlug}:${metricCacheKey}`);
+  const baseGroups = isSharedCacheEnabled()
     ? await readThrough({
       key: `event:${eventSlug}:${metricCacheKey}`,
-      stamp: () => String(new Date(event.updatedAt || 0).getTime()),
+      stamp: () => getEventCacheStamp(event, publication),
       load: loadBaseGroups
     })
-    : await loadBaseGroups());
+    : await loadBaseGroups();
 
   // Category leaders and recognition cards use a stable, clean population even
   // while the detailed table is showing consistency or organizer-visible flags.
@@ -647,7 +650,7 @@ async function getEventLeaderboard(eventSlug, rawOptions = {}) {
 
   return {
     // Whole ranked population, for server-side own-rank lookups only.
-    ...(rawOptions.includeFullGroups ? { fullGroups: rankedGroups } : {}),
+    ...(rawOptions.includeFullGroups ? { fullGroups: rankedGroups, generation: publication?.generation || null } : {}),
     event: formatLeaderboardEvent(event),
     settings,
     filters,
@@ -705,18 +708,35 @@ function invalidateLeaderboardCache(eventSlug) {
   return revised;
 }
 
+// The active group of a board built with every rank, never a page of it.
+function getActiveGroupEntries(data, status = 'verified') {
+  const group = data.groups.find((item) => item.key === data.activeDistance.key);
+  return (group?.entries || []).filter((entry) => entry.status === status);
+}
+
+function getNearbyFrom(official, userId) {
+  const index = official.findIndex((item) => String(item.userId || '') === userId);
+  if (index < 0) return [];
+  return official.slice(Math.max(0, index - 2), index + 3).map((item) => ({
+    ...item,
+    isCurrentUser: String(item.userId || '') === userId
+  }));
+}
+
 async function getMyStanding(eventSlug, userId, rawOptions = {}) {
   const safeUserId = normalizeObjectId(userId);
   if (!safeUserId) return null;
+  const published = await getPublishedMyStanding(eventSlug, safeUserId, rawOptions);
+  if (published !== undefined) return published;
+
   const data = await getEventLeaderboard(eventSlug, {
     ...rawOptions,
     currentUserId: safeUserId,
-    includeUnpublishedRanks: true,
-    page: 1,
-    limit: 500
+    includeUnpublishedRanks: true
   });
   if (!data) return null;
-  const entry = data.entries.find((item) => String(item.userId || '') === safeUserId) || null;
+  const primaryStatus = normalizePublicStatus(rawOptions.status) === 'pending_review' ? 'pending_review' : 'verified';
+  const entry = getActiveGroupEntries(data, primaryStatus).find((item) => String(item.userId || '') === safeUserId) || null;
   const pendingProgress = data.settings.type === 'accumulated_challenge'
     ? await getRunnerPendingAccumulatedStanding(
         data.event,
@@ -735,7 +755,7 @@ async function getMyStanding(eventSlug, userId, rawOptions = {}) {
       stats: data.stats,
       standing: entry,
       pendingProgress,
-      nearby: isBelowPublicCutoff ? [] : await getNearbyRunners(eventSlug, userId, rawOptions)
+      nearby: isBelowPublicCutoff ? [] : await getNearbyRunners(eventSlug, userId, rawOptions, data)
     };
   }
 
@@ -755,25 +775,81 @@ async function getMyStanding(eventSlug, userId, rawOptions = {}) {
   };
 }
 
-async function getNearbyRunners(eventSlug, userId, rawOptions = {}) {
+// Two ranks either side, among published ranks only. `board` avoids building it twice.
+async function getNearbyRunners(eventSlug, userId, rawOptions = {}, board = null) {
   const safeUserId = normalizeObjectId(userId);
   if (!safeUserId) return [];
-  const data = await getEventLeaderboard(eventSlug, {
-    ...rawOptions,
-    currentUserId: safeUserId,
-    page: 1,
-    limit: 500
-  });
+  const data = board || await getEventLeaderboard(eventSlug, { ...rawOptions, currentUserId: safeUserId });
   if (!data) return [];
-  const current = data.entries.find((item) => String(item.userId || '') === safeUserId);
-  if (!current) return [];
-  const official = data.entries.filter((item) => Number.isInteger(item.rank));
-  const currentIndex = official.findIndex((item) => String(item.userId || '') === safeUserId);
-  if (currentIndex < 0) return [];
-  return official.slice(Math.max(0, currentIndex - 2), currentIndex + 3).map((item) => ({
-    ...item,
-    isCurrentUser: String(item.userId || '') === safeUserId
-  }));
+  const cutoff = Number(data.settings.publicRankCutoff || 0);
+  const official = getActiveGroupEntries(data)
+    .filter((item) => Number.isInteger(item.rank) && (!cutoff || item.rank <= cutoff));
+  return getNearbyFrom(official, safeUserId);
+}
+
+/**
+ * A ranked runner's standing read straight from a published generation: their row, the two
+ * either side and the group totals, without loading the rest of the board. Returns undefined
+ * whenever that is not possible, so the caller uses the full path.
+ */
+async function getPublishedMyStanding(eventSlug, userId, rawOptions = {}) {
+  if (!isDetailSnapshotEnabled()) return undefined;
+  const options = normalizeEventLeaderboardOptions(rawOptions);
+  if (options.mode || options.status || options.search) return undefined;
+  try {
+    const event = await getLeaderboardEventBySlug(eventSlug);
+    if (!event) return undefined;
+    const settings = resolveEventLeaderboardSettings(event, options.metric);
+    const eventWide = settings.type === 'accumulated_challenge'
+      && ['steps', 'elevation', 'consistency'].includes(options.metric);
+    if (!settings.enabled || eventWide) return undefined;
+
+    const publication = await getPinnedPublication(event);
+    const variantKey = `${settings.primaryMetric}:${settings.trackedMetrics.join('+')}:${settings.hideFlagged ? 'clean' : 'all'}`;
+    const variant = publication?.variants.find((item) => item.key === variantKey);
+    if (!variant) return undefined;
+
+    // Without a category the full path picks a default group, so leave that case to it.
+    const distance = options.distance || await getRunnerRegisteredDistance(event._id, userId);
+    if (!distance) return undefined;
+    const groupKey = getEventLeaderboardGroupKey(distance);
+    const group = variant.groups.find((item) => item.key === groupKey);
+    if (!group) return undefined;
+
+    const LeaderboardStanding = require('../models/LeaderboardStanding');
+    const where = { eventId: event._id, generation: publication.generation, variant: variantKey, groupKey };
+    const own = await LeaderboardStanding.findOne({ ...where, runnerId: userId, status: 'verified' })
+      .sort({ position: 1 }).select('position entry').lean();
+    if (!own) return undefined;
+
+    const cutoff = Number(settings.publicRankCutoff || 0);
+    const { searchableText, ...standing } = own.entry;
+    const isBelowPublicCutoff = cutoff > 0 && standing.rank > cutoff;
+    // Verified entries hold the first positions of a group, so positions are a rank range.
+    const neighbours = isBelowPublicCutoff ? [] : await LeaderboardStanding.find({
+      ...where,
+      status: 'verified',
+      position: { $gte: own.position - 2, $lte: own.position + 2 },
+      ...(cutoff ? { rank: { $lte: cutoff } } : {})
+    }).sort({ position: 1 }).select('entry').lean();
+    const formattedEvent = formatLeaderboardEvent(event);
+    return {
+      event: formattedEvent,
+      settings,
+      stats: { ...group.stats, lastUpdatedAt: group.lastUpdatedAt || null },
+      standing,
+      pendingProgress: settings.type === 'accumulated_challenge'
+        ? await getRunnerPendingAccumulatedStanding(formattedEvent, userId, settings, group.value || group.label)
+        : null,
+      nearby: getNearbyFrom(neighbours.map(({ entry }) => {
+        const { searchableText: hidden, ...row } = entry;
+        return row;
+      }), userId)
+    };
+  } catch (error) {
+    logger.warn('Published standing could not be read.', { eventSlug, error: error.message });
+    return undefined;
+  }
 }
 
 function buildEventLeaderboardGroups(entries = [], event = {}, options = {}) {
@@ -2668,6 +2744,7 @@ module.exports = {
   invalidateLeaderboardCache,
   // Used by leaderboard-build.service.js so the read model and the live path share one engine.
   getLeaderboardEventBySlug,
+  getLastUpdatedAt,
   findRunnerStanding,
   isHomepageTopTenEnabled,
   isDirectorySummaryEnabled,

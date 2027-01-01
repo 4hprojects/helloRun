@@ -59,3 +59,10 @@ For each run record UTC, phase, git SHA, environment and dataset, exact command,
 - `leaderboard-read-model` integration: 8 passed. The page output is identical from a published generation and from the sources over 18 option sets (distance, status, mode, search, page, steps, elevation, consistency), with 0 source reads. A generation with a missing row is refused.
 - Route and service suites passed with the read-model, snapshot and cache flags on. `npm run test:unit`: 3,614 passed. `lint:check`, `format:check`: passed.
 - One run of the three files with flags on failed the zero-read assertion (1 read). The counter also counted Mongoose's background `createIndex`; after counting reads only, 3 of 3 runs passed 25 of 25. The cause is inferred: the failing run did not log the operation.
+
+## P08, 2027-01-01, isolated workstation
+
+- `leaderboard-my-standings` integration: ranks 1, 500, 501 and 620 with exact neighbours; cutoff 5; indexed path identical to the full path for 9 runner states at two cutoffs, with no unbounded standings query.
+- With service, route, read-model and shared-cache suites: 37 passed. `npm run test:unit`: 3,614 passed.
+- Benchmark ([benchmark-p08.json](benchmark-p08.json), cache, read model and snapshot on): own standing p95 30 ms (race), 34 ms (accumulated); baseline 130 and 629 ms. Ranks 501 and 600 now resolve.
+- Measured in process against local Mongo, not over HTTP.

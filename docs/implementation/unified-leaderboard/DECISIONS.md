@@ -78,3 +78,10 @@ For each decision record UTC, phase, issue, options, selection, rationale, evide
 - If a generation comes back with fewer rows than its manifest, the request uses the live engine.
 - Signed-in responses from the page and data routes are now `private, no-store`, because they can carry the runner's standing and default category.
 - `my-standing` and nearby runners still use the old 500-entry search until P08.
+
+## 2027-01-01, P08: own and nearby ranks
+
+- `getMyStanding` and `getNearbyRunners` now search the active category group built with every rank, not a 500-entry page. This fix is not behind a flag: ranks past 500 previously had no standing. One board build replaces two.
+- With `LEADERBOARD_DETAIL_SNAPSHOT_ENABLED`, a ranked runner is read by index from the pinned generation: own row plus a position range of two either side. Filtered requests, event-wide views, unranked or pending runners and unregistered viewers use the full path.
+- The batch endpoint from P05 now reports the generation it used. Its cap stays 20.
+- Published groups are also held in the shared cache, keyed by generation.
