@@ -12,6 +12,7 @@ const Event = require('../models/Event');
 const LeaderboardPublication = require('../models/LeaderboardPublication');
 const LeaderboardStanding = require('../models/LeaderboardStanding');
 const engine = require('./leaderboard.service');
+const { getPublicEventVisibilityQuery } = require('../utils/public-event-visibility');
 
 const WRITE_BATCH = 1000;
 const EVENT_WIDE_METRICS = ['steps', 'elevation', 'consistency'];
@@ -181,8 +182,9 @@ async function readBaseGroups(publication, key) {
 }
 
 async function listPublishableSlugs() {
-  const events = await Event.find({ status: 'published', isDeleted: { $ne: true }, isPersonalRecord: { $ne: true } })
-    .select('slug').sort({ _id: 1 }).lean();
+  // The same rule the leaderboard pages use, so reconciliation does not keep marking events
+  // that can never be published.
+  const events = await Event.find(getPublicEventVisibilityQuery()).select('slug').sort({ _id: 1 }).lean();
   return events.map((event) => event.slug).filter(Boolean);
 }
 

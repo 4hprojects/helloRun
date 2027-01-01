@@ -406,5 +406,6 @@ for (const policyDocument of listPolicyDocuments()) {
 }
 
 router.get('/leaderboard', pageController.getLeaderboard);
+router.get('/api/leaderboard/my-standings', pageController.getMyLeaderboardStandings);
 
 module.exports = router;

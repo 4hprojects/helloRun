@@ -78,6 +78,7 @@ const {
   getPublishedEventBySlug,
   renderEventNotFound
 } = require('./_shared');
+const { isHomepageTopTenEnabled } = require('../../services/leaderboard.service');
 const { formatBlogAuthorName } = require('../../utils/blog-author');
 
 const HOMEPAGE_POST_LIMIT = 4;
@@ -182,7 +183,8 @@ exports.getHome = async (req, res) => {
       recentPosts,
       featuredEvents,
       carouselSettings,
-      homeLeaderboardSlides
+      homeLeaderboardSlides,
+      homeMyStandings: isHomepageTopTenEnabled() && Boolean(req.session?.userId)
     });
   } catch (error) {
     logger.error('Error loading home page:', error);

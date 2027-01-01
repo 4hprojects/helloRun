@@ -76,6 +76,9 @@ const {
   renderEventNotFound
 } = require('./_shared');
 const { canViewLeaderboard } = require('../../services/leaderboard-access.service');
+const { findRunnerStanding, isHomepageTopTenEnabled } = require('../../services/leaderboard.service');
+const MAX_STANDINGS_PER_REQUEST = 20;
+const EVENT_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,159}$/;
 
 // A denied visitor gets the same "not available" answer as a missing leaderboard,
 // so the response does not confirm that a private one exists.
@@ -224,5 +227,47 @@ exports.getEventLeaderboardMyStanding = async (req, res) => {
   } catch (error) {
     logger.error('Error loading my leaderboard standing:', error);
     return res.status(500).json({ success: false, message: 'Unable to load your standing.' });
+  }
+};
+
+// The signed-in runner's standing for several events at once. The user always comes from the
+// session; the request only names events.
+exports.getMyLeaderboardStandings = async (req, res) => {
+  res.setHeader('Cache-Control', 'private, no-store');
+  try {
+    if (!isHomepageTopTenEnabled()) return res.status(404).json({ success: false, message: 'Not available.' });
+    if (!req.session?.userId) {
+      return res.status(401).json({ success: false, message: 'Log in to view your standings.' });
+    }
+    const slugs = [...new Set(String(req.query.events || '').split(',').map((item) => item.trim()).filter(Boolean))];
+    if (!slugs.length || slugs.length > MAX_STANDINGS_PER_REQUEST || !slugs.every((slug) => EVENT_SLUG_PATTERN.test(slug))) {
+      return res.status(400).json({ success: false, message: `Name between 1 and ${MAX_STANDINGS_PER_REQUEST} events.` });
+    }
+    const standings = [];
+    // One event at a time, so a single request cannot fan out across the database.
+    for (const slug of slugs) {
+      try {
+        const standing = await findRunnerStanding(slug, req.session.userId);
+        const allowed = standing && await canViewLeaderboard({
+          eventId: standing.eventId,
+          visibility: standing.settings.visibility,
+          userId: req.session.userId,
+          userRole: req.session.role
+        });
+        if (!allowed) {
+          standings.push({ eventSlug: slug, state: 'unavailable' });
+          continue;
+        }
+        const { settings, eventId, ...publicStanding } = standing;
+        standings.push(publicStanding);
+      } catch (error) {
+        logger.error('Error loading a runner standing:', { slug, error: error.message });
+        standings.push({ eventSlug: slug, state: 'unavailable' });
+      }
+    }
+    return res.json({ success: true, standings });
+  } catch (error) {
+    logger.error('Error loading runner standings:', error);
+    return res.status(500).json({ success: false, message: 'Unable to load your standings.' });
   }
 };

@@ -52,3 +52,14 @@ For each decision record UTC, phase, issue, options, selection, rationale, evide
 - Known limit: an instance with the flag off does not mark. Every origin sharing the database needs the same value, or its changes wait for the hourly check. A name change that misses its hook is not in the fingerprint and persists until the next rebuild.
 - Leases last 2 minutes; failures back off from 10 s up to 15 minutes.
 - Rollback: unset the flag. The job collection is derived.
+
+## 2027-01-01, P05: homepage top ten and own rank
+
+- Flag: `LEADERBOARD_HOMEPAGE_TOP10_ENABLED`. Off keeps five rows and no endpoint.
+- The server-rendered HTML stays public. A signed-in visitor gets one request to `/api/leaderboard/my-standings` (1 to 20 event slugs, user from the session, `private, no-store`), which returns the runner's category top rows and own row together, so the two cannot disagree.
+- This endpoint was planned for P08. It is built here; P08 moves it to indexed reads.
+- No category selector: a unique index allows one registration per account and event, so the runner's registered category is shown.
+- The own rank is ranked over the whole population, including ranks below the public cutoff, as `my-standing` already does. Listed rows respect the cutoff.
+- With more than five rows the table is compacted and the secondary metric (pace) is hidden on the homepage.
+- `findRunnerStanding` ranks without a page limit, which also fixes the 500 limit for this path. The old `getMyStanding` is replaced in P08.
+- Startup reconciliation now lists only publicly visible events.

@@ -221,6 +221,7 @@ function initMainUi() {
 
   eventCarousels.forEach(initEventCarousel);
   document.querySelectorAll('[data-leaderboard-carousel]').forEach(initLeaderboardCarousel);
+  document.querySelectorAll('[data-my-standings]').forEach(initMyStandings);
 }
 
 function initRegistrationDrafts() {
@@ -825,6 +826,93 @@ function initEventCarousel(carousel) {
       this.removeAttribute('title');
     });
   });
+}
+
+// Adds the signed-in runner's own row to each homepage board. One request for all slides;
+// a failure leaves the public standings as they are.
+function initMyStandings(board) {
+  if (board.dataset.standingsInitialized === '1') return;
+  board.dataset.standingsInitialized = '1';
+  const slides = Array.from(board.querySelectorAll('[data-leaderboard-slide][data-event-slug]'));
+  if (!slides.length) return;
+  const events = slides.map((slide) => slide.dataset.eventSlug).join(',');
+
+  fetch(`/api/leaderboard/my-standings?events=${encodeURIComponent(events)}`, {
+    headers: { Accept: 'application/json' },
+    credentials: 'same-origin'
+  })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      (data?.standings || []).forEach((standing) => {
+        const slide = slides.find((item) => item.dataset.eventSlug === standing.eventSlug);
+        if (slide) renderMyStanding(slide, standing);
+      });
+    })
+    .catch(() => {});
+}
+
+function buildStandingRow(entry, isMine) {
+  const row = document.createElement('tr');
+  if (isMine) row.className = 'home-leaderboard-row-mine';
+  const rankCell = document.createElement('td');
+  rankCell.className = 'home-leaderboard-rank-cell';
+  const rank = document.createElement('span');
+  rank.className = `home-leaderboard-rank home-leaderboard-rank-${Number(entry.rank) || 0}`;
+  rank.textContent = String(entry.rank ?? '–');
+  rankCell.append(rank);
+  const runner = document.createElement('th');
+  runner.scope = 'row';
+  runner.className = 'home-leaderboard-runner';
+  runner.textContent = isMine ? `You (${entry.runnerName})` : entry.runnerName;
+  const metrics = document.createElement('td');
+  metrics.className = 'home-leaderboard-metrics';
+  const primary = document.createElement('strong');
+  primary.textContent = entry.primaryMetric || '';
+  metrics.append(primary);
+  if (entry.secondaryMetric) {
+    const secondary = document.createElement('small');
+    secondary.textContent = entry.secondaryMetric;
+    metrics.append(secondary);
+  }
+  row.append(rankCell, runner, metrics);
+  return row;
+}
+
+function renderMyStanding(slide, standing) {
+  const table = slide.querySelector('.home-leaderboard-table');
+  const body = table?.querySelector('tbody');
+  const note = slide.querySelector('[data-my-standing-note]');
+  if (!body || !note) return;
+
+  const notes = {
+    not_registered: 'You are not registered for this event.',
+    unranked: 'You have no verified result here yet.',
+    pending: 'Your entry is waiting for verification.',
+    not_listed: 'You are not shown on this leaderboard.'
+  };
+  const message = standing.state === 'ranked'
+    ? `You are ranked ${standing.own.rank} of ${standing.population} in ${standing.groupLabel}.`
+    : notes[standing.state];
+  if (!message) return;
+  note.textContent = message;
+  note.hidden = false;
+
+  // Swap the whole table body, so the top rows and the own row always come from one response.
+  if (!standing.entries?.length) return;
+  const rows = standing.entries.map((entry) => buildStandingRow(entry, entry.isCurrentUser));
+  if (standing.state === 'ranked' && !standing.entries.some((entry) => entry.isCurrentUser)) {
+    const ownRow = buildStandingRow(standing.own, true);
+    ownRow.classList.add('home-leaderboard-row-gap');
+    rows.push(ownRow);
+  }
+  body.replaceChildren(...rows);
+  table.classList.toggle('home-leaderboard-table-compact', rows.length > 5);
+  if (standing.groupKey !== slide.dataset.groupKey) {
+    const caption = table.querySelector('caption');
+    const link = slide.querySelector('.home-leaderboard-footer a');
+    if (caption) caption.textContent = `Top verified standings, ${standing.groupLabel}`;
+    if (link) link.href = `/events/${standing.eventSlug}/leaderboard?distance=${encodeURIComponent(standing.groupKey)}`;
+  }
 }
 
 function initLeaderboardCarousel(carousel) {

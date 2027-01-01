@@ -32,7 +32,7 @@
         </div>
 
         <% if (homeLeaderboardSlides.length) { %>
-          <%- include('./partials/home-leaderboard-carousel', { slides: homeLeaderboardSlides }) %>
+          <%- include('./partials/home-leaderboard-carousel', { slides: homeLeaderboardSlides, myStandings: locals.homeMyStandings }) %>
         <% } %>
       </div>
     </section>

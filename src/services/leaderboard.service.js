@@ -133,6 +133,15 @@ async function getLeaderboardDiscoveryData(rawFilters = {}) {
   };
 }
 
+// Top ten and the signed-in runner's own row on the homepage.
+function isHomepageTopTenEnabled(env = process.env) {
+  return ['1', 'true'].includes(String(env.LEADERBOARD_HOMEPAGE_TOP10_ENABLED || '').trim().toLowerCase());
+}
+
+function getHomepageEntryLimit() {
+  return isHomepageTopTenEnabled() ? 10 : 5;
+}
+
 function getDiscoveryStats(eventIds = []) {
   const load = () => Promise.all([
     getSubmissionDiscoveryStats(eventIds),
@@ -157,7 +166,7 @@ async function getHomepageLeaderboardSlides(options = {}) {
   if (injected || !isSharedCacheEnabled()) return (await buildHomepageLeaderboardSlides(options)).slides;
   const now = options.now instanceof Date ? options.now : new Date();
   const result = await readThrough({
-    key: `homepage:${clampInt(options.slideLimit, 1, 12, 6)}:${clampInt(options.entryLimit, 1, 10, 5)}`,
+    key: `homepage:${clampInt(options.slideLimit, 1, 12, 6)}:${clampInt(options.entryLimit, 1, 10, getHomepageEntryLimit())}`,
     stamp: () => getPublicEventStamp(now),
     load: () => buildHomepageLeaderboardSlides({ ...options, now }),
     // A slide dropped by a passing error must not stay missing for the whole TTL.
@@ -169,7 +178,7 @@ async function getHomepageLeaderboardSlides(options = {}) {
 async function buildHomepageLeaderboardSlides(options = {}) {
   const now = options.now instanceof Date ? options.now : new Date();
   const slideLimit = clampInt(options.slideLimit, 1, 12, 6);
-  const entryLimit = clampInt(options.entryLimit, 1, 10, 5);
+  const entryLimit = clampInt(options.entryLimit, 1, 10, getHomepageEntryLimit());
   const loadLeaderboard = typeof options.loadLeaderboard === 'function'
     ? options.loadLeaderboard
     : getEventLeaderboard;
@@ -253,6 +262,59 @@ async function buildHomepageLeaderboardSlide(card, { now, entryLimit, loadLeader
     lastUpdatedLabel: formatDateTimeLabel(lastUpdatedAt),
     entries
   };
+}
+
+/**
+ * One runner's place in their registered category, ranked over the whole eligible population
+ * and never limited by page size. The public cutoff applies to the listed rows, not to the
+ * runner's own rank. Callers must already have authorized the viewer for this event.
+ */
+async function findRunnerStanding(eventSlug, userId, { entryLimit = 10 } = {}) {
+  const safeUserId = normalizeObjectId(userId);
+  if (!safeUserId) return null;
+  const board = await getEventLeaderboard(eventSlug, {
+    includeUnpublishedRanks: true,
+    includeFullGroups: true,
+    currentUserId: safeUserId
+  });
+  if (!board) return null;
+  const registration = await Registration.findOne({
+    eventId: board.event.id,
+    userId: safeUserId,
+    status: { $nin: ['cancelled', 'refunded'] }
+  }).select('raceDistance consentToLeaderboard leaderboardDisplayPreference').lean();
+  const base = { eventSlug, settings: board.settings, eventId: board.event.id };
+  if (!registration) return { ...base, state: 'not_registered' };
+
+  const groupKey = getEventLeaderboardGroupKey(registration.raceDistance);
+  const group = board.fullGroups.find((item) => item.key === groupKey);
+  const verified = (group?.entries || []).filter((entry) => entry.status === 'verified');
+  const ownIndex = verified.findIndex((entry) => entry.userId === safeUserId);
+  const cutoff = Number(board.settings.publicRankCutoff || 0);
+  const listed = verified.filter((entry) => !cutoff || entry.rank <= cutoff).slice(0, entryLimit);
+  const result = {
+    ...base,
+    groupKey,
+    groupLabel: group?.label || registration.raceDistance || '',
+    population: verified.length,
+    entries: listed.map((entry) => ({
+      ...formatHomepageLeaderboardEntry(entry, board.settings.type),
+      isCurrentUser: entry.userId === safeUserId
+    }))
+  };
+  if (ownIndex >= 0) {
+    return { ...result, state: 'ranked', own: formatHomepageLeaderboardEntry(verified[ownIndex], board.settings.type) };
+  }
+  if (!isRegistrationPublicOnLeaderboard(registration)) return { ...result, state: 'not_listed' };
+
+  const accumulated = board.settings.type === 'accumulated_challenge';
+  const pending = accumulated
+    ? await getRunnerPendingAccumulatedStanding(board.event, safeUserId, board.settings, registration.raceDistance)
+    : await getRunnerPendingStanding(board.event.id, safeUserId, board.settings, registration.raceDistance);
+  if (pending && pending.status === 'pending_review') {
+    return { ...result, state: 'pending', own: formatHomepageLeaderboardEntry(pending, board.settings.type) };
+  }
+  return { ...result, state: 'unranked' };
 }
 
 // Active events with results, then active events without, then upcoming by start date.
@@ -537,6 +599,8 @@ async function getEventLeaderboard(eventSlug, rawOptions = {}) {
   };
 
   return {
+    // Whole ranked population, for server-side own-rank lookups only.
+    ...(rawOptions.includeFullGroups ? { fullGroups: rankedGroups } : {}),
     event: formatLeaderboardEvent(event),
     settings,
     filters,
@@ -2557,6 +2621,8 @@ module.exports = {
   invalidateLeaderboardCache,
   // Used by leaderboard-build.service.js so the read model and the live path share one engine.
   getLeaderboardEventBySlug,
+  findRunnerStanding,
+  isHomepageTopTenEnabled,
   resolveEventLeaderboardSettings,
   loadEventBaseGroups,
   getAccumulatedEventEntries,

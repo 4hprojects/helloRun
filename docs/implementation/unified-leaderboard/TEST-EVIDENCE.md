@@ -38,3 +38,11 @@ For each run record UTC, phase, git SHA, environment and dataset, exact command,
 - 29 submission, runner, payment, registration, approval and leaderboard integration files with `LEADERBOARD_READ_MODEL_ENABLED=true`: 273 passed, 0 failed.
 - `npm run test:unit`: 3,610 passed, 0 failed. `lint:check`, `format:check`: passed.
 - Not covered: two worker processes running at once. Lease takeover was tested in one process.
+
+## P05, 2027-01-01, isolated workstation
+
+- `leaderboard-my-standings` unit 4 passed; integration with read-model, update, route and service suites 40 passed (ranks 1, 10, 11, 500, 501, 620, cutoff 5, states, no identifiers, 5 versus 10 rows).
+- `npm run test:unit`: 3,614 passed, 0 failed. `lint:check`, `format:check`: passed.
+- Headless Chrome, seeded scratch database, signed in as the 12th runner, 1280 px and 375 px: ten rows plus the own row, 1 standings request, no horizontal overflow. Board height 704 px and 756 px.
+- Console: two Content Security Policy blocks for `ep1.adtrafficquality.google` from the ad script; unrelated to this change.
+- Not checked: keyboard and reduced-motion behaviour by hand. The carousel code is unchanged.
