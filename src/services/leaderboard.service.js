@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 const { roundKm } = require('../utils/round-distance');
 const Submission = require('../models/Submission');
@@ -12,6 +13,7 @@ const { getPublicEventVisibilityQuery, isPublicEventVisible } = require('../util
 const { getRedisClient } = require('../config/redis');
 const { formatPlatformDate } = require('../utils/platform-date');
 const logger = require('../utils/logger');
+const { isSharedCacheEnabled, readThrough, bumpLeaderboardRevision } = require('./leaderboard-read.service');
 const { getEventCardDisplayState } = require('./public-event-list.service');
 const { isAccumulatedChallenge, resolveChallengeConfig } = require('../utils/challenge-metrics');
 
@@ -75,10 +77,7 @@ async function getLeaderboardDiscoveryData(rawFilters = {}) {
     .filter((item) => item.settings.enabled)
     .filter((item) => !filters.type || item.settings.type === filters.type);
   const eventIds = filteredEvents.map((item) => item.event._id).filter(Boolean);
-  const [submissionStats, accumulatedStats] = await Promise.all([
-    getSubmissionDiscoveryStats(eventIds),
-    getAccumulatedDiscoveryStats(eventIds)
-  ]);
+  const [submissionStats, accumulatedStats] = await getDiscoveryStats(eventIds);
 
   const allCards = filteredEvents
     .map(({ event, settings }) => formatLeaderboardDiscoveryCard({
@@ -134,7 +133,40 @@ async function getLeaderboardDiscoveryData(rawFilters = {}) {
   };
 }
 
+function getDiscoveryStats(eventIds = []) {
+  const load = () => Promise.all([
+    getSubmissionDiscoveryStats(eventIds),
+    getAccumulatedDiscoveryStats(eventIds)
+  ]);
+  if (!isSharedCacheEnabled() || !eventIds.length) return load();
+  // Keyed by the exact event set, so search text never creates new keys on its own.
+  const key = `discovery-stats:${crypto.createHash('sha1').update(eventIds.map(String).sort().join(',')).digest('hex')}`;
+  return readThrough({ key, load });
+}
+
+// Changes when any public event is added, removed or edited, including its settings.
+async function getPublicEventStamp(now) {
+  const events = await Event.find(getPublicEventVisibilityQuery(now)).select('_id updatedAt').lean();
+  return crypto.createHash('sha1')
+    .update(events.map((event) => `${event._id}:${new Date(event.updatedAt || 0).getTime()}`).sort().join(','))
+    .digest('hex');
+}
+
 async function getHomepageLeaderboardSlides(options = {}) {
+  const injected = Array.isArray(options.candidates) || typeof options.loadLeaderboard === 'function';
+  if (injected || !isSharedCacheEnabled()) return (await buildHomepageLeaderboardSlides(options)).slides;
+  const now = options.now instanceof Date ? options.now : new Date();
+  const result = await readThrough({
+    key: `homepage:${clampInt(options.slideLimit, 1, 12, 6)}:${clampInt(options.entryLimit, 1, 10, 5)}`,
+    stamp: () => getPublicEventStamp(now),
+    load: () => buildHomepageLeaderboardSlides({ ...options, now }),
+    // A slide dropped by a passing error must not stay missing for the whole TTL.
+    isCacheable: (value) => value.complete
+  });
+  return result.slides;
+}
+
+async function buildHomepageLeaderboardSlides(options = {}) {
   const now = options.now instanceof Date ? options.now : new Date();
   const slideLimit = clampInt(options.slideLimit, 1, 12, 6);
   const entryLimit = clampInt(options.entryLimit, 1, 10, 5);
@@ -167,10 +199,11 @@ async function getHomepageLeaderboardSlides(options = {}) {
         eventSlug: card.slug,
         error: error?.message || String(error)
       });
-      return null;
+      return undefined;
     }
   }));
-  return slides.filter(Boolean);
+  const complete = !slides.includes(undefined);
+  return { complete, slides: slides.filter(Boolean) };
 }
 
 async function buildHomepageLeaderboardSlide(card, { now, entryLimit, loadLeaderboard }) {
@@ -340,6 +373,46 @@ async function getLeaderboardData(rawFilters = {}) {
   };
 }
 
+// Recognition cards need their own clean population alongside the main table.
+function readRecognitionGroups(event, kind, load) {
+  if (!isSharedCacheEnabled()) return load();
+  return readThrough({
+    key: `${kind}:${event.slug}`,
+    stamp: () => String(new Date(event.updatedAt || 0).getTime()),
+    load
+  });
+}
+
+// Ranked groups before filtering and cutoff, from Redis when it is configured.
+async function loadEventBaseGroups(event, querySettings, cacheKey) {
+  // The shared cache replaces Redis: a Redis entry carries no revision stamp.
+  const redis = isSharedCacheEnabled() ? null : getRedisClient();
+  if (redis) {
+    try {
+      const raw = await redis.get(cacheKey);
+      if (raw) return JSON.parse(raw);
+    } catch (_) { /* ignore cache errors */ }
+  }
+
+  const officialEntries = querySettings.primaryMetric === 'consistency'
+    ? await getAccumulatedConsistencyEntries(event, querySettings)
+    : querySettings.type === 'accumulated_challenge'
+      ? await getAccumulatedEventEntries(event, querySettings)
+      : await getRaceResultEventEntries(event, querySettings);
+  // Consistency ranking only reflects fully-qualified, approved history —
+  // there's no meaningful "pending consistency" standing to show alongside it.
+  const pendingEntries = querySettings.showPending && querySettings.primaryMetric !== 'consistency'
+    ? await getPendingEventEntries(event, querySettings)
+    : [];
+
+  const baseGroups = buildEventLeaderboardGroups([...officialEntries, ...pendingEntries], event, { includeConfiguredDistances: true });
+
+  if (redis) {
+    redis.set(cacheKey, JSON.stringify(baseGroups), 'EX', LEADERBOARD_CACHE_TTL_SECONDS).catch(() => {});
+  }
+  return baseGroups;
+}
+
 async function getEventLeaderboard(eventSlug, rawOptions = {}) {
   const event = await getLeaderboardEventBySlug(eventSlug);
   if (!event) return null;
@@ -352,58 +425,36 @@ async function getEventLeaderboard(eventSlug, rawOptions = {}) {
     && ['steps', 'elevation', 'consistency'].includes(options.metric);
   const querySettings = isEventWideMetricView ? { ...settings, hideFlagged: true } : settings;
 
-  // Use cached groups/entries when available; fall through on any Redis error.
   const metricCacheKey = `${settings.primaryMetric}:${settings.trackedMetrics.join('+')}:${querySettings.hideFlagged ? 'clean' : 'all'}`;
-  const cacheKey = `leaderboard:v7:${eventSlug}:${metricCacheKey}`;
-  const redis = getRedisClient();
-  let cachedGroups = null;
-  if (redis) {
-    try {
-      const raw = await redis.get(cacheKey);
-      if (raw) cachedGroups = JSON.parse(raw);
-    } catch (_) { /* ignore cache errors */ }
-  }
-
-  let baseGroups;
-  if (cachedGroups) {
-    baseGroups = cachedGroups;
-  } else {
-    const officialEntries = querySettings.primaryMetric === 'consistency'
-      ? await getAccumulatedConsistencyEntries(event, querySettings)
-      : querySettings.type === 'accumulated_challenge'
-        ? await getAccumulatedEventEntries(event, querySettings)
-        : await getRaceResultEventEntries(event, querySettings);
-    // Consistency ranking only reflects fully-qualified, approved history —
-    // there's no meaningful "pending consistency" standing to show alongside it.
-    const pendingEntries = querySettings.showPending && querySettings.primaryMetric !== 'consistency'
-      ? await getPendingEventEntries(event, querySettings)
-      : [];
-
-    baseGroups = buildEventLeaderboardGroups([...officialEntries, ...pendingEntries], event, { includeConfiguredDistances: true });
-
-    if (redis) {
-      redis.set(cacheKey, JSON.stringify(baseGroups), 'EX', LEADERBOARD_CACHE_TTL_SECONDS).catch(() => {});
-    }
-  }
+  const loadBaseGroups = () => loadEventBaseGroups(event, querySettings, `leaderboard:v7:${eventSlug}:${metricCacheKey}`);
+  const baseGroups = isSharedCacheEnabled()
+    ? await readThrough({
+      key: `event:${eventSlug}:${metricCacheKey}`,
+      stamp: () => String(new Date(event.updatedAt || 0).getTime()),
+      load: loadBaseGroups
+    })
+    : await loadBaseGroups();
 
   // Category leaders and recognition cards use a stable, clean population even
   // while the detailed table is showing consistency or organizer-visible flags.
   let recognitionGroups = baseGroups;
   if (settings.type === 'accumulated_challenge' && (settings.primaryMetric === 'consistency' || settings.hideFlagged === false)) {
-    const recognitionEntries = await getAccumulatedEventEntries(event, {
-      ...settings,
-      primaryMetric: 'distance',
-      hideFlagged: true
-    });
-    recognitionGroups = buildEventLeaderboardGroups(recognitionEntries, event, { includeConfiguredDistances: true });
+    recognitionGroups = await readRecognitionGroups(event, 'recognition', async () => buildEventLeaderboardGroups(
+      await getAccumulatedEventEntries(event, { ...settings, primaryMetric: 'distance', hideFlagged: true }),
+      event,
+      { includeConfiguredDistances: true }
+    ));
   }
 
   let consistencyGroups = settings.primaryMetric === 'consistency' && settings.hideFlagged !== false
     ? baseGroups
     : [];
   if (settings.type === 'accumulated_challenge' && settings.showMostConsistentCard && !consistencyGroups.length) {
-    const consistencyEntries = await getAccumulatedConsistencyEntries(event, { ...settings, hideFlagged: true });
-    consistencyGroups = buildEventLeaderboardGroups(consistencyEntries, event, { includeConfiguredDistances: true });
+    consistencyGroups = await readRecognitionGroups(event, 'consistency', async () => buildEventLeaderboardGroups(
+      await getAccumulatedConsistencyEntries(event, { ...settings, hideFlagged: true }),
+      event,
+      { includeConfiguredDistances: true }
+    ));
   }
 
   const effectiveOptions = {
@@ -521,8 +572,9 @@ async function getEventLeaderboard(eventSlug, rawOptions = {}) {
 }
 
 function invalidateLeaderboardCache(eventSlug) {
+  const revised = bumpLeaderboardRevision();
   const redis = getRedisClient();
-  if (!redis || !eventSlug) return;
+  if (!redis || !eventSlug) return revised;
   const legacyKeys = [
     `leaderboard:${eventSlug}`,
     `leaderboard:v2:${eventSlug}`,
@@ -532,12 +584,13 @@ function invalidateLeaderboardCache(eventSlug) {
     `leaderboard:v3:${eventSlug}:steps:distance+steps`
   ];
   redis.del(...legacyKeys).catch(() => {});
-  if (typeof redis.scanStream !== 'function') return;
+  if (typeof redis.scanStream !== 'function') return revised;
   const stream = redis.scanStream({ match: `leaderboard:v*:${eventSlug}:*`, count: 25 });
   stream.on('data', (keys) => {
     if (keys.length) redis.del(...keys).catch(() => {});
   });
   stream.on('error', () => {});
+  return revised;
 }
 
 async function getMyStanding(eventSlug, userId, rawOptions = {}) {

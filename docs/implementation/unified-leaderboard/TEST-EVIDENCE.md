@@ -9,3 +9,19 @@ For each run record UTC, phase, git SHA, environment and dataset, exact command,
 - `npm run lint:check`, `format:check`, `docs:check`: passed.
 - Baseline: [baseline-p01.json](baseline-p01.json).
 - Observation, local dev server on port 3001 with `.env.development`, `/healthz`, `/readyz`, `/`, `/leaderboard`: 11:46:56Z, 11:51:57Z and 11:56:57Z all 200, 0 error lines, 606 s. Gate: PASS.
+
+## P02, 2027-01-01, isolated workstation
+
+- `npm run test:unit`: exit 0, 3,610 passed, 0 failed. `lint:check`, `format:check`: passed.
+- `DOTENV_CONFIG_PATH=.env.development node src/scripts/run-test-group.js` with `leaderboard-shared-cache`, `leaderboard.service`, `event-leaderboard-routes` integration tests: 20 passed, 0 failed.
+- Privacy fix (`8552c9fe`): existing route tests 5 of 5 including the new visibility case; `leaderboard-access` unit tests 4 of 4.
+- Local benchmark, same fixtures as P01. Flag off matches the baseline. Flag on ([benchmark-p02.json](benchmark-p02.json), includes the cold first call in averages and percentiles):
+
+| Call | DB ops off → on | p50 ms off → on | p95 ms off → on |
+|---|---|---|---|
+| Homepage slides | 32.4 → 5.5 | 769 → 4.4 | 988 → 12.9 |
+| Directory | 5 → 3.1 | 60 → 7.5 | 123 → 13.9 |
+| Accumulated leaderboard | 4 → 2 | 221 → 14 | 332 → 20 |
+| Own standing, accumulated | 11 → 7 | 441 → 30 | 514 → 34 |
+
+- Ranks 501 and 600 still return no standing (fix is P08).

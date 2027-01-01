@@ -22,3 +22,12 @@ For each decision record UTC, phase, issue, options, selection, rationale, evide
 
 - Found live (see AUDIT.md). The package places authorization in P07.
 - Selection: fix it as its own commit at the start of P02, so it can be released separately if the owner wants.
+
+## 2027-01-01, P02: shared cache design
+
+- Options: Redis with memory fallback; memory only, validated by a database stamp.
+- Selection: memory only behind `LEADERBOARD_SHARED_CACHE_ENABLED`. Each read checks a revision counter (`leaderboardrevisions`) and, where relevant, event `updatedAt`.
+- Rationale: production has no Redis, and a Redis entry carries no stamp. With the flag on, Redis is not used; with it off, behaviour is unchanged. This departs from "optional Redis" in the design.
+- Cost: one to three small indexed reads per warm request. Each invalidation writes one counter, also with the flag off, so an instance with the flag on sees changes made by one with it off.
+- Limits: 60 s TTL, 200 entries, 32 MB. Per process. Mutations without an invalidation call (AUDIT.md) stay stale for up to 60 s, as with the existing Redis cache.
+- Rollback: unset the flag. The counter collection is additive.
