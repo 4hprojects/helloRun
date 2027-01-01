@@ -108,6 +108,7 @@ function getCacheStats() {
 }
 
 module.exports = {
+  readRevision,
   isSharedCacheEnabled,
   readThrough,
   bumpLeaderboardRevision,

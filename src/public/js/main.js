@@ -834,6 +834,11 @@ function initEventCarousel(carousel) {
 function initMyStandings(board) {
   if (board.dataset.standingsInitialized === '1') return;
   board.dataset.standingsInitialized = '1';
+  loadMyStandings(board);
+}
+
+// `onSignedOut` runs when the session has ended since the page loaded.
+function loadMyStandings(board, onSignedOut) {
   const slides = Array.from(board.querySelectorAll('[data-leaderboard-slide][data-event-slug]'));
   if (!slides.length) return;
   const events = slides.map((slide) => slide.dataset.eventSlug).join(',');
@@ -842,7 +847,10 @@ function initMyStandings(board) {
     headers: { Accept: 'application/json' },
     credentials: 'same-origin'
   })
-    .then((response) => (response.ok ? response.json() : null))
+    .then((response) => {
+      if (response.status === 401) onSignedOut?.();
+      return response.ok ? response.json() : null;
+    })
     .then((data) => {
       (data?.standings || []).forEach((standing) => {
         const slide = slides.find((item) => item.dataset.eventSlug === standing.eventSlug);
@@ -928,6 +936,7 @@ function renderMyStanding(slide, standing) {
   if (!message) return;
   note.textContent = message;
   note.hidden = false;
+  slide.dataset.ownStanding = '1';
 
   // Swap the whole table body, so the top rows and the own row always come from one response.
   if (!standing.entries?.length) return;

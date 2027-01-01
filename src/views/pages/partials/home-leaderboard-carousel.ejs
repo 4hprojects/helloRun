@@ -1,6 +1,6 @@
 <%# Homepage hero carousel. Expects a non-empty `slides` array from getHomepageLeaderboardSlides(). %>
 <%# `myStandings` asks main.js to add the signed-in runner's own row; the HTML itself stays public. %>
-<aside class="home-leaderboard"<% if (locals.myStandings) { %> data-my-standings<% } %> aria-label="Active and upcoming event standings"<% if (slides.length > 1) { %> aria-roledescription="carousel" data-leaderboard-carousel<% } %>>
+<aside class="home-leaderboard"<% if (locals.myStandings) { %> data-my-standings<% } %><% if (locals.liveRefresh) { %> data-live-refresh<% } %> aria-label="Active and upcoming event standings"<% if (slides.length > 1) { %> aria-roledescription="carousel" data-leaderboard-carousel<% } %>>
   <div class="home-leaderboard-track" data-leaderboard-track>
     <% slides.forEach((slide, index) => { %>
       <section class="home-leaderboard-slide home-leaderboard-slide-<%= slide.type %>" data-leaderboard-slide data-slide-title="<%= slide.eventTitle %>"<% if (slide.type === 'standings') { %> data-event-slug="<%= slide.eventSlug %>" data-group-key="<%= slide.categoryKey %>"<% } %> role="group"<% if (slides.length > 1) { %> aria-roledescription="slide"<% } %> aria-label="<%= index + 1 %> of <%= slides.length %>: <%= slide.eventTitle %>">

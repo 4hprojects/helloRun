@@ -85,3 +85,12 @@ For each decision record UTC, phase, issue, options, selection, rationale, evide
 - With `LEADERBOARD_DETAIL_SNAPSHOT_ENABLED`, a ranked runner is read by index from the pinned generation: own row plus a position range of two either side. Filtered requests, event-wide views, unranked or pending runners and unregistered viewers use the full path.
 - The batch endpoint from P05 now reports the generation it used. Its cap stays 20.
 - Published groups are also held in the shared cache, keyed by generation.
+
+## 2027-01-01, P09: live refresh
+
+- Flag: `LEADERBOARD_LIVE_REFRESH_ENABLED`, which also needs `LEADERBOARD_SHARED_CACHE_ENABLED` so a poll stays cheap.
+- One endpoint, `/api/public/homepage-leaderboards`, with an ETag of the revision plus the public rows. `Cache-Control: private, no-cache` keeps shared caches out. No directory endpoint: that page is not polled. The event page has no existing refresh and is unchanged.
+- 30 s ±5 s, only while the tab is visible and the board on screen, no overlap, 10 s timeout, backoff to 5 minutes.
+- Own standing is requested again only when the version changes.
+- An event missing from a response has its rows removed from the page.
+- Limits: a change with no invalidation call and no read-model hook does not move the revision, so a rank below the listed rows refreshes on the next page load. A newly listed event appears on the next page load.

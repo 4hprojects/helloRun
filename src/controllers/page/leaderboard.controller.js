@@ -76,7 +76,7 @@ const {
   renderEventNotFound
 } = require('./_shared');
 const { canViewLeaderboard } = require('../../services/leaderboard-access.service');
-const { findRunnerStanding, isHomepageTopTenEnabled, isDirectorySummaryEnabled } = require('../../services/leaderboard.service');
+const { findRunnerStanding, isHomepageTopTenEnabled, isDirectorySummaryEnabled, isLiveRefreshEnabled, getPublicHomepageStandings } = require('../../services/leaderboard.service');
 const MAX_STANDINGS_PER_REQUEST = 20;
 const EVENT_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,159}$/;
 
@@ -271,5 +271,21 @@ exports.getMyLeaderboardStandings = async (req, res) => {
   } catch (error) {
     logger.error('Error loading runner standings:', error);
     return res.status(500).json({ success: false, message: 'Unable to load your standings.' });
+  }
+};
+
+exports.getPublicHomepageLeaderboards = async (req, res) => {
+  try {
+    if (!isLiveRefreshEnabled()) return res.status(404).json({ success: false, message: 'Not available.' });
+    const data = await getPublicHomepageStandings();
+    // Revalidated on every request and never stored by a shared cache, so a withdrawn entry
+    // cannot be served after the next poll.
+    res.setHeader('Cache-Control', 'private, no-cache');
+    res.setHeader('ETag', `"${data.version}"`);
+    if (req.fresh) return res.status(304).end();
+    return res.json({ success: true, ...data });
+  } catch (error) {
+    logger.error('Error loading public homepage leaderboards:', error);
+    return res.status(500).json({ success: false, message: 'Unable to load leaderboards.' });
   }
 };

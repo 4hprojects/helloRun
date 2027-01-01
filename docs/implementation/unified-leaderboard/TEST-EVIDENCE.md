@@ -66,3 +66,10 @@ For each run record UTC, phase, git SHA, environment and dataset, exact command,
 - With service, route, read-model and shared-cache suites: 37 passed. `npm run test:unit`: 3,614 passed.
 - Benchmark ([benchmark-p08.json](benchmark-p08.json), cache, read model and snapshot on): own standing p95 30 ms (race), 34 ms (accumulated); baseline 130 and 629 ms. Ranks 501 and 600 now resolve.
 - Measured in process against local Mongo, not over HTTP.
+
+## P09, 2027-01-01, isolated workstation
+
+- `leaderboard-live` unit: 5 passed (interval and ETag, hidden or offscreen pause and catch-up, brief absence, backoff, no overlap). Shared-cache integration: 200, then 304, then 200 after an invalidation, no identifiers, 404 with the flag off.
+- `npm run test:unit`: 3,619 passed. `lint:check`, `format:check`: passed.
+- Headless Chrome, signed in, 1280×1000: no poll before 30 s; 1 poll and no second own-standing request with nothing changed; after moving the runner's time and advancing the revision, rank 12 → 1 on screen with 2 polls and 2 own requests in total; scrolled offscreen for 40 s, no further requests.
+- Not checked in a browser: hidden tab, session expiry, event withdrawal.

@@ -78,3 +78,33 @@ test('an event visibility change needs no invalidation call', async () => {
   await Event.updateOne({ _id: ids.event }, { $set: { 'leaderboardSettings.visibility': 'private_until_published' } });
   assert.equal((await read()).slides.length, 0);
 });
+
+test('the public endpoint answers 304 until something changes, including below the listed rows', async () => {
+  const controller = require('../src/controllers/page/leaderboard.controller');
+  await Event.updateOne({ _id: ids.event }, { $set: { 'leaderboardSettings.visibility': 'public' } });
+  process.env.LEADERBOARD_LIVE_REFRESH_ENABLED = 'true';
+  setFlag('true');
+  const call = (etag) => new Promise((resolve) => {
+    const headers = {};
+    const res = {
+      setHeader: (name, value) => { headers[name] = value; },
+      status(code) { this.code = code; return this; },
+      json: (body) => resolve({ code: 200, body, headers }),
+      end() { resolve({ code: this.code, headers }); }
+    };
+    controller.getPublicHomepageLeaderboards({ get fresh() { return etag === headers.ETag; } }, res);
+  });
+
+  const first = await call('');
+  assert.equal(first.code, 200);
+  assert.equal(first.headers['Cache-Control'], 'private, no-cache');
+  assert.doesNotMatch(JSON.stringify(first.body), /registrationId|userId|submissionId|@/);
+  assert.equal((await call(first.headers.ETag)).code, 304);
+  await service.invalidateLeaderboardCache('shared-cache-event');
+  assert.equal((await call(first.headers.ETag)).code, 200);
+
+  process.env.LEADERBOARD_LIVE_REFRESH_ENABLED = '';
+  assert.equal(await new Promise((resolve) => {
+    controller.getPublicHomepageLeaderboards({}, { status(code) { return { json: () => resolve(code) }; } });
+  }), 404);
+});

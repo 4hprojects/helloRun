@@ -13,7 +13,7 @@ const { getPublicEventVisibilityQuery, isPublicEventVisible } = require('../util
 const { getRedisClient } = require('../config/redis');
 const { formatPlatformDate } = require('../utils/platform-date');
 const logger = require('../utils/logger');
-const { isSharedCacheEnabled, readThrough, bumpLeaderboardRevision } = require('./leaderboard-read.service');
+const { isSharedCacheEnabled, readThrough, readRevision, bumpLeaderboardRevision } = require('./leaderboard-read.service');
 const { getEventCardDisplayState } = require('./public-event-list.service');
 const { isAccumulatedChallenge, resolveChallengeConfig } = require('../utils/challenge-metrics');
 
@@ -163,6 +163,32 @@ async function getDirectoryStats(items = []) {
     target.set(String(event._id), summary);
   }
   return [submissionStats, accumulatedStats];
+}
+
+// Polling is only offered with the shared cache, which keeps a poll to a couple of small reads.
+function isLiveRefreshEnabled(env = process.env) {
+  return isSharedCacheEnabled(env)
+    && ['1', 'true'].includes(String(env.LEADERBOARD_LIVE_REFRESH_ENABLED || '').trim().toLowerCase());
+}
+
+/**
+ * The public part of the homepage boards. `version` also moves when a ranking changes below
+ * the listed rows, so a signed-in page knows to ask for its own standing again.
+ */
+async function getPublicHomepageStandings() {
+  const [slides, revision] = await Promise.all([getHomepageLeaderboardSlides(), readRevision()]);
+  const body = {
+    events: slides.map((slide) => slide.eventSlug),
+    standings: slides.filter((slide) => slide.type === 'standings').map((slide) => ({
+      eventSlug: slide.eventSlug,
+      categoryKey: slide.categoryKey,
+      entries: slide.entries,
+      lastUpdatedAt: slide.lastUpdatedAt,
+      lastUpdatedLabel: slide.lastUpdatedLabel
+    }))
+  };
+  const version = crypto.createHash('sha1').update(`${revision}|${JSON.stringify(body)}`).digest('hex');
+  return { version, ...body };
 }
 
 function getDiscoveryStats(eventIds = []) {
@@ -2747,6 +2773,8 @@ module.exports = {
   getLastUpdatedAt,
   findRunnerStanding,
   isHomepageTopTenEnabled,
+  isLiveRefreshEnabled,
+  getPublicHomepageStandings,
   isDirectorySummaryEnabled,
   resolveEventLeaderboardSettings,
   loadEventBaseGroups,
