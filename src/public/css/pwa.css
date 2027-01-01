@@ -37,6 +37,8 @@ html[data-pwa-install="ios-manual"] [data-pwa-install-action] {
 }
 
 .pwa-install-guidance {
+  /* The global margin reset removes the dialog's own centring. */
+  margin: auto;
   width: min(100% - 2rem, 26rem);
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;

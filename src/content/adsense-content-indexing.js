@@ -30,7 +30,8 @@ const INDEX_CANDIDATE_SLUGS = Object.freeze([
   'virtual-run-metrics-organizers-should-track',
   'how-to-review-a-virtual-run-after-it-ends',
   'virtual-run-proof-submission-lessons',
-  'common-gps-screenshot-problems-virtual-run'
+  'common-gps-screenshot-problems-virtual-run',
+  'what-is-pwa-how-hellorun-works'
 ]);
 
 const NOINDEX_SLUGS = Object.freeze([

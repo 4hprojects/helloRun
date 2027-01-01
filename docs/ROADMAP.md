@@ -30,6 +30,12 @@ backlog.
 - Relative size is planning guidance only: S (focused), M (multi-surface), L
   (cross-system), or XL (program of work). It is not a delivery-date promise.
 
+## Session Completed (January 2, 2027)
+
+| Feature | State |
+|---|---|
+| PWA install guide article | Repository-complete; deploy, publish and device checks pending ([record](implementation/pwa-blog-guide.md)) |
+
 ## Phase 0 — P0 Decisions and Risk Acceptance
 
 These decisions unblock destructive, legal, or externally visible work. They

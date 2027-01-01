@@ -158,6 +158,10 @@
             <% } %>
           </section>
 
+          <% if (post.slug === 'what-is-pwa-how-hellorun-works') { %>
+            <%- include('../partials/blog-install-cta') %>
+          <% } %>
+
           <% if (post.galleryImageUrls && post.galleryImageUrls.length) { %>
             <section class="blog-gallery">
               <h3>Story gallery</h3>

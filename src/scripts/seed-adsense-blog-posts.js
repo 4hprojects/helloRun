@@ -289,6 +289,7 @@ const { ARTICLE: VIRTUAL_RUN_METRICS_ORGANIZERS_SHOULD_TRACK_ARTICLE, buildArtic
 const { ARTICLE: HOW_TO_REVIEW_A_VIRTUAL_RUN_AFTER_IT_ENDS_ARTICLE, buildArticlePayload: buildHowToReviewAVirtualRunAfterItEndsPayload } = require('../content/how-to-review-a-virtual-run-after-it-ends');
 const { ARTICLE: VIRTUAL_RUN_PROOF_SUBMISSION_LESSONS_ARTICLE, buildArticlePayload: buildVirtualRunProofSubmissionLessonsPayload } = require('../content/virtual-run-proof-submission-lessons');
 const { ARTICLE: COMMON_GPS_SCREENSHOT_PROBLEMS_ARTICLE, buildArticlePayload: buildCommonGpsScreenshotProblemsPayload } = require('../content/common-gps-screenshot-problems-virtual-run');
+const { ARTICLE: PWA_GUIDE_ARTICLE, buildArticlePayload: buildPwaGuidePayload } = require('../content/pwa-guide');
 
 const AUTHOR_EMAIL = EDITORIAL_TEAM_EMAIL;
 const EXISTING_GUIDE_AUTHOR_EMAIL = EDITORIAL_TEAM_EMAIL;
@@ -495,6 +496,8 @@ const VIRTUAL_RUN_PROOF_SUBMISSION_LESSONS_COVER_IMAGE_URL = '/images/blog/cover
 const VIRTUAL_RUN_PROOF_SUBMISSION_LESSONS_PAYLOAD = buildVirtualRunProofSubmissionLessonsPayload({ coverImageUrl: VIRTUAL_RUN_PROOF_SUBMISSION_LESSONS_COVER_IMAGE_URL });
 const COMMON_GPS_SCREENSHOT_PROBLEMS_COVER_IMAGE_URL = '/images/blog/covers/common-gps-screenshot-problems-virtual-run.webp';
 const COMMON_GPS_SCREENSHOT_PROBLEMS_PAYLOAD = buildCommonGpsScreenshotProblemsPayload({ coverImageUrl: COMMON_GPS_SCREENSHOT_PROBLEMS_COVER_IMAGE_URL });
+const PWA_GUIDE_COVER_IMAGE_URL = '/images/blog/covers/what-is-pwa-how-hellorun-works.webp';
+const PWA_GUIDE_PAYLOAD = buildPwaGuidePayload({ coverImageUrl: PWA_GUIDE_COVER_IMAGE_URL });
 
 const POSTS = [
   {
@@ -2323,6 +2326,17 @@ const POSTS = [
     featured: false,
     authorEmail: EXISTING_GUIDE_AUTHOR_EMAIL,
     links: ['/blog/how-to-submit-run-proof-correctly-hellorun','/blog/what-counts-as-valid-run-proof','/blog/virtual-run-proof-submission-lessons','/how-it-works']
+  },
+  {
+    ...PWA_GUIDE_ARTICLE,
+    contentBlocks: PWA_GUIDE_PAYLOAD.contentBlocks,
+    contentHtml: PWA_GUIDE_PAYLOAD.contentHtml,
+    coverImageUrl: PWA_GUIDE_COVER_IMAGE_URL,
+    ogImageUrl: PWA_GUIDE_COVER_IMAGE_URL,
+    status: 'draft',
+    featured: false,
+    authorEmail: EXISTING_GUIDE_AUTHOR_EMAIL,
+    links: ['/events', '/leaderboard', '/signup?role=organiser']
   }
 ];
 

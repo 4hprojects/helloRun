@@ -7,8 +7,8 @@ const {
   htmlToText
 } = require('../src/scripts/seed-adsense-blog-posts');
 
-test('AdSense blog seed contains 100 publication-ready guides and one evidence-review draft', () => {
-  assert.equal(POSTS.length, 101);
+test('AdSense blog seed contains 101 publication-ready guides and one evidence-review draft', () => {
+  assert.equal(POSTS.length, 102);
 
   const slugs = new Set();
   for (const post of POSTS) {
