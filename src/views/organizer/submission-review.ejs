@@ -33,6 +33,11 @@
     const canClarify = submissionKind === 'accumulated' && status === 'submitted';
     const canReject = status === 'submitted' || (submissionKind === 'accumulated' && status === 'needs_clarification');
     const submissionId = String(submission._id || submission.id);
+    // Suggested edits live in the decision column, with the clarification question.
+    const suggestion = locals.editSuggestionPanel || null;
+    const suggestionBase = `/organizer/events/${event._id}/submissions/${submissionId}/edit-suggestions`;
+    const showClarify = canClarify || Boolean(suggestion && suggestion.canSuggest);
+    const readingDiffers = suggestion && suggestion.canSuggest ? suggestion.prefill.fromReading : [];
     function toDateInputValue(value) {
       if (!value) return '';
       const parsed = new Date(value);
@@ -150,8 +155,6 @@
 
           <% if (accumulatedProgress) { %><section class="submission-review-section"><h3><i data-lucide="target"></i> Accumulated progress</h3><p><strong><%= accumulatedProgress.progressLabel %></strong></p><p class="submission-review-muted"><%= accumulatedProgress.approvedActivityCount %> approved, <%= accumulatedProgress.pendingActivityCount %> pending, <%= accumulatedProgress.rejectedActivityCount %> rejected</p></section><% } %>
 
-          <% if (locals.editSuggestionPanel) { %><%- include('partials/edit-suggestion-panel', { panel: editSuggestionPanel, actionBase: `/organizer/events/${event._id}/submissions/${submissionId}/edit-suggestions` }) %><% } %>
-
           <% if (isFullAdmin) { %>
             <details class="submission-review-section submission-review-admin-audit"><summary>Full-admin audit and correction</summary>
               <form id="js-admin-correction-form" data-correction-url="/admin/submissions/<%= submissionId %>/correct" class="submission-review-action-form">
@@ -185,17 +188,28 @@
               <ul><% linkedPending.forEach((entry) => { %><li><%= entry.eventTitle %></li><% }) %></ul>
             </div>
           <% } %>
-          <% if (locals.editSuggestionPanel && editSuggestionPanel.blocksDecision) { %>
-            <div class="submission-review-action-header"><h2 id="decision-heading">Waiting for the runner</h2><p>A suggested edit is pending. <a href="#suggest-edit">Withdraw it</a> to approve or reject this entry now.</p></div>
+          <% if (suggestion && (suggestion.latest || suggestion.blockedReason)) { %>
+            <div class="edit-suggestion-panel"<% if (!suggestion.canSuggest) { %> id="suggest-edit"<% } %>>
+              <%- include('partials/edit-suggestion-status', { panel: suggestion, actionBase: suggestionBase }) %>
+              <% if (suggestion.blockedReason) { %><p class="submission-review-muted"><%= suggestion.blockedReason %></p><% } %>
+            </div>
+          <% } %>
+          <% if (suggestion && suggestion.blocksDecision) { %>
+            <div class="submission-review-action-header"><h2 id="decision-heading">Waiting for the runner</h2><p>A suggested edit is pending. Withdraw it to approve or reject this entry now.</p></div>
           <% } else if (isActionable) { %>
             <div class="submission-review-action-header"><span class="status-badge <%= statusBadgeClass %>"><%= status === 'needs_clarification' ? 'Needs Clarification' : 'Pending Review' %></span><h2 id="decision-heading">Decision</h2><p>Complete the checks and choose one outcome.</p></div>
             <div class="review-decision-tabs" role="tablist" aria-label="Review decision">
               <button type="button" role="tab" aria-selected="true" aria-controls="decision-approve" id="decision-tab-approve" data-decision-tab="approve">Approve</button>
-              <% if (canClarify) { %><button type="button" role="tab" aria-selected="false" aria-controls="decision-clarify" id="decision-tab-clarify" data-decision-tab="clarify" tabindex="-1">Clarify</button><% } %>
+              <% if (showClarify) { %><button type="button" role="tab" aria-selected="false" aria-controls="decision-clarify" id="decision-tab-clarify" data-decision-tab="clarify" tabindex="-1">Clarify</button><% } %>
               <% if (canReject) { %><button type="button" role="tab" aria-selected="false" aria-controls="decision-reject" id="decision-tab-reject" data-decision-tab="reject" tabindex="-1">Reject</button><% } %>
             </div>
 
             <section id="decision-approve" role="tabpanel" aria-labelledby="decision-tab-approve" data-decision-panel="approve">
+              <% if (readingDiffers.length) { %>
+              <p class="submission-review-self-notice" role="note">
+                The proof reading differs: <%= readingDiffers.join(', ') %>. <button type="button" class="button-link" id="openClarifyTab">Suggest a correction</button>
+              </p>
+              <% } %>
               <% if (heldForPayment) { %>
               <p class="submission-review-self-notice" role="note">
                 <strong>Approve the payment first.</strong>
@@ -215,10 +229,12 @@
               <% } %>
             </section>
 
-            <% if (canClarify) { %><section id="decision-clarify" role="tabpanel" aria-labelledby="decision-tab-clarify" data-decision-panel="clarify" hidden>
+            <% if (showClarify) { %><section id="decision-clarify" role="tabpanel" aria-labelledby="decision-tab-clarify" data-decision-panel="clarify" hidden>
+              <% if (suggestion && suggestion.canSuggest) { %><div class="edit-suggestion-panel" id="suggest-edit"><%- include('partials/edit-suggestion-form', { panel: suggestion, actionBase: suggestionBase, expanded: true }) %></div><% } %>
+              <% if (canClarify) { %><% if (suggestion && suggestion.canSuggest) { %><h3 class="review-clarify-heading">Or ask a question</h3><% } %>
               <form method="POST" action="<%= reviewActionBase %>/clarify" class="submission-review-action-form js-review-decision-form" data-decision="clarify"><input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>"><% Object.entries(queueContext || {}).forEach(([key, value]) => { %><input type="hidden" name="<%= key %>" value="<%= value %>"><% }) %>
                 <label for="clarify-notes-<%= submissionId %>">What must the runner clarify? <span>(visible to runner)</span></label><textarea id="clarify-notes-<%= submissionId %>" name="reviewNotes" rows="6" maxlength="1200" minlength="10" required placeholder="Explain exactly what is unclear or missing."></textarea><button type="submit" class="btn-secondary table-action-btn js-decision-submit"><i data-lucide="help-circle"></i> Request clarification</button>
-              </form></section><% } %>
+              </form><% } %></section><% } %>
 
             <% if (canReject) { %><section id="decision-reject" role="tabpanel" aria-labelledby="decision-tab-reject" data-decision-panel="reject" hidden>
               <form method="POST" action="<%= reviewActionBase %>/reject" class="submission-review-action-form js-review-decision-form" data-decision="reject"><input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>"><% Object.entries(queueContext || {}).forEach(([key, value]) => { %><input type="hidden" name="<%= key %>" value="<%= value %>"><% }) %>
@@ -233,6 +249,7 @@
             </section><% } %>
           <% } else { %>
             <div class="submission-review-history"><span class="status-badge <%= statusBadgeClass %>"><%= statusLabel %></span><h2 id="decision-heading">Review history</h2><p><strong>Reviewed:</strong> <%= submission.reviewedAtLabel || 'N/A' %></p><% if (submission.reviewerName) { %><p><strong>By:</strong> <%= submission.reviewerName %></p><% } %><% if (submission.ocrVerification?.status) { %><p><strong>Detected values:</strong> <%= submission.ocrVerification.status %></p><% } %><% if (submission.rejectionReason) { %><p><strong>Runner message:</strong> <%= submission.rejectionReason %></p><% } %><% if (submission.reviewNotes) { %><p><strong>Review note:</strong> <%= submission.reviewNotes %></p><% } %></div>
+            <% if (suggestion && suggestion.canSuggest) { %><div class="edit-suggestion-panel" id="suggest-edit"><%- include('partials/edit-suggestion-form', { panel: suggestion, actionBase: suggestionBase, expanded: false }) %></div><% } %>
           <% } %>
         </aside>
       </article>
@@ -254,6 +271,14 @@
       var tabs = Array.from(document.querySelectorAll('[data-decision-tab]'));
       function activateDecision(name) { tabs.forEach(function (tab) { var selected = tab.dataset.decisionTab === name; tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1; }); document.querySelectorAll('[data-decision-panel]').forEach(function (panel) { panel.hidden = panel.dataset.decisionPanel !== name; }); }
       tabs.forEach(function (tab, index) { tab.addEventListener('click', function () { activateDecision(tab.dataset.decisionTab); }); tab.addEventListener('keydown', function (event) { if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return; event.preventDefault(); var next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : (index - 1 + tabs.length) % tabs.length; tabs[next].focus(); tabs[next].click(); }); });
+
+      var openClarify = document.getElementById('openClarifyTab');
+      if (openClarify) openClarify.addEventListener('click', function () { activateDecision('clarify'); document.getElementById('decision-tab-clarify').focus(); });
+      // Sending a suggestion returns to #suggest-edit, which may sit inside the Clarify tab.
+      if (window.location.hash === '#suggest-edit') {
+        var target = document.getElementById('suggest-edit');
+        if (target && target.closest('[data-decision-panel="clarify"]')) { activateDecision('clarify'); target.scrollIntoView(); }
+      }
 
       var rejectSelect = document.querySelector('[name="rejectionCode"]'), rejectMessage = document.querySelector('[name="rejectionReason"]'), suggestedButton = document.getElementById('useSuggestedMessage'), preview = document.getElementById('runnerMessagePreview'), lastGenerated = '';
       function selectedSuggestion() { return rejectSelect && rejectSelect.selectedOptions[0] ? rejectSelect.selectedOptions[0].dataset.defaultMessage || '' : ''; }
