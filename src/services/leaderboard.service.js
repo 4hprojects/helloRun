@@ -77,7 +77,7 @@ async function getLeaderboardDiscoveryData(rawFilters = {}) {
     .filter((item) => item.settings.enabled)
     .filter((item) => !filters.type || item.settings.type === filters.type);
   const eventIds = filteredEvents.map((item) => item.event._id).filter(Boolean);
-  const [submissionStats, accumulatedStats] = await getDiscoveryStats(eventIds);
+  const [submissionStats, accumulatedStats] = await getDirectoryStats(filteredEvents);
 
   const allCards = filteredEvents
     .map(({ event, settings }) => formatLeaderboardDiscoveryCard({
@@ -140,6 +140,29 @@ function isHomepageTopTenEnabled(env = process.env) {
 
 function getHomepageEntryLimit() {
   return isHomepageTopTenEnabled() ? 10 : 5;
+}
+
+function isDirectorySummaryEnabled(env = process.env) {
+  return ['1', 'true'].includes(String(env.LEADERBOARD_DIRECTORY_SUMMARY_ENABLED || '').trim().toLowerCase());
+}
+
+// Counts for the directory: from each event's published summary where it is current, and
+// from the source records only for the events where it is not.
+async function getDirectoryStats(items = []) {
+  const eventIds = items.map((item) => item.event._id).filter(Boolean);
+  if (!isDirectorySummaryEnabled()) return getDiscoveryStats(eventIds);
+  // Required late: the update service depends on this module through the builder.
+  const { getCurrentPublicationSummaries } = require('./leaderboard-update.service');
+  const published = await getCurrentPublicationSummaries(items.map((item) => item.event));
+  const missing = eventIds.filter((id) => !published.has(String(id)));
+  const [submissionStats, accumulatedStats] = await getDiscoveryStats(missing);
+  for (const { event, settings } of items) {
+    const summary = published.get(String(event._id))?.discovery;
+    if (!summary) continue;
+    const target = settings.type === 'accumulated_challenge' ? accumulatedStats : submissionStats;
+    target.set(String(event._id), summary);
+  }
+  return [submissionStats, accumulatedStats];
 }
 
 function getDiscoveryStats(eventIds = []) {
@@ -2623,6 +2646,7 @@ module.exports = {
   getLeaderboardEventBySlug,
   findRunnerStanding,
   isHomepageTopTenEnabled,
+  isDirectorySummaryEnabled,
   resolveEventLeaderboardSettings,
   loadEventBaseGroups,
   getAccumulatedEventEntries,

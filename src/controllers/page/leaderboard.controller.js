@@ -76,7 +76,7 @@ const {
   renderEventNotFound
 } = require('./_shared');
 const { canViewLeaderboard } = require('../../services/leaderboard-access.service');
-const { findRunnerStanding, isHomepageTopTenEnabled } = require('../../services/leaderboard.service');
+const { findRunnerStanding, isHomepageTopTenEnabled, isDirectorySummaryEnabled } = require('../../services/leaderboard.service');
 const MAX_STANDINGS_PER_REQUEST = 20;
 const EVENT_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,159}$/;
 
@@ -112,6 +112,7 @@ exports.getLeaderboard = async (req, res) => {
       title: 'Find Event Leaderboards - HelloRun',
       leaderboard: data,
       filterMeta: data.filterMeta,
+      myStandings: isDirectorySummaryEnabled() && Boolean(req.session?.userId),
       seo: {
         canonicalUrl: data.seo.canonicalUrl,
         description: 'Find official HelloRun event standings, verified results, and your personal race position.'
@@ -235,7 +236,7 @@ exports.getEventLeaderboardMyStanding = async (req, res) => {
 exports.getMyLeaderboardStandings = async (req, res) => {
   res.setHeader('Cache-Control', 'private, no-store');
   try {
-    if (!isHomepageTopTenEnabled()) return res.status(404).json({ success: false, message: 'Not available.' });
+    if (!isHomepageTopTenEnabled() && !isDirectorySummaryEnabled()) return res.status(404).json({ success: false, message: 'Not available.' });
     if (!req.session?.userId) {
       return res.status(401).json({ success: false, message: 'Log in to view your standings.' });
     }

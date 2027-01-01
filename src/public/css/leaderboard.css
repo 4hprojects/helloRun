@@ -582,3 +582,10 @@
   .leaderboard-filter-panel summary { transition: none; }
   .leaderboard-distance-tabs { scroll-behavior: auto; }
 }
+
+.leaderboard-card-mine {
+  margin: 0;
+  color: #9a3412;
+  font-size: 0.82rem;
+  font-weight: 700;
+}

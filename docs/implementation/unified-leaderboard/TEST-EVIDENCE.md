@@ -46,3 +46,10 @@ For each run record UTC, phase, git SHA, environment and dataset, exact command,
 - Headless Chrome, seeded scratch database, signed in as the 12th runner, 1280 px and 375 px: ten rows plus the own row, 1 standings request, no horizontal overflow. Board height 704 px and 756 px.
 - Console: two Content Security Policy blocks for `ep1.adtrafficquality.google` from the ad script; unrelated to this change.
 - Not checked: keyboard and reduced-motion behaviour by hand. The carousel code is unchanged.
+
+## P06, 2027-01-01, isolated workstation
+
+- `leaderboard-directory-summary` integration: 2 passed (same cards, totals and order as live counting over 8 filter and sort combinations; 0 source aggregations when current, live counting for a pending event).
+- Update, route and service integration suites passed with it. `npm run test:unit`: 3,614 passed. `lint:check`, `format:check`: passed.
+- Benchmark ([benchmark-p06.json](benchmark-p06.json)): directory 5 → 3 DB ops, p50 49 → 5.7 ms, p95 68 → 9.4 ms.
+- Headless Chrome, signed in: both cards show "Your rank: 12 of 14 in 5K", 1 request, no horizontal overflow.

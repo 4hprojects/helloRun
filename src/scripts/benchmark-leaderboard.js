@@ -158,6 +158,10 @@ async function main() {
   try {
     const { users, events } = await seed(config);
     const service = require('../services/leaderboard.service');
+    if (process.env.LEADERBOARD_READ_MODEL_ENABLED) {
+      const { buildEventReadModel } = require('../services/leaderboard-build.service');
+      for (const event of events) await buildEventReadModel(event.slug);
+    }
     const runnerAt = (rank) => String(users[Math.min(rank, users.length) - 1]._id);
     const results = [];
     results.push(await measure('homepage slides', iterations, () => service.getHomepageLeaderboardSlides()));

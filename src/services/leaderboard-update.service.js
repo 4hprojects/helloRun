@@ -16,7 +16,8 @@ const { isReadModelEnabled, markEventsDirty } = require('./leaderboard-dirty.ser
 const LEASE_MS = 2 * 60 * 1000;
 const MAX_BACKOFF_MS = 15 * 60 * 1000;
 const ORPHAN_AGE_MS = 60 * 60 * 1000;
-const STARTED_AT = new Date();
+// Process start, not module load: this module can be required late.
+const STARTED_AT = new Date(Date.now() - process.uptime() * 1000);
 
 const dirtyFilter = { $expr: { $gt: ['$requestedRevision', '$processedRevision'] } };
 
@@ -142,7 +143,36 @@ async function getCurrentPublication(event, { startedAt = STARTED_AT, env = proc
   }
 }
 
+/**
+ * getCurrentPublication for many events in two queries, without the standings manifest.
+ * Returns a Map of event id to publication; events missing from it need the live engine.
+ */
+async function getCurrentPublicationSummaries(events = [], { startedAt = STARTED_AT, env = process.env } = {}) {
+  const current = new Map();
+  if (!isReadModelEnabled(env) || !events.length) return current;
+  try {
+    const ids = events.map((event) => event._id);
+    const [publications, jobs] = await Promise.all([
+      LeaderboardPublication.find({ _id: { $in: ids } }).select('_id discovery checkedAt eventUpdatedAt').lean(),
+      LeaderboardUpdateJob.find({ _id: { $in: ids } }).select('_id requestedRevision processedRevision').lean()
+    ]);
+    const dirty = new Set(jobs.filter((job) => job.requestedRevision > job.processedRevision).map((job) => String(job._id)));
+    const editedAt = new Map(events.map((event) => [String(event._id), new Date(event.updatedAt || 0).getTime()]));
+    for (const publication of publications) {
+      const id = String(publication._id);
+      if (!publication.checkedAt || publication.checkedAt < startedAt || dirty.has(id)) continue;
+      if (new Date(publication.eventUpdatedAt || 0).getTime() !== editedAt.get(id)) continue;
+      current.set(id, publication);
+    }
+  } catch (error) {
+    logger.warn('Published summaries could not be verified.', { error: error.message });
+    current.clear();
+  }
+  return current;
+}
+
 module.exports = {
+  getCurrentPublicationSummaries,
   claimJob,
   processJob,
   processDueJobs,

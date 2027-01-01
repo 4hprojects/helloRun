@@ -222,6 +222,7 @@ function initMainUi() {
   eventCarousels.forEach(initEventCarousel);
   document.querySelectorAll('[data-leaderboard-carousel]').forEach(initLeaderboardCarousel);
   document.querySelectorAll('[data-my-standings]').forEach(initMyStandings);
+  document.querySelectorAll('[data-my-card-standings]').forEach(initMyCardStandings);
 }
 
 function initRegistrationDrafts() {
@@ -846,6 +847,37 @@ function initMyStandings(board) {
       (data?.standings || []).forEach((standing) => {
         const slide = slides.find((item) => item.dataset.eventSlug === standing.eventSlug);
         if (slide) renderMyStanding(slide, standing);
+      });
+    })
+    .catch(() => {});
+}
+
+// Own rank on the leaderboard directory cards: one request, at most 20 cards (the API limit).
+function initMyCardStandings(grid) {
+  if (grid.dataset.standingsInitialized === '1') return;
+  grid.dataset.standingsInitialized = '1';
+  const cards = Array.from(grid.querySelectorAll('[data-event-slug]')).slice(0, 20);
+  if (!cards.length) return;
+  const events = cards.map((card) => card.dataset.eventSlug).join(',');
+
+  fetch(`/api/leaderboard/my-standings?events=${encodeURIComponent(events)}`, {
+    headers: { Accept: 'application/json' },
+    credentials: 'same-origin'
+  })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      (data?.standings || []).forEach((standing) => {
+        const card = cards.find((item) => item.dataset.eventSlug === standing.eventSlug);
+        const note = card?.querySelector('[data-my-standing-note]');
+        if (!note) return;
+        if (standing.state === 'ranked') {
+          note.textContent = `Your rank: ${standing.own.rank} of ${standing.population} in ${standing.groupLabel}`;
+        } else if (standing.state === 'pending') {
+          note.textContent = 'Your entry is waiting for verification.';
+        } else {
+          return;
+        }
+        note.hidden = false;
       });
     })
     .catch(() => {});

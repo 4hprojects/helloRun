@@ -63,3 +63,10 @@ For each decision record UTC, phase, issue, options, selection, rationale, evide
 - With more than five rows the table is compacted and the secondary metric (pace) is hidden on the homepage.
 - `findRunnerStanding` ranks without a page limit, which also fixes the 500 limit for this path. The old `getMyStanding` is replaced in P08.
 - Startup reconciliation now lists only publicly visible events.
+
+## 2027-01-01, P06: directory summaries
+
+- Flag: `LEADERBOARD_DIRECTORY_SUMMARY_ENABLED`, which also needs `LEADERBOARD_READ_MODEL_ENABLED`.
+- Events, filters, sorting and pagination are unchanged. Only the counts change source: the published summary when current, live aggregation for the rest in one batch.
+- Own rank on cards uses the P05 endpoint, one request for the first 20 cards (the default page holds 12).
+- "Process start" for trusting a publication is the real process start, not the time the module loaded.
